@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parseLocalDate, toGroupId, toMatchId, type LocalDate } from '@/core/model';
 import type { BoardBrainDb } from './database';
 import {
+  readAllMatches,
   readMatch,
   readMatchesByGroup,
   readMatchesOfGroup,
@@ -107,5 +108,31 @@ describe('US-VW-07 AK-4 results with points (query)', () => {
     ]);
 
     expect(await readScoredMatchCount(db, game)).toBe(1);
+  });
+});
+
+describe('US-VW-08 Recent matches (queries)', () => {
+  it('AK-2: reads the matches of all tables together, in the order of Specification 3.7', async () => {
+    const otherGroupId = toGroupId('00000000-0000-4000-8000-0000000000c9');
+    const latest = aMatch({
+      id: toMatchId('00000000-0000-4000-8000-0000000000f1'),
+      date: day('2026-11-16'),
+    });
+    const middle = aMatch({
+      id: toMatchId('00000000-0000-4000-8000-0000000000f2'),
+      groupId: otherGroupId,
+      date: day('2026-11-15'),
+    });
+    const earliest = aMatch({
+      id: toMatchId('00000000-0000-4000-8000-0000000000f3'),
+      date: day('2026-11-14'),
+    });
+    await db.matches.bulkAdd([latest, earliest, middle]);
+
+    expect(await readAllMatches(db)).toEqual([earliest, middle, latest]);
+  });
+
+  it('AK-5: reads nothing without matches', async () => {
+    expect(await readAllMatches(db)).toEqual([]);
   });
 });

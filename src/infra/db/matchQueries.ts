@@ -14,6 +14,14 @@ export async function readMatchesOfGroup(
 }
 
 /**
+ * All matches of all groups in chronological order, oldest first (Specification 3.7); the list
+ * "Letzte Partien" shows them the other way round (US-VW-08 AK-2).
+ */
+export async function readAllMatches(db: BoardBrainDb): Promise<readonly Match[]> {
+  return sortMatches(await db.matches.toArray());
+}
+
+/**
  * All matches of all groups, grouped by group, each in chronological order (Specification 3.7);
  * for the table cards of the statistics (US-ST-01 AK-7).
  */

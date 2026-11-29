@@ -97,7 +97,7 @@ export function GroupResults({
     <ResultDays
       ref={listRef}
       matches={matches}
-      group={group}
+      groups={[group]}
       persons={persons}
       customGames={customGames}
     />
@@ -106,20 +106,25 @@ export function GroupResults({
 
 /**
  * Results as in the list of a table (design I3-C EM3): newest first, a heading per day, each
- * result a row that opens it. Also the matches of a record (PO 27.11.2026).
+ * result a row that opens it. Also the matches of a record (PO 27.11.2026) and, with
+ * `hasTable`, the matches of all tables (US-VW-08 AK-2, design K-23 Z2).
  */
 export function ResultDays({
   ref,
   matches,
-  group,
+  groups,
   persons,
   customGames,
+  hasTable = false,
 }: {
   readonly ref?: Ref<HTMLDivElement> | undefined;
   readonly matches: readonly Match[];
-  readonly group: Group;
+  /** The tables of the matches. */
+  readonly groups: readonly Group[];
   readonly persons: readonly Person[];
   readonly customGames: readonly CustomGame[];
+  /** Names the table of each result beside its time. */
+  readonly hasTable?: boolean;
 }): React.JSX.Element {
   const today = localToday();
   const nameOf = (id: string): string => persons.find((person) => person.id === id)?.name ?? '';
@@ -131,16 +136,22 @@ export function ResultDays({
           <section key={day.date} className={styles.day}>
             <h3 className={styles.dayHead}>{heading}</h3>
             <ul className={overview.rows} aria-label={t('ergebnisse.liste', { datum: heading })}>
-              {day.matches.map((match) => (
-                <li key={match.id}>
-                  <ResultRow
-                    match={match}
-                    group={group}
-                    gameName={gameNameOf(match.gameId, customGames)}
-                    nameOf={nameOf}
-                  />
-                </li>
-              ))}
+              {day.matches.map((match) => {
+                const group = groups.find((candidate) => candidate.id === match.groupId);
+                return (
+                  group !== undefined && (
+                    <li key={match.id}>
+                      <ResultRow
+                        match={match}
+                        group={group}
+                        gameName={gameNameOf(match.gameId, customGames)}
+                        nameOf={nameOf}
+                        hasTable={hasTable}
+                      />
+                    </li>
+                  )
+                );
+              })}
             </ul>
           </section>
         );
@@ -149,23 +160,45 @@ export function ResultDays({
   );
 }
 
+// The name of a row for screen readers and the line below the game: the time, with `hasTable`
+// the time and the table (design K-23 Z2: "19:30 · Spieleabend").
+function rowTexts(
+  match: Match,
+  table: string,
+  spiel: string,
+  sieger: string,
+  hasTable: boolean,
+): { readonly label: string; readonly note: string | null } {
+  const zeit = match.time;
+  if (hasTable) {
+    return zeit === undefined
+      ? { label: t('partien.zeileOhneZeit', { spiel, tisch: table, sieger }), note: table }
+      : {
+          label: t('partien.zeile', { spiel, zeit, tisch: table, sieger }),
+          note: t('partien.notiz', { zeit, tisch: table }),
+        };
+  }
+  return zeit === undefined
+    ? { label: t('ergebnisse.zeileOhneZeit', { spiel, sieger }), note: null }
+    : { label: t('ergebnisse.zeile', { spiel, zeit, sieger }), note: zeit };
+}
+
 function ResultRow({
   match,
   group,
   gameName,
   nameOf,
+  hasTable,
 }: {
   readonly match: Match;
   readonly group: Group;
   readonly gameName: string;
   readonly nameOf: (id: string) => string;
+  readonly hasTable: boolean;
 }): React.JSX.Element {
   const winners = match.winnerIds;
   const sieger = winnerText(winners.map(nameOf));
-  const label =
-    match.time === undefined
-      ? t('ergebnisse.zeileOhneZeit', { spiel: gameName, sieger })
-      : t('ergebnisse.zeile', { spiel: gameName, zeit: match.time, sieger });
+  const { label, note } = rowTexts(match, group.name, gameName, sieger, hasTable);
   return (
     <PressableLink
       to={resultHref(group.id, match.id)}
@@ -176,7 +209,7 @@ function ResultRow({
       <GameSymbol gameId={match.gameId} name={gameName} size={40} />
       <span className={overview.rowText}>
         <strong className={overview.rowTitle}>{gameName}</strong>
-        {match.time !== undefined && <span className={overview.rowNote}>{match.time}</span>}
+        {note !== null && <span className={overview.rowNote}>{note}</span>}
       </span>
       {/* EM3: the coins of the winners in their table colour, a trophy at the last. */}
       <span className={styles.winners} aria-hidden="true">

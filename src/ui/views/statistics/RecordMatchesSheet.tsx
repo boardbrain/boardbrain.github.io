@@ -34,7 +34,7 @@ export function RecordMatchesSheet({
   return (
     <BottomSheet label={title} title={title} sheetRef={sheetRef} onClose={onClose}>
       <div className={styles.head}>{head}</div>
-      <ResultDays matches={shown} group={group} persons={persons} customGames={customGames} />
+      <ResultDays matches={shown} groups={[group]} persons={persons} customGames={customGames} />
     </BottomSheet>
   );
 }

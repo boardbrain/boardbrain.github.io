@@ -1,6 +1,9 @@
 .card {
   position: relative;
   display: grid;
+
+  /* Never wider than the card, whatever a line holds (K-23). */
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   place-items: center;
   align-content: center;
@@ -42,6 +45,13 @@
 }
 
 .note {
+  /* At most two lines, then "…"; long names without spaces break (K-23). */
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-tiny);
   color: var(--color-text-muted);
 }

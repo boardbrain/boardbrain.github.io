@@ -2,10 +2,13 @@ import { aCustomGame, aGroup, aPerson } from '@tests/support/masterDataFakes';
 import { renderWithApp } from '@tests/support/renderWithApp';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { toPersonId } from '@/core/model';
+import { aMatch } from '@tests/support/resultFakes';
+import { toMatchId, toPersonId } from '@/core/model';
+import { CATAN_GAME_ID } from '@/games/catan';
+import { localToday } from '@/ui/views/games/dates';
 import { ManagementView } from './ManagementView';
 
-describe('Architecture 13.1 management overview (design D-3)', () => {
+describe('Architecture 13.1 management overview (design D-3, K-23)', () => {
   it('leads to persons, tables and games as playing cards', async () => {
     renderWithApp(<ManagementView />);
 
@@ -16,11 +19,13 @@ describe('Architecture 13.1 management overview (design D-3)', () => {
       'Personen: 0',
       'Tische: 0',
       'Spiele: 1',
+      'Letzte Partien: 0',
     ]);
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/verwaltung/personen',
       '/verwaltung/gruppen',
       '/verwaltung/spiele',
+      '/verwaltung/partien',
     ]);
   });
 
@@ -28,7 +33,7 @@ describe('Architecture 13.1 management overview (design D-3)', () => {
     renderWithApp(<ManagementView />);
 
     const areas = screen.getByRole('navigation', { name: 'Bereiche der Verwaltung' });
-    expect(await within(areas).findAllByRole('link')).toHaveLength(3);
+    expect(await within(areas).findAllByRole('link')).toHaveLength(4);
     expect(screen.getByRole('link', { name: 'Diagnose' })).toHaveAttribute('href', '/diagnose');
   });
 
@@ -53,5 +58,22 @@ describe('Architecture 13.1 management overview (design D-3)', () => {
       'Freitagsrunde',
     );
     expect(await screen.findByRole('link', { name: 'Spiele: 2' })).toHaveTextContent('Catan, Uno');
+  });
+
+  it('US-VW-08 AK-1: the card "Letzte Partien" shows the number and the latest match', async () => {
+    const { db } = renderWithApp(<ManagementView />);
+    expect(await screen.findByRole('link', { name: 'Letzte Partien: 0' })).toHaveTextContent(
+      'noch keine Partien',
+    );
+
+    await db.games.add(aCustomGame());
+    await db.matches.bulkAdd([
+      aMatch({ id: toMatchId('00000000-0000-4000-8000-0000000000d1'), gameId: CATAN_GAME_ID }),
+      aMatch({ id: toMatchId('00000000-0000-4000-8000-0000000000d2'), date: localToday() }),
+    ]);
+
+    expect(await screen.findByRole('link', { name: 'Letzte Partien: 2' })).toHaveTextContent(
+      'Uno · heute',
+    );
   });
 });

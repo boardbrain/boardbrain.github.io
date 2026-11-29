@@ -22,6 +22,7 @@ import { readErrorLog } from './errorLogStore';
 import type { PlayedGame } from '@/core/results';
 import { SCORE_PAD_ID, SCORE_PAD_SCHEMA_VERSION, type ScorePad } from '@/core/scorepad';
 import {
+  readAllMatches,
   readMatch,
   readMatchesByGroup,
   readMatchesOfGroup,
@@ -225,6 +226,14 @@ export function useMatchesOfGroup(
   groupId: GroupId,
 ): readonly Match[] | undefined {
   return useLiveQuery(() => readMatchesOfGroup(db, groupId), [db, groupId]);
+}
+
+/**
+ * All matches of all groups, oldest first (Specification 3.7); `undefined` while loading. The list
+ * "Letzte Partien" and its card update themselves on every change of a result (US-VW-08 AK-5).
+ */
+export function useAllMatches(db: BoardBrainDb): readonly Match[] | undefined {
+  return useLiveQuery(() => readAllMatches(db), [db]);
 }
 
 /**
