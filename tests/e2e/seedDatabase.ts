@@ -408,3 +408,120 @@ export async function seedScorePadGames(
     ...(scorePad === undefined ? {} : { scorePad }),
   });
 }
+
+/**
+ * Boundary data (K-22, Development Guidelines 8.3): the largest table with 12 members and very
+ * long names, a long table name, a Catan table with the four longest names, a custom game with
+ * points and one with a long name, results of every kind and a running score pad. Every page is
+ * checked with it on narrow screens (boundaries.spec.ts).
+ */
+export const BOUNDARY_TABLE: SeedTable = {
+  name: 'Die ganz große Freitagsrunde am Küchentisch von Oma Hildegard',
+  members: [
+    'Maximilian-Alexander von Hohenstein',
+    'Donaudampfschifffahrtskapitänin',
+    'Anna-Katharina Müller-Lüdenscheidt',
+    'Bartholomäus',
+    'Christophorus Konstantin',
+    'Friederike Sophie',
+    'Wilhelmine',
+    'Ben',
+    'Jo',
+    'Leopoldine Augustine',
+    'Valentin Emanuel',
+    'Clara',
+  ],
+};
+
+/** The Catan table of the boundary data: the four longest names. */
+export const BOUNDARY_CATAN_TABLE: SeedTable = {
+  name: 'Catan-Runde der Donaudampfschifffahrtsgesellschaft',
+  members: BOUNDARY_TABLE.members.slice(0, 4),
+};
+
+/** The custom game with points of the boundary data, with the running score pad. */
+export const BOUNDARY_GAME = 'Wizard';
+
+/** The custom game without points and with a long name. */
+export const BOUNDARY_LONG_GAME = 'Die Legenden von Andor: Die ewige Kälte der Nordlande';
+
+/**
+ * Writes the boundary data straight into the database; afterwards the page shows the start view.
+ * The ids follow the other seeds: the large table is the first group, Wizard the first game.
+ */
+export async function seedBoundary(page: Page): Promise<void> {
+  const { persons, groups } = recordsOf([BOUNDARY_TABLE, BOUNDARY_CATAN_TABLE]);
+  const [large, catan] = groups;
+  if (large === undefined || catan === undefined) {
+    throw new Error('no boundary tables');
+  }
+  const games: CustomGame[] = [BOUNDARY_GAME, BOUNDARY_LONG_GAME].map((name, index) => ({
+    id: toGameId(uuid(201 + index)),
+    name,
+    archived: false,
+    ...(name === BOUNDARY_GAME ? { scoring: 'highest-wins' as const } : {}),
+    createdAt: NOW,
+    updatedAt: NOW,
+  }));
+  const twelve = (offset: number): number[] =>
+    BOUNDARY_TABLE.members.map((_, seat) => 100 + ((seat * 37 + offset) % 89));
+  const largeResults: SeedResult[] = [
+    {
+      date: '2026-10-30',
+      time: '21:45',
+      game: BOUNDARY_GAME,
+      winners: [],
+      scores: twelve(3),
+      notes:
+        'Sehr lange Notiz ohne Absatz, die über mehrere Zeilen läuft und trotzdem lesbar bleibt',
+    },
+    {
+      date: '2026-10-31',
+      game: BOUNDARY_LONG_GAME,
+      winners: [],
+      places: BOUNDARY_TABLE.members.map((_, seat) => seat + 1),
+    },
+    { date: '2026-11-01', game: BOUNDARY_LONG_GAME, winners: [] },
+  ];
+  const catanResults: SeedResult[] = [
+    { date: '2026-10-29', winners: [], scores: [10, 8, 7, 5], durationMinutes: 754 },
+  ];
+  // The winners follow from points or places; a result without either has the first seat win.
+  const withWinners = (result: SeedResult, table: SeedTable): SeedResult => {
+    const ranks = result.scores ?? result.places?.map((place) => -place);
+    if (ranks === undefined) return { ...result, winners: table.members.slice(0, 1) };
+    const best = Math.max(...ranks);
+    return { ...result, winners: table.members.filter((_, seat) => ranks[seat] === best) };
+  };
+  const matches = [
+    ...largeResults.map((result, index) =>
+      matchOf(withWinners(result, BOUNDARY_TABLE), index, large, persons, games),
+    ),
+    ...catanResults.map((result, index) =>
+      matchOf(
+        withWinners(result, BOUNDARY_CATAN_TABLE),
+        largeResults.length + index,
+        catan,
+        persons,
+        games,
+      ),
+    ),
+  ];
+  const [wizard] = games;
+  if (wizard === undefined) throw new Error('no boundary game');
+  const participants = large.members.map((member) => member.personId);
+  const scorePad: ScorePad = {
+    id: 'current',
+    schemaVersion: 1,
+    gameId: wizard.id,
+    groupId: large.id,
+    participants,
+    startedAt: NOW,
+    settings: { target: null, calculation: 'app' },
+    rounds: [twelve(1), twelve(5), twelve(9)].map((points) =>
+      Object.fromEntries(participants.map((personId, seat) => [personId, points[seat] ?? 0])),
+    ),
+    isTargetNoticed: false,
+  };
+  await writeRecords(page, { persons, groups, games, matches, scorePad });
+}

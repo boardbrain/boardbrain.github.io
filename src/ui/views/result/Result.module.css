@@ -285,6 +285,60 @@
   border: 1px dashed var(--color-border);
 }
 
+/* K-22 (design R7): when name and places do not fit, the whole box is wiped sideways, all rows
+   together; only the coin stays at the left. Never down: the page scrolls down. */
+.wipe {
+  min-width: 0;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-left: 56px;
+  scrollbar-width: none;
+}
+
+.wipe::-webkit-scrollbar {
+  display: none;
+}
+
+/* More follows at the right: a soft edge. */
+.wipeMore {
+  mask-image: linear-gradient(to right, var(--color-surface) 85%, transparent);
+}
+
+/* As wide as name and all places need, at least as wide as the box: the name takes the rest. */
+.wipeRows {
+  width: max-content;
+  min-width: 100%;
+}
+
+.wipeRows .row {
+  padding-left: 0;
+}
+
+/* The name gives way down to 4em and adds nothing to the width, so every row is equally wide and
+   the places stand in columns. */
+.wipeRows .name {
+  flex: 1 0 4em;
+  contain: inline-size;
+}
+
+/* The coin stays at the left over the whole height of the row; the rest slides below it. */
+.stick {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  padding: 8px 6px 8px 14px;
+  margin: -8px -6px -8px 0;
+  background: var(--color-surface-raised);
+}
+
+.wipeScrolled .stick {
+  box-shadow: 10px 0 10px -6px var(--color-shadow);
+}
+
 /* M3: places as numbers; 2 to n dashed because they are optional. */
 .placeNums {
   display: flex;

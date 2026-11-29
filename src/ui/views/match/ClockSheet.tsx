@@ -26,6 +26,7 @@ import { PressableButton } from '@/ui/components/Pressable';
 import { Swap } from '@/ui/components/Swap';
 import { Unfold } from '@/ui/components/Unfold';
 import { cx } from '@/ui/components/classNames';
+import { closeKeyboardOnEnter } from '@/ui/components/fieldChain';
 import { MatchDialog } from './MatchDialog';
 import shared from './Match.module.css';
 import {
@@ -509,13 +510,8 @@ export function ClockSheet({ clock, now, onClose }: ClockSheetProps): React.JSX.
             onChange={(event) => {
               setAdding({ ...state, minutes: event.target.value });
             }}
-            onKeyDown={(event) => {
-              // The key of the phone keyboard only closes it (as in the result form).
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                event.currentTarget.blur();
-              }
-            }}
+            // The only field of its section: the key of the keyboard only closes it (K-22).
+            onKeyDown={closeKeyboardOnEnter}
           />
           <span>{t('partie.minuten')}</span>
         </div>

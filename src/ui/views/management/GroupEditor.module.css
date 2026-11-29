@@ -5,6 +5,7 @@
 
 .section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   min-width: 0;
   padding: 0;
@@ -138,8 +139,11 @@
   opacity: 0.45;
 }
 
-/* The bench lights up in a rounded frame when persons are missing. */
+/* The bench lights up in a rounded frame when persons are missing. Never wider than the sheet:
+   otherwise the swipeable row of the folded bench widens the whole sheet to the sum of all names
+   (K-22, 12 persons with long names). */
 .need {
+  min-width: 0;
   border-radius: 12px;
 }
 
@@ -172,6 +176,7 @@
   flex: 1;
 }
 
+/* It ends the match without a result: a quiet red, text only (K-22, design D1). */
 .lockPill {
   display: inline-flex;
   flex: none;
@@ -179,7 +184,7 @@
   min-height: 34px;
   padding: 4px 12px;
   font-size: 0.85rem;
-  color: var(--color-accent-text);
+  color: var(--color-danger-text);
   background: var(--color-surface-overlay);
   border: 1px solid var(--color-border);
   border-radius: 999px;

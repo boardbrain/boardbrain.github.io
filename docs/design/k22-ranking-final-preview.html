@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>BoardBrain – K-22 Rangfolge bei vielen Personen (final)</title>
+    <style>
+      :root {
+        --bg: #231d18;
+        --raised: #2d2620;
+        --overlay: #383028;
+        --border: #4b4036;
+        --text: #f4ece1;
+        --muted: #b8ab9b;
+        --accent: #b45309;
+        --accent-text: #f5be5b;
+        --on-accent: #fff;
+        --backdrop: #000000b3;
+        --error: #f08a8f;
+        --bg-image: radial-gradient(ellipse at 50% -10%, #4a3420 0%, transparent 60%);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg-image) fixed, var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, 'Segoe UI', roboto, sans-serif;
+        line-height: 1.5;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      /* ---------- picker (not sticky) ---------- */
+      .picker {
+        display: grid;
+        gap: 8px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .picker h1 {
+        font-size: 1.1rem;
+      }
+      .picker .q {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .picker .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      .picker .label {
+        min-width: 4.5rem;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .chip {
+        min-height: 36px;
+        padding: 4px 12px;
+        font-size: 0.85rem;
+        background: var(--raised);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+      }
+      .chip.on {
+        color: var(--bg);
+        background: var(--accent-text);
+        border-color: var(--accent-text);
+        font-weight: 700;
+      }
+      .explain {
+        max-width: 46rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .explain b {
+        color: var(--text);
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 20px 8px 40px;
+      }
+      .phone {
+        position: relative;
+        height: 760px;
+        overflow: hidden;
+        background: var(--bg-image), var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        box-shadow: 0 20px 50px #0008;
+      }
+      .scroll {
+        height: 100%;
+        overflow: auto;
+        scrollbar-width: none;
+      }
+      .page {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        padding: 18px 16px 120px;
+      }
+      .head {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .back {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+      }
+      .titles {
+        min-width: 0;
+      }
+      .titles h2 {
+        font-size: 1.5rem;
+        line-height: 1.25;
+      }
+      .sub {
+        overflow: hidden;
+        font-size: 0.85rem;
+        color: var(--muted);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .secTitle {
+        font-weight: 700;
+      }
+      .card {
+        background: var(--raised);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+      }
+      .switchRow {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+      }
+      .switchRow small {
+        display: block;
+        color: var(--muted);
+      }
+      .switch {
+        position: relative;
+        flex: none;
+        width: 52px;
+        height: 30px;
+        background: var(--accent);
+        border-radius: 15px;
+      }
+      .switch::after {
+        position: absolute;
+        top: 3px;
+        left: 25px;
+        width: 24px;
+        height: 24px;
+        content: '';
+        background: var(--text);
+        border-radius: 50%;
+      }
+      .hint {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .rows > * + * {
+        border-top: 1px solid var(--border);
+      }
+      .r {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        min-width: 0;
+        min-height: 58px;
+        padding: 8px 14px;
+      }
+      .r.two {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        row-gap: 8px;
+      }
+      .r.two .nums {
+        grid-column: 1 / -1;
+        flex-wrap: wrap;
+      }
+      .r.tap {
+        width: 100%;
+        text-align: left;
+      }
+      .seat {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--bg);
+        border-radius: 50%;
+      }
+      .name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .nums {
+        display: flex;
+        flex: none;
+        gap: 4px;
+        padding: 2px;
+      }
+      .pn {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 40px;
+        font-weight: 700;
+        color: var(--muted);
+        background: var(--bg);
+        border: 1px dashed var(--border);
+        border-radius: 8px;
+      }
+      .pn.first {
+        margin-right: 6px;
+        color: var(--accent-text);
+        border-style: solid;
+      }
+      .pn.on {
+        color: var(--bg);
+        background: var(--accent-text);
+        border: 1px solid var(--accent-text);
+      }
+      .pn:disabled {
+        cursor: default;
+        background: transparent;
+        border-color: transparent;
+      }
+      /* R5/R6: the places 2 to n in a box that scrolls sideways; the trophy stays. */
+      .r.strip .name {
+        min-width: 4em;
+      }
+      .r.strip .pn.first {
+        flex: none;
+        margin-right: 0;
+      }
+      .stripBox {
+        display: flex;
+        flex: 0 1 auto;
+        gap: 4px;
+        min-width: 0;
+        padding: 2px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+      }
+      .stripBox::-webkit-scrollbar {
+        display: none;
+      }
+      .stripBox.more {
+        mask-image: linear-gradient(to right, #000 75%, transparent);
+      }
+      .stripBox .pn {
+        flex: none;
+      }
+      /* R7: the whole box scrolls sideways, all rows together; only the seat stays. */
+      .wipe {
+        overflow: auto hidden;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+      }
+      .wipe::-webkit-scrollbar {
+        display: none;
+      }
+      .wipeRows {
+        width: max-content;
+        min-width: 100%;
+      }
+      .wipeRows > * + * {
+        border-top: 1px solid var(--border);
+      }
+      .wipeRows .r {
+        padding-left: 0;
+      }
+      .wipeRows .name {
+        flex: 1 0 4em;
+        contain: inline-size;
+      }
+      .stick {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        display: flex;
+        flex: none;
+        align-items: center;
+        align-self: stretch;
+        padding: 8px 6px 8px 14px;
+        margin: -8px -6px -8px 0;
+        background: var(--raised);
+      }
+      .wipe.scrolled .stick {
+        box-shadow: 10px 0 10px -6px #0008;
+      }
+      .wipe.more {
+        mask-image: linear-gradient(to right, #000 85%, transparent);
+      }
+      .slot {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        font-weight: 800;
+        color: var(--muted);
+        border: 1px dashed var(--border);
+        border-radius: 50%;
+      }
+      .slot.set {
+        color: var(--text);
+        background: var(--overlay);
+        border: 1px solid var(--border);
+      }
+      .slot.win {
+        color: var(--bg);
+        background: var(--accent-text);
+        border-color: var(--accent-text);
+      }
+      .eq {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        font-weight: 800;
+        color: var(--accent-text);
+        border: 1px solid var(--border);
+        border-radius: 50%;
+      }
+      .eq[hidden] {
+        display: none;
+      }
+      .stub {
+        padding: 14px;
+        color: var(--muted);
+      }
+      .save {
+        position: absolute;
+        z-index: 3;
+        right: 16px;
+        bottom: 18px;
+        left: 16px;
+        min-height: 52px;
+        font-weight: 700;
+        color: var(--on-accent);
+        background: var(--accent);
+        border-radius: 14px;
+      }
+
+      /* ---------- sheet inside the phone ---------- */
+      .shade {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        align-items: flex-end;
+        background: var(--backdrop);
+      }
+      .sheet {
+        display: grid;
+        gap: 14px;
+        width: 100%;
+        padding: 10px 16px 28px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-bottom: 0;
+        border-radius: 20px 20px 0 0;
+      }
+      .grip {
+        justify-self: center;
+        width: 44px;
+        height: 5px;
+        background: var(--border);
+        border-radius: 3px;
+      }
+      .sheet h3 {
+        margin: 0;
+        overflow: hidden;
+        font-size: 1.15rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .grid .pn {
+        width: auto;
+        height: 52px;
+        margin: 0;
+        font-size: 1.1rem;
+      }
+      .clear {
+        min-height: 44px;
+        color: var(--accent-text);
+        font-weight: 600;
+      }
+
+      .choice {
+        max-width: 46rem;
+        margin: 0 auto 40px;
+        padding: 14px 16px;
+      }
+      .choice pre {
+        margin: 8px 0 0;
+        white-space: pre-wrap;
+        font: 0.85rem ui-monospace, consolas, monospace;
+        color: var(--accent-text);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="picker">
+      <h1>K-22 · Rangfolge bei vielen Personen (finale Referenz)</h1>
+      <p class="q">
+        Gewählt R7 (Product Owner 29.11.2026): wie heute (I3-B M3); passen Name und Plätze nicht in
+        die Zeile, wischen die ganzen Zeilen gemeinsam seitlich, links bleibt nur der Kreis stehen.
+        Name mindestens 4em. Gilt für „Sieger oder Rangfolge“ in jedem Ergebnisformular.
+      </p>
+      <div class="row" hidden><span class="label">Variante</span><span id="variants"></span></div>
+      <div class="row"><span class="label">Personen</span><span id="counts"></span></div>
+      <div class="row"><span class="label">Breite</span><span id="widths"></span></div>
+      <div class="row"><span class="label">Namen</span><span id="names"></span></div>
+      <p class="explain" id="explain"></p>
+    </div>
+    <div class="stage" id="stage"></div>
+    <pre id="choice" hidden></pre>
+    <script>
+      const VARIANTS = [
+        {
+          id: 'R7',
+          label: 'R7 ganze Zeilen wischen',
+          text: '<b>Wie heute, der Kasten wischt:</b> Passen nicht alle Plätze in die Zeile, wischt man den ganzen Kasten seitlich, alle Zeilen gemeinsam. Links bleibt nur der Kreis der Person stehen; Name, Pokal und Plätze wischen mit. Ein weicher Rand rechts zeigt, dass es weitergeht, ein Schatten am Kreis, dass gewischt ist. Passt alles (z. B. 4 Personen am Galaxy), sieht es aus wie heute.',
+        },
+        {
+          id: 'R5',
+          label: 'R5 Kasten je Zeile wischen',
+          text: '<b>Wie heute, Kasten wischt je Zeile:</b> Pokal und Name bleiben stehen, die Plätze 2 bis n liegen in einem Kasten, den man seitlich wischt; ein weicher Rand rechts zeigt, dass es weitergeht. Jede Zeile wischt für sich. Passt alles hinein (z. B. 4 Personen), sieht es aus wie heute.',
+        },
+        {
+          id: 'R6',
+          label: 'R6 Kästen wischen zusammen',
+          text: '<b>Wie heute, alle Kästen wischen zusammen:</b> Wie R5, aber ein Wisch in einer Zeile bewegt die Plätze aller Zeilen mit, sodass die Spalten untereinander bleiben (z. B. alle Plätze 7 genau übereinander).',
+        },
+        {
+          id: 'R0',
+          label: 'R0 heute',
+          text: '<b>Heute (M3):</b> Pokal und Plätze 2 bis n als Knöpfe in der Zeile. Ab etwa 6 Personen verschwinden die Namen, ab Platz 7 fehlen Knöpfe. Nur zum Vergleich.',
+        },
+        {
+          id: 'R1',
+          label: 'R1 Platz-Knopf',
+          text: '<b>Ein Platz-Knopf je Person:</b> Der runde Knopf rechts zeigt den Platz (gestrichelt = noch keiner, Pokal = Platz 1). Antippen öffnet von unten ein Blatt mit allen Plätzen; ein Platz schließt es. Namen haben die ganze Breite. Zwei Tipper je Person.',
+        },
+        {
+          id: 'R2',
+          label: 'R2 Plätze darunter',
+          text: '<b>Plätze unter dem Namen:</b> Wie heute ein Tipper je Person, aber die Plätze stehen in einer eigenen Zeile unter dem Namen und brechen um. Bei 12 Personen werden die Zeilen hoch, die Liste lang.',
+        },
+        {
+          id: 'R3',
+          label: 'R3 Zieleinlauf',
+          text: '<b>Zieleinlauf:</b> Personen in der Reihenfolge antippen, in der sie fertig sind: erste = Platz 1 (Pokal), nächste = Platz 2 … Das „=“ setzt eine Person gleichauf mit dem zuletzt vergebenen Platz. Nochmal antippen nimmt den Platz weg, die folgenden rücken nach. 12 Tipper für 12 Personen.',
+        },
+        {
+          id: 'R4',
+          label: 'R4 heute, sonst Platz-Knopf',
+          text: '<b>Heute, solange es passt:</b> Die Knöpfe in der Zeile wie heute (abgenommenes Design M3), solange Name und alle Plätze nebeneinander passen. Passt es nicht (viele Personen, schmales Handy), kommt automatisch der Platz-Knopf mit Blatt aus R1. Tablet mit 6 Personen: wie heute.',
+        },
+      ];
+      // The final reference shows only the chosen variant.
+      VARIANTS.splice(0, VARIANTS.length, ...VARIANTS.filter((variant) => variant.id === 'R7'));
+      const LONG = [
+        'Maximilian-Alexander von Hohenstein',
+        'Donaudampfschifffahrtskapitänin',
+        'Anna-Katharina Müller-Lüdenscheidt',
+        'Bartholomäus',
+        'Christophorus Konstantin',
+        'Friederike Sophie',
+        'Wilhelmine',
+        'Ben',
+        'Jo',
+        'Leopoldine Augustine',
+        'Valentin Emanuel',
+        'Clara',
+      ];
+      const SHORT = ['Anna', 'Ben', 'Clara', 'David', 'Emil', 'Frida', 'Greta', 'Hans', 'Ida', 'Jonas', 'Kai', 'Lena'];
+      const COLORS = ['#ef5359', '#f5852b', '#e6cb72', '#8fb35a', '#5fbfb2', '#4189f5', '#9873e8', '#fbb1c6', '#f77de2', '#94643f', '#9aa1ab', '#f1f1f4'];
+      const TROPHY =
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 21h7M10 17h4"/></svg>';
+      const BACK =
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+
+      const saved = JSON.parse(localStorage.getItem('k22-rang') ?? '{}');
+      const state = {
+        variant: 'R7',
+        count: 12,
+        width: 320,
+        long: true,
+        // places per person index; R3 keeps groups of the finish
+        places: new Map(),
+        finish: [],
+        sheetFor: null,
+        rowLeft: {},
+      };
+
+      function persons() {
+        return (state.long ? LONG : SHORT).slice(0, state.count).map((name, i) => ({ i, name, color: COLORS[i] }));
+      }
+
+      // Competition ranking 1, 2, 2, 4: a place p is skipped for person x when others share a
+      // place q < p so that p lies within the places they take.
+      function isSkipped(x, p) {
+        const counts = new Map();
+        for (const [who, place] of state.places) {
+          if (who !== x) counts.set(place, (counts.get(place) ?? 0) + 1);
+        }
+        for (const [q, k] of counts) {
+          if (q < p && p < q + k) return true;
+        }
+        return false;
+      }
+
+      function placesFromFinish() {
+        state.places = new Map();
+        let place = 1;
+        for (const group of state.finish) {
+          for (const who of group) state.places.set(who, place);
+          place += group.length;
+        }
+      }
+
+      function setPlace(x, p) {
+        if (state.places.get(x) === p) state.places.delete(x);
+        else state.places.set(x, p);
+      }
+
+      function h(tag, attrs = {}, html = '') {
+        const el = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === 'onclick') el.addEventListener('click', v);
+          else if (v !== false && v !== undefined) el.setAttribute(k, v === true ? '' : v);
+        }
+        el.innerHTML = html;
+        return el;
+      }
+
+      function seat(p) {
+        return h('span', { class: 'seat', style: `background:${p.color}` }, p.name[0]);
+      }
+
+      function inlineNums(p, n) {
+        const nums = h('span', { class: 'nums' });
+        for (let place = 1; place <= n; place++) {
+          const on = state.places.get(p.i) === place;
+          const skipped = !on && isSkipped(p.i, place);
+          nums.append(
+            h(
+              'button',
+              {
+                class: `pn${place === 1 ? ' first' : ''}${on ? ' on' : ''}`,
+                disabled: skipped,
+                'aria-label': `${p.name} Platz ${place}`,
+                onclick: () => {
+                  setPlace(p.i, place);
+                  render();
+                },
+              },
+              skipped ? '' : place === 1 ? TROPHY : String(place),
+            ),
+          );
+        }
+        return nums;
+      }
+
+      function slot(p, asButton) {
+        const place = state.places.get(p.i);
+        const cls = `slot${place === undefined ? '' : place === 1 ? ' win' : ' set'}`;
+        const inner = place === undefined ? '' : place === 1 ? TROPHY : String(place);
+        if (!asButton) return h('span', { class: cls }, inner);
+        return h(
+          'button',
+          {
+            class: cls,
+            'aria-label': `Platz für ${p.name}`,
+            onclick: () => {
+              state.sheetFor = p.i;
+              render();
+            },
+          },
+          inner,
+        );
+      }
+
+      // Whether name (at least 64 px) and all places fit beside each other (R4).
+      function fitsInline(n) {
+        const inner = state.width - 2 * 16 - 2 - 2 * 14;
+        const needed = 36 + 12 + 64 + 12 + n * 36 + (n - 1) * 4 + 6 + 4;
+        return needed <= inner;
+      }
+
+      function rows(variant) {
+        const list = persons();
+        const n = list.length;
+        const box = h('div', { class: 'card rows' });
+        const rowsBox = box;
+        const mode = variant === 'R4' ? (fitsInline(n) ? 'R0' : 'R1') : variant;
+        for (const p of list) {
+          if (mode === 'R0') {
+            const r = h('div', { class: 'r' });
+            r.append(seat(p), h('span', { class: 'name' }, p.name), inlineNums(p, n));
+            box.append(r);
+          } else if (mode === 'R1') {
+            const r = h('div', { class: 'r' });
+            r.append(seat(p), h('span', { class: 'name' }, p.name), slot(p, true));
+            box.append(r);
+          } else if (mode === 'R7') {
+            const r = h('div', { class: 'r' });
+            const stick = h('span', { class: 'stick' });
+            stick.append(seat(p));
+            r.append(stick, h('span', { class: 'name' }, p.name), inlineNums(p, n));
+            rowsBox.append(r);
+          } else if (mode === 'R5' || mode === 'R6') {
+            const r = h('div', { class: 'r strip' });
+            const all = inlineNums(p, n);
+            const trophy = all.firstElementChild;
+            const box = h('span', { class: 'stripBox' });
+            box.append(...Array.from(all.children));
+            box.dataset.person = String(p.i);
+            box.addEventListener('scroll', () => {
+              state.rowLeft[p.i] = box.scrollLeft;
+              box.classList.toggle('more', box.scrollLeft + box.clientWidth < box.scrollWidth - 2);
+              if (mode === 'R6' && !state.syncing) {
+                state.syncing = true;
+                for (const other of document.querySelectorAll('.stripBox')) {
+                  if (other !== box) other.scrollLeft = box.scrollLeft;
+                }
+                state.stripLeft = box.scrollLeft;
+                requestAnimationFrame(() => {
+                  state.syncing = false;
+                });
+              }
+            });
+            r.append(seat(p), h('span', { class: 'name' }, p.name), trophy, box);
+            box.dataset.strip = '';
+            rowsBox.append(r);
+          } else if (mode === 'R2') {
+            const r = h('div', { class: 'r two' });
+            r.append(seat(p), h('span', { class: 'name' }, p.name), inlineNums(p, n));
+            box.append(r);
+          } else {
+            const r = h('div', { class: 'r' });
+            const tap = h('button', {
+              class: 'r tap',
+              style: 'padding:0;min-height:44px;flex:1',
+              'aria-label': `${p.name} ins Ziel`,
+              onclick: () => {
+                const group = state.finish.find((g) => g.includes(p.i));
+                if (group) {
+                  group.splice(group.indexOf(p.i), 1);
+                  state.finish = state.finish.filter((g) => g.length > 0);
+                } else {
+                  state.finish.push([p.i]);
+                }
+                placesFromFinish();
+                render();
+              },
+            });
+            tap.append(seat(p), h('span', { class: 'name' }, p.name));
+            const last = state.finish.at(-1);
+            const eq = h(
+              'button',
+              {
+                class: 'eq',
+                hidden: last === undefined || state.places.has(p.i),
+                'aria-label': `${p.name} gleichauf`,
+                onclick: () => {
+                  last.push(p.i);
+                  placesFromFinish();
+                  render();
+                },
+              },
+              '=',
+            );
+            r.append(tap, eq, slot(p, false));
+            box.append(r);
+          }
+        }
+        if (mode === 'R7') {
+          const wipe = h('div', { class: 'card wipe' });
+          box.className = 'wipeRows';
+          wipe.append(box);
+          wipe.addEventListener('scroll', () => {
+            markWipe(wipe);
+          });
+          return { box: wipe, mode };
+        }
+        return { box, mode };
+      }
+
+      function markWipe(wipe) {
+        wipe.classList.toggle('scrolled', wipe.scrollLeft > 1);
+        wipe.classList.toggle('more', wipe.scrollLeft + wipe.clientWidth < wipe.scrollWidth - 2);
+      }
+
+      function sheet() {
+        const p = persons()[state.sheetFor];
+        const n = state.count;
+        const shade = h('div', {
+          class: 'shade',
+          onclick: (event) => {
+            if (event.target === shade) {
+              state.sheetFor = null;
+              render();
+            }
+          },
+        });
+        const s = h('div', { class: 'sheet' });
+        s.append(h('div', { class: 'grip' }), h('h3', {}, `Platz für ${p.name}`));
+        const grid = h('div', { class: 'grid' });
+        for (let place = 1; place <= n; place++) {
+          const on = state.places.get(p.i) === place;
+          const skipped = !on && isSkipped(p.i, place);
+          grid.append(
+            h(
+              'button',
+              {
+                class: `pn${place === 1 ? ' first' : ''}${on ? ' on' : ''}`,
+                disabled: skipped,
+                onclick: () => {
+                  state.places.set(p.i, place);
+                  state.sheetFor = null;
+                  render();
+                },
+              },
+              skipped ? '' : place === 1 ? TROPHY : String(place),
+            ),
+          );
+        }
+        s.append(grid);
+        if (state.places.has(p.i)) {
+          s.append(
+            h(
+              'button',
+              {
+                class: 'clear',
+                onclick: () => {
+                  state.places.delete(p.i);
+                  state.sheetFor = null;
+                  render();
+                },
+              },
+              'Kein Platz',
+            ),
+          );
+        }
+        shade.append(s);
+        return shade;
+      }
+
+      function phone() {
+        const frame = h('div', { class: 'phone', style: `width:${state.width}px` });
+        const scroll = h('div', { class: 'scroll' });
+        const page = h('div', { class: 'page' });
+        const head = h('div', { class: 'head' });
+        head.append(h('span', { class: 'back' }, BACK));
+        const titles = h('div', { class: 'titles' });
+        titles.append(h('h2', {}, 'Ergebnis eintragen'), h('div', { class: 'sub' }, `Wizard · ${state.long ? 'Die ganz große Freitagsrunde am Küchentisch' : 'Freitagsrunde'}`));
+        head.append(titles);
+        page.append(head, h('div', { class: 'secTitle' }, 'Ergebnis'));
+        const sw = h('div', { class: 'card switchRow' }, '<span>Sieger oder Rangfolge<small>statt Punkten</small></span>');
+        sw.append(h('span', { class: 'switch' }));
+        page.append(sw);
+        const { box, mode } = rows(state.variant);
+        if (mode === 'R3') page.append(h('p', { class: 'hint' }, 'In der Reihenfolge des Ziels antippen · = gleichauf'));
+        if (mode === 'R1') page.append(h('p', { class: 'hint' }, 'Platz antippen'));
+        page.append(box, h('div', { class: 'secTitle' }, 'Wann'), h('div', { class: 'card stub' }, 'Datum · Uhrzeit'));
+        scroll.append(page);
+        frame.append(scroll, h('button', { class: 'save' }, 'Ergebnis speichern'));
+        if (state.sheetFor !== null) frame.append(sheet());
+        return frame;
+      }
+
+      function chips(target, items, current, apply) {
+        const el = document.getElementById(target);
+        el.replaceChildren();
+        for (const [value, label] of items) {
+          el.append(
+            h(
+              'button',
+              {
+                class: `chip${value === current ? ' on' : ''}`,
+                onclick: () => {
+                  apply(value);
+                  render();
+                },
+              },
+              label,
+            ),
+          );
+        }
+      }
+
+      function reset() {
+        state.places = new Map();
+        state.finish = [];
+        state.sheetFor = null;
+        state.rowLeft = {};
+        state.stripLeft = 0;
+      }
+
+      function render() {
+        chips('variants', VARIANTS.map((v) => [v.id, v.label]), state.variant, (v) => {
+          state.variant = v;
+          reset();
+          localStorage.setItem('k22-rang', JSON.stringify({ variant: v }));
+        });
+        chips('counts', [[4, '4'], [6, '6'], [8, '8'], [12, '12']], state.count, (v) => {
+          state.count = v;
+          reset();
+        });
+        chips('widths', [[320, '320 px'], [360, '360 px (Galaxy)'], [412, '412 px'], [600, 'Tablet 600']], state.width, (v) => {
+          state.width = v;
+          state.sheetFor = null;
+        });
+        chips('names', [[true, 'lang'], [false, 'kurz']], state.long, (v) => {
+          state.long = v;
+        });
+        const variant = VARIANTS.find((v) => v.id === state.variant);
+        document.getElementById('explain').innerHTML = variant.text;
+        // Keep where the boxes were wiped to while the page is drawn again.
+        const wipeLeft = document.querySelector('.wipe')?.scrollLeft ?? 0;
+        const before = new Map(
+          Array.from(document.querySelectorAll('.stripBox')).map((strip) => [strip.dataset.person, strip.scrollLeft]),
+        );
+        document.getElementById('stage').replaceChildren(phone());
+        for (const wipe of document.querySelectorAll('.wipe')) {
+          wipe.scrollLeft = wipeLeft;
+          markWipe(wipe);
+        }
+        for (const strip of document.querySelectorAll('.stripBox')) {
+          strip.scrollLeft = before.get(strip.dataset.person) ?? 0;
+          strip.classList.toggle('more', strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 2);
+        }
+        document.getElementById('choice').textContent = `K-22 Rangfolge: ${variant.label}`;
+      }
+      render();
+    </script>
+  </body>

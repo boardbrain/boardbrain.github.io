@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Verbindliche Arbeitsregeln für Code, Tests, Git, Abhängigkeiten und Dokumentation (EP-12) |
-| Version | 0.20 |
+| Version | 0.21 |
 | Status | Verbindlich ab der Setup-Phase |
-| Stand | 25.11.2026 |
+| Stand | 29.11.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md v0.8, BoardBrain_Spezifikation.md v0.5, BoardBrain_Architektur.md v0.2 |
 | Kurzfassung | `CLAUDE.md` im Wurzelordner des Repositorys |
 | Sprache | Deutsch |
@@ -35,6 +35,7 @@
 | 0.18 | 16.11.2026 | Unterordner `test-reports/analyse/` für Berichte von Prüfungen des Codes und der Fachlogik, erstmals mit der erweiterten Codeanalyse durch Fable (11.2) |
 | 0.19 | 23.11.2026 | Kleine Aufgabe K-18: je Bildschirm gilt nur die jüngste Referenz, Übersicht in `docs/design/README.md`; weicht die App nach der Abnahme ab, wird die Referenz im selben PR nachgezogen (2.5) |
 | 0.20 | 25.11.2026 | Empfehlungen zu Modell und Aufwand entfernt (14) |
+| 0.21 | 29.11.2026 | Aufgabe K-22: Grenzfälle mit dem größten Tisch (12 Personen) und sehr langen Namen auf 320 px in Vorschauen (2.5) und in einem Ende-zu-Ende-Test aller Seiten (8.3); Taste der Bildschirmtastatur (6) |
 
 ## Inhaltsverzeichnis
 
@@ -116,7 +117,7 @@ Fehlerbehebungen, Dokumentationsänderungen und Abhängigkeits-Updates folgen de
 Vor dem Bau einer neuen oder sichtbar geänderten Oberfläche (Ansicht, Ablauf, Farben) zeigt Claude Code mehrere Vorschläge. Das spart Rückschritte: Ein Aufbau lässt sich in einer Vorschau in Minuten ändern, in fertigem Code mit Tests erst nach Stunden.
 
 - **Form:** eine lokale, klickbare HTML-Datei im Ordner `previews/` (z. B. `previews/groups-preview.html`). Der Name enthält immer `-preview`; `.gitignore` hält den Ordner `/previews/` und zur Sicherheit jede Datei `/*-preview*.html` im Wurzelordner aus dem Repository. *(geändert in 0.12)* Der Entwicklungsserver liefert sie mit aus, sodass der Product Owner sie auf allen Abnahmegeräten öffnen kann (`https://192.168.178.20:5173/previews/‹datei›`).
-- **Inhalt:** mindestens zwei, besser drei bis fünf deutlich verschiedene Ansätze, umschaltbar; Handy hochkant und Tablet quer; die echten Farbwerte aus `tokens.css` und realistische Datenmengen (auch eine volle Liste); bei Farben die Kontraste und Farbabstände als Zahl.
+- **Inhalt:** mindestens zwei, besser drei bis fünf deutlich verschiedene Ansätze, umschaltbar; Handy hochkant und Tablet quer; die echten Farbwerte aus `tokens.css` und realistische Datenmengen (auch eine volle Liste); immer auch der größte Tisch mit 12 Personen und sehr langen Namen, auch ohne Leerzeichen, auf 320 px Breite *(ergänzt in 0.21)*; bei Farben die Kontraste und Farbabstände als Zahl.
 - **Ablauf:** Der Product Owner wählt, kombiniert oder wünscht weitere Varianten; jede Runde bleibt als eigene Datei zum Vergleich erhalten (`…-preview-v1.html`) und wird nie gelöscht. Die gewählte Variante hält Claude Code im Pull Request fest.
 - **Finale Referenz:** Nach der Wahl erstellt Claude Code eine finale Vorschau nur mit der gewählten Variante: umschaltbar nach Gerät, Datenstand und Umfang („jetzt gebaut“ / „mit späteren Funktionen“), darunter Bauangaben mit Maßen, Abständen und Verhalten. Nach Abnahme durch den Product Owner kommt sie als `docs/design/‹id›-‹kurzbeschreibung›-final-preview.html` ins Repository (z. B. `d3-start-navigation-final-preview.html`) und ist die verbindliche Vorlage für dieses und spätere Bündel, die dort andocken. Nach dem Bau vergleicht Claude Code Vorlage und App per Screenshot in denselben Zuständen und behebt Abweichungen, bevor es „fertig“ meldet. *(neu in 0.6)* **Aktualität:** Je Bildschirm gilt nur die jüngste Referenz; `docs/design/README.md` nennt sie und listet ersetzte Dateien, die nur den Stand ihres Bündels zeigen. Ändert sich die App nach der Abnahme bewusst (andere Wahl, Nachbesserung), zieht Claude Code die gültige Referenz im selben PR nach und aktualisiert die Übersicht. Eine neue Vorschau baut nie auf einer veralteten Referenz auf. *(neu in 0.19)*
 - **Ausnahme:** reine Fehlerbehebungen und Änderungen, die einem bereits gewählten Entwurf folgen.
@@ -380,6 +381,7 @@ Kurzfassung der Architektur; Details in BoardBrain_Architektur.md.
 | Knöpfe und Links nur über `PressableButton` und `PressableLink` (`ui/components/Pressable.tsx`), damit jedes Bedienelement denselben Druckzustand zeigt (K-4, Architektur 13.6); kartenartige Elemente mit `look="card"` | ja, ESLint (Ausnahmen: die Bausteine selbst, Kartenhand) |
 | Jede Route liegt unter der Fehleransicht des Rahmens (`errorElement` in `src/main.tsx`, 7.2); keine Klassenkomponenten | teilweise, ESLint (Klassenkomponenten); sonst Review |
 | Berührungsflächen sind auf Smartphones bequem treffbar (Richtwert 44 × 44 Pixel) | nein (Review, manuelle Abnahme) |
+| Die Taste unten rechts der Bildschirmtastatur speichert nie. Felder eines Abschnitts bilden eine Kette (`fieldChain` aus `ui/components/fieldChain.ts`): „Weiter“ springt ins nächste Feld, im letzten schließt „Fertig“ die Tastatur; ein Feld allein schließt sie nur (`closeKeyboardOnEnter`). Ausnahme: kleine Fenster mit nur einem Namen speichern per Taste (Architektur 13.6) *(neu in 0.21)* | teilweise, Ende-zu-Ende-Tests; sonst Review |
 
 ---
 
@@ -457,6 +459,7 @@ Die Teststrategie steht in Architektur Kapitel 14. Übersicht:
 - Formate: Smartphones im Hochformat, Tablets im Hoch- und Querformat; der Hinweis zum Drehen auf Smartphones im Querformat hat einen eigenen Test (NFA-PL-04, E-29). *(geändert in 0.6)*
 - Jeder Test beginnt mit leerer Datenbank oder einem definierten Datenstand aus `tests/fixtures`. Braucht ein Test nur Personen und Tische als Ausgangslage, schreibt er sie direkt in die Datenbank (`seedDatabase` aus `tests/e2e/seedDatabase.ts`); wie man sie über die Oberfläche anlegt, prüfen die eigenen Tests der Verwaltung. *(neu in 0.12)*
 - Prüft ein Test, was nach dem Losen kommt (Antippen, Rückblick, Übersicht, Wiederholen), beginnt er mit einer ganz oder teilweise gelosten Partie, die `seedMatch` aus `tests/e2e/seedDatabase.ts` direkt in die Datenbank schreibt. Der Helfer rechnet die Partie mit der Spiellogik der App und festem Startwert aus, sodass sie immer gültig ist und eine Änderung des Datenmodells bei der Typprüfung auffällt. Ganze Partien über die Oberfläche durchgespielt werden nur in den Tests, die genau das prüfen (US-AB-01, US-AB-02, US-AB-05; Architektur 14.5). *(neu in 0.13)*
+- **Grenzfälle (K-22):** `tests/e2e/boundaries.spec.ts` öffnet jede Seite mit den Grenzdaten aus `seedBoundary` (12er-Tisch und Catan-Tisch mit sehr langen Namen, langer Tisch- und Spielname, Ergebnisse jeder Art, laufender Notizblock) auf Handys in 320 px Breite und auf Tablets. Er prüft: nichts ist breiter als der Bildschirm, kein Bereich scrollt zugleich seitlich und nach unten, kein Bedienelement liegt außerhalb oder wird von einem Rahmen abgeschnitten (außer in einer Reihe, die seitlich scrollt), gekürzte Namen zeigen mindestens einige Buchstaben. Jede neue Seite und jedes neue Blatt bekommt dort einen Eintrag. *(neu in 0.21)*
 
 ---
 

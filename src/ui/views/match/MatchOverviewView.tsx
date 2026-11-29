@@ -339,13 +339,13 @@ export function MatchOverviewView(): React.JSX.Element | null {
         <div className={clockStyles.endRow}>
           <PressableButton
             type="button"
-            className={shared.pill}
+            className={cx(shared.pill, shared.dangerText)}
             onClick={() => {
               setAskingEnd(true);
             }}
           >
             <ExitDoorIcon size={14} />
-            {t('partie.beenden')}
+            <span className={shared.pillText}>{t('partie.beenden')}</span>
           </PressableButton>
           {clock}
         </div>

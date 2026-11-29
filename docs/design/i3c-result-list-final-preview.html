@@ -6440,6 +6440,16 @@
         background: transparent;
         box-shadow: none !important;
       }
+      /* K-22: text beside a symbol in a pill trimmed to the capital letters, so the symbol stands
+         at the height of the letters. */
+      .pillText {
+        text-box: trim-both cap alphabetic;
+      }
+      /* K-22 (design D1, 29.11.2026): ending without a result in a quiet red, text and symbol only. */
+      .endRed,
+      .pill.endRed {
+        color: #f08a8f;
+      }
     </style>
   </head>
   <body>
@@ -7900,7 +7910,7 @@
           // PO 10.11.2026: on the first step greyed out like „Wiederholen“, so the title keeps its place.
           backOff: !back,
           sub: `${s.table.name} · ${editionName(s.edition)}`,
-          actions: h('button', { class: 'iconBtn' + (ui.endIcon === 'dots' ? ' dotsBtn' : ''), 'aria-label': ui.endIcon === 'dots' ? 'Mehr' : 'Partie beenden ohne Ergebnis', title: 'Partie beenden ohne Ergebnis', onclick: ui.endIcon === 'dots' ? toggleMenu : askEnd }, icon(ui.endIcon, 20),
+          actions: h('button', { class: 'iconBtn' + (ui.endIcon === 'dots' ? ' dotsBtn' : ' endRed'), 'aria-label': ui.endIcon === 'dots' ? 'Mehr' : 'Partie beenden ohne Ergebnis', title: 'Partie beenden ohne Ergebnis', onclick: ui.endIcon === 'dots' ? toggleMenu : askEnd }, icon(ui.endIcon, 20),
             ui.endIcon === 'dots' && app.menuOpen && h('span', { class: 'headMenu', onclick: (e) => e.stopPropagation() }, h('button', { onclick: () => { app.menuOpen = false; askEnd(); } }, icon('exitDoor', 18), 'Partie beenden'))),
         });
       }
@@ -9455,7 +9465,7 @@
           : h('div', { class: 'boardArea ovBoard' }, boardSvg(pieces, null));
         const endRow = h('div', { class: 'ovEnd', style: { display: 'grid', gap: '10px', justifyItems: 'center', paddingTop: '6px' } },
           ui.scope === 'i3' && h('button', { class: 'primary', style: { width: '100%' } }, 'Ergebnis eintragen'),
-          h('button', { class: 'pill', onclick: askEnd }, icon(ui.endIcon === 'dots' ? 'exitDoor' : ui.endIcon, 14), 'Partie beenden ohne Ergebnis'));
+          h('button', { class: 'pill endRed', onclick: askEnd }, icon(ui.endIcon === 'dots' ? 'exitDoor' : ui.endIcon, 14), 'Partie beenden ohne Ergebnis'));
         const head = pageHead('Laufende Partie', { back: () => (app.ovFrom === 'start' ? go('start') : stepBack()), sub: `${s.table.name} · ${editionName(s.edition)} · Standard` });
 
         if (ui.over === 'U2') {
@@ -9714,7 +9724,7 @@
         const locked = !!s && s.table.id === t.id;
         const askEnd = () => { app.dialog = { ...endDialog(), onConfirm: endNow }; render(); };
         const why = 'Partie läuft · Spiel bis zum Ende fest';
-        const note = (withPill) => h('p', { class: 'lockNote edLock' }, icon('lock', 18), h('span', { style: { flex: '1' } }, why), withPill && h('button', { class: 'pill', onclick: askEnd }, 'Partie beenden'));
+        const note = (withPill) => h('p', { class: 'lockNote edLock' }, icon('lock', 18), h('span', { style: { flex: '1' } }, why), withPill && h('button', { class: 'pill endRed', onclick: askEnd }, 'Partie beenden'));
         const tapLocked = () => {
           app.dialog = { title: 'Partie läuft', body: ['Spiel erst nach der Partie änderbar'], confirm: 'Partie beenden', danger: true, onConfirm: () => { app.dialog = { ...endDialog(), onConfirm: endNow }; render(); } };
           render();
@@ -10706,8 +10716,8 @@
           h('div', { class: 'footer' }, isStep2of3
             ? h('button', { class: 'primary', disabled: !canSave(), onclick: () => { res3.step = 3; render(); } }, 'Weiter', icon('next', 18))
             : usesConcept() && ui.E === 'E6'
-              ? h('button', { class: 'primary' + (canSave() ? '' : ' looksOff'), 'aria-disabled': String(!canSave()), onclick: () => (canSave() ? saveResult() : nudgeMissing()) }, icon('check', 18), 'Ergebnis speichern')
-              : h('button', { class: 'primary', disabled: !canSave(), onclick: saveResult }, icon('check', 18), 'Ergebnis speichern')));
+              ? h('button', { class: 'primary' + (canSave() ? '' : ' looksOff'), 'aria-disabled': String(!canSave()), onclick: () => (canSave() ? saveResult() : nudgeMissing()) }, 'Ergebnis speichern')
+              : h('button', { class: 'primary', disabled: !canSave(), onclick: saveResult }, 'Ergebnis speichern')));
       }
       // E6 (PO 17.11.): nothing is shown while something is missing; tapping "Ergebnis speichern" lights
       // up the missing fields once.
@@ -10875,7 +10885,7 @@
         const paused = res3.paused;
         const clock = h('span', { class: 'clock' + (paused ? ' paused' : '') }, '1:23');
         const toggle = () => { res3.paused = !res3.paused; render(); };
-        const end = h('button', { class: 'pill', onclick: askEnd }, icon('exitDoor', 14), 'Partie beenden ohne Ergebnis');
+        const end = h('button', { class: 'pill endRed', onclick: askEnd }, icon('exitDoor', 14), h('span', { class: 'pillText' }, 'Partie beenden ohne Ergebnis'));
         const enter = h('button', { class: 'primary', style: { width: '100%' }, onclick: enterFromMatch }, 'Ergebnis eintragen');
         let endRow;
         if (ui.T === 'T1' || ui.T === 'T4') endRow = h('div', { class: 'ovEnd', style: { display: 'grid', gap: '10px', justifyItems: 'center', paddingTop: '6px' } }, enter, end);
@@ -12119,7 +12129,7 @@
         return h('main', { class: 'main' },
           pageHead(editing ? 'Ergebnis bearbeiten' : 'Ergebnis eintragen', { back: editing ? () => i3cShow(res3.editId) : formBack, sub }),
           conceptParts(),
-          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, icon('check', 18), editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
+          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
       }
       function formBack() {
         if (res3.fromRunning) return go('overview');
@@ -12508,7 +12518,7 @@
           h('span', { class: 'i3ClockTime' }, h('span', {}, '1:23', h('small', {}, ':04'))),
           h('button', { class: 'i3ClockToggle', 'aria-label': paused ? 'Fortsetzen' : 'Anhalten', onclick: () => { res3.paused = !res3.paused; render(); } }, icon(paused ? 'play' : 'pause', 16)));
         const endRow = h('div', { class: 'ovEnd i3OvEnd' },
-          h('div', { class: 'i3EndRow' }, h('button', { class: 'pill', onclick: askEnd }, icon('exitDoor', 14), 'Partie beenden ohne Ergebnis'), clock),
+          h('div', { class: 'i3EndRow' }, h('button', { class: 'pill endRed', onclick: askEnd }, icon('exitDoor', 14), h('span', { class: 'pillText' }, 'Partie beenden ohne Ergebnis')), clock),
           h('button', { class: 'primary', style: { width: '100%' }, onclick: enterFromMatch }, 'Ergebnis eintragen'));
         const head = pageHead('Laufende Partie', { back: () => go('start'), sub: `${s.table.name} · ${editionName(s.edition)} · Standard` });
         const tab = app.overTab;

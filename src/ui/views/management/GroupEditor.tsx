@@ -37,6 +37,7 @@ import styles from './GroupEditor.module.css';
 import { PersonBench } from './PersonBench';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
+import { closeKeyboardOnEnter } from '@/ui/components/fieldChain';
 
 type GroupEditorProps = {
   readonly persons: readonly Person[];
@@ -431,6 +432,9 @@ export function GroupEditor({
             id={nameId}
             type="text"
             autoComplete="off"
+            // K-22: the key of the keyboard only closes it; the table is stored by the button.
+            enterKeyHint="done"
+            onKeyDown={closeKeyboardOnEnter}
             placeholder={t('gruppen.namePlatzhalter')}
             data-need={isBlankName(name) || isNameTaken ? '' : undefined}
             value={name}

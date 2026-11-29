@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { CATAN_GAME_ID } from '@/games/catan';
 import { expect, test } from './fixtures';
 import { seedDatabase, seedMatch, seedResults } from './seedDatabase';
 
@@ -129,6 +130,46 @@ test.describe('US-SP-01 game list and US-ER-01 entering a result (design I3-B)',
 
     await expect(saved(page)).toContainText('Clara gewinnt');
     await expect(saved(page)).toContainText('Catan · Freitagsrunde');
+  });
+
+  test('K-22: "Weiter" on the keyboard follows the seats and never leaves its section', async ({
+    page,
+  }) => {
+    await seedDatabase(page, [TABLE]);
+    // The first table of the seed (seedDatabase.ts).
+    await page.goto(`/#/ergebnis/neu/${CATAN_GAME_ID}/00000000-0000-4000-8000-000000000101`);
+    const points = (name: string): ReturnType<Page['getByRole']> =>
+      page.getByRole('textbox', { name: `Punkte ${name}` });
+    await expect(points('Anna')).toHaveAttribute('enterkeyhint', 'next');
+    await expect(points('David')).toHaveAttribute('enterkeyhint', 'done');
+    await points('Anna').fill('5');
+    await points('Anna').press('Enter');
+    await expect(points('Ben')).toBeFocused();
+    await page.keyboard.type('10');
+    await page.keyboard.press('Enter');
+    // Ben moves to the top with his points; "Weiter" still goes to the next seat.
+    await expect(points('Clara')).toBeFocused();
+    await page.keyboard.type('7');
+    await page.keyboard.press('Enter');
+    await expect(points('David')).toBeFocused();
+    await page.keyboard.type('3');
+    // The last person: the key only closes the keyboard, it neither stores nor moves on.
+    await page.keyboard.press('Enter');
+    await expect(points('David')).not.toBeFocused();
+    await expect(page.getByText('Catan · Freitagsrunde')).toBeVisible();
+
+    // Hours lead to minutes, minutes close the keyboard and never lead to the notes.
+    const hours = page.getByRole('textbox', { name: 'Spieldauer Stunden' });
+    const minutes = page.getByRole('textbox', { name: 'Spieldauer Minuten' });
+    await hours.fill('1');
+    await hours.press('Enter');
+    await expect(minutes).toBeFocused();
+    await expect(minutes).toHaveAttribute('enterkeyhint', 'done');
+    await page.keyboard.type('30');
+    await page.keyboard.press('Enter');
+    await expect(minutes).not.toBeFocused();
+    await expect(page.getByRole('textbox', { name: 'Notizen' })).not.toBeFocused();
+    await expect(page.getByText('Catan · Freitagsrunde')).toBeVisible();
   });
 
   test('AK-8: no day in the future; more than 8 hours asks before saving', async ({ page }) => {

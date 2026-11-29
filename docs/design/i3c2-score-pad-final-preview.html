@@ -8887,6 +8887,16 @@
           font-size: 1rem;
         }
       }
+      /* K-22: text beside a symbol in a pill trimmed to the capital letters, so the symbol stands
+         at the height of the letters. */
+      .pillText {
+        text-box: trim-both cap alphabetic;
+      }
+      /* K-22 (design D1, 29.11.2026): ending without a result in a quiet red, text and symbol only. */
+      .endRed,
+      .pill.endRed {
+        color: #f08a8f;
+      }
     </style>
   </head>
   <body>
@@ -10357,7 +10367,7 @@
           // PO 10.11.2026: on the first step greyed out like „Wiederholen“, so the title keeps its place.
           backOff: !back,
           sub: `${s.table.name} · ${editionName(s.edition)}`,
-          actions: h('button', { class: 'iconBtn' + (ui.endIcon === 'dots' ? ' dotsBtn' : ''), 'aria-label': ui.endIcon === 'dots' ? 'Mehr' : 'Partie beenden ohne Ergebnis', title: 'Partie beenden ohne Ergebnis', onclick: ui.endIcon === 'dots' ? toggleMenu : askEnd }, icon(ui.endIcon, 20),
+          actions: h('button', { class: 'iconBtn' + (ui.endIcon === 'dots' ? ' dotsBtn' : ' endRed'), 'aria-label': ui.endIcon === 'dots' ? 'Mehr' : 'Partie beenden ohne Ergebnis', title: 'Partie beenden ohne Ergebnis', onclick: ui.endIcon === 'dots' ? toggleMenu : askEnd }, icon(ui.endIcon, 20),
             ui.endIcon === 'dots' && app.menuOpen && h('span', { class: 'headMenu', onclick: (e) => e.stopPropagation() }, h('button', { onclick: () => { app.menuOpen = false; askEnd(); } }, icon('exitDoor', 18), 'Partie beenden'))),
         });
       }
@@ -11912,7 +11922,7 @@
           : h('div', { class: 'boardArea ovBoard' }, boardSvg(pieces, null));
         const endRow = h('div', { class: 'ovEnd', style: { display: 'grid', gap: '10px', justifyItems: 'center', paddingTop: '6px' } },
           ui.scope === 'i3' && h('button', { class: 'primary', style: { width: '100%' } }, 'Ergebnis eintragen'),
-          h('button', { class: 'pill', onclick: askEnd }, icon(ui.endIcon === 'dots' ? 'exitDoor' : ui.endIcon, 14), 'Partie beenden ohne Ergebnis'));
+          h('button', { class: 'pill endRed', onclick: askEnd }, icon(ui.endIcon === 'dots' ? 'exitDoor' : ui.endIcon, 14), 'Partie beenden ohne Ergebnis'));
         const head = pageHead('Laufende Partie', { back: () => (app.ovFrom === 'start' ? go('start') : stepBack()), sub: `${s.table.name} · ${editionName(s.edition)} · Standard` });
 
         if (ui.over === 'U2') {
@@ -12171,7 +12181,7 @@
         const locked = !!s && s.table.id === t.id;
         const askEnd = () => { app.dialog = { ...endDialog(), onConfirm: endNow }; render(); };
         const why = 'Partie läuft · Spiel bis zum Ende fest';
-        const note = (withPill) => h('p', { class: 'lockNote edLock' }, icon('lock', 18), h('span', { style: { flex: '1' } }, why), withPill && h('button', { class: 'pill', onclick: askEnd }, 'Partie beenden'));
+        const note = (withPill) => h('p', { class: 'lockNote edLock' }, icon('lock', 18), h('span', { style: { flex: '1' } }, why), withPill && h('button', { class: 'pill endRed', onclick: askEnd }, 'Partie beenden'));
         const tapLocked = () => {
           app.dialog = { title: 'Partie läuft', body: ['Spiel erst nach der Partie änderbar'], confirm: 'Partie beenden', danger: true, onConfirm: () => { app.dialog = { ...endDialog(), onConfirm: endNow }; render(); } };
           render();
@@ -13163,8 +13173,8 @@
           h('div', { class: 'footer' }, isStep2of3
             ? h('button', { class: 'primary', disabled: !canSave(), onclick: () => { res3.step = 3; render(); } }, 'Weiter', icon('next', 18))
             : usesConcept() && ui.E === 'E6'
-              ? h('button', { class: 'primary' + (canSave() ? '' : ' looksOff'), 'aria-disabled': String(!canSave()), onclick: () => (canSave() ? saveResult() : nudgeMissing()) }, icon('check', 18), 'Ergebnis speichern')
-              : h('button', { class: 'primary', disabled: !canSave(), onclick: saveResult }, icon('check', 18), 'Ergebnis speichern')));
+              ? h('button', { class: 'primary' + (canSave() ? '' : ' looksOff'), 'aria-disabled': String(!canSave()), onclick: () => (canSave() ? saveResult() : nudgeMissing()) }, 'Ergebnis speichern')
+              : h('button', { class: 'primary', disabled: !canSave(), onclick: saveResult }, 'Ergebnis speichern')));
       }
       // E6 (PO 17.11.): nothing is shown while something is missing; tapping "Ergebnis speichern" lights
       // up the missing fields once.
@@ -13332,7 +13342,7 @@
         const paused = res3.paused;
         const clock = h('span', { class: 'clock' + (paused ? ' paused' : '') }, '1:23');
         const toggle = () => { res3.paused = !res3.paused; render(); };
-        const end = h('button', { class: 'pill', onclick: askEnd }, icon('exitDoor', 14), 'Partie beenden ohne Ergebnis');
+        const end = h('button', { class: 'pill endRed', onclick: askEnd }, icon('exitDoor', 14), h('span', { class: 'pillText' }, 'Partie beenden ohne Ergebnis'));
         const enter = h('button', { class: 'primary', style: { width: '100%' }, onclick: enterFromMatch }, 'Ergebnis eintragen');
         let endRow;
         if (ui.T === 'T1' || ui.T === 'T4') endRow = h('div', { class: 'ovEnd', style: { display: 'grid', gap: '10px', justifyItems: 'center', paddingTop: '6px' } }, enter, end);
@@ -14576,7 +14586,7 @@
         return h('main', { class: 'main' },
           pageHead(editing ? 'Ergebnis bearbeiten' : 'Ergebnis eintragen', { back: editing ? () => i3cShow(res3.editId) : formBack, sub }),
           conceptParts(),
-          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, icon('check', 18), editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
+          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
       }
       function formBack() {
         if (res3.fromRunning) return go('overview');
@@ -14965,7 +14975,7 @@
           h('span', { class: 'i3ClockTime' }, h('span', {}, '1:23', h('small', {}, ':04'))),
           h('button', { class: 'i3ClockToggle', 'aria-label': paused ? 'Fortsetzen' : 'Anhalten', onclick: () => { res3.paused = !res3.paused; render(); } }, icon(paused ? 'play' : 'pause', 16)));
         const endRow = h('div', { class: 'ovEnd i3OvEnd' },
-          h('div', { class: 'i3EndRow' }, h('button', { class: 'pill', onclick: askEnd }, icon('exitDoor', 14), 'Partie beenden ohne Ergebnis'), clock),
+          h('div', { class: 'i3EndRow' }, h('button', { class: 'pill endRed', onclick: askEnd }, icon('exitDoor', 14), h('span', { class: 'pillText' }, 'Partie beenden ohne Ergebnis')), clock),
           h('button', { class: 'primary', style: { width: '100%' }, onclick: enterFromMatch }, 'Ergebnis eintragen'));
         const head = pageHead('Laufende Partie', { back: () => go('start'), sub: `${s.table.name} · ${editionName(s.edition)} · Standard` });
         const tab = app.overTab;
@@ -15552,7 +15562,7 @@
         } else if (pa === 'A1') body = [stand, spEntry(), h('section', { class: 'section' }, h('h2', {}, 'Runden'), spTable(false))];
         else body = [stand, spEntry(), h('section', { class: 'section pzFold' }, spTableToggle())];
         const end = h('div', { class: 'pzEnd' },
-          h('button', { class: 'pill', onclick: spAskQuit }, icon('exitDoor', 14), 'Beenden ohne Ergebnis'),
+          h('button', { class: 'pill endRed', onclick: spAskQuit }, icon('exitDoor', 14), 'Beenden ohne Ergebnis'),
           h('button', { class: 'primary' + (a.rounds.length ? '' : ' looksOff'), onclick: () => (a.rounds.length ? spFinish() : null) }, icon('flag', 18), 'Spiel beenden'));
         return h('main', { class: 'main pzMain' }, head, z3, spGoalLine(), body, end);
       }
@@ -15608,7 +15618,7 @@
           padWay ? h('div', { class: 'card pzWay' }, h('span', { class: 'pzWayIcon' }, icon('pad', 30)), h('strong', {}, 'Notizblock'), h('span', { class: 'small muted' }, 'Punkte nach jeder Runde mitschreiben, am Ende ist das Ergebnis vorbelegt'),
             h('button', { class: 'primary', onclick: () => { spad.formWay = 'end'; spBegin(g.id, t.id, 'rForm'); } }, icon('pad', 18), 'Notizblock starten'))
             : conceptParts(),
-          !padWay && h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, icon('check', 18), editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
+          !padWay && h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
       }
       // ST3: a second pile on the start; any running score pad shows a banner like a running match.
       function startScreen() {
@@ -15936,7 +15946,7 @@
         const all = spMembers().every((p) => spFilled(a.draft[p]));
         const save = ui.PK !== 'EK3' && !a.editCell && h('button', { class: 'secondary pzSaveRound' + (all ? ' ready' : ''), onclick: () => { if (all) { spSaveRound(); render(); } else { a.nudge = true; a.cur = spMembers().find((p) => !spFilled(a.draft[p])); render(); } } }, icon('check', 18), `Runde ${a.rounds.length + 1} speichern`);
         const end = h('div', { class: 'pzEnd' },
-          zp !== 'ZP4' && h('button', { class: 'pill', onclick: spAskQuit }, icon('exitDoor', 14), 'Beenden ohne Ergebnis'),
+          zp !== 'ZP4' && h('button', { class: 'pill endRed', onclick: spAskQuit }, icon('exitDoor', 14), 'Beenden ohne Ergebnis'),
           h('button', { class: 'primary' + (a.rounds.length ? '' : ' looksOff'), onclick: () => (a.rounds.length ? spFinish() : null) }, icon('flag', 18), 'Spiel beenden'));
         return h('main', { class: 'main pzMain' }, head, zp1, zp2, spBlock(), zp3, spBigField(),
           a.nudge && h('p', { class: 'small', style: { color: 'var(--error)', margin: '0' } }, 'Noch nicht alle eingetragen'),
@@ -15954,7 +15964,7 @@
         const offer = spHasPoints(g.id) && !editing && !spad.finishing && !res3.fromRunning;
         const sf = ui.PSF;
         const start = () => { spad.formWay = 'end'; spBegin(g.id, t.id, 'rForm'); };
-        const footer = h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, icon('check', 18), editing ? 'Änderungen speichern' : 'Ergebnis speichern'),
+        const footer = h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, editing ? 'Änderungen speichern' : 'Ergebnis speichern'),
           offer && sf === 'SF5' && h('p', { class: 'small muted pzSf5' }, 'Noch am Spielen? ', h('button', { class: 'linkBtn', onclick: start }, 'Notizblock')));
         const head = pageHead(editing ? 'Ergebnis bearbeiten' : 'Ergebnis eintragen', { back: editing ? () => i3cShow(res3.editId) : formBack, sub });
         if (offer && sf === 'SF4' && spad.formWay !== 'end')
@@ -16234,7 +16244,7 @@
         const save = !a.editCell && h('button', { class: 'secondary pzSaveRound' + (all ? ' ready' : ''), onclick: () => { if (all) { spSaveRound(); render(); } else { a.nudge = true; a.cur = spMembers().find((p) => !spFilled(a.draft[p])); render(); } } }, icon('check', 18), `Runde ${a.rounds.length + 1} speichern`);
         const reached = gl && gl.reached && h('div', { class: 'pzGoal reached' }, icon('target', 20), h('span', { class: 'lbl' }, h('strong', {}, 'Ziel erreicht'), h('small', {}, gl.text)));
         const end = h('div', { class: 'pzEnd' },
-          h('div', { class: 'pzEndPills' }, h('button', { class: 'pill', onclick: spAskQuit }, icon('exitDoor', 14), 'Beenden ohne Ergebnis'),
+          h('div', { class: 'pzEndPills' }, h('button', { class: 'pill endRed', onclick: spAskQuit }, icon('exitDoor', 14), 'Beenden ohne Ergebnis'),
             zt === 'ZT4' && h('button', { class: 'pill' + (hasT ? '' : ' quiet'), onclick: spOpenTarget }, icon('target', 14), hasT ? spGoalShort() : 'Ziel: keins')),
           h('button', { class: 'primary' + (a.rounds.length ? '' : ' looksOff'), onclick: () => (a.rounds.length ? spFinish() : null) }, icon('flag', 18), 'Spiel beenden'));
         return h('main', { class: 'main pzMain' }, head, bar2, info, reached, spBlock(), spBigField(),
@@ -16253,7 +16263,7 @@
         return h('main', { class: 'main' },
           pageHead(editing ? 'Ergebnis bearbeiten' : 'Ergebnis eintragen', { back: editing ? () => i3cShow(res3.editId) : formBack, sub }),
           conceptParts(),
-          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, icon('check', 18), editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
+          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
       }
       const PAD_TITLE = 'Notizblock';
       const PAD_LINE = 'Live Runde für Runde mitschreiben';
@@ -16501,7 +16511,7 @@
         const save = !a.editCell && h('button', { class: 'secondary pzSaveRound' + (all ? ' ready' : ''), onclick: () => { if (all) { spSaveRound(); render(); } else { a.nudge = true; a.cur = spMembers().find((p) => !spFilled(a.draft[p])); render(); } } }, icon('check', 18), `Runde ${a.rounds.length + 1} speichern`);
         const reached = !self && gl && gl.reached && h('div', { class: 'pzGoal reached' }, icon('target', 20), h('span', { class: 'lbl' }, h('strong', {}, 'Ziel erreicht'), h('small', {}, gl.text)));
         const end = h('div', { class: 'pzEnd' },
-          h('div', { class: 'pzEndPills' }, h('button', { class: 'pill', onclick: spAskQuit }, icon('exitDoor', 14), 'Beenden ohne Ergebnis')),
+          h('div', { class: 'pzEndPills' }, h('button', { class: 'pill endRed', onclick: spAskQuit }, icon('exitDoor', 14), 'Beenden ohne Ergebnis')),
           h('button', { class: 'primary' + (a.rounds.length ? '' : ' looksOff'), onclick: () => (a.rounds.length ? spFinish() : null) }, icon('flag', 18), 'Spiel beenden'));
         return h('main', { class: 'main pzMain' }, head, reached, spBlock(),
           a.nudge && h('p', { class: 'small', style: { color: 'var(--error)', margin: '0' } }, 'Noch nicht alle eingetragen'),
@@ -16699,7 +16709,7 @@
         const save = !a.editCell && h('button', { class: 'secondary pzSaveRound' + (all ? ' ready' : ''), onclick: () => { if (all) { spSaveRound(); render(); } else { a.nudge = true; a.cur = spMembers().find((p) => !spFilled(a.draft[p])); render(); } } }, icon('check', 18), `Runde ${a.rounds.length + 1} speichern`);
         const reached = gl && gl.reached && h('div', { class: 'pzGoal reached' }, icon('target', 20), h('span', { class: 'lbl' }, h('strong', {}, 'Ziel erreicht'), h('small', {}, self ? 'Spiel beenden?' : gl.text)));
         const end = h('div', { class: 'pzEnd' },
-          h('div', { class: 'pzEndPills' }, h('button', { class: 'pill', onclick: spAskQuit }, icon('exitDoor', 14), 'Beenden ohne Ergebnis')),
+          h('div', { class: 'pzEndPills' }, h('button', { class: 'pill endRed', onclick: spAskQuit }, icon('exitDoor', 14), 'Beenden ohne Ergebnis')),
           h('button', { class: 'primary' + (a.rounds.length ? '' : ' looksOff'), onclick: () => (a.rounds.length ? spFinish() : null) }, icon('flag', 18), 'Spiel beenden'));
         return h('main', { class: 'main pzMain' }, head, statePill, reached, spBlock(),
           a.nudge && h('p', { class: 'small', style: { color: 'var(--error)', margin: '0' } }, 'Noch nicht alle eingetragen'),
@@ -16942,7 +16952,7 @@
         const quiet = reached && en === 'EN2' && h('button', { class: 'linkBtn pzReachedLink', onclick: () => { spad.sheet = { kind: 'reached' }; render(); } }, icon('target', 14), `Ziel erreicht · ${self ? 'beenden?' : gl.text}`);
         const glow = reached && en === 'EN3' && h('button', { class: 'primary pzGlow', onclick: spFinish }, icon('flag', 18), 'Ziel erreicht · Spiel beenden');
         const end = h('div', { class: 'pzEnd' },
-          h('div', { class: 'pzEndPills' }, h('button', { class: 'pill', onclick: spAskQuit }, icon('exitDoor', 14), 'Beenden ohne Ergebnis')),
+          h('div', { class: 'pzEndPills' }, h('button', { class: 'pill endRed', onclick: spAskQuit }, icon('exitDoor', 14), 'Beenden ohne Ergebnis')),
           !(reached && en === 'EN3') && h('button', { class: 'primary' + (a.rounds.length ? '' : ' looksOff'), onclick: () => (a.rounds.length ? spFinish() : null) }, icon('flag', 18), 'Spiel beenden'));
         return h('main', { class: 'main pzMain' }, head, banner, quiet, spBlock(),
           a.nudge && h('p', { class: 'small', style: { color: 'var(--error)', margin: '0' } }, 'Noch nicht alle eingetragen'),
@@ -17302,7 +17312,7 @@
         return h('main', { class: 'main' },
           pageHead(editing ? 'Ergebnis bearbeiten' : 'Ergebnis eintragen', { back, sub }),
           conceptParts(),
-          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => { if (!ok) return nudgeMissing(); if (editing) { spSaveEditRounds(); i3cSaveEdit(); } else saveResult(); } }, icon('check', 18), editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
+          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => { if (!ok) return nudgeMissing(); if (editing) { spSaveEditRounds(); i3cSaveEdit(); } else saveResult(); } }, editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
       }
       // ED1 and ED3 change the form after drawing; switching to "Sieger oder Rangfolge" asks first.
       function spInjectEdit(frame) {
@@ -17337,7 +17347,7 @@
           h('p', { class: 'muted small', style: { margin: '0' } }, 'Zahl antippen zum Ändern, Rundennummer zum Löschen'),
           ed2 && h('button', { class: 'optRow pzFrRow pzMore', onclick: () => go('rForm') }, icon('pen', 18), h('span', { class: 'txt' }, h('strong', {}, 'Weitere Angaben'), h('small', {}, 'Datum, Uhrzeit, Notizen, Rangfolge')), icon('next', 18)),
           h('div', { class: 'pzBottom one' }, ed2
-            ? h('button', { class: 'primary', onclick: () => { spSyncPoints(); spSaveEditRounds(); i3cSaveEdit(); } }, icon('check', 18), 'Änderungen speichern')
+            ? h('button', { class: 'primary', onclick: () => { spSyncPoints(); spSaveEditRounds(); i3cSaveEdit(); } }, 'Änderungen speichern')
             : h('button', { class: 'primary', onclick: () => go('rForm') }, icon('check', 18), 'Übernehmen')));
       }
 
@@ -17466,7 +17476,7 @@
         const head = h('div', { class: 'pageHead pzHead' }, h('button', { class: 'iconBtn', 'aria-label': 'Zurück', onclick: () => go('start') }, icon('back')),
           h('div', { class: 'titles pzTitleRow' }, h('h1', {}, g.name), pill),
           h('button', { class: 'iconBtn', 'aria-label': 'Einstellungen', onclick: spOpenSettings }, icon('slidersH', 22)),
-          h('button', { class: 'iconBtn', 'aria-label': 'Beenden ohne Ergebnis', title: 'Beenden ohne Ergebnis', onclick: spAskQuit }, icon('exitDoor', 20)));
+          h('button', { class: 'iconBtn endRed', 'aria-label': 'Beenden ohne Ergebnis', title: 'Beenden ohne Ergebnis', onclick: spAskQuit }, icon('exitDoor', 20)));
         const gl = spGoal();
         const line = zd === 'ZD4' && t.kind !== 'none' && h('button', { class: 'linkBtn pzGoalText' + (gl.reached ? ' reached' : ''), onclick: spOpenSettings },
           t.kind === 'points' ? (gl.reached ? `Ziel ${t.value} Punkte erreicht` : spSelf() ? `Ziel ${t.value} Punkte` : `Ziel ${t.value} Punkte · noch ${t.value - spSum(gl.who)}`) : gl.text);
@@ -17619,7 +17629,7 @@
           h('div', { class: 'titles' }, h('div', { class: 'pzTitleRow' }, h('h1', {}, g.name), zo === 'ZO2' && has && h('button', { class: 'pill pzZielPill' + (reached ? ' reached' : ''), onclick: spOpenSettings }, zielTag(t))), sub),
           zo === 'ZO4' && has && h('button', { class: 'pill pzZielPill' + (reached ? ' reached' : ''), onclick: spOpenSettings }, zielTag(t)),
           h('button', { class: 'iconBtn', 'aria-label': 'Einstellungen', onclick: spOpenSettings }, icon('slidersH', 22)),
-          h('button', { class: 'iconBtn', 'aria-label': 'Beenden ohne Ergebnis', title: 'Beenden ohne Ergebnis', onclick: spAskQuit }, icon('exitDoor', 20)));
+          h('button', { class: 'iconBtn endRed', 'aria-label': 'Beenden ohne Ergebnis', title: 'Beenden ohne Ergebnis', onclick: spAskQuit }, icon('exitDoor', 20)));
         return h('main', { class: 'main pzMain' }, head, spBlock(),
           a.nudge && h('p', { class: 'small', style: { color: 'var(--error)', margin: '0' } }, 'Noch nicht alle eingetragen'),
           !(a.cur || a.editCell) && h('div', { class: 'pzBottom one' }, h('button', { class: 'primary' + (a.rounds.length ? '' : ' looksOff'), onclick: finish }, 'Ergebnis speichern')));
