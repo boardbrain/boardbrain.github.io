@@ -45,6 +45,7 @@
 .chip,
 .chipOn {
   flex-shrink: 0;
+
   /* A very long name is shortened instead of widening the sheet (K-22). */
   max-width: 100%;
   padding: 0 var(--space-4);
