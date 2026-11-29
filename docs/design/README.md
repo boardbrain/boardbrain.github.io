@@ -14,7 +14,8 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 | Ergebnis eintragen, Ergebnisliste, Detail, Korrektur, Tischseite | `i3c-result-list-final-preview.html`; mit Notizblock (Knopf im Formular, Runden im Detail und beim Bearbeiten): `i3c2-score-pad-final-preview.html`; „Sieger oder Rangfolge“ bei vielen Personen (Kasten wischt seitlich, Kreis bleibt): `k22-ranking-final-preview.html` |
 | Notizblock (Start-Zeile, Spielwahl, Block, Eingabe, Einstellungen, Ziel erreicht) | `i3c2-score-pad-final-preview.html` |
 | Statistik (Reiter „Statistik“ am Tisch, Tischwahl der Karte „Statistik“, Zeitraum, Kartenhand mit „Statistik“) | `i3d-statistics-final-preview.html` |
-| Verwaltung: Spiele, Personen, Tische (Übersicht) | `i3c-result-list-final-preview.html` |
+| Verwaltung: Spiele, Personen, Tische (Übersicht) | `i3c-result-list-final-preview.html`; Verwaltung mit der vierten Karte „Letzte Partien“ und höchstens zweizeiligen Zeilen unter dem Titel: `k23-recent-matches-final-preview.html` |
+| Letzte Partien (alle Partien aller Tische, Suche, leere Liste) | `k23-recent-matches-final-preview.html` |
 | Personen- und Tischdetail | `i1e-persons-tables-final-preview.html` |
 | Personenkarten | `i1e-person-cards-final-preview.html` |
 | Personenfarben (Palette, Namen) | `e50-person-colors-final-preview.html` |

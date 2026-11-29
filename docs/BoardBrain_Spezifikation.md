@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.24 |
+| Version | 0.25 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 25.11.2026 |
+| Stand | 29.11.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, Version 0.8; technische Umsetzung in BoardBrain_Architektur.md, Version 0.2; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -38,6 +38,7 @@
 | 0.22 | 18.11.2026 | Design I3-B (Anforderungsdokumentation 0.26, E-46 bis E-48): Spiele in einer gemeinsamen Liste, unterscheidbar am Aussehen (US-SP-03 AK-1, nach I3 vorgezogen); „Neues Spiel“ als eigene Seite (US-SP-02 AK-1); Sieger aus der besten Punktzahl, gewählt nur bei Gleichstand an der Spitze, Punkte oder „Sieger oder Rangfolge“ (3.6, US-ER-02 AK-4 entfällt, AK-6 neu gefasst); Grenzen im Formular: Datum nicht in der Zukunft, Punkte bis 99 999 im Betrag, Notizen bis 1000 Zeichen, Warnung bei mehr als 8 Stunden Spieldauer (3.6, US-ER-01 AK-8 neu); Spielbindung frei, nur die Mitgliederzahl wird geprüft (US-VW-02 AK-3); Spieldauer in der laufenden Partie korrigieren (3.5, US-AB-07 AK-6 neu); Rangfolge von Hand auch bei Catan (3.6, US-ER-06, E-49); Spieldauer im Formular in Stunden und Minuten (3.6, US-ER-01 AK-7); Uhr nach der Abnahme neu: Verlauf mit einzeln erfassten Pausen, Pausen nachtragen, ändern und löschen, „Fertig“ speichert (3.5, US-AB-07 AK-1, AK-6, neu AK-7); Umfang (2.3, 2.5) |
 | 0.23 | 24.11.2026 | Notizblock für eigene Spiele mit Punkten (Anforderungsdokumentation 0.28, FA-NB-01 bis FA-NB-09, E-51 bis E-55): neu 4.16 mit US-NB-01 bis US-NB-05; der laufende Notizblock als laufende Partie mit denselben Sperren (3.5); Runden und Ziel im Ergebnis (3.6); Umfang und Übersicht (2.3, 2.5); Rückverfolgbarkeit (6); Abnahme: kein Namensvorschlag für neue Gruppen mehr, das Namensfeld bleibt leer mit Beispiel (US-PG-02 AK-2, K-19) |
 | 0.24 | 25.11.2026 | Design I3-D Statistik (Anforderungsdokumentation 0.30, E-56 bis E-59): aktuelle Siegesserie nur noch als Hinweis ab zwei Siegen in Folge, kein Kriterium und keine Kennzahl je Person; Form der letzten fünf Partien; „Letzter“ statt „Rote Laterne“ ohne Doppelzählung; Filter nach Zeitraum (neu US-ST-03 AK-5, AK-6); längste Durststrecke als Rekord, kürzeste Partie ab zwei Partien mit Dauer, Bestwert in der Rekordtabelle; Paradespiel ab fünf Partien und nur mit Sieg; Ø Abstand zum Sieger gestrichen (US-ST-06 AK-5); Einstieg über die Karte „Statistik“ (neu US-ST-01 AK-6, AK-7); Filter nur mit Spielen und Versionen, die gespielt wurden (3.8, US-ST-01 bis US-ST-06) |
+| 0.25 | 29.11.2026 | Aufgabe K-23 (Anforderungsdokumentation 0.31): neu US-VW-08 „Letzte Partien“ (Should, I3) zu FA-VW-07, alle Partien aller Tische mit Suche in der Verwaltung, Design `docs/design/k23-recent-matches-final-preview.html` (2.3, 2.5, 4.3, 6) |
 
 ## Inhaltsverzeichnis
 
@@ -97,7 +98,7 @@ Da es keinen festen Termin gibt (RB-06) und Version 1 erst mit dem vollen Umfang
 |---|---|---|
 | I1 Fundament | Personen, Gruppen, Farben, eigene Spiele, Übersicht über Personen und Gruppen, Umbenennen und Gruppen bearbeiten, Brettdarstellung, Losbaustein *(ergänzt in 0.8)* | Stammdaten anlegbar und korrigierbar, Brett sichtbar |
 | I2 Generierung | Gesamter Ablauf einer Partie: Vorbereitung mit Spielversion, Optionen und abweichenden Farben, Losschritte, Platzierung (auch überspringbar), Startrohstoffe, laufende Partie; Inszenierung mit Karten, Aufblinken, Spannungsmodus und Überspringen der Animation *(geändert in 0.12, 0.14 und 0.16; Klänge nach Version 1)* | Vollständige Generierung, wie sie in Version 1 sein soll, am Spieleabend nutzbar |
-| I3 Ergebnisse und Statistik | Gemeinsame Spielliste als Einstieg, Ergebniserfassung mit Siegpunkten, Catan-Farben und Spieldauer, Punkte und Rangfolge bei eigenen Spielen, Notizblock für eigene Spiele mit Punkten, Ergebnisliste, Kennzahlen, Rangliste, Rekorde, Platzverteilung und Spielvergleich, Filter, Diagramme *(geändert in 0.12, 0.19 und 0.21)* | Langzeitstatistik nutzbar |
+| I3 Ergebnisse und Statistik | Gemeinsame Spielliste als Einstieg, Ergebniserfassung mit Siegpunkten, Catan-Farben und Spieldauer, Punkte und Rangfolge bei eigenen Spielen, Notizblock für eigene Spiele mit Punkten, Ergebnisliste, „Letzte Partien“ aller Tische, Kennzahlen, Rangliste, Rekorde, Platzverteilung und Spielvergleich, Filter, Diagramme *(geändert in 0.12, 0.19, 0.21 und 0.25)* | Langzeitstatistik nutzbar |
 | I4 Daten und Updates | Vollsicherung, Teilexport und Export-Erinnerung, Import mit Konflikten und Zuordnung, automatische und manuelle Sicherungspunkte, Update mit Sicherungsdialog, Installation unter iOS und Hinweis unter Android und Windows, Speicherschutz und Hinweis zum Schutz vor Datenverlust *(geändert in 0.12)* | Daten sicher und teilbar |
 | I5 Verwaltung und Archiv | Personen, Gruppen und eigene Spiele archivieren, wiederbeleben und löschen *(geändert in 0.12 und 0.22; die Unterscheidung der Spiele kam mit I3)* | Stammdaten vollständig pflegbar |
 | I6 Einstellungen und Feinschliff | US-SP-05 „Ich hasse Catan!“, Design und Akzentfarbe *(geändert in 0.12)* | Kandidat für Release 1.0 |
@@ -128,6 +129,7 @@ Nicht Teil von Version 1 sind alle Punkte des Parkplatzes (Anforderungsdokumenta
 | US-VW-05 | Personen und Gruppen im Überblick | M | I1 |
 | US-VW-06 | Person umbenennen | M | I1 |
 | US-VW-07 | Eigenes Spiel bearbeiten | M | I1, I3 |
+| US-VW-08 | Letzte Partien *(neu in 0.25)* | S | I3 |
 | US-AB-01 | Partie vorbereiten | M | I2 |
 | US-AB-02 | Schritte einzeln bestätigen | M | I2 |
 | US-AB-03 | Schritt wiederholen | M | I2 |
@@ -183,7 +185,7 @@ Nicht Teil von Version 1 sind alle Punkte des Parkplatzes (Anforderungsdokumenta
 | US-NB-04 | Notizblock beenden *(neu in 0.23)* | S | I3 |
 | US-NB-05 | Runden im Ergebnis *(neu in 0.23)* | S | I3 |
 
-Summe: 70 User Stories (40 Must, 24 Should, 6 Could). *(berichtigt in 0.12, ergänzt in 0.19, 0.21 und 0.23)*
+Summe: 71 User Stories (40 Must, 25 Should, 6 Could). *(berichtigt in 0.12, ergänzt in 0.19, 0.21, 0.23 und 0.25)*
 
 ---
 
@@ -590,6 +592,16 @@ Bezug: FA-VW-04, FA-SP-07
 - **AK-2:** Gegeben Catan, dann gibt es kein Umbenennen. *(bisher Teil von US-VW-04 AK-5)*
 - **AK-3:** Gegeben ein eigenes Spiel, dann kann ich die Einstellung „Punkte“ ändern (US-SP-02 AK-4). Haben Ergebnisse des Spiels Punkte, warnt die App vor dem Wechsel der Richtung, dass sich Plätze und Statistik dieser Ergebnisse ändern; nach Bestätigung wird gespeichert. *(neu in 0.21)*
 - **AK-4:** Gegeben ein Ergebnis des Spiels hat Punkte, dann ist „Keine“ nicht wählbar, und die App nennt den Grund. *(neu in 0.21)*
+
+#### US-VW-08 Letzte Partien · S *(neu in 0.25)*
+Als Nutzer möchte ich alle Partien aller Tische in einer Liste sehen und durchsuchen, damit ich eine Partie finde, ohne zu wissen, an welchem Tisch sie war.
+Bezug: FA-VW-07, FA-ER-08 → 3.7
+
+- **AK-1:** Gegeben die Verwaltung, dann gibt es neben Personen, Tischen und Spielen die Karte „Letzte Partien“ mit der Anzahl aller Partien und darunter Spiel und Tag der letzten, etwa „Uno · heute“; ohne Partien „noch keine Partien“. Die Startansicht zeigt die Karte nicht.
+- **AK-2:** Gegeben ich öffne die Karte, dann zeigt eine Liste alle Ergebnisse aller Tische, die neueste zuerst gemäß 3.7, mit einer Überschrift je Tag. Jede Zeile gleicht der Ergebnisliste eines Tisches (US-ER-04) und nennt zusätzlich den Tisch nach der Uhrzeit, etwa „19:30 · Spieleabend“.
+- **AK-3:** Gegeben die Liste, wenn ich nach einem Text suche, dann bleiben die Partien, deren Spiel, Tisch oder eine beteiligte Person ihn enthält, wie bei den übrigen Suchen der App; ohne Treffer sagt die App das.
+- **AK-4:** Gegeben ein Eintrag, wenn ich ihn öffne, dann sehe ich seine Detailansicht (US-ER-04 AK-2); „Zurück“ führt wieder zur Liste.
+- **AK-5:** Gegeben es gibt noch kein Ergebnis, dann sagt die Liste das. Wird ein Ergebnis eingetragen, bearbeitet oder gelöscht, sind Liste und Karte sofort aktuell.
 
 ### 4.4 Ablauf einer Partie (AB)
 
@@ -1175,6 +1187,7 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-VW-04 | US-VW-04, US-VW-07 |
 | FA-VW-05 | US-VW-01, US-VW-03, US-VW-04 |
 | FA-VW-06 | US-VW-05 |
+| FA-VW-07 | US-VW-08 |
 | FA-AB-01 | US-SP-01, US-AB-01 |
 | FA-AB-02 | US-SP-04, US-AB-01 |
 | FA-AB-03 | US-AB-02 |
