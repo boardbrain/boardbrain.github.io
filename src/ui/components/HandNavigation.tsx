@@ -1,16 +1,26 @@
-import { AnimatePresence, m, type TransformProperties } from 'motion/react';
+import {
+  animate,
+  AnimatePresence,
+  m,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+  type MotionValue,
+  type TransformProperties,
+} from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { matchPath, NavLink, useLocation } from 'react-router';
 import { t, type TextKey } from '@/i18n/t';
 import {
   CARD_PIVOT,
-  cardPose,
+  cardPoseAt,
   handState,
   ICON_SIZE,
-  iconPose,
+  iconPoseAt,
   isCompactHand,
   LONG_PRESS_MS,
   NAME_TOP,
+  type HandState,
 } from './cardHand';
 import { cx } from './classNames';
 import styles from './HandNavigation.module.css';
@@ -43,6 +53,113 @@ function withUnit(value: string | number | undefined, unit: string): string {
 // below the hand. Motion's own order would shift it straight down.
 function cardTransform({ rotate, y }: TransformProperties): string {
   return `rotate(${withUnit(rotate, 'deg')}) translateY(${withUnit(y, 'px')})`;
+}
+
+// Motion (external system): the value glides to its target with the spring of the hand; with
+// reduced motion it jumps.
+function useGlide(value: MotionValue<number>, target: number, isReduced: boolean): void {
+  useEffect(() => {
+    if (isReduced) {
+      value.jump(target);
+      return undefined;
+    }
+    const controls = animate(value, target, CARD_SPRING);
+    return () => {
+      controls.stop();
+    };
+  }, [value, target, isReduced]);
+}
+
+/**
+ * One card of the hand (K-22): only two values move, how far it is folded and how far it is the
+ * active card. Pose of the card and place of its symbol are computed from both in every frame,
+ * so the symbol can never leave its card, also on a slow phone while the next page builds up.
+ */
+function HandCard({
+  area,
+  index,
+  count,
+  isActive,
+  state,
+  onPressStart,
+  onPressEnd,
+  onClick,
+}: {
+  readonly area: HandArea;
+  readonly index: number;
+  readonly count: number;
+  readonly isActive: boolean;
+  readonly state: HandState;
+  readonly onPressStart: () => void;
+  readonly onPressEnd: () => void;
+  readonly onClick: (event: React.MouseEvent) => void;
+}): React.JSX.Element {
+  const isFolded = state === 'folded';
+  const isReduced = useReducedMotion() === true;
+  const fold = useMotionValue(isFolded ? 1 : 0);
+  const active = useMotionValue(isActive ? 1 : 0);
+  // A pressed card of the folded hand rises a little (NFA-GB-04).
+  const lift = useMotionValue(0);
+  useGlide(fold, isFolded ? 1 : 0, isReduced);
+  useGlide(active, isActive ? 1 : 0, isReduced);
+  const rotate = useTransform(() => cardPoseAt(index, count, fold.get(), active.get()).rotate);
+  const y = useTransform(
+    () => cardPoseAt(index, count, fold.get(), active.get()).y - PRESS_LIFT * lift.get(),
+  );
+  const iconY = useTransform(() => iconPoseAt(index, count, fold.get(), active.get()).top);
+  const iconScale = useTransform(() => iconPoseAt(index, count, fold.get(), active.get()).scale);
+
+  function press(isDown: boolean): void {
+    if (isReduced || (isDown && !isFolded)) return;
+    void animate(lift, isDown ? 1 : 0, CARD_SPRING);
+  }
+
+  return (
+    <m.li
+      className={isActive ? styles.activeItem : styles.item}
+      style={{ transformOrigin: `50% ${String(CARD_PIVOT)}px`, rotate, y }}
+      transformTemplate={cardTransform}
+    >
+      <NavLink
+        to={area.to}
+        end={area.isEnd === true}
+        className={cx(isActive ? styles.activeCard : styles.card)}
+        draggable={false}
+        onPointerDown={() => {
+          press(true);
+          onPressStart();
+        }}
+        onPointerUp={() => {
+          press(false);
+          onPressEnd();
+        }}
+        onPointerLeave={() => {
+          press(false);
+          onPressEnd();
+        }}
+        onPointerCancel={() => {
+          press(false);
+          onPressEnd();
+        }}
+        onClick={onClick}
+      >
+        {/* K-20 F2: one symbol that glides and shrinks to the top of the folded card,
+            instead of a large and a small symbol fading into each other. */}
+        <m.span className={styles.icon} style={{ y: iconY, scale: iconScale }}>
+          {area.icon({ size: ICON_SIZE })}
+        </m.span>
+        <m.span
+          className={styles.name}
+          style={{ top: NAME_TOP }}
+          initial={false}
+          animate={{ opacity: isFolded ? 0 : 1 }}
+          transition={{ duration: NAME_FADE, delay: isFolded ? 0 : NAME_FADE / 2 }}
+        >
+          {t(area.label)}
+        </m.span>
+      </NavLink>
+    </m.li>
+  );
 }
 
 /**
@@ -135,51 +252,18 @@ export function HandNavigation({
               (area.alsoOn ?? []).some(
                 (path) => matchPath({ path, end: false }, pathname) !== null,
               );
-            const pose = cardPose(index, count, isActive, state);
-            const icon = iconPose(index, count, isActive, state);
             return (
-              <m.li
+              <HandCard
                 key={area.to}
-                className={isActive ? styles.activeItem : styles.item}
-                style={{ transformOrigin: `50% ${String(CARD_PIVOT)}px` }}
-                initial={false}
-                animate={pose}
-                whileTap={{ y: isFolded ? pose.y - PRESS_LIFT : pose.y }}
-                transition={CARD_SPRING}
-                transformTemplate={cardTransform}
-              >
-                <NavLink
-                  to={area.to}
-                  end={area.isEnd === true}
-                  className={cx(isActive ? styles.activeCard : styles.card)}
-                  draggable={false}
-                  onPointerDown={startPress}
-                  onPointerUp={cancelPress}
-                  onPointerLeave={cancelPress}
-                  onPointerCancel={cancelPress}
-                  onClick={handleClick}
-                >
-                  {/* K-20 F2: one symbol that glides and shrinks to the top of the folded card,
-                      instead of a large and a small symbol fading into each other. */}
-                  <m.span
-                    className={styles.icon}
-                    initial={false}
-                    animate={{ y: icon.top, scale: icon.scale }}
-                    transition={CARD_SPRING}
-                  >
-                    {area.icon({ size: ICON_SIZE })}
-                  </m.span>
-                  <m.span
-                    className={styles.name}
-                    style={{ top: NAME_TOP }}
-                    initial={false}
-                    animate={{ opacity: isFolded ? 0 : 1 }}
-                    transition={{ duration: NAME_FADE, delay: isFolded ? 0 : NAME_FADE / 2 }}
-                  >
-                    {t(area.label)}
-                  </m.span>
-                </NavLink>
-              </m.li>
+                area={area}
+                index={index}
+                count={count}
+                isActive={isActive}
+                state={state}
+                onPressStart={startPress}
+                onPressEnd={cancelPress}
+                onClick={handleClick}
+              />
             );
           })}
         </ul>

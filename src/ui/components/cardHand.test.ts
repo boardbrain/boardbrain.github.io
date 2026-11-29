@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   CARD_HEIGHT,
+  CARD_PIVOT,
   cardPose,
+  cardPoseAt,
+  ICON_SIZE,
+  iconPoseAt,
   cardRotation,
   FANNED_ICON_TOP,
   foldedIconTop,
@@ -88,5 +92,37 @@ describe('Design K-20 gliding symbol', () => {
     const pose = iconPose(1, 3, true, 'folded');
     expect(pose.top).toBe(foldedIconTop(1, 3, true, 16));
     expect(pose.scale).toBeCloseTo(16 / 22);
+  });
+});
+
+describe('K-22 symbol and card move as one', () => {
+  const steps = Array.from({ length: 11 }, (_, step) => step / 10);
+
+  it('meets the poses of fanned and folded cards at both ends', () => {
+    for (const index of [0, 1, 2]) {
+      for (const isActive of [false, true]) {
+        const active = isActive ? 1 : 0;
+        expect(cardPoseAt(index, 3, 0, active)).toEqual(cardPose(index, 3, isActive, 'fanned'));
+        expect(cardPoseAt(index, 3, 1, active)).toEqual(cardPose(index, 3, isActive, 'folded'));
+        expect(iconPoseAt(index, 3, 1, active)).toEqual(iconPose(index, 3, isActive, 'folded'));
+      }
+    }
+  });
+
+  it('keeps the symbol inside the visible part of its card at every step of the way', () => {
+    for (const count of [3, 6]) {
+      for (let index = 0; index < count; index += 1) {
+        for (const fold of steps) {
+          for (const active of steps) {
+            const { rotate, y } = cardPoseAt(index, count, fold, active);
+            const visible =
+              CARD_HEIGHT - CARD_PIVOT + (CARD_PIVOT - y) * Math.cos((rotate * Math.PI) / 180);
+            const { top, scale } = iconPoseAt(index, count, fold, active);
+            expect(top).toBeGreaterThanOrEqual(1);
+            expect(top + ICON_SIZE * scale).toBeLessThanOrEqual(visible);
+          }
+        }
+      }
+    }
   });
 });
