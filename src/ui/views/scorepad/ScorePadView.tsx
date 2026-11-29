@@ -322,7 +322,7 @@ function PadPage({ pad, game, group, persons, isNew }: PadPageProps): React.JSX.
         </PressableButton>
         <PressableButton
           type="button"
-          className={shared.iconBtn}
+          className={cx(shared.iconBtn, shared.dangerText)}
           aria-label={t('notizblock.beendenOhne')}
           title={t('notizblock.beendenOhne')}
           onClick={() => {
@@ -567,7 +567,7 @@ export function ScorePadView(): React.JSX.Element | null {
         <p className={shared.hint}>{t('notizblock.unbekanntText')}</p>
         <PressableButton
           type="button"
-          className={shared.secondary}
+          className={cx(shared.secondary, shared.dangerText)}
           onClick={() => {
             void scorePad.endWithoutResult().then(() => navigate('/', { replace: true }));
           }}

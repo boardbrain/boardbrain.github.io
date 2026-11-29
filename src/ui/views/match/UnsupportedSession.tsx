@@ -5,6 +5,7 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import { ExitDoorIcon } from '@/ui/components/Icons';
 import { Notice } from '@/ui/components/Notice';
 import { PressableButton } from '@/ui/components/Pressable';
+import { cx } from '@/ui/components/classNames';
 import { EndMatchDialog } from './EndMatchDialog';
 import shared from './Match.module.css';
 
@@ -28,7 +29,7 @@ export function UnsupportedSession(): React.JSX.Element {
       <div>
         <PressableButton
           type="button"
-          className={shared.pill}
+          className={cx(shared.pill, shared.dangerText)}
           onClick={() => {
             setAsking(true);
           }}

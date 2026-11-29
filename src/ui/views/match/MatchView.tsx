@@ -517,7 +517,7 @@ export function MatchView(): React.JSX.Element | null {
           )}
           <PressableButton
             type="button"
-            className={shared.iconBtn}
+            className={cx(shared.iconBtn, shared.dangerText)}
             aria-label={t('partie.beenden')}
             title={t('partie.beenden')}
             onClick={() => {

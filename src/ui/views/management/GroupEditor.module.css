@@ -176,6 +176,7 @@
   flex: 1;
 }
 
+/* It ends the match without a result: a quiet red, text only (K-22, design D1). */
 .lockPill {
   display: inline-flex;
   flex: none;
@@ -183,7 +184,7 @@
   min-height: 34px;
   padding: 4px 12px;
   font-size: 0.85rem;
-  color: var(--color-accent-text);
+  color: var(--color-danger-text);
   background: var(--color-surface-overlay);
   border: 1px solid var(--color-border);
   border-radius: 999px;
