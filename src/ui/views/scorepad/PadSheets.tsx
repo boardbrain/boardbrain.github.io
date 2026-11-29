@@ -10,6 +10,7 @@ import { GlideMarker } from '@/ui/components/GlideMarker';
 import { PressableButton } from '@/ui/components/Pressable';
 import { nudgeMissing } from '@/ui/components/nudge';
 import { cx } from '@/ui/components/classNames';
+import { closeKeyboardOnEnter } from '@/ui/components/fieldChain';
 import shared from '@/ui/views/match/Match.module.css';
 import type { ResultPerson } from '@/ui/views/result/ResultRows';
 import styles from './PadSheets.module.css';
@@ -171,12 +172,8 @@ export function SettingsSheet({
             onChange={(event) => {
               setValue(event.target.value.trim());
             }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                event.currentTarget.blur();
-              }
-            }}
+            // The only field of its section: the key of the keyboard only closes it (K-22).
+            onKeyDown={closeKeyboardOnEnter}
           />
         )}
         <p className={styles.hint}>

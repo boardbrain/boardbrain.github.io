@@ -11,6 +11,7 @@ import { t } from '@/i18n/t';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { ConfirmDialog } from '@/ui/components/ConfirmDialog';
 import { cx } from '@/ui/components/classNames';
+import { closeKeyboardOnEnter } from '@/ui/components/fieldChain';
 import { nudgeMissing } from '@/ui/components/nudge';
 import { PressableButton } from '@/ui/components/Pressable';
 import { Unfold } from '@/ui/components/Unfold';
@@ -135,6 +136,9 @@ export function GameEditor({
           id={nameId}
           type="text"
           autoComplete="off"
+          // K-22: the key of the keyboard only closes it; the game is stored by the button.
+          enterKeyHint="done"
+          onKeyDown={closeKeyboardOnEnter}
           className={cx(styles.field, isTaken && styles.bad)}
           placeholder={t('spiele.nameBeispiel')}
           aria-label={t('spiele.nameFeld')}

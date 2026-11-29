@@ -28,24 +28,23 @@ function boundaryProblems(): string[] {
   const problems: string[] = [];
   const width = document.documentElement.clientWidth;
   const name = (element: Element): string =>
-    (
-      element.getAttribute('aria-label') ??
-      element.textContent?.trim().slice(0, 40) ??
-      element.tagName
-    ).replace(/\s+/g, ' ');
+    (element.getAttribute('aria-label') ?? element.textContent.trim().slice(0, 40)).replace(
+      /\s+/g,
+      ' ',
+    );
   if (document.documentElement.scrollWidth > width + 1) {
     problems.push(`page wider than the screen: ${String(document.documentElement.scrollWidth)}`);
   }
   for (const element of Array.from(document.querySelectorAll('*'))) {
     if (!(element instanceof HTMLElement)) continue;
     const style = getComputedStyle(element);
-    const scrollsSideways =
+    const isScrollingSideways =
       element.scrollWidth > element.clientWidth + 1 &&
       (style.overflowX === 'auto' || style.overflowX === 'scroll');
-    const scrollsDown =
+    const isScrollingDown =
       element.scrollHeight > element.clientHeight + 1 &&
       (style.overflowY === 'auto' || style.overflowY === 'scroll');
-    if (scrollsSideways && scrollsDown) {
+    if (isScrollingSideways && isScrollingDown) {
       problems.push(`scrolls sideways and down: ${element.className}`);
     }
     // A shortened name shows at least a few letters.

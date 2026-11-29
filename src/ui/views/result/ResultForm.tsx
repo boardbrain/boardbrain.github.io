@@ -25,6 +25,7 @@ import { GlideMarker } from '@/ui/components/GlideMarker';
 import { PressableButton } from '@/ui/components/Pressable';
 import { Unfold } from '@/ui/components/Unfold';
 import { cx } from '@/ui/components/classNames';
+import { fieldChain } from '@/ui/components/fieldChain';
 import { nudgeMissing } from '@/ui/components/nudge';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import shared from '@/ui/views/match/Match.module.css';
@@ -283,9 +284,14 @@ export function ResultForm({
       ref={formRef}
       className={styles.form}
       onKeyDown={(event) => {
-        // The key at the bottom right of the phone keyboard only closes the keyboard, so the
-        // next field can be tapped; storing is the button's job (Product Owner 20.11.2026).
-        if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
+        // The key at the bottom right of the phone keyboard never stores, that is the button's
+        // job (Product Owner 20.11.2026); a field of a chain moves on by itself (K-22), any
+        // other field only closes the keyboard.
+        if (
+          event.key === 'Enter' &&
+          !event.defaultPrevented &&
+          event.target instanceof HTMLInputElement
+        ) {
           event.preventDefault();
           event.target.blur();
         }
@@ -368,6 +374,7 @@ export function ResultForm({
             {way === 'points' ? (
               <PointsRows
                 persons={rows}
+                seats={participants}
                 entries={entries}
                 derived={settled}
                 badPoints={derived.badPoints}
@@ -479,7 +486,7 @@ export function ResultForm({
               <span className={styles.duration}>
                 <input
                   ref={durationRef}
-                  enterKeyHint="done"
+                  {...fieldChain('duration', 0, 2)}
                   className={cx(
                     styles.num,
                     styles.durNum,
@@ -497,7 +504,7 @@ export function ResultForm({
                 />
                 <span className={cx(shared.muted, shared.small)}>{t('ergebnis.stunden')}</span>
                 <input
-                  enterKeyHint="done"
+                  {...fieldChain('duration', 1, 2)}
                   className={cx(
                     styles.num,
                     styles.durNum,
