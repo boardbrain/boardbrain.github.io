@@ -45,7 +45,12 @@
 .chip,
 .chipOn {
   flex-shrink: 0;
+  /* A very long name is shortened instead of widening the sheet (K-22). */
+  max-width: 100%;
   padding: 0 var(--space-4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--color-text);
   background: var(--color-surface-raised);
   border: 1px dashed var(--color-border);
@@ -98,6 +103,7 @@
 
 .open {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
 

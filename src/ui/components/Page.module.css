@@ -1,5 +1,7 @@
 .page {
   display: grid;
+  /* Never wider than the screen, whatever a child holds (K-22). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   width: 100%;
   max-width: var(--page-max-width);
@@ -23,7 +25,11 @@
 
 .title {
   flex: 1;
+  min-width: 0;
   margin: 0;
+  /* A long name without spaces breaks instead of widening the page (K-22). */
+  overflow-wrap: anywhere;
+  hyphens: auto;
   font-size: var(--font-size-title);
   line-height: 1.25;
 }
