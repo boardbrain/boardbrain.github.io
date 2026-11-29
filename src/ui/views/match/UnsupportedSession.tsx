@@ -35,7 +35,7 @@ export function UnsupportedSession(): React.JSX.Element {
           }}
         >
           <ExitDoorIcon size={14} />
-          {t('partie.beenden')}
+          <span className={shared.pillText}>{t('partie.beenden')}</span>
         </PressableButton>
       </div>
       {isAsking && (

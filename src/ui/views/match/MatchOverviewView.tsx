@@ -345,7 +345,7 @@ export function MatchOverviewView(): React.JSX.Element | null {
             }}
           >
             <ExitDoorIcon size={14} />
-            {t('partie.beenden')}
+            <span className={shared.pillText}>{t('partie.beenden')}</span>
           </PressableButton>
           {clock}
         </div>

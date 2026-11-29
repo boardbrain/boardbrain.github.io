@@ -6440,6 +6440,11 @@
         background: transparent;
         box-shadow: none !important;
       }
+      /* K-22: text beside a symbol in a pill trimmed to the capital letters, so the symbol stands
+         at the height of the letters. */
+      .pillText {
+        text-box: trim-both cap alphabetic;
+      }
       /* K-22 (design D1, 29.11.2026): ending without a result in a quiet red, text and symbol only. */
       .endRed,
       .pill.endRed {
@@ -10880,7 +10885,7 @@
         const paused = res3.paused;
         const clock = h('span', { class: 'clock' + (paused ? ' paused' : '') }, '1:23');
         const toggle = () => { res3.paused = !res3.paused; render(); };
-        const end = h('button', { class: 'pill endRed', onclick: askEnd }, icon('exitDoor', 14), 'Partie beenden ohne Ergebnis');
+        const end = h('button', { class: 'pill endRed', onclick: askEnd }, icon('exitDoor', 14), h('span', { class: 'pillText' }, 'Partie beenden ohne Ergebnis'));
         const enter = h('button', { class: 'primary', style: { width: '100%' }, onclick: enterFromMatch }, 'Ergebnis eintragen');
         let endRow;
         if (ui.T === 'T1' || ui.T === 'T4') endRow = h('div', { class: 'ovEnd', style: { display: 'grid', gap: '10px', justifyItems: 'center', paddingTop: '6px' } }, enter, end);
@@ -12513,7 +12518,7 @@
           h('span', { class: 'i3ClockTime' }, h('span', {}, '1:23', h('small', {}, ':04'))),
           h('button', { class: 'i3ClockToggle', 'aria-label': paused ? 'Fortsetzen' : 'Anhalten', onclick: () => { res3.paused = !res3.paused; render(); } }, icon(paused ? 'play' : 'pause', 16)));
         const endRow = h('div', { class: 'ovEnd i3OvEnd' },
-          h('div', { class: 'i3EndRow' }, h('button', { class: 'pill endRed', onclick: askEnd }, icon('exitDoor', 14), 'Partie beenden ohne Ergebnis'), clock),
+          h('div', { class: 'i3EndRow' }, h('button', { class: 'pill endRed', onclick: askEnd }, icon('exitDoor', 14), h('span', { class: 'pillText' }, 'Partie beenden ohne Ergebnis')), clock),
           h('button', { class: 'primary', style: { width: '100%' }, onclick: enterFromMatch }, 'Ergebnis eintragen'));
         const head = pageHead('Laufende Partie', { back: () => go('start'), sub: `${s.table.name} · ${editionName(s.edition)} · Standard` });
         const tab = app.overTab;
