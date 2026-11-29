@@ -19,7 +19,7 @@ import {
 import { changeEntry, totalsOf, type ScoreRound } from '@/core/scorepad';
 import type { Result } from '@/core/shared';
 import { t } from '@/i18n/t';
-import { CheckIcon, InfoIcon, PadIcon } from '@/ui/components/Icons';
+import { InfoIcon, PadIcon } from '@/ui/components/Icons';
 import { Notice } from '@/ui/components/Notice';
 import { GlideMarker } from '@/ui/components/GlideMarker';
 import { PressableButton } from '@/ui/components/Pressable';
@@ -53,7 +53,6 @@ import { ScoreBlock } from '@/ui/views/scorepad/ScoreBlock';
 import { WhenSection } from './WhenSection';
 import styles from './Result.module.css';
 
-const CHECK_SIZE = 18;
 const PAD_SIZE = 18;
 const WHOLE_NUMBER = /^-?\d+$/u;
 const INFO_SIZE = 18;
@@ -625,7 +624,6 @@ export function ResultForm({
           className={cx(shared.primary, !canSave && styles.looksOff)}
           aria-disabled={!canSave}
         >
-          <CheckIcon size={CHECK_SIZE} />
           {t(isEditing ? 'ergebnisse.aenderungenSpeichern' : 'ergebnis.speichern')}
         </PressableButton>
       </div>

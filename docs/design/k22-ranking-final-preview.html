@@ -817,7 +817,7 @@
         if (mode === 'R1') page.append(h('p', { class: 'hint' }, 'Platz antippen'));
         page.append(box, h('div', { class: 'secTitle' }, 'Wann'), h('div', { class: 'card stub' }, 'Datum · Uhrzeit'));
         scroll.append(page);
-        frame.append(scroll, h('button', { class: 'save' }, '✓ Ergebnis speichern'));
+        frame.append(scroll, h('button', { class: 'save' }, 'Ergebnis speichern'));
         if (state.sheetFor !== null) frame.append(sheet());
         return frame;
       }

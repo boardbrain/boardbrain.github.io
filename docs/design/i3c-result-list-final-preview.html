@@ -10716,8 +10716,8 @@
           h('div', { class: 'footer' }, isStep2of3
             ? h('button', { class: 'primary', disabled: !canSave(), onclick: () => { res3.step = 3; render(); } }, 'Weiter', icon('next', 18))
             : usesConcept() && ui.E === 'E6'
-              ? h('button', { class: 'primary' + (canSave() ? '' : ' looksOff'), 'aria-disabled': String(!canSave()), onclick: () => (canSave() ? saveResult() : nudgeMissing()) }, icon('check', 18), 'Ergebnis speichern')
-              : h('button', { class: 'primary', disabled: !canSave(), onclick: saveResult }, icon('check', 18), 'Ergebnis speichern')));
+              ? h('button', { class: 'primary' + (canSave() ? '' : ' looksOff'), 'aria-disabled': String(!canSave()), onclick: () => (canSave() ? saveResult() : nudgeMissing()) }, 'Ergebnis speichern')
+              : h('button', { class: 'primary', disabled: !canSave(), onclick: saveResult }, 'Ergebnis speichern')));
       }
       // E6 (PO 17.11.): nothing is shown while something is missing; tapping "Ergebnis speichern" lights
       // up the missing fields once.
@@ -12129,7 +12129,7 @@
         return h('main', { class: 'main' },
           pageHead(editing ? 'Ergebnis bearbeiten' : 'Ergebnis eintragen', { back: editing ? () => i3cShow(res3.editId) : formBack, sub }),
           conceptParts(),
-          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, icon('check', 18), editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
+          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
       }
       function formBack() {
         if (res3.fromRunning) return go('overview');

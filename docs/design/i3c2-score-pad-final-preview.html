@@ -13173,8 +13173,8 @@
           h('div', { class: 'footer' }, isStep2of3
             ? h('button', { class: 'primary', disabled: !canSave(), onclick: () => { res3.step = 3; render(); } }, 'Weiter', icon('next', 18))
             : usesConcept() && ui.E === 'E6'
-              ? h('button', { class: 'primary' + (canSave() ? '' : ' looksOff'), 'aria-disabled': String(!canSave()), onclick: () => (canSave() ? saveResult() : nudgeMissing()) }, icon('check', 18), 'Ergebnis speichern')
-              : h('button', { class: 'primary', disabled: !canSave(), onclick: saveResult }, icon('check', 18), 'Ergebnis speichern')));
+              ? h('button', { class: 'primary' + (canSave() ? '' : ' looksOff'), 'aria-disabled': String(!canSave()), onclick: () => (canSave() ? saveResult() : nudgeMissing()) }, 'Ergebnis speichern')
+              : h('button', { class: 'primary', disabled: !canSave(), onclick: saveResult }, 'Ergebnis speichern')));
       }
       // E6 (PO 17.11.): nothing is shown while something is missing; tapping "Ergebnis speichern" lights
       // up the missing fields once.
@@ -14586,7 +14586,7 @@
         return h('main', { class: 'main' },
           pageHead(editing ? 'Ergebnis bearbeiten' : 'Ergebnis eintragen', { back: editing ? () => i3cShow(res3.editId) : formBack, sub }),
           conceptParts(),
-          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, icon('check', 18), editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
+          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
       }
       function formBack() {
         if (res3.fromRunning) return go('overview');
@@ -15618,7 +15618,7 @@
           padWay ? h('div', { class: 'card pzWay' }, h('span', { class: 'pzWayIcon' }, icon('pad', 30)), h('strong', {}, 'Notizblock'), h('span', { class: 'small muted' }, 'Punkte nach jeder Runde mitschreiben, am Ende ist das Ergebnis vorbelegt'),
             h('button', { class: 'primary', onclick: () => { spad.formWay = 'end'; spBegin(g.id, t.id, 'rForm'); } }, icon('pad', 18), 'Notizblock starten'))
             : conceptParts(),
-          !padWay && h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, icon('check', 18), editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
+          !padWay && h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
       }
       // ST3: a second pile on the start; any running score pad shows a banner like a running match.
       function startScreen() {
@@ -15964,7 +15964,7 @@
         const offer = spHasPoints(g.id) && !editing && !spad.finishing && !res3.fromRunning;
         const sf = ui.PSF;
         const start = () => { spad.formWay = 'end'; spBegin(g.id, t.id, 'rForm'); };
-        const footer = h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, icon('check', 18), editing ? 'Änderungen speichern' : 'Ergebnis speichern'),
+        const footer = h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, editing ? 'Änderungen speichern' : 'Ergebnis speichern'),
           offer && sf === 'SF5' && h('p', { class: 'small muted pzSf5' }, 'Noch am Spielen? ', h('button', { class: 'linkBtn', onclick: start }, 'Notizblock')));
         const head = pageHead(editing ? 'Ergebnis bearbeiten' : 'Ergebnis eintragen', { back: editing ? () => i3cShow(res3.editId) : formBack, sub });
         if (offer && sf === 'SF4' && spad.formWay !== 'end')
@@ -16263,7 +16263,7 @@
         return h('main', { class: 'main' },
           pageHead(editing ? 'Ergebnis bearbeiten' : 'Ergebnis eintragen', { back: editing ? () => i3cShow(res3.editId) : formBack, sub }),
           conceptParts(),
-          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, icon('check', 18), editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
+          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => (ok ? (editing ? i3cSaveEdit() : saveResult()) : nudgeMissing()) }, editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
       }
       const PAD_TITLE = 'Notizblock';
       const PAD_LINE = 'Live Runde für Runde mitschreiben';
@@ -17312,7 +17312,7 @@
         return h('main', { class: 'main' },
           pageHead(editing ? 'Ergebnis bearbeiten' : 'Ergebnis eintragen', { back, sub }),
           conceptParts(),
-          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => { if (!ok) return nudgeMissing(); if (editing) { spSaveEditRounds(); i3cSaveEdit(); } else saveResult(); } }, icon('check', 18), editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
+          h('div', { class: 'footer' }, h('button', { class: 'primary' + (ok ? '' : ' looksOff'), 'aria-disabled': String(!ok), onclick: () => { if (!ok) return nudgeMissing(); if (editing) { spSaveEditRounds(); i3cSaveEdit(); } else saveResult(); } }, editing ? 'Änderungen speichern' : 'Ergebnis speichern')));
       }
       // ED1 and ED3 change the form after drawing; switching to "Sieger oder Rangfolge" asks first.
       function spInjectEdit(frame) {
@@ -17347,7 +17347,7 @@
           h('p', { class: 'muted small', style: { margin: '0' } }, 'Zahl antippen zum Ändern, Rundennummer zum Löschen'),
           ed2 && h('button', { class: 'optRow pzFrRow pzMore', onclick: () => go('rForm') }, icon('pen', 18), h('span', { class: 'txt' }, h('strong', {}, 'Weitere Angaben'), h('small', {}, 'Datum, Uhrzeit, Notizen, Rangfolge')), icon('next', 18)),
           h('div', { class: 'pzBottom one' }, ed2
-            ? h('button', { class: 'primary', onclick: () => { spSyncPoints(); spSaveEditRounds(); i3cSaveEdit(); } }, icon('check', 18), 'Änderungen speichern')
+            ? h('button', { class: 'primary', onclick: () => { spSyncPoints(); spSaveEditRounds(); i3cSaveEdit(); } }, 'Änderungen speichern')
             : h('button', { class: 'primary', onclick: () => go('rForm') }, icon('check', 18), 'Übernehmen')));
       }
 
