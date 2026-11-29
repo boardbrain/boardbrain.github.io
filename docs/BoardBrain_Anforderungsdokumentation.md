@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Anforderungsdokumentation (Ergebnis der Anforderungserhebung) |
-| Version | 0.30 |
+| Version | 0.31 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung (zusammen mit Spezifikation v0.5 und Architektur v0.2) |
-| Stand | 25.11.2026 |
+| Stand | 29.11.2026 |
 | Sprache | Deutsch |
 | Ablage | Ab Abschluss des Setups ausschließlich im Repository unter `docs/` (EP-09) |
 
@@ -44,6 +44,7 @@
 | 0.28 | 24.11.2026 | Klärung und Design I3-C2 (Entscheidungen des Product Owners): Notizblock für eigene Spiele mit Punkten, der die Punkte Runde für Runde mitschreibt und am Ende das Ergebnis vorbelegt (neu 5.15, FA-NB-01 bis FA-NB-09); ein laufender Notizblock zählt als laufende Partie (FA-AB-07, FA-AB-09); Ziel und Rechenweise je Notizblock, kein automatisches Ende; Runden und Ziel werden mit dem Ergebnis gespeichert (FA-ER-03); Glossar „Notizblock“; neu E-51 bis E-55 und PP-24 (3, 5.3, 5.8, 5.15, 10, 12) |
 | 0.29 | 25.11.2026 | Empfehlungen zum Einsatz der Claude-Modelle entfernt (bisher 9.3) |
 | 0.30 | 25.11.2026 | Design I3-D Statistik (Entscheidungen des Product Owners in vier Designrunden): aktuelle Siegesserie kein Kriterium der Rangliste mehr, sondern ein eigener Hinweis ab zwei Siegen in Folge; Form der letzten fünf Partien; „Letzter“ statt „Rote Laterne“, wer Letzter war, zählt nicht zusätzlich bei seiner Platzzahl; Filter nach Zeitraum (neu FA-ST-10); längste Durststrecke als Rekord; Paradespiel ab fünf Partien; Ø Abstand zum Sieger gestrichen, OP-15 geklärt (FA-ST-02, FA-ST-03, FA-ST-06 bis FA-ST-10, E-56 bis E-59) |
+| 0.31 | 29.11.2026 | Aufgabe K-23 (Wunsch des Product Owners): „Letzte Partien“ in der Verwaltung, alle Partien aller Tische in einer Liste mit Suche (neu FA-VW-07) |
 
 ## Inhaltsverzeichnis
 
@@ -325,6 +326,7 @@ Die Losschritte werden in der Reihenfolge LS-01, LS-03, LS-04, LS-02 ausgeführt
 | FA-VW-04 | Eigene Spiele können umbenannt und archiviert werden. Löschen ist nur ohne zugehörige Ergebnisse möglich. Catan kann weder umbenannt noch archiviert noch gelöscht werden. |
 | FA-VW-05 | Archivierte Personen, Gruppen und Spiele erscheinen in keiner Auswahlliste für neue Daten, bleiben aber in bestehenden Daten und Statistiken sichtbar. |
 | FA-VW-06 | Die Personenliste zeigt zu jeder Person ihre Gruppen. Personen und Gruppen lassen sich antippen und öffnen eine Detailansicht: bei Personen mit ihren Gruppen, bei Gruppen mit Bindung, Mitgliedern und deren Farben. Gruppen und Mitglieder sind in den Detailansichten wiederum antippbar. *(neu in 0.12)* |
+| FA-VW-07 | Die Verwaltung zeigt „Letzte Partien“: alle Partien aller Tische in einer Liste, die neueste zuerst (FA-ER-08), jede mit Spiel, Tisch, Uhrzeit und Sieger. Die Liste lässt sich nach Spiel, Tisch und Personen durchsuchen; jede Partie öffnet ihre Detailansicht. *(neu in 0.31)* |
 
 ### 5.14 Installation und Speicherschutz *(neu in 0.7)*
 

@@ -58,6 +58,18 @@ export const de = {
     nameLeer: 'Bitte gib einen Namen ein.',
     diagnose: 'Diagnose',
   },
+  partien: {
+    titel: 'Letzte Partien',
+    keine: 'noch keine Partien',
+    letzte: '{spiel} · {tag}',
+    suchen: 'Partien suchen',
+    suchfeld: 'Spiel, Tisch oder Person suchen',
+    suchfeldSchliessen: 'Suche leeren und schließen',
+    keinTreffer: 'Keine Partie gefunden für „{suche}“.',
+    notiz: '{zeit} · {tisch}',
+    zeile: '{spiel}, {zeit}, {tisch}, {sieger}',
+    zeileOhneZeit: '{spiel}, {tisch}, {sieger}',
+  },
   personen: {
     titel: 'Personen',
     neu: 'Neue Person',

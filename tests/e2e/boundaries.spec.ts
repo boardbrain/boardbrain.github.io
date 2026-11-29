@@ -111,6 +111,7 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     for (const hash of [
       '/',
       '/verwaltung',
+      '/verwaltung/partien',
       '/verwaltung/personen',
       `/verwaltung/personen/${FIRST_PERSON}`,
       '/verwaltung/gruppen',
@@ -129,6 +130,36 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     ]) {
       await visit(page, hash);
     }
+  });
+
+  test('K-23: no line of a management card runs over its edge; the search of all matches', async ({
+    page,
+  }) => {
+    await seedBoundary(page);
+    await page.goto('/#/verwaltung');
+    const cards = page
+      .getByRole('navigation', { name: 'Bereiche der Verwaltung' })
+      .getByRole('link');
+    await expect(cards).toHaveCount(4);
+    const overflowing = await cards.evaluateAll((links) =>
+      links.flatMap((link) => {
+        const card = link.getBoundingClientRect();
+        return Array.from(link.children)
+          .filter((line) => {
+            const box = line.getBoundingClientRect();
+            return (
+              box.left < card.left - 1 || box.right > card.right + 1 || box.bottom > card.bottom + 1
+            );
+          })
+          .map((line) => `${link.getAttribute('aria-label') ?? ''}: ${line.textContent}`);
+      }),
+    );
+    expect(overflowing).toEqual([]);
+
+    await page.goto('/#/verwaltung/partien');
+    await page.getByRole('button', { name: 'Partien suchen' }).click();
+    await page.getByRole('searchbox').fill('Donaudampfschifffahrtskapitänin');
+    await expectNoProblems(page, 'recent matches, search');
   });
 
   test('a new table with all twelve persons, bench folded and unfolded', async ({ page }) => {

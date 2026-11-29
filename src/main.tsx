@@ -33,6 +33,7 @@ import { GroupView } from '@/ui/views/management/GroupView';
 import { ResultDetailView } from '@/ui/views/management/ResultDetailView';
 import { ManagementView } from '@/ui/views/management/ManagementView';
 import { PersonsView } from '@/ui/views/management/PersonsView';
+import { RecentMatchesView } from '@/ui/views/management/RecentMatchesView';
 import { PersonView } from '@/ui/views/management/PersonView';
 import type * as MatchViews from '@/ui/views/match/matchViews';
 import { StartView } from '@/ui/views/start/StartView';
@@ -121,6 +122,7 @@ const router = createHashRouter([
     children: [
       { path: '/', element: view(<StartView />) },
       { path: '/verwaltung', element: view(<ManagementView />) },
+      { path: '/verwaltung/partien', element: view(<RecentMatchesView />) },
       { path: '/verwaltung/personen', element: view(<PersonsView />) },
       { path: '/verwaltung/personen/:personId', element: view(<PersonView />) },
       { path: '/verwaltung/gruppen', element: view(<GroupsView />) },
