@@ -1,5 +1,5 @@
 import { animate, m, useReducedMotion } from 'motion/react';
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { CatanColorKey, GroupColorKey, PersonId } from '@/core/model';
 import type { ResultRules } from '@/core/results';
 import { t } from '@/i18n/t';
@@ -261,10 +261,25 @@ type PlaceRowsProps = {
   readonly onPlace: (personId: PersonId, place: number) => void;
 };
 
+// A little tolerance, browsers round scroll positions.
+const END_TOLERANCE_PX = 2;
+
+/** Where the box of places is wiped to: whether it left the start and whether more follows. */
+type WipeState = { readonly isScrolled: boolean; readonly hasMore: boolean };
+
+function wipeStateOf(element: HTMLElement): WipeState {
+  return {
+    isScrolled: element.scrollLeft > END_TOLERANCE_PX,
+    hasMore: element.scrollLeft + element.clientWidth < element.scrollWidth - END_TOLERANCE_PX,
+  };
+}
+
 /**
  * "Sieger oder Rangfolge" (design I3-B M3): places as numbers in the row, the trophy for place 1;
  * places 2 to n are dashed because they are optional. A place that others' shared places skip
- * is quiet, without a box.
+ * is quiet, without a box. K-22 (design R7): when name and places do not fit, the whole box is
+ * wiped sideways, all rows together; only the coin of each person stays at the left. A soft edge
+ * at the right shows that more follows, a shadow at the coins that the box is wiped.
  */
 export function PlaceRows({
   persons,
@@ -273,60 +288,87 @@ export function PlaceRows({
   onPlace,
 }: PlaceRowsProps): React.JSX.Element {
   const count = persons.length;
+  const [wipe, setWipe] = useState<WipeState>({ isScrolled: false, hasMore: false });
+
+  function measure(element: HTMLElement): void {
+    const next = wipeStateOf(element);
+    if (next.isScrolled !== wipe.isScrolled || next.hasMore !== wipe.hasMore) {
+      setWipe(next);
+    }
+  }
+
   return (
-    <div className={styles.rows}>
-      {persons.map((person) => {
-        const current = derived.places.get(person.id);
-        const isWrong =
-          derived.isRankingWrong &&
-          current !== undefined &&
-          current !== 1 + [...derived.places.values()].filter((other) => other < current).length;
-        return (
-          <div key={person.id} className={styles.row} data-person={person.id}>
-            <PersonMark person={person} />
-            <span className={styles.name}>{person.name}</span>
-            <span
-              className={cx(styles.placeNums, isWrong && styles.badPlaces)}
-              data-need={missing === 'places' && current === undefined ? 'places' : undefined}
-            >
-              {Array.from({ length: count }, (_, index) => index + 1).map((place) => {
-                const isOn = current === place;
-                const isSkipped = !isOn && isPlaceSkipped(derived.places, person.id, place);
-                return (
-                  <PressableButton
-                    key={place}
-                    type="button"
-                    className={cx(
-                      styles.pn,
-                      place === 1 && styles.pnFirst,
-                      isOn && styles.pnOn,
-                      place > 1 && !isOn && styles.pnOptional,
-                    )}
-                    aria-label={t('ergebnis.platzVon', { name: person.name, platz: place })}
-                    aria-pressed={isOn}
-                    data-need={missing === 'winner' && place === 1 ? 'winner' : undefined}
-                    disabled={isSkipped}
-                    onClick={() => {
-                      onPlace(person.id, place);
-                    }}
-                  >
-                    {place === 1 ? (
-                      <Trophy
-                        key={String(isOn)}
-                        isPopping={isOn}
-                        delay={0}
-                        size={PLACE_TROPHY_SIZE}
-                      />
-                    ) : (
-                      t('ergebnis.platzZahl', { platz: place })
-                    )}
-                  </PressableButton>
-                );
-              })}
-            </span>
-          </div>
-        );
-      })}
+    <div
+      className={cx(
+        styles.wipe,
+        wipe.isScrolled && styles.wipeScrolled,
+        wipe.hasMore && styles.wipeMore,
+      )}
+      ref={(element) => {
+        if (element !== null) {
+          measure(element);
+        }
+      }}
+      onScroll={(event) => {
+        measure(event.currentTarget);
+      }}
+    >
+      <div className={cx(styles.rows, styles.wipeRows)}>
+        {persons.map((person) => {
+          const current = derived.places.get(person.id);
+          const isWrong =
+            derived.isRankingWrong &&
+            current !== undefined &&
+            current !== 1 + [...derived.places.values()].filter((other) => other < current).length;
+          return (
+            <div key={person.id} className={styles.row} data-person={person.id}>
+              <span className={styles.stick}>
+                <PersonMark person={person} />
+              </span>
+              <span className={styles.name}>{person.name}</span>
+              <span
+                className={cx(styles.placeNums, isWrong && styles.badPlaces)}
+                data-need={missing === 'places' && current === undefined ? 'places' : undefined}
+              >
+                {Array.from({ length: count }, (_, index) => index + 1).map((place) => {
+                  const isOn = current === place;
+                  const isSkipped = !isOn && isPlaceSkipped(derived.places, person.id, place);
+                  return (
+                    <PressableButton
+                      key={place}
+                      type="button"
+                      className={cx(
+                        styles.pn,
+                        place === 1 && styles.pnFirst,
+                        isOn && styles.pnOn,
+                        place > 1 && !isOn && styles.pnOptional,
+                      )}
+                      aria-label={t('ergebnis.platzVon', { name: person.name, platz: place })}
+                      aria-pressed={isOn}
+                      data-need={missing === 'winner' && place === 1 ? 'winner' : undefined}
+                      disabled={isSkipped}
+                      onClick={() => {
+                        onPlace(person.id, place);
+                      }}
+                    >
+                      {place === 1 ? (
+                        <Trophy
+                          key={String(isOn)}
+                          isPopping={isOn}
+                          delay={0}
+                          size={PLACE_TROPHY_SIZE}
+                        />
+                      ) : (
+                        t('ergebnis.platzZahl', { platz: place })
+                      )}
+                    </PressableButton>
+                  );
+                })}
+              </span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

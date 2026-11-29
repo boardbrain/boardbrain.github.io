@@ -11,7 +11,7 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 | Losschritte, Reihenfolge, Platzierung, Startrohstoffe | `i3c-result-list-final-preview.html` |
 | Laufende Partie (Übersicht, Brett, Steine antippen, Uhr in der Zeile) | `i3c-result-list-final-preview.html` |
 | Uhr-Blatt (Verlauf der Uhr) | `i3b-clock-final-preview.html` |
-| Ergebnis eintragen, Ergebnisliste, Detail, Korrektur, Tischseite | `i3c-result-list-final-preview.html`; mit Notizblock (Knopf im Formular, Runden im Detail und beim Bearbeiten): `i3c2-score-pad-final-preview.html` |
+| Ergebnis eintragen, Ergebnisliste, Detail, Korrektur, Tischseite | `i3c-result-list-final-preview.html`; mit Notizblock (Knopf im Formular, Runden im Detail und beim Bearbeiten): `i3c2-score-pad-final-preview.html`; „Sieger oder Rangfolge“ bei vielen Personen (Kasten wischt seitlich, Kreis bleibt): `k22-ranking-final-preview.html` |
 | Notizblock (Start-Zeile, Spielwahl, Block, Eingabe, Einstellungen, Ziel erreicht) | `i3c2-score-pad-final-preview.html` |
 | Statistik (Reiter „Statistik“ am Tisch, Tischwahl der Karte „Statistik“, Zeitraum, Kartenhand mit „Statistik“) | `i3d-statistics-final-preview.html` |
 | Verwaltung: Spiele, Personen, Tische (Übersicht) | `i3c-result-list-final-preview.html` |
