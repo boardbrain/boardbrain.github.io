@@ -9,7 +9,6 @@ import {
   drawPlacementOrder,
   orderSpinCount,
   remainingForOrder,
-  startingPerson,
 } from './placementOrder';
 
 const FC_SEED = 20261029;
@@ -77,13 +76,6 @@ describe('US-LS-03 Draw the placement order', () => {
     expect(() => drawPlacementOrder(['A', 'A'], new ScriptedRandomSource([0]))).toThrow(
       InvariantError,
     );
-  });
-
-  it('AK-3: the person on place 1 is the starting person', () => {
-    const order = drawPlacementOrder(PERSONS, new ScriptedRandomSource([2, 0, 0]));
-
-    expect(startingPerson(order)).toBe('Clara');
-    expect(() => startingPerson([])).toThrow(InvariantError);
   });
 
   it.each([2, 3, 4])(

@@ -235,6 +235,18 @@ test.describe('US-AB-03, US-AB-04, US-PL-05, US-AB-06 repeat, look back, skip an
     await expect(page.getByRole('heading', { name: 'Reihenfolge' })).toBeVisible();
   });
 
+  test('US-LS-03 AK-3: the card on place 1 says "Start" instead of "Platz 1"', async ({ page }) => {
+    const table = page.getByRole('main');
+    await tapForward(page, 'Losen');
+    await expect(table.getByText('Start', { exact: true })).toBeVisible();
+    await tapForward(page, 'Losen');
+
+    await expect(table.getByText('Start', { exact: true })).toBeVisible();
+    await expect(table.getByText('Platz 2', { exact: true })).toBeVisible();
+    await expect(table.getByText('Platz 3', { exact: true })).toBeVisible();
+    await expect(table.getByText('Platz 1', { exact: true })).toHaveCount(0);
+  });
+
   test('US-AB-03 AK-1: repeating a step asks first and shows it without a result', async ({
     page,
   }) => {
@@ -286,9 +298,15 @@ test.describe('US-AB-03, US-AB-04, US-PL-05, US-AB-06 repeat, look back, skip an
 
     await expect(page.getByRole('heading', { name: 'Laufende Partie' })).toBeVisible();
     await expect(page.getByText('Platzierung übersprungen')).toBeVisible();
+    await expect(page.getByTestId('board-settlement')).toHaveCount(0);
+    await tap(page.getByRole('tab', { name: 'Ergebnisse' }));
+    const order = page.getByRole('region', { name: 'Reihenfolge', exact: true });
+    for (const name of ['Anna', 'Ben', 'Clara']) {
+      await expect(order.getByText(name, { exact: true })).toBeVisible();
+    }
   });
 
-  test('US-AB-06 AK-1: ending without a result leads to the start, a new match can begin', async ({
+  test('US-AB-06 AK-3: ending without a result leads to the start, a new match can begin', async ({
     page,
   }) => {
     await tap(page.getByRole('button', { name: 'Partie beenden ohne Ergebnis' }));

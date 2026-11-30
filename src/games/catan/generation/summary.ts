@@ -1,4 +1,3 @@
-import { startingPerson } from '@/core/draws';
 import type { CatanColorKey, PersonId } from '@/core/model';
 import { assert } from '@/core/shared';
 import type { EdgeId, VertexId } from '../board/board';
@@ -60,7 +59,7 @@ export type CatanSummaryStartingResources = SummaryLine<{
 
 /**
  * Overview of a Catan match (US-AB-04 AK-1): results of LS-01, LS-03 and LS-04, the placement
- * order with the starting person, buildings and roads in the colours of the match and the
+ * order, buildings and roads in the colours of the match and the
  * starting resources. Contains every step drawn so far.
  */
 export type CatanSummary = {
@@ -72,8 +71,6 @@ export type CatanSummary = {
    * if the match has no order (FA-LS-07).
    */
   readonly order: readonly PersonId[] | null;
-  /** Place 1 of the order (US-LS-03 AK-3), or `null` without an order. */
-  readonly startingPersonId: PersonId | null;
   /** Skipped during the flow (US-PL-05) or no placement from the start (US-PL-05 AK-3). */
   readonly placementSkipped: boolean;
   readonly buildings: readonly CatanSummaryBuilding[];
@@ -138,7 +135,6 @@ export function catanSummary(setup: CatanSetup, generation: CatanGeneration): Ca
     personDraws,
     orderSpins: orderSpins.sort((a, b) => a.position - b.position),
     order,
-    startingPersonId: order === null ? null : startingPerson(order),
     placementSkipped: generation.gameState.placementSkipped || setup.options.order.mode === 'none',
     buildings,
     roads,

@@ -63,16 +63,6 @@ export function drawPlacementOrder<P>(persons: readonly P[], rng: RandomSource):
   return completeOrder(persons, drawn);
 }
 
-/**
- * The person on place 1 places first and also starts the game (FA-LS-02, US-LS-03 AK-3).
- * @throws {InvariantError} if the order is empty.
- */
-export function startingPerson<P>(order: readonly P[]): P {
-  const [first] = order;
-  assert(first !== undefined, 'the order has a first place');
-  return first;
-}
-
 function assertDistinct(persons: readonly unknown[]): void {
   assert(new Set(persons).size === persons.length, 'every person occurs only once');
 }

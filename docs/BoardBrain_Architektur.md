@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Architektur und Technologieentscheidungen |
-| Version | 0.54 |
+| Version | 0.55 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
 | Stand | 30.11.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md v0.8, BoardBrain_Spezifikation.md v0.5 |
@@ -68,6 +68,7 @@
 | 0.52 | 30.11.2026 | Aufgabe K-24: Statusleiste unter iOS und iPadOS `default` statt `black-translucent`, dazu ein unsichtbarer fester Streifen am oberen Rand, nach dem das System die Statusleiste färbt; ohne ihn legt iPadOS 26 eine Unschärfe über den oberen Rand (13.1); stumme Fehler fremder Skripte zeigen keine Fehlerseite (4.6) |
 | 0.53 | 30.11.2026 | Bündel I3-E Diagramme (Anforderungsdokumentation 0.32, E-60): nur noch der Verlauf der Siege, `core/stats/progression.ts` (4.3), Komponente `WinsChart` (13.1, 13.7); ADR-021 mit einem Diagramm und ohne Hilfspaket (3.1, 16) |
 | 0.54 | 30.11.2026 | Bündel I3-E2: Personenseite mit den Reitern „Tische | Ergebnisse“ im selben Aufbau wie die Tischseite (`TabbedPage.module.css`), Rang nach Siegen je Tisch über `defaultStatisticsOf` (dieselbe Rechnung wie die Tischkarten der Statistik), Partien der Person mit `ResultDays` und `outcomeOf` (13.1) |
+| 0.55 | 30.11.2026 | K-10: `startingPerson` in `core/draws` und das Feld `startingPersonId` der Catan-Übersicht entfallen, weil niemand sie las; die Karte von Platz 1 zeigt „Start“ (5) |
 
 ## Inhaltsverzeichnis
 
@@ -497,7 +498,7 @@ Im Catan-Modul (`games/catan/generation`) liegen `CatanStep` (Losschritt, Dreh, 
 | Startrohstoffe mit Zurücklegen | k Ziehungen `pick(alleFünf)` | FA-SR-03 |
 | Startrohstoffe ohne Zurücklegen | k Ziehungen `pick(nochNichtGezogene)` | FA-SR-03 |
 
-**Umsetzung (I2-A):** Weil jeder Dreh der Reihenfolge ein eigener Schritt ist (Spezifikation 3.1), gibt es in `core/draws` neben `drawPlacementOrder` die Einzelteile `drawOrderSpin(persons, drawn, rng)` und `completeOrder(persons, drawn)`; `startingPerson(order)` liefert Platz 1. Die Reihenfolge betrifft Personen und bleibt deshalb in `core`. Die Startrohstoffe betreffen nur Catan: `drawCatanStartingResources({ count, replacement }, rng)` mit `CATAN_RESOURCES` und der Anzahl 1 bis 5 liegt im Catan-Modul (ADR-028). *(neu in 0.20)*
+**Umsetzung (I2-A):** Weil jeder Dreh der Reihenfolge ein eigener Schritt ist (Spezifikation 3.1), gibt es in `core/draws` neben `drawPlacementOrder` die Einzelteile `drawOrderSpin(persons, drawn, rng)` und `completeOrder(persons, drawn)`. Platz 1 der Reihenfolge ist die Startperson; eine eigene Funktion dafür entfiel in 0.55 (K-10), weil die Oberfläche Platz 1 direkt kennzeichnet. Die Reihenfolge betrifft Personen und bleibt deshalb in `core`. Die Startrohstoffe betreffen nur Catan: `drawCatanStartingResources({ count, replacement }, rng)` mit `CATAN_RESOURCES` und der Anzahl 1 bis 5 liegt im Catan-Modul (ADR-028). *(neu in 0.20)*
 
 ---
 
