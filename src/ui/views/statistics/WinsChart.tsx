@@ -410,45 +410,46 @@ export function WinsChartBody({
         {progression.map((person) => {
           const value = person.wins[step] ?? 0;
           return (
+            // The outer part glides and fades at once; the inner one pops up once per drawing,
+            // after the lines (a delay on the fading made the coin lag behind its line).
             <m.div
-              key={`${drawKey}-${person.personId}`}
+              key={person.personId}
               className={styles.coinSpot}
               style={{ left: `${String(coinX)}px` }}
-              initial={
-                isReduced
-                  ? false
-                  : { opacity: 0, scale: 0.4, y: (coinTops.get(person.personId) ?? 0) - 11 }
-              }
+              initial={isReduced ? false : { y: (coinTops.get(person.personId) ?? 0) - 11 }}
               animate={{
                 opacity: isFaded(person.personId) ? 0.3 : 1,
-                scale: 1,
                 y: (coinTops.get(person.personId) ?? 0) - 11,
               }}
-              transition={
-                isReduced
-                  ? { duration: 0 }
-                  : { y: GLIDE, opacity: { ...POP, duration: 0.25 }, scale: POP }
-              }
+              transition={isReduced ? { duration: 0 } : { y: GLIDE, opacity: FADE }}
             >
-              <PressableButton
-                type="button"
-                className={cx(styles.coinButton, highlighted === person.personId && styles.on)}
-                aria-label={t('statistik.verlaufMuenze', {
-                  name: nameOf(person.personId),
-                  siege: winsText(finalOf(person)),
-                })}
-                aria-pressed={highlighted === person.personId}
-                onClick={() => {
-                  toggle(person.personId);
-                }}
+              <m.span
+                key={drawKey}
+                className={styles.coinPop}
+                initial={isReduced ? false : { opacity: 0, scale: 0.4 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={isReduced ? { duration: 0 } : POP}
               >
-                <ChartCoin
-                  name={nameOf(person.personId)}
-                  color={colorOf(person.personId)}
-                  label={reading === null ? initialOf(nameOf(person.personId)) : String(value)}
-                  isValue={reading !== null}
-                />
-              </PressableButton>
+                <PressableButton
+                  type="button"
+                  className={cx(styles.coinButton, highlighted === person.personId && styles.on)}
+                  aria-label={t('statistik.verlaufMuenze', {
+                    name: nameOf(person.personId),
+                    siege: winsText(finalOf(person)),
+                  })}
+                  aria-pressed={highlighted === person.personId}
+                  onClick={() => {
+                    toggle(person.personId);
+                  }}
+                >
+                  <ChartCoin
+                    name={nameOf(person.personId)}
+                    color={colorOf(person.personId)}
+                    label={reading === null ? initialOf(nameOf(person.personId)) : String(value)}
+                    isValue={reading !== null}
+                  />
+                </PressableButton>
+              </m.span>
             </m.div>
           );
         })}

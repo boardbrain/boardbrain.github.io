@@ -131,6 +131,11 @@
   height: 22px;
 }
 
+.coinPop {
+  display: grid;
+  place-items: center;
+}
+
 /* The visible shape is the coin; the tap area reaches the next coin (K-4). */
 .coinButton {
   position: relative;
