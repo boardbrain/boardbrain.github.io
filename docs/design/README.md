@@ -16,7 +16,8 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 | Statistik (Reiter „Statistik“ am Tisch mit Verlauf, Tischwahl der Karte „Statistik“, Zeitraum, Kartenhand mit „Statistik“) | `i3e-charts-final-preview.html` |
 | Verwaltung: Spiele, Personen, Tische (Übersicht) | `i3c-result-list-final-preview.html`; Verwaltung mit der vierten Karte „Letzte Partien“ und höchstens zweizeiligen Zeilen unter dem Titel: `k23-recent-matches-final-preview.html` |
 | Letzte Partien (alle Partien aller Tische, Suche, leere Liste) | `k23-recent-matches-final-preview.html` |
-| Personen- und Tischdetail | `i1e-persons-tables-final-preview.html` |
+| Personenseite (Reiter „Tische | Ergebnisse“, Rang je Tisch, Partien der Person mit Suche) | `i3e2-person-page-final-preview.html` (aus Schnappschüssen der fertigen App, I3-E2 ohne Vorschau) |
+| Tischdetail | `i1e-persons-tables-final-preview.html`; Reiter der Tischseite: `i3c-result-list-final-preview.html` |
 | Personenkarten | `i1e-person-cards-final-preview.html` |
 | Personenfarben (Palette, Namen) | `e50-person-colors-final-preview.html` |
 | Bearbeiten (Umbenennen, Spielseite) | `i1f-edit-final-preview.html` |

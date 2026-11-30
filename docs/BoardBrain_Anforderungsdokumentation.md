@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Anforderungsdokumentation (Ergebnis der Anforderungserhebung) |
-| Version | 0.32 |
+| Version | 0.33 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung (zusammen mit Spezifikation v0.5 und Architektur v0.2) |
 | Stand | 30.11.2026 |
 | Sprache | Deutsch |
@@ -46,6 +46,7 @@
 | 0.30 | 25.11.2026 | Design I3-D Statistik (Entscheidungen des Product Owners in vier Designrunden): aktuelle Siegesserie kein Kriterium der Rangliste mehr, sondern ein eigener Hinweis ab zwei Siegen in Folge; Form der letzten fünf Partien; „Letzter“ statt „Rote Laterne“, wer Letzter war, zählt nicht zusätzlich bei seiner Platzzahl; Filter nach Zeitraum (neu FA-ST-10); längste Durststrecke als Rekord; Paradespiel ab fünf Partien; Ø Abstand zum Sieger gestrichen, OP-15 geklärt (FA-ST-02, FA-ST-03, FA-ST-06 bis FA-ST-10, E-56 bis E-59) |
 | 0.31 | 29.11.2026 | Aufgabe K-23 (Wunsch des Product Owners): „Letzte Partien“ in der Verwaltung, alle Partien aller Tische in einer Liste mit Suche (neu FA-VW-07) |
 | 0.32 | 30.11.2026 | Design I3-E Diagramme (Entscheidung des Product Owners): nur noch der Verlauf der kumulierten Siege, die Verteilung der Siege entfällt (FA-ST-04, E-60) |
+| 0.33 | 30.11.2026 | Bündel I3-E2 (Entscheidung des Product Owners): Personenseite mit den Reitern „Tische“ und „Ergebnisse“, Rang nach Siegen je Tisch, alle Partien einer Person an allen Tischen mit ihrem Ergebnis (neu FA-VW-08); bewusst keine Statistik über mehrere Tische (E-61, PP-07 ergänzt) |
 
 ## Inhaltsverzeichnis
 
@@ -328,6 +329,7 @@ Die Losschritte werden in der Reihenfolge LS-01, LS-03, LS-04, LS-02 ausgeführt
 | FA-VW-05 | Archivierte Personen, Gruppen und Spiele erscheinen in keiner Auswahlliste für neue Daten, bleiben aber in bestehenden Daten und Statistiken sichtbar. |
 | FA-VW-06 | Die Personenliste zeigt zu jeder Person ihre Gruppen. Personen und Gruppen lassen sich antippen und öffnen eine Detailansicht: bei Personen mit ihren Gruppen, bei Gruppen mit Bindung, Mitgliedern und deren Farben. Gruppen und Mitglieder sind in den Detailansichten wiederum antippbar. *(neu in 0.12)* |
 | FA-VW-07 | Die Verwaltung zeigt „Letzte Partien“: alle Partien aller Tische in einer Liste, die neueste zuerst (FA-ER-08), jede mit Spiel, Tisch, Uhrzeit und Sieger. Die Liste lässt sich nach Spiel, Tisch und Personen durchsuchen; jede Partie öffnet ihre Detailansicht. *(neu in 0.31)* |
+| FA-VW-08 | Die Seite einer Person hat die Reiter „Tische“ und „Ergebnisse“. „Tische“ nennt bei jedem Tisch mit Partien ihren Rang nach Siegen und ihre Siege, genau wie die Rangliste der Statistik dieses Tisches (FA-ST-03). „Ergebnisse“ zeigt alle Partien der Person an allen ihren Tischen wie „Letzte Partien“ (FA-VW-07), jede mit ihrem Ergebnis: Sieg, Unentschieden oder, wo es Plätze gibt, ihr Platz. Werte über mehrere Tische werden nicht zusammengerechnet (FA-ST-01, E-61). *(neu in 0.33)* |
 
 ### 5.14 Installation und Speicherschutz *(neu in 0.7)*
 
@@ -556,6 +558,7 @@ Das Projekt folgt einem strukturierten, sequenziellen Vorgehen:
 | E-58 | „Letzter“ statt „Rote Laterne“: In der Platzverteilung erscheint der letzte Platz einer Partie als eigener dunkelroter Abschnitt rechts, die Partie zählt dort und nicht zusätzlich bei ihrer Platzzahl (FA-ST-09). Neu ist ein Filter nach Zeitraum mit Jahren, den letzten 3 oder 12 Monaten und einem eigenen Zeitraum (FA-ST-10) *(neu in 0.30)* | Ein Balken, der aus allen Partien besteht, ist ohne Doppelzählung leichter zu lesen; „Letzter“ versteht jede Person sofort. Den Zeitraum frei zu wählen erlaubt etwa die Statistik eines Urlaubs oder einer Saison. Wünsche des Product Owners in Designrunde 2 und 3 von I3-D (25.11.2026) |
 | E-59 | Der durchschnittliche Abstand zum Sieger in Punkten entfällt (bisher FA-ST-09 (5), OP-15). Das Paradespiel zählt ab fünf Partien eines Spiels (FA-ST-09) *(neu in 0.30)* | Punkte sind je Spiel ganz anders verteilt, der Abstand wäre schwer zu deuten und zeigte kaum mehr als Ø Punkte und Platzverteilung. Bei weniger als fünf Partien entscheidet ein einzelner Glückstreffer über das Paradespiel. Entscheidungen des Product Owners in der Planung und Designrunde 3 von I3-D (25.11.2026) |
 | E-60 | Die Statistik zeigt nur ein Diagramm: den Verlauf der kumulierten Siege je Person über die Partien. Die Verteilung der Siege als eigenes Diagramm entfällt (bisher FA-ST-04) *(neu in 0.32)* | Siegquote je Person und Platzverteilung zeigen die Verteilung schon; ein Ring oder Balken hätte dieselben Zahlen ein drittes Mal gezeigt. Entscheidung des Product Owners in der Designrunde von I3-E (30.11.2026) |
+| E-61 | Die Personenseite zeigt die Partien einer Person an allen Tischen und je Tisch ihren Rang, aber keine Statistik über mehrere Tische hinweg; FA-ST-01 bleibt *(neu in 0.33)* | Siegquote und Durchschnittsplatz hängen von der Tischgröße ab: am 3er-Tisch gewinnt man im Schnitt jede dritte, am 6er-Tisch jede sechste Partie. Zusammengerechnet wären sie nicht vergleichbar, ein fairer Ausgleich bräuchte eine erklärungsbedürftige Rechnung (PP-07). Weil sich Gesamtwerte jederzeit aus den gespeicherten Partien rechnen lassen, geht durch das Weglassen nichts verloren. Entscheidung des Product Owners in der Klärung von I3-E2 (30.11.2026) |
 
 ---
 
@@ -593,7 +596,7 @@ Die folgenden Ideen sind ausdrücklich nicht Teil von Version 1, werden aber bei
 | PP-04 | Inhaltsabhängige Platzierungsregeln (z. B. keine doppelten Zahlen, Ausschluss der Wüste) |
 | PP-05 | Weitere unterstützte Spiele mit eigener Generierung |
 | PP-06 | Synchronisation zwischen Geräten |
-| PP-07 | Gruppenübergreifende Statistik pro Person |
+| PP-07 | Gruppenübergreifende Statistik pro Person. *Ansatz aus I3-E2 (E-61):* Tischgrößen fair ausgleichen, indem jede Person mit dem Zufall an genau ihren Tischen verglichen wird. Siege: echte Siege gegen faire Siege Σ 1/n über ihre Partien (n = Personen am Tisch; erwartungstreu, je Partie Nullsumme; ein Unentschieden zählt hier anteilig 1/k). Plätze: Anteil geschlagener Mitspieler, paarweise vorn 1, gleichauf ½, hinten 0, geteilt durch n − 1 (Erwartung bei jeder Tischgröße 50 %). Erst ab einer Mindestzahl an Partien, weil der Zufall bei wenigen Partien stark schwankt (bei 20 Partien zu viert etwa ±10 Prozentpunkte). Die Stärke der Gegner gleicht das nicht aus; eine Wertungszahl wie Elo wurde verworfen. *(ergänzt in 0.33)* |
 | PP-08 | Erfassung der Spieldauer – *für Catan aufgenommen in 0.23 (FA-ER-10, E-43)* |
 | PP-09 | Hellmodus |
 | PP-10 | Englische Sprachversion |
