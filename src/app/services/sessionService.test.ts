@@ -5,14 +5,21 @@ import {
   fixedClock,
   InMemoryMasterDataStore,
   sequentialIds,
+  SettableClock,
   TEST_NOW,
 } from '@tests/support/masterDataFakes';
 import { SeededRandomSource } from '@tests/support/seededRandomSource';
-import { InMemorySessionStore } from '@tests/support/sessionFakes';
+import { aStoredSession, InMemorySessionStore } from '@tests/support/sessionFakes';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { StoredSession } from '@/app/ports';
-import { revealedStepIndex, stepsDiscardedBy } from '@/core/generation';
-import { CATAN_COLOR_KEYS, toGroupId, type Group, type MemberColors } from '@/core/model';
+import type { Clock, StoredSession } from '@/app/ports';
+import {
+  elapsedMilliseconds,
+  revealedStepIndex,
+  stepsDiscardedBy,
+  unstagedStepIndex,
+} from '@/core/generation';
+import { CATAN_COLOR_KEYS, toGameId, toGroupId, type Group, type MemberColors } from '@/core/model';
+import { createScorePad, DEFAULT_SCORE_PAD_SETTINGS } from '@/core/scorepad';
 import { InvariantError, type Result } from '@/core/shared';
 import {
   CATAN_DEFAULT_OPTIONS,
@@ -52,10 +59,13 @@ let store: InMemorySessionStore;
 
 // One "launch" of the app: a new service on the same storage, so nothing survives in memory.
 // Infra tests show that the Dexie storage itself survives reopening (sessionStore.test.ts).
-function launch(seed = 1): { service: SessionService; store: InMemorySessionStore } {
+function launch(
+  seed = 1,
+  clock: Clock = fixedClock(),
+): { service: SessionService; store: InMemorySessionStore } {
   const service = createSessionService({
     store,
-    clock: fixedClock(),
+    clock,
     rng: new SeededRandomSource(seed),
   });
   return { service, store };
@@ -141,7 +151,7 @@ describe('US-AB-01 Prepare and start a match', () => {
 
     expect(session).toEqual({
       id: 'current',
-      schemaVersion: 3,
+      schemaVersion: 5,
       gameId: CATAN_GAME_ID,
       groupId: FOUR.id,
       setup: { participants: CATAN_TEST_PERSONS, options: ALL_ON, colors },
@@ -239,6 +249,23 @@ describe('US-AB-05 The running match survives a restart', () => {
     });
   });
 
+  it('AK-2, US-NB-01 AK-4: a new match is rejected while a score pad runs (E-51)', async () => {
+    const { service, store } = launch();
+    const { colors } = await value(service.prepare(FOUR.id));
+    store.scorePad = createScorePad({
+      gameId: toGameId('00000000-0000-4000-8000-0000000000b1'),
+      groupId: FOUR.id,
+      participants: FOUR.members.map((member) => member.personId),
+      startedAt: TEST_NOW,
+      settings: DEFAULT_SCORE_PAD_SETTINGS,
+    });
+    expect(await service.isSessionActive()).toBe(true);
+    expect(await service.start({ groupId: FOUR.id, options: ALL_ON, colors })).toEqual({
+      ok: false,
+      error: 'session-active',
+    });
+  });
+
   it('ADR-014, AK-1, AK-3: a revealed step is stored before it is shown and stays after a restart', async () => {
     const first = launch(5);
     await startFour(first.service);
@@ -248,7 +275,7 @@ describe('US-AB-05 The running match survives a restart', () => {
 
     const second = launch(6);
 
-    expect(await second.service.current()).toEqual({ ok: true, value: revealed });
+    expect(stored()).toEqual(revealed);
     // The same result is shown again, nothing is drawn anew; "Losen" confirms it.
     const next = await value(second.service.draw(shown()));
     expect(next.generation.steps.slice(0, 8).map((record) => record.step)).toEqual(
@@ -275,11 +302,10 @@ describe('US-AB-05 The running match survives a restart', () => {
     const session = await startFour(service);
     store.session = { ...session, schemaVersion: 99 };
 
-    expect(await service.current()).toEqual({ ok: false, error: 'session-unsupported' });
     expect(await service.draw(shown())).toEqual({ ok: false, error: 'session-unsupported' });
     expect(await service.isSessionActive()).toBe(true);
     await service.endWithoutResult();
-    expect(await service.current()).toEqual({ ok: true, value: null });
+    expect(stored()).toBeUndefined();
   });
 });
 
@@ -372,7 +398,7 @@ describe('US-AB-02 and US-AB-03 Confirm and repeat steps (service)', () => {
     expect(confirmed.generation.state).toBe('running');
   });
 
-  it('AK-7: a repetition is recorded nowhere', async () => {
+  it('AK-7: a repetition adds no field and no step to the session', async () => {
     const { service } = launch(13);
     await startFour(service);
     const before = await finish(service, 26);
@@ -416,7 +442,7 @@ describe('US-SR-01 AK-6 Turn over the starting resources (service)', () => {
     expect(opened.generation.gameState.openedResources).toEqual([
       { personId: step.personId, cards: [0, 1] },
     ]);
-    expect(await launch(16).service.current()).toEqual({ ok: true, value: opened });
+    expect(stored()).toEqual(opened);
   });
 
   it('US-AB-03: starting resources drawn again lie face down again', async () => {
@@ -481,7 +507,6 @@ describe('US-AB-06 End a match', () => {
     await service.endWithoutResult();
 
     expect(stored()).toBeUndefined();
-    expect(await service.current()).toEqual({ ok: true, value: null });
     expect(await service.isSessionActive()).toBe(false);
     expect(await service.draw(shown())).toEqual({ ok: false, error: 'no-session' });
     expect(await service.openResources(defined(CATAN_TEST_PERSONS[0], 'person'), [0])).toEqual({
@@ -574,7 +599,7 @@ describe('FA-AB-07 and US-IN-04 Animation played once (service)', () => {
     const staged = await value(first.service.markStaged(0));
 
     expect(staged.generation.steps[0]).toMatchObject({ status: 'revealed', isStaged: true });
-    expect(await launch(18).service.current()).toEqual({ ok: true, value: staged });
+    expect(stored()).toEqual(staged);
   });
 
   it('a step drawn after it is not staged yet', async () => {
@@ -588,6 +613,26 @@ describe('FA-AB-07 and US-IN-04 Animation played once (service)', () => {
     expect(next.generation.steps.map((record) => record.isStaged)).toEqual([true, false]);
   });
 
+  it('K-11: repeating an earlier step while the movement of the last one runs marks it staged', async () => {
+    const { service } = launch(17);
+    await startFour(service);
+    await value(service.draw(null));
+    await value(service.markStaged(0));
+    await value(service.draw(0));
+    await value(service.markStaged(1));
+    await value(service.draw(1));
+
+    const repeated = await value(service.repeatStep(1));
+
+    // Step 2 moved to index 1; its movement must not hold up the movement of every later step.
+    expect(
+      repeated.generation.steps.map(({ status, isStaged }) => `${status} ${String(isStaged)}`),
+    ).toEqual(['confirmed true', 'confirmed true']);
+    expect(unstagedStepIndex(repeated.generation)).toBeUndefined();
+    const next = await value(service.draw(null));
+    expect(unstagedStepIndex(next.generation)).toBe(1);
+  });
+
   it('reports a step that no longer exists, e.g. repeated meanwhile', async () => {
     const { service } = launch(17);
     await startFour(service);
@@ -595,5 +640,156 @@ describe('FA-AB-07 and US-IN-04 Animation played once (service)', () => {
     await value(service.repeatStep(0));
 
     expect(await service.markStaged(0)).toEqual({ ok: false, error: 'no-such-step' });
+  });
+});
+
+describe('US-AB-07 Measure the duration of a match (service)', () => {
+  // One draw (LS-01) and no placement: the match is running after one step.
+  const ONE_STEP: CatanOptions = {
+    ...CATAN_DEFAULT_OPTIONS,
+    personDraws: { landscapes: true, harbors: false, numbers: false },
+    order: { mode: 'none' },
+  };
+  const MINUTE = 60_000;
+
+  it('AK-1: the timer starts when the generation is completed, not when it starts', async () => {
+    const clock = new SettableClock();
+    const { service } = launch(1, clock);
+    const started = await startFour(service, ONE_STEP);
+    clock.advance(5);
+    await value(service.draw(null));
+
+    expect(started.clock).toBeUndefined();
+    expect(stored()?.clock).toBeUndefined();
+    expect(await service.pauseClock()).toEqual({ ok: false, error: 'clock-not-started' });
+
+    clock.advance(3);
+    const running = await value(service.confirm(0));
+
+    expect(running.clock).toEqual({ startedAt: clock.now(), pauses: [] });
+    expect(running.startedAt).toBe(TEST_NOW);
+  });
+
+  it('AK-1: a match without any step has its timer at once', async () => {
+    const { service } = launch();
+
+    const session = await startFour(service, {
+      ...ONE_STEP,
+      personDraws: { landscapes: false, harbors: false, numbers: false },
+    });
+
+    expect(session.clock).toEqual({ startedAt: TEST_NOW, pauses: [] });
+  });
+
+  it('AK-2: paused time does not count; pausing twice or resuming a running timer is rejected', async () => {
+    const clock = new SettableClock();
+    const { service } = launch(1, clock);
+    await startFour(service, ONE_STEP);
+    await value(service.draw(null));
+    const started = await value(service.confirm(0));
+    clock.advance(30);
+    await value(service.pauseClock());
+    clock.advance(10);
+
+    expect(await service.pauseClock()).toEqual({ ok: false, error: 'clock-paused' });
+    const resumed = await value(service.resumeClock());
+    clock.advance(20);
+
+    expect(await service.resumeClock()).toEqual({ ok: false, error: 'clock-running' });
+    expect(resumed.clock?.startedAt).toBe(started.clock?.startedAt);
+    expect(elapsedMilliseconds(defined(resumed.clock, 'clock'), clock.now())).toBe(50 * MINUTE);
+  });
+
+  it('AK-3: after a restart the timer shows the time since its start; a paused one stays paused', async () => {
+    const clock = new SettableClock();
+    const first = launch(1, clock);
+    await startFour(first.service, ONE_STEP);
+    await value(first.service.draw(null));
+    await value(first.service.confirm(0));
+    clock.advance(45);
+    await value(first.service.pauseClock());
+
+    clock.advance(120);
+    const after = stored();
+
+    expect(elapsedMilliseconds(defined(after?.clock, 'clock'), clock.now())).toBe(45 * MINUTE);
+  });
+
+  it('AK-5: repeating a step of the running match keeps the timer running', async () => {
+    const clock = new SettableClock();
+    const { service } = launch(1, clock);
+    await startFour(service, ONE_STEP);
+    await value(service.draw(null));
+    const running = await value(service.confirm(0));
+    clock.advance(20);
+
+    const repeated = await value(service.repeatStep(0));
+    clock.advance(2);
+    await value(service.draw(null));
+    const again = await value(service.confirm(0));
+
+    expect(repeated.generation.state).toBe('generation');
+    expect(repeated.clock).toEqual(running.clock);
+    expect(again.clock).toEqual(running.clock);
+  });
+
+  it('AK-6, AK-7: "Fertig" stores the edited timer as a whole', async () => {
+    const clock = new SettableClock();
+    const { service } = launch(1, clock);
+    await startFour(service, ONE_STEP);
+    await value(service.draw(null));
+    const running = await value(service.confirm(0));
+    clock.advance(30);
+    const before = defined(running.clock, 'clock');
+    const startedAt = new Date(Date.parse(before.startedAt) - 10 * MINUTE).toISOString();
+    const pause = {
+      from: new Date(Date.parse(before.startedAt) + 5 * MINUTE).toISOString(),
+      to: new Date(Date.parse(before.startedAt) + 20 * MINUTE).toISOString(),
+    };
+
+    const edited = await value(service.replaceClock(before, { startedAt, pauses: [pause] }));
+
+    expect(stored()?.clock).toEqual({ startedAt, pauses: [pause] });
+    expect(edited.clock).toEqual(stored()?.clock);
+    expect(elapsedMilliseconds(defined(stored()?.clock, 'clock'), clock.now())).toBe(25 * MINUTE);
+  });
+
+  it('AK-7: an edit based on a timer that changed meanwhile is not stored', async () => {
+    const clock = new SettableClock();
+    const { service } = launch(1, clock);
+    await startFour(service, ONE_STEP);
+    await value(service.draw(null));
+    const before = defined((await value(service.confirm(0))).clock, 'clock');
+    clock.advance(30);
+    await value(service.pauseClock());
+
+    expect(await service.replaceClock(before, before)).toEqual({
+      ok: false,
+      error: 'clock-changed',
+    });
+  });
+
+  it('ADR-031: a timer that breaks its rules is not stored', async () => {
+    const clock = new SettableClock();
+    const { service } = launch(1, clock);
+    await startFour(service, ONE_STEP);
+    await value(service.draw(null));
+    const before = defined((await value(service.confirm(0))).clock, 'clock');
+    const future = new Date(Date.parse(clock.now()) + MINUTE).toISOString();
+
+    expect(await service.replaceClock(before, { startedAt: future, pauses: [] })).toEqual({
+      ok: false,
+      error: 'clock-invalid',
+    });
+    expect(stored()?.clock).toEqual(before);
+  });
+
+  it('a session of unknown version cannot pause its timer', async () => {
+    store.session = aStoredSession({ schemaVersion: 3 });
+
+    expect(await launch().service.pauseClock()).toEqual({
+      ok: false,
+      error: 'session-unsupported',
+    });
   });
 });

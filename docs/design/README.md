@@ -1,0 +1,44 @@
+# Finale Referenzen (docs/design)
+
+Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Stand ihres Bündels und bleiben als Verlauf erhalten; sie werden nicht nachgezogen (K-18, Richtlinien 2.5). Weicht die App nach der Abnahme bewusst ab, wird die gültige Referenz im selben PR angepasst.
+
+## Gültige Referenz je Bildschirm
+
+| Bildschirm / Thema | Gültige Referenz |
+|---|---|
+| Start (Was willst du ansehen?), Navigation | `i3c2-score-pad-final-preview.html` (Start mit der Zeile „Notizblock“, seit K-20 mit Logo aus zwei Karten und tieferem Inhalt); Kartenhand: `k3-card-hand-final-preview.html`, Bewegung beim Ein- und Ausfahren, Logo und Browser-Tab: `k20-start-polish-final-preview.html`; Aufbau Navigation: `d3-start-navigation-final-preview.html` |
+| Spielliste, Spielwahl, Tisch, Optionen, Farben | `i3c-result-list-final-preview.html` |
+| Losschritte, Reihenfolge, Platzierung, Startrohstoffe | `i3c-result-list-final-preview.html` |
+| Laufende Partie (Übersicht, Brett, Steine antippen, Uhr in der Zeile) | `i3c-result-list-final-preview.html` |
+| Uhr-Blatt (Verlauf der Uhr) | `i3b-clock-final-preview.html` |
+| Ergebnis eintragen, Ergebnisliste, Detail, Korrektur, Tischseite | `i3c-result-list-final-preview.html`; mit Notizblock (Knopf im Formular, Runden im Detail und beim Bearbeiten): `i3c2-score-pad-final-preview.html`; „Sieger oder Rangfolge“ bei vielen Personen (Kasten wischt seitlich, Kreis bleibt): `k22-ranking-final-preview.html` |
+| Notizblock (Start-Zeile, Spielwahl, Block, Eingabe, Einstellungen, Ziel erreicht) | `i3c2-score-pad-final-preview.html` |
+| Statistik (Reiter „Statistik“ am Tisch mit Verlauf, Tischwahl der Karte „Statistik“, Zeitraum, Kartenhand mit „Statistik“) | `i3e-charts-final-preview.html` (seit K-21 Platzbalken mit den Plätzen ab 4 in einem Abschnitt, E-62) |
+| Verwaltung: Spiele, Personen, Tische (Übersicht) | `i3c-result-list-final-preview.html`; Verwaltung mit der vierten Karte „Letzte Partien“ und höchstens zweizeiligen Zeilen unter dem Titel: `k23-recent-matches-final-preview.html` |
+| Letzte Partien (alle Partien aller Tische, Suche, leere Liste) | `k23-recent-matches-final-preview.html` |
+| Personenseite (Reiter „Tische | Ergebnisse“, Rang je Tisch, Partien der Person mit Suche) | `i3e2-person-page-final-preview.html` (aus Schnappschüssen der fertigen App, I3-E2 ohne Vorschau) |
+| Tischdetail | `i1e-persons-tables-final-preview.html`; Reiter der Tischseite: `i3c-result-list-final-preview.html` |
+| Personenkarten | `i1e-person-cards-final-preview.html` |
+| Personenfarben (Palette, Namen) | `e50-person-colors-final-preview.html` |
+| Bearbeiten (Umbenennen, Spielseite) | `i1f-edit-final-preview.html` |
+| Brett, App-Symbol | `i1d-board-final-preview.html`; Browser-Tab: `k20-start-polish-final-preview.html` |
+| Aufblinken und Spannung | `d2-staging-final-preview.html` |
+| Bewegungen der Karten | `i2e-card-moves-final-preview.html` |
+| Druckzustand | `k4-touch-final-preview.html` |
+| Fehlerbildschirm | `k5-error-screen-final-preview.html` |
+
+## Ersetzt (nur Verlauf, nicht mehr gültig)
+
+| Datei | Ersetzt durch |
+|---|---|
+| `i2-match-final-preview.html` (Neue Partie) | `i3c-result-list-final-preview.html` |
+| `i2d-running-match-final-preview.html` (Laufende Partie) | `i3c-result-list-final-preview.html` |
+| `i2g-more-room-final-preview.html` (Mehr Platz) | `i3c-result-list-final-preview.html` |
+| `i2h-tap-pieces-final-preview.html` (Steine antippen) | `i3c-result-list-final-preview.html` |
+| `i3b-result-entry-final-preview.html` (Spielliste, Ergebnis eintragen; Uhr oben rechts, Spieldauer in Minuten) | `i3c-result-list-final-preview.html`, Uhr-Blatt: `i3b-clock-final-preview.html` |
+| `i3d-statistics-final-preview.html` (Statistik ohne Verlauf) | `i3e-charts-final-preview.html` |
+
+## Stand der Prüfung (K-18, 23.11.2026)
+
+- Die gültigen Referenzen zeigen die Personenfarben nach E-50 (Lila `#9873e8`, Pink `#f77de2`, Rosa `#fbb1c6`) und die Farbnamen der App (Grün, Türkis, Braun, Grau, Lila, Pink, Rosa). Vorher hatten `i3c`, `i1e-persons-tables`, `i1f-edit`, `d3-start-navigation` und `i3b-clock` noch die alten Werte.
+- `i3c-result-list-final-preview.html` zeigt die Uhr der laufenden Partie wie die App: in einer Zeile mit „Partie beenden ohne Ergebnis“, Zeit mit kleinen Sekunden.

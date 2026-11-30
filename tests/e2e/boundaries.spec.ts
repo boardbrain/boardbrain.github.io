@@ -1,0 +1,262 @@
+import type { Page } from '@playwright/test';
+import { CATAN_GAME_ID } from '@/games/catan';
+import { expect, test } from './fixtures';
+import {
+  BOUNDARY_CATAN_TABLE,
+  BOUNDARY_TABLE,
+  seedBoundary,
+  seedMatch,
+  seedResults,
+  type SeedResult,
+} from './seedDatabase';
+
+// Ids of the boundary data (seedDatabase.ts): the large table and Wizard come first.
+const id = (number: number): string =>
+  `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
+const LARGE = id(101);
+const CATAN_TABLE = id(102);
+const WIZARD = id(201);
+const LONG_GAME = id(202);
+const SCORED = id(1001);
+const RANKED = id(1002);
+const CATAN_MATCH = id(1004);
+const FIRST_PERSON = id(1);
+
+// The narrowest phone the app supports (Architecture 13.1: 320 px).
+const NARROWEST = 320;
+
+/**
+ * Everything on the page that breaks on a narrow screen (K-22): the page is wider than the
+ * screen, a scrolling area also scrolls sideways, a control lies outside the screen or is cut
+ * off by a frame, or a shortened name shows hardly anything. Controls in a row that scrolls
+ * sideways count as reachable.
+ */
+function boundaryProblems(): string[] {
+  const problems: string[] = [];
+  const width = document.documentElement.clientWidth;
+  const name = (element: Element): string =>
+    (element.getAttribute('aria-label') ?? element.textContent.trim().slice(0, 40)).replace(
+      /\s+/g,
+      ' ',
+    );
+  if (document.documentElement.scrollWidth > width + 1) {
+    problems.push(`page wider than the screen: ${String(document.documentElement.scrollWidth)}`);
+  }
+  for (const element of Array.from(document.querySelectorAll('*'))) {
+    if (!(element instanceof HTMLElement)) continue;
+    const style = getComputedStyle(element);
+    const isScrollingSideways =
+      element.scrollWidth > element.clientWidth + 1 &&
+      (style.overflowX === 'auto' || style.overflowX === 'scroll');
+    const isScrollingDown =
+      element.scrollHeight > element.clientHeight + 1 &&
+      (style.overflowY === 'auto' || style.overflowY === 'scroll');
+    if (isScrollingSideways && isScrollingDown) {
+      problems.push(`scrolls sideways and down: ${element.className}`);
+    }
+    // A shortened name shows at least a few letters.
+    if (
+      style.textOverflow === 'ellipsis' &&
+      element.scrollWidth > element.clientWidth + 1 &&
+      element.clientWidth < 2.5 * Number.parseFloat(style.fontSize)
+    ) {
+      problems.push(`name too narrow (${String(element.clientWidth)} px): ${name(element)}`);
+    }
+  }
+  const controls = document.querySelectorAll(
+    'button, a[href], input, textarea, select, [role="switch"]',
+  );
+  for (const control of Array.from(controls)) {
+    const box = control.getBoundingClientRect();
+    if (box.width === 0 || box.height === 0 || control.closest('[aria-hidden="true"]') !== null) {
+      continue;
+    }
+    let { left, right } = box;
+    for (let frame = control.parentElement; frame !== null; frame = frame.parentElement) {
+      const style = getComputedStyle(frame);
+      if (style.overflowX === 'visible') continue;
+      const frameBox = frame.getBoundingClientRect();
+      if (style.overflowX === 'auto' || style.overflowX === 'scroll') {
+        // Reachable by scrolling, as long as the scrolling row itself can be seen.
+        ({ left, right } = frameBox);
+        continue;
+      }
+      if (left < frameBox.left - 1 || right > frameBox.right + 1) {
+        problems.push(`cut off: ${name(control)}`);
+        break;
+      }
+    }
+    if (left < -1 || right > width + 1) {
+      problems.push(`outside the screen: ${name(control)}`);
+    }
+  }
+  return [...new Set(problems)];
+}
+
+async function expectNoProblems(page: Page, where: string): Promise<void> {
+  // Entrance animations settle first; the check looks at the resting page.
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(boundaryProblems), where).toEqual([]);
+}
+
+async function visit(page: Page, hash: string): Promise<void> {
+  await page.goto(`/#${hash}`);
+  await page.locator('main').first().waitFor();
+  await expectNoProblems(page, hash);
+}
+
+test.describe('K-22 boundaries: 12 persons with long names on narrow screens', () => {
+  test.beforeEach(async ({ page }, info) => {
+    if (info.project.name.endsWith('-phone')) {
+      const size = page.viewportSize();
+      await page.setViewportSize({ width: NARROWEST, height: size?.height ?? 700 });
+    }
+  });
+
+  test('management, tables and persons', async ({ page }) => {
+    await seedBoundary(page);
+    for (const hash of [
+      '/',
+      '/verwaltung',
+      '/verwaltung/partien',
+      '/verwaltung/personen',
+      `/verwaltung/personen/${FIRST_PERSON}`,
+      `/verwaltung/personen/${FIRST_PERSON}?reiter=ergebnisse`,
+      '/verwaltung/gruppen',
+      `/verwaltung/gruppen/${LARGE}`,
+      `/verwaltung/gruppen/${LARGE}/bearbeiten`,
+      `/verwaltung/gruppen/${LARGE}/ergebnis`,
+      `/verwaltung/gruppen/${LARGE}/ergebnisse/${SCORED}`,
+      `/verwaltung/gruppen/${LARGE}/ergebnisse/${SCORED}/bearbeiten`,
+      `/verwaltung/gruppen/${LARGE}/ergebnisse/${RANKED}`,
+      `/verwaltung/gruppen/${CATAN_TABLE}/ergebnisse/${CATAN_MATCH}`,
+      '/verwaltung/spiele',
+      `/verwaltung/spiele/${WIZARD}`,
+      `/verwaltung/spiele/${LONG_GAME}`,
+      '/verwaltung/spiele/neu',
+      '/diagnose',
+    ]) {
+      await visit(page, hash);
+    }
+  });
+
+  test('K-21: the place bars of 12 persons after 140 matches show every number', async ({
+    page,
+  }) => {
+    // Every place about 12 times per person: two digits in every part (E-62).
+    const seats = BOUNDARY_TABLE.members.length;
+    const results: SeedResult[] = Array.from({ length: 140 }, (_, match) => {
+      const places = BOUNDARY_TABLE.members.map((_, seat) => ((seat * 5 + match) % seats) + 1);
+      const date = new Date(Date.UTC(2025, 0, 1 + match)).toISOString().slice(0, 10);
+      return {
+        date,
+        game: 'Rangspiel',
+        places,
+        winners: BOUNDARY_TABLE.members.filter((_, seat) => places[seat] === 1),
+      };
+    });
+    await seedResults(page, BOUNDARY_TABLE, results);
+    await visit(page, `/statistik/${LARGE}`);
+
+    const bars = page.getByRole('img', { name: /Letzter \d+$/u });
+    await expect(bars).toHaveCount(seats);
+    const cut = await bars.evaluateAll((elements) =>
+      elements.flatMap((bar) => {
+        const right = bar.getBoundingClientRect().right;
+        return Array.from(bar.children)
+          .filter(
+            (part) =>
+              part.scrollWidth > part.clientWidth || part.getBoundingClientRect().right > right + 1,
+          )
+          .map((part) => `${bar.getAttribute('aria-label') ?? ''}: ${part.textContent}`);
+      }),
+    );
+    expect(cut).toEqual([]);
+    await expect(bars.first()).toHaveAccessibleName(/, ab 4\. Platz \d+, Letzter \d+$/u);
+  });
+
+  test('K-23: no line of a management card runs over its edge; the search of all matches', async ({
+    page,
+  }) => {
+    await seedBoundary(page);
+    await page.goto('/#/verwaltung');
+    const cards = page
+      .getByRole('navigation', { name: 'Bereiche der Verwaltung' })
+      .getByRole('link');
+    await expect(cards).toHaveCount(4);
+    const overflowing = await cards.evaluateAll((links) =>
+      links.flatMap((link) => {
+        const card = link.getBoundingClientRect();
+        return Array.from(link.children)
+          .filter((line) => {
+            const box = line.getBoundingClientRect();
+            return (
+              box.left < card.left - 1 || box.right > card.right + 1 || box.bottom > card.bottom + 1
+            );
+          })
+          .map((line) => `${link.getAttribute('aria-label') ?? ''}: ${line.textContent}`);
+      }),
+    );
+    expect(overflowing).toEqual([]);
+
+    await page.goto('/#/verwaltung/partien');
+    await page.getByRole('button', { name: 'Partien suchen' }).click();
+    await page.getByRole('searchbox').fill('Donaudampfschifffahrtskapitänin');
+    await expectNoProblems(page, 'recent matches, search');
+  });
+
+  test('I3-E2: the matches of a person with the longest name and their search', async ({
+    page,
+  }) => {
+    await seedBoundary(page);
+    await page.goto(`/#/verwaltung/personen/${FIRST_PERSON}?reiter=ergebnisse`);
+    await page.getByRole('button', { name: 'Partien suchen' }).click();
+    await page.getByRole('searchbox').fill('Donaudampfschifffahrtskapitänin');
+    await expectNoProblems(page, 'matches of a person, search');
+  });
+
+  test('a new table with all twelve persons, bench folded and unfolded', async ({ page }) => {
+    await seedBoundary(page);
+    await page.goto('/#/verwaltung/gruppen');
+    await page.getByRole('button', { name: 'Neuer Tisch' }).first().click();
+    const bench = page.getByRole('group', { name: 'Bank' });
+    await expectNoProblems(page, 'new table, empty');
+    for (const person of BOUNDARY_TABLE.members) {
+      await bench.getByRole('button', { name: person, exact: true }).click();
+    }
+    await expectNoProblems(page, 'new table, twelve persons');
+    await bench.locator('..').getByRole('button', { name: /^Alle/ }).click();
+    await expectNoProblems(page, 'new table, bench unfolded');
+  });
+
+  test('statistics', async ({ page }) => {
+    await seedBoundary(page);
+    for (const hash of ['/statistik', `/statistik/${LARGE}`, `/statistik/${CATAN_TABLE}`]) {
+      await visit(page, hash);
+    }
+  });
+
+  test('entering a result: points, ranking, without points and Catan', async ({ page }) => {
+    await seedBoundary(page);
+    await visit(page, '/partie/neu');
+    await visit(page, `/ergebnis/neu/${WIZARD}`);
+    await visit(page, `/ergebnis/neu/${WIZARD}/${LARGE}`);
+    await page.getByRole('switch', { name: /Sieger oder Rangfolge/ }).click();
+    await expectNoProblems(page, 'result, ranking of twelve');
+    await visit(page, `/ergebnis/neu/${LONG_GAME}/${LARGE}`);
+    await visit(page, `/ergebnis/neu/${CATAN_GAME_ID}/${CATAN_TABLE}`);
+  });
+
+  test('the score pad and its result', async ({ page }) => {
+    await seedBoundary(page);
+    await visit(page, '/notizblock');
+    await visit(page, '/notizblock/ergebnis');
+  });
+
+  test('a running Catan match of the four longest names', async ({ page }) => {
+    await seedMatch(page, { table: BOUNDARY_CATAN_TABLE });
+    for (const hash of ['/partie/uebersicht', '/partie', '/partie/ergebnis']) {
+      await visit(page, hash);
+    }
+  });
+});

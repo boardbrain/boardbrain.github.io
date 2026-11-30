@@ -98,9 +98,4 @@
   color: var(--color-accent-text);
 }
 
-.backIcon,
-.closeIcon {
-  display: grid;
-}
-
 /* Phones: the editor fills the screen; wide screens: a large window over the room. */

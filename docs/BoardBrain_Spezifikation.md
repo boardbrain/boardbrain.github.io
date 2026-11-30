@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.18 |
+| Version | 0.29 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 12.11.2026 |
+| Stand | 30.11.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, Version 0.8; technische Umsetzung in BoardBrain_Architektur.md, Version 0.2; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -32,6 +32,17 @@
 | 0.16 | 11.11.2026 | Design D-2 (Anforderungsdokumentation 0.21, E-38, E-39): Klänge nach Version 1 (US-IN-03, 2.1, 2.3, 3.9, Rückverfolgung); Aufblinken nach der Referenz `docs/design/d2-staging-final-preview.html`, verrät nichts über das Ergebnis, mit Spannungsmodus (US-IN-02 neu AK-3 bis AK-7, FA-IN-08) |
 | 0.17 | 12.11.2026 | Bündel I2-E: „Animation überspringen“ steht als gleich großer Knopf „Überspringen“ an der Stelle von „Wiederholen“, solange eine Bewegung läuft (US-IN-04 AK-1, Entscheidung des Product Owners 11.11.2026) |
 | 0.18 | 12.11.2026 | OP-13 geklärt (Anforderungsdokumentation 0.22, E-40): Vorabversionen 0.x nach abgeschlossenen Inkrementen unter der echten Adresse, erste ist 0.2.0 nach I2 (2.3, 8) |
+| 0.19 | 15.11.2026 | Klärung I3-0 Daten und Statistik (Anforderungsdokumentation 0.23, E-41 bis E-44): gemeinsame Spielliste als Einstieg (US-SP-01 neu gefasst, US-ER-01 AK-1 und AK-5, US-SP-05 AK-3; Entscheidung des Product Owners 02.11.2026); bei Catan genau ein Sieger und Plätze aus den Siegpunkten (3.6, US-ER-01 AK-4, neu US-ER-02 AK-5); Spieldauer bei Catan mit Timer (3.5, 3.6, neu US-AB-07, US-AB-06 AK-2, neu US-ER-01 AK-7); Kennzahlen, Rangliste und Rekorde neu gefasst (3.8, US-ST-01, US-ST-03 AK-4, neu US-ST-05); Umfang und Übersicht (2.3, 2.4, 2.5); Rückverfolgbarkeit (6) |
+| 0.20 | 15.11.2026 | Entscheidungen des Product Owners in I3-A: Der Timer läuft nach dem Wiederholen eines Schritts der laufenden Partie weiter (3.5, neu US-AB-07 AK-5); beim Bearbeiten eines Ergebnisses stehen Gruppe und Spiel fest (neu US-ER-05 AK-4) |
+| 0.21 | 16.11.2026 | Punkte und Rangfolge bei eigenen Spielen (Anforderungsdokumentation 0.25, E-45, OP-14 geklärt): Einstellung „Punkte“ am eigenen Spiel (neu US-SP-02 AK-4, US-SP-02 AK-3, US-VW-07 neu „Eigenes Spiel bearbeiten“ mit AK-3 und AK-4); Ergebnis mit Punkten oder Rangfolge (3.6, US-ER-02 neu gefasst als „Punkte erfassen“ mit neu AK-6, neu US-ER-06 „Rangfolge erfassen“); Kennzahlen, Rangliste und Rekorde für Plätze und Punkte aller Spiele, neu Platzverteilung, Rote Laterne, Paradespiel, Partien je Spiel und Ø Abstand zum Sieger (3.8, US-ST-01, US-ST-03 AK-4, neu US-ST-05 AK-5, neu US-ST-06); Umfang und Übersicht (2.3, 2.5); Rückverfolgbarkeit (6) |
+| 0.22 | 18.11.2026 | Design I3-B (Anforderungsdokumentation 0.26, E-46 bis E-48): Spiele in einer gemeinsamen Liste, unterscheidbar am Aussehen (US-SP-03 AK-1, nach I3 vorgezogen); „Neues Spiel“ als eigene Seite (US-SP-02 AK-1); Sieger aus der besten Punktzahl, gewählt nur bei Gleichstand an der Spitze, Punkte oder „Sieger oder Rangfolge“ (3.6, US-ER-02 AK-4 entfällt, AK-6 neu gefasst); Grenzen im Formular: Datum nicht in der Zukunft, Punkte bis 99 999 im Betrag, Notizen bis 1000 Zeichen, Warnung bei mehr als 8 Stunden Spieldauer (3.6, US-ER-01 AK-8 neu); Spielbindung frei, nur die Mitgliederzahl wird geprüft (US-VW-02 AK-3); Spieldauer in der laufenden Partie korrigieren (3.5, US-AB-07 AK-6 neu); Rangfolge von Hand auch bei Catan (3.6, US-ER-06, E-49); Spieldauer im Formular in Stunden und Minuten (3.6, US-ER-01 AK-7); Uhr nach der Abnahme neu: Verlauf mit einzeln erfassten Pausen, Pausen nachtragen, ändern und löschen, „Fertig“ speichert (3.5, US-AB-07 AK-1, AK-6, neu AK-7); Umfang (2.3, 2.5) |
+| 0.23 | 24.11.2026 | Notizblock für eigene Spiele mit Punkten (Anforderungsdokumentation 0.28, FA-NB-01 bis FA-NB-09, E-51 bis E-55): neu 4.16 mit US-NB-01 bis US-NB-05; der laufende Notizblock als laufende Partie mit denselben Sperren (3.5); Runden und Ziel im Ergebnis (3.6); Umfang und Übersicht (2.3, 2.5); Rückverfolgbarkeit (6); Abnahme: kein Namensvorschlag für neue Gruppen mehr, das Namensfeld bleibt leer mit Beispiel (US-PG-02 AK-2, K-19) |
+| 0.24 | 25.11.2026 | Design I3-D Statistik (Anforderungsdokumentation 0.30, E-56 bis E-59): aktuelle Siegesserie nur noch als Hinweis ab zwei Siegen in Folge, kein Kriterium und keine Kennzahl je Person; Form der letzten fünf Partien; „Letzter“ statt „Rote Laterne“ ohne Doppelzählung; Filter nach Zeitraum (neu US-ST-03 AK-5, AK-6); längste Durststrecke als Rekord, kürzeste Partie ab zwei Partien mit Dauer, Bestwert in der Rekordtabelle; Paradespiel ab fünf Partien und nur mit Sieg; Ø Abstand zum Sieger gestrichen (US-ST-06 AK-5); Einstieg über die Karte „Statistik“ (neu US-ST-01 AK-6, AK-7); Filter nur mit Spielen und Versionen, die gespielt wurden (3.8, US-ST-01 bis US-ST-06) |
+| 0.25 | 29.11.2026 | Aufgabe K-23 (Anforderungsdokumentation 0.31): neu US-VW-08 „Letzte Partien“ (Should, I3) zu FA-VW-07, alle Partien aller Tische mit Suche in der Verwaltung, Design `docs/design/k23-recent-matches-final-preview.html` (2.3, 2.5, 4.3, 6) |
+| 0.26 | 30.11.2026 | Design I3-E Diagramme (Anforderungsdokumentation 0.32, E-60): US-ST-04 nur noch Verlauf der Siege, AK-2 (Verteilung) entfällt; neu AK-4 bis AK-7 (Mindestzahl, Münzen, Hervorheben, einzelne Partien ablesen) (4.10) |
+| 0.27 | 30.11.2026 | Bündel I3-E2 (Anforderungsdokumentation 0.33, E-61): neu US-VW-09 „Partien einer Person“ (Should, I3) zu FA-VW-08, Personenseite mit den Reitern „Tische“ und „Ergebnisse“, Rang nach Siegen je Tisch, Partien aller Tische mit ihrem Ergebnis und Suche; keine Statistik über mehrere Tische (US-ST-01 AK-5 bleibt) (2.3, 2.5, 4.3, 6) |
+| 0.28 | 30.11.2026 | K-21 (Anforderungsdokumentation 0.34, E-62): Im Platzbalken bilden die Plätze ab 4 einen gemeinsamen grauen Abschnitt; jede Zahl steht im Abschnitt, der Balken ist dafür nicht ganz maßstabsgetreu (3.8, US-ST-06 AK-1) |
+| 0.29 | 30.11.2026 | K-10 (Entscheidung des Product Owners): Die Startperson ist nur beim Losen der Reihenfolge gekennzeichnet, die Karte von Platz 1 zeigt „Start“; in der Übersicht und bei einer selbst festgelegten Reihenfolge genügt die Platznummer 1 (US-LS-03 AK-3, US-AB-04 AK-1, US-PL-05 AK-2) |
 
 ## Inhaltsverzeichnis
 
@@ -91,24 +102,24 @@ Da es keinen festen Termin gibt (RB-06) und Version 1 erst mit dem vollen Umfang
 |---|---|---|
 | I1 Fundament | Personen, Gruppen, Farben, eigene Spiele, Übersicht über Personen und Gruppen, Umbenennen und Gruppen bearbeiten, Brettdarstellung, Losbaustein *(ergänzt in 0.8)* | Stammdaten anlegbar und korrigierbar, Brett sichtbar |
 | I2 Generierung | Gesamter Ablauf einer Partie: Vorbereitung mit Spielversion, Optionen und abweichenden Farben, Losschritte, Platzierung (auch überspringbar), Startrohstoffe, laufende Partie; Inszenierung mit Karten, Aufblinken, Spannungsmodus und Überspringen der Animation *(geändert in 0.12, 0.14 und 0.16; Klänge nach Version 1)* | Vollständige Generierung, wie sie in Version 1 sein soll, am Spieleabend nutzbar |
-| I3 Ergebnisse und Statistik | Ergebniserfassung mit Siegpunkten und Catan-Farben, Ergebnisliste, Kennzahlen, Rangliste, Filter, Diagramme *(geändert in 0.12)* | Langzeitstatistik nutzbar |
+| I3 Ergebnisse und Statistik | Gemeinsame Spielliste als Einstieg, Ergebniserfassung mit Siegpunkten, Catan-Farben und Spieldauer, Punkte und Rangfolge bei eigenen Spielen, Notizblock für eigene Spiele mit Punkten, Ergebnisliste, „Letzte Partien“ aller Tische, Partien einer Person, Kennzahlen, Rangliste, Rekorde, Platzverteilung und Spielvergleich, Filter, Diagramme *(geändert in 0.12, 0.19, 0.21, 0.25 und 0.27)* | Langzeitstatistik nutzbar |
 | I4 Daten und Updates | Vollsicherung, Teilexport und Export-Erinnerung, Import mit Konflikten und Zuordnung, automatische und manuelle Sicherungspunkte, Update mit Sicherungsdialog, Installation unter iOS und Hinweis unter Android und Windows, Speicherschutz und Hinweis zum Schutz vor Datenverlust *(geändert in 0.12)* | Daten sicher und teilbar |
-| I5 Verwaltung und Archiv | Personen, Gruppen und eigene Spiele archivieren, wiederbeleben und löschen; unterstützte und eigene Spiele getrennt *(geändert in 0.12)* | Stammdaten vollständig pflegbar |
+| I5 Verwaltung und Archiv | Personen, Gruppen und eigene Spiele archivieren, wiederbeleben und löschen *(geändert in 0.12 und 0.22; die Unterscheidung der Spiele kam mit I3)* | Stammdaten vollständig pflegbar |
 | I6 Einstellungen und Feinschliff | US-SP-05 „Ich hasse Catan!“, Design und Akzentfarbe *(geändert in 0.12)* | Kandidat für Release 1.0 |
 
 Jedes Inkrement wird gemäß EP-03 bis EP-06 und EP-10 in Arbeitsbranches entwickelt, die jeweils ein Bündel zusammengehöriger User Stories enthalten (etwa zwei bis vier Bündel je Inkrement, bei einem großen Block wie I2 mehr; der Zuschnitt wird zu Beginn eines Inkrements festgelegt), und vom Product Owner im Pull Request abgenommen (EP-11). Nach `main` gelangte zuerst der Platzhalter aus der Setup-Phase (Release 0.1.0, EP-02). Vor Release 1.0 folgen Vorabversionen (0.x) nach abgeschlossenen Inkrementen, nur nach Freigabe durch den Product Owner und ohne Versprechen für ihre Daten, beginnend mit 0.2.0 nach I2 (E-40); I6 ist Kandidat für Release 1.0. *(präzisiert in 0.5 und 0.18)*
 
 ### 2.4 Abgrenzung: nicht in Version 1
 
-Nicht Teil von Version 1 sind alle Punkte des Parkplatzes (Anforderungsdokumentation, PP-01 bis PP-19), insbesondere: weitere Catan-Modi und die vorausschauende Gültigkeit bei der Platzierung, Landschaften und Zahlenchips in der App, weitere Spiele mit Generierung, Synchronisation, gruppenübergreifende Statistik, Statistik nach Farbe, Spieldauer, Hellmodus, Englisch, kooperative Spiele, ein Protokoll der Ziehungen sowie die gruppenübergreifende Auswahl einzelner Partien beim Export. Ein Austausch per QR-Code ist nicht vorgesehen, auch nicht in späteren Versionen.
+Nicht Teil von Version 1 sind alle Punkte des Parkplatzes (Anforderungsdokumentation, PP-01 bis PP-23; von PP-08 ist die Spieldauer bei Catan seit 0.19 Teil von Version 1), insbesondere: weitere Catan-Modi und die vorausschauende Gültigkeit bei der Platzierung, Landschaften und Zahlenchips in der App, weitere Spiele mit Generierung, Synchronisation, gruppenübergreifende Statistik, Statistik nach Farbe oder Startplatz, Abendsieger, das Brett einer Partie im Ergebnis, Spieldauer bei anderen Spielen als Catan, Hellmodus, Englisch, kooperative Spiele, ein Protokoll der Ziehungen sowie die gruppenübergreifende Auswahl einzelner Partien beim Export. Ein Austausch per QR-Code ist nicht vorgesehen, auch nicht in späteren Versionen.
 
 ### 2.5 Übersicht aller User Stories
 
 | ID | Titel | Prio | Inkrement |
 |---|---|---|---|
-| US-SP-01 | Spiel für die Generierung wählen | M | I2 |
-| US-SP-02 | Eigenes Spiel anlegen | M | I1 |
-| US-SP-03 | Unterstützte und eigene Spiele unterscheiden | S | I5 |
+| US-SP-01 | Spiel aus der Spielliste wählen | M | I2, I3 |
+| US-SP-02 | Eigenes Spiel anlegen | M | I1, I3 |
+| US-SP-03 | Unterstützte und eigene Spiele unterscheiden | S | I3 |
 | US-SP-04 | Spielversion und Modus wählen | M | I2 |
 | US-SP-05 | Catan app-weit ausblenden („Ich hasse Catan!“) | M | I6 |
 | US-PG-01 | Person anlegen | M | I1 |
@@ -121,13 +132,16 @@ Nicht Teil von Version 1 sind alle Punkte des Parkplatzes (Anforderungsdokumenta
 | US-VW-04 | Eigenes Spiel archivieren und löschen | S | I5 |
 | US-VW-05 | Personen und Gruppen im Überblick | M | I1 |
 | US-VW-06 | Person umbenennen | M | I1 |
-| US-VW-07 | Eigenes Spiel umbenennen | M | I1 |
+| US-VW-07 | Eigenes Spiel bearbeiten | M | I1, I3 |
+| US-VW-08 | Letzte Partien *(neu in 0.25)* | S | I3 |
+| US-VW-09 | Partien einer Person *(neu in 0.27)* | S | I3 |
 | US-AB-01 | Partie vorbereiten | M | I2 |
 | US-AB-02 | Schritte einzeln bestätigen | M | I2 |
 | US-AB-03 | Schritt wiederholen | M | I2 |
 | US-AB-04 | Laufende Partie einsehen | M | I2 |
 | US-AB-05 | Laufende Partie übersteht einen Neustart | M | I2 |
 | US-AB-06 | Partie beenden | M | I2 |
+| US-AB-07 | Spieldauer messen | S | I3 |
 | US-LS-01 | Person losen (wiederverwendbarer Baustein) | M | I1 |
 | US-LS-02 | Landschaften, Häfen und Zahlenchips verlosen | M | I2 |
 | US-LS-03 | Platzierungsreihenfolge losen | M | I2 |
@@ -142,14 +156,17 @@ Nicht Teil von Version 1 sind alle Punkte des Parkplatzes (Anforderungsdokumenta
 | US-IN-03 | Soundeffekte und Tonschalter *(nach Version 1, E-38)* | S | – |
 | US-IN-04 | Animation überspringen | S | I2 |
 | US-ER-01 | Ergebnis erfassen | M | I3 |
-| US-ER-02 | Siegpunkte erfassen | S | I3 |
+| US-ER-02 | Punkte erfassen | S | I3 |
 | US-ER-03 | Catan-Farben im Ergebnis | C | I3 |
 | US-ER-04 | Ergebnisse einer Gruppe ansehen | M | I3 |
 | US-ER-05 | Ergebnis bearbeiten und löschen | M | I3 |
+| US-ER-06 | Rangfolge erfassen | S | I3 |
 | US-ST-01 | Kennzahlen je Person | M | I3 |
 | US-ST-02 | Rangliste | M | I3 |
 | US-ST-03 | Statistik filtern | S | I3 |
 | US-ST-04 | Diagramme | S | I3 |
+| US-ST-05 | Rekorde | C | I3 |
+| US-ST-06 | Platzverteilung und Spielvergleich | C | I3 |
 | US-EI-01 | Vollsicherung exportieren | M | I4 |
 | US-EI-02 | Teilumfang exportieren | S | I4 |
 | US-EI-03 | Daten importieren | M | I4 |
@@ -167,8 +184,13 @@ Nicht Teil von Version 1 sind alle Punkte des Parkplatzes (Anforderungsdokumenta
 | US-IS-02 | Installationshinweis unter Android und Windows | S | I4 |
 | US-IS-03 | Persistenten Speicher sicherstellen | M | I4 |
 | US-GB-01 | Design und Akzentfarbe wählen | C | I6 |
+| US-NB-01 | Notizblock starten *(neu in 0.23)* | S | I3 |
+| US-NB-02 | Runden eintragen und korrigieren *(neu in 0.23)* | S | I3 |
+| US-NB-03 | Ziel und Rechenweise *(neu in 0.23)* | S | I3 |
+| US-NB-04 | Notizblock beenden *(neu in 0.23)* | S | I3 |
+| US-NB-05 | Runden im Ergebnis *(neu in 0.23)* | S | I3 |
 
-Summe: 61 User Stories (40 Must, 17 Should, 4 Could). *(berichtigt in 0.12)*
+Summe: 72 User Stories (40 Must, 26 Should, 6 Could). *(berichtigt in 0.12, ergänzt in 0.19, 0.21, 0.23, 0.25 und 0.27)*
 
 ---
 
@@ -267,46 +289,79 @@ Die Mitglieder einer Gruppe sind nach dem Anlegen unveränderlich. Personennamen
 - Generierung und Laufend überstehen das Schließen und Neustarten der App. Die Vorbereitung wird nicht gespeichert.
 - Das Ergebnis eines Schritts wird gespeichert, bevor seine Animation beginnt. Wird die App während einer Animation beendet, wird diese nach dem Neustart mit demselben Ergebnis erneut abgespielt; danach wartet die App auf die Bestätigung. Eine schon abgeschlossene Animation läuft nicht noch einmal ab, aufgedeckte Startrohstoffe bleiben aufgedeckt. *(ergänzt in 0.14)*
 - „Beenden ohne Ergebnis“ ist ab Beginn der Generierung jederzeit möglich.
+- **Spieldauer:** Mit dem Übergang in „Laufend“ beginnt ein Timer. Er lässt sich anhalten und fortsetzen; gespeichert werden nur Zeitpunkte, deshalb läuft er auch weiter, während die App geschlossen ist, solange er nicht angehalten ist. Der Beginn und die gemessene Dauer gehen ins Ergebnis ein (3.6, US-AB-07). Wird danach ein Schritt wiederholt, läuft der Timer weiter. Die Übersicht zeigt die Dauer mit kleinen Sekunden; antippen öffnet den Verlauf mit dem Beginn und jeder Pause. Beginn und Pausen lassen sich ändern, Pausen löschen und in Minuten nachtragen (US-AB-07 AK-6, AK-7). *(neu in 0.19, E-43, ergänzt in 0.20 und 0.22)*
 - **Sperren:** Solange eine Partie in Generierung oder laufend ist, sind Import, Wiederherstellung eines Sicherungspunkts sowie Archivieren, Löschen und Ändern der Spielbindung der beteiligten Gruppe gesperrt. Die App nennt den Grund und bietet an, die Partie vorher zu beenden. Im Tisch-Editor steht der Hinweis direkt bei der Spielbindung, die Auswahl ist gesperrt und nach dem Beenden sofort frei. *(ergänzt in 0.14)*
+- **Notizblock** *(neu in 0.23, FA-NB-02, E-51)*: Ein laufender Notizblock ist eine laufende Partie im Zustand „Laufend“ ohne Generierung. Er beginnt mit „Starten“ im Blatt „Los geht’s“ (die Wahl von Spiel und Tisch davor wird wie die Vorbereitung nicht gespeichert) und endet mit dem Speichern des Ergebnisses oder mit „Beenden ohne Ergebnis“. Neben ihm startet keine Catan-Partie und kein zweiter Notizblock; die Sperren gelten für seinen Tisch, dazu lässt sich bei seinem Spiel „Punkte“ nicht abschalten. Jede gespeicherte Runde, jede Änderung und die Einstellungen übersteht einen Neustart; eine angefangene, noch nicht vollständige Runde nicht.
 
 ### 3.6 Ergebnis
 
 | Feld | Pflicht | Regel |
 |---|---|---|
-| Datum | ja | Standard: heute |
-| Uhrzeit | nein | Mit „Jetzt“ auf die aktuelle Uhrzeit setzbar |
+| Datum | ja | Standard: heute; nicht in der Zukunft *(ergänzt in 0.22)* |
+| Uhrzeit | nein | Mit „Jetzt“ auf die aktuelle Uhrzeit setzbar; aus einer laufenden Partie mit dem Beginn vorbelegt (3.5) und änderbar *(ergänzt in 0.19)* |
 | Gruppe | ja | Nur aktive Gruppen (nicht archiviert) |
 | Spiel | ja | Nur mit der Gruppe verträgliche, aktive Spiele (→ 3.4) |
 | Spielversion | bei Catan ja | Basisspiel oder Städte & Ritter |
 | Modus | nein | Nur bei Catan; Standard „Standard“ |
-| Sieger | ja | Mindestens eine Person; zwei oder mehr Personen bedeuten Unentschieden zwischen diesen |
+| Sieger | ja | Bei Catan genau eine Person. Bei anderen Spielen mindestens eine Person; zwei oder mehr Personen bedeuten Unentschieden zwischen diesen. Bei vollständigen Punkten die beste Punktzahl, gewählt nur bei Gleichstand an der Spitze; bei einer Rangfolge die Personen auf Platz 1 *(geändert in 0.19, E-42, 0.21 und 0.22, E-47)* |
 | Catan-Farben | – | Nur bei Catan; vorbelegt aus der Partie bzw. den Standardfarben |
-| Siegpunkte | nein | Nur bei Catan; für alle Beteiligten oder für keinen; ganze Zahlen ab 0 |
-| Notizen | nein | Freitext |
+| Punkte | nein | Bei Catan die Siegpunkte, bei eigenen Spielen nur mit der Einstellung „Meiste“ oder „Wenigste Punkte gewinnen“ (FA-SP-07); für alle Beteiligten oder für keinen; ganze Zahlen bis 99 999, bei Catan ab 0, bei eigenen Spielen auch negativ bis −99 999. Bei eigenen Spielen mit Punkten entweder Punkte für alle oder „Sieger oder Rangfolge“ *(geändert in 0.21 und 0.22)* |
+| Rangfolge | nein | Nur ohne Punkte, auch wenn das Spiel Punkte zählt; bei Catan genau eine Person auf Platz 1 *(seit 0.22, E-49)*; ein Platz je Beteiligtem, für alle oder für keinen (nur die Sieger auf Platz 1 heißt: keine Rangfolge); gleiche Plätze möglich, der folgende Platz wird übersprungen (1, 2, 2, 4) *(neu in 0.21, FA-ER-12)* |
+| Spieldauer | nein | Nur bei Catan; ganze Minuten ab 1, eingegeben in Stunden und Minuten (0 bis 59); aus einer laufenden Partie mit der gemessenen Dauer vorbelegt (3.5) und änderbar *(neu in 0.19, E-43, ergänzt in 0.22)* |
+| Notizen | nein | Freitext bis 1000 Zeichen *(ergänzt in 0.22)* |
+| Runden | nein | Nur aus einem Notizblock (FA-NB-07): die Punkte jeder Person je Runde, mindestens eine Runde, für alle Beteiligten; ganze Zahlen im Betrag bis 99 999. Die Punkte des Ergebnisses sind dann die Summen der Runden und werden nicht eigens eingegeben. Nie mit einer Rangfolge; wer beim Bearbeiten auf „Sieger oder Rangfolge“ schaltet, verwirft die Runden nach Warnung *(neu in 0.23)* |
+| Ziel | nein | Nur mit Runden: das Ziel des Notizblocks, Punktzahl oder Rundenzahl von 1 bis 99 999 (FA-NB-06) *(neu in 0.23)* |
 
-Plausibilitätswarnungen (Speichern nach Bestätigung möglich): Ein Sieger hat nicht die höchste Punktzahl; bei Unentschieden haben die Sieger unterschiedliche Punktzahlen. Abgebrochene Partien ohne Sieger werden nicht erfasst.
+**Sieger aus Punkten** *(neu in 0.21, geändert in 0.22, E-47)*: Sind alle Punkte eingetragen, sind die Personen mit der besten Punktzahl die Sieger (bei „Wenigste Punkte gewinnen“ die niedrigste, sonst die höchste). Gewählt wird nur bei Gleichstand an der Spitze, und nur unter den Besten: bei eigenen Spielen sind zunächst alle Besten Sieger, also ein Unentschieden, und ich kann es auf einen Teil von ihnen verkleinern, etwa wenn ein Spiel den Gleichstand mit einer eigenen Regel auflöst; bei Catan wähle ich genau eine Person. Bei einer Rangfolge sind die Personen auf Platz 1 die Sieger; sie werden nicht eigens gewählt.
+
+**Punkte oder „Sieger oder Rangfolge“** *(neu in 0.22)*: Bei einem Spiel mit Punkten, auch bei Catan (E-49), trage ich entweder die Punkte aller Beteiligten ein, oder ich schalte auf „Sieger oder Rangfolge“ und trage nur den Sieger oder alle Plätze ein. Gespeichert wird nur der gewählte Weg. Bei einem eigenen Spiel ohne Punkte gibt es nur den zweiten Weg.
+
+Plausibilitätswarnung (Speichern nach Bestätigung möglich): Die Spieldauer ist länger als 8 Stunden, etwa nach einem Tippfehler wie 20 statt 2 Stunden. Abgebrochene Partien ohne Sieger werden nicht erfasst. *(geändert in 0.22: Die Warnungen zu einem Sieger ohne beste Punktzahl entfallen, weil sich der Sieger aus den Punkten ergibt)*
+
+**Plätze** *(neu in 0.19, FA-ER-11; verallgemeinert in 0.21, FA-ER-12)*: Sind Punkte erfasst, ergeben sich daraus die Plätze. Die Sieger haben Platz 1, die übrigen Beteiligten folgen nach ihrer Punktzahl, die beste zuerst (bei „Wenigste Punkte gewinnen“ aufsteigend, sonst absteigend); gleiche Punktzahl ergibt denselben Platz, der folgende Platz wird übersprungen (10, 8, 8, 6 Punkte ergeben 1, 2, 2, 4). Das gilt auch, wenn nach der Plausibilitätswarnung ein Sieger ohne die beste Punktzahl gespeichert wurde. Diese Plätze werden nicht gespeichert, sondern bei Bedarf berechnet; ändert sich die Richtung eines Spiels (FA-SP-07), ändern sich mit ihr die Plätze. Eine Rangfolge von Hand wird so gespeichert, wie sie eingetragen ist. Ohne Punkte und ohne Rangfolge gibt es keine Plätze.
 
 ### 3.7 Reihenfolge von Partien
 
 Partien werden sortiert nach (1) Datum, (2) innerhalb eines Tages nach Uhrzeit, (3) Partien ohne Uhrzeit nach denen mit Uhrzeit, untereinander nach dem Zeitpunkt der Erfassung. Diese Reihenfolge bestimmt Ergebnislisten, Siegesserien und den Verlauf in Diagrammen.
 
-### 3.8 Statistik-Kennzahlen
+### 3.8 Statistik-Kennzahlen *(neu gefasst in 0.19, E-44)*
 
-Alle Kennzahlen beziehen sich auf eine Gruppe und den aktuell gewählten Filter (→ US-ST-03).
+Alle Kennzahlen beziehen sich auf eine Gruppe und den aktuell gewählten Filter (→ US-ST-03). An jeder Partie sind alle Mitglieder beteiligt (E-41).
 
-| Kennzahl | Definition |
+| Kennzahl | Bezug | Definition |
+|---|---|---|
+| Partien | Gruppe | Anzahl der Partien im Filter. Sie ist für alle Mitglieder gleich und wird deshalb einmal für die Gruppe angegeben. |
+| Siege | Person | Anzahl der Partien, in denen die Person alleiniger Sieger ist |
+| Siegquote | Person | Siege ÷ Partien, in Prozent |
+| Unentschieden | Person | Anzahl der Partien, in denen die Person zu mehreren Siegern gehört; nur angezeigt, wenn im Filter Unentschieden vorkommen (bei Catan nie, 3.6) |
+| Aktuelle Siegesserie | Gruppe | Anzahl aufeinanderfolgender Siege der Person, die die letzte Partie allein gewonnen hat; nur sie kann eine haben. Angezeigt ab 2 als eigener Hinweis mit Person, nicht als Kennzahl je Person und nicht als Kriterium der Rangliste (E-57); nur, wenn der Filter bis zur neuesten Partie seines Spiels reicht, denn in einem vergangenen Zeitraum ist nichts „aktuell“ (Product Owner 26.11.2026). Ebenso „läuft“ eine Serie oder Durststrecke nur dann noch („seit“) *(geändert in 0.24)* |
+| Längste Siegesserie | Person | Größte Anzahl aufeinanderfolgender Siege |
+| Aktuelle Durststrecke | Person | Anzahl der Partien seit dem letzten Sieg der Person; ohne Sieg im Filter alle Partien. Ein Unentschieden ist kein Sieg. |
+| Längste Durststrecke | Person | Die längste Folge von Partien ohne Sieg der Person im Filter, klein unter der aktuellen *(neu in 0.24, Product Owner 26.11.2026)* |
+| Form | Person | Ergebnis der letzten fünf Partien im Filter, die jüngste zuletzt: Sieg, Unentschieden oder keins *(neu in 0.24)* |
+| Durchschnittspunkte | Person | Mittelwert der Punkte über alle Partien mit erfassten Punkten; nur wenn der Filter ein einzelnes Spiel mit Punkten zeigt, bei Catan als „Durchschnittssiegpunkte“; ohne Daten „–“ *(geändert in 0.21)* |
+| Durchschnittsplatz | Person | Mittelwert der Plätze (3.6) über alle Partien mit Plätzen, aus Punkten oder aus einer Rangfolge, auch über mehrere Spiele; ohne Daten „–“ *(geändert in 0.21)* |
+| Durchschnittliche Spieldauer | Gruppe | Mittelwert der Spieldauer über alle Partien mit erfasster Dauer, in Minuten; nur bei Catan; ohne Daten „–“ |
+| Platzverteilung | Person | Wie oft die Person Platz 1, 2, 3 usw. belegt hat und wie oft sie Letzter war, über alle Partien mit Plätzen; eine Partie als Letzter zählt nur dort, nicht zusätzlich bei ihrer Platzzahl (E-58). Im Balken stehen die Plätze ab 4 zusammen (E-62) *(neu in 0.21, geändert in 0.24 und 0.28)* |
+| Letzter | Person | Wie oft die Person Letzter war, also den größten Platz einer Partie hatte, über alle Partien mit Plätzen; stehen alle auf Platz 1, ist niemand Letzter (bis 0.23 „Rote Laterne“) *(neu in 0.21, umbenannt in 0.24)* |
+| Paradespiel | Person | Das Spiel mit der höchsten Siegquote der Person; nur im Filter „Alle Spiele“, nur über Spiele mit mindestens 5 Partien und nur mit mindestens einem Sieg; bei gleicher Quote das Spiel mit mehr Partien; sind auch die Partien gleich, alle diese Spiele, das zuerst gespielte zuerst *(neu in 0.21, ergänzt und geändert in 0.24)* |
+| Partien je Spiel | Gruppe | Anzahl der Partien je Spiel, das meistgespielte zuerst, bei Gleichstand das zuerst gespielte; nur im Filter „Alle Spiele“ *(neu in 0.21, ergänzt in 0.24)* |
+
+Niederlagen und Unentschieden beenden eine Siegesserie. Mit einem Sieg endet die Durststrecke; ist die aktuelle Siegesserie größer als 0, ist die aktuelle Durststrecke 0.
+
+**Filter** *(neu in 0.24)*: Spiel (nur Spiele, von denen die Gruppe im Zeitraum Partien hat, und nur bei mehr als einem; bei einer Gruppe mit einem Spiel steht es fest), bei Catan die Spielversion (nur wenn im Zeitraum beide gespielt wurden) und der Zeitraum: Gesamt, ein Kalenderjahr mit Partien, die letzten 3 oder 12 Monate (bis einschließlich heute) oder ein eigener Zeitraum mit Beginn und Ende, beide einschließlich. Ein eigener Zeitraum braucht Beginn und Ende, der Beginn liegt nicht nach dem Ende und das Ende nicht nach heute. Als Schnellwahl stehen nur die Jahre mit Partien im laufenden und in den zwei vorigen Kalenderjahren bereit; ältere Jahre wählt man über den eigenen Zeitraum, ein ganzes Kalenderjahr heißt dann wie das Jahr (Product Owner 26.11.2026).
+
+**Rangliste:** Das Sortierkriterium ist manuell wählbar: Siege (Standard), Durchschnittsplatz (wenn im Filter Partien mit Plätzen liegen), Durchschnittspunkte (nur bei einem einzelnen Spiel mit Punkten), längste Siegesserie. Die aktuelle Siegesserie ist kein Kriterium (E-57). *(geändert in 0.24)* Bei Gleichstand im gewählten Kriterium entscheiden nacheinander Siege, Unentschieden, Durchschnittsplatz und Durchschnittspunkte, soweit sie im Filter vorkommen. Ein kleinerer Durchschnittsplatz ist besser, ebenso kleinere Durchschnittspunkte bei „Wenigste Punkte gewinnen“; Personen ohne Wert („–“) stehen hinter denen mit Wert. *(geändert in 0.21)* Bei vollständigem Gleichstand teilen sich Personen einen Rang. **Podest:** die Ränge 1 bis 3; wer einen Rang teilt, steht mit auf dessen Stufe, und wer bei Siegen oder der längsten Serie 0 hat, steht nicht darauf (Product Owner 26.11.2026). Unter dem Podest stehen die Zahl der Partien und „seit“ der ersten Partie; reicht der Filter nicht bis zur neuesten Partie, die Spanne von der ersten bis zur letzten. Siegquote und Siege ergeben in einer Gruppe stets dieselbe Reihenfolge und sind deshalb kein eigenes Kriterium; Unentschieden sind kein Sortierkriterium.
+
+**Rekorde** (→ US-ST-05):
+
+| Rekord | Definition |
 |---|---|
-| Partien | Anzahl der Partien im Filter. Da stets alle Mitglieder beteiligt sind, ist sie für alle Personen gleich. |
-| Siege | Anzahl der Partien, in denen die Person alleiniger Sieger ist |
-| Siegquote | Siege ÷ Partien, in Prozent |
-| Unentschieden | Anzahl der Partien, in denen die Person zu mehreren Siegern gehört |
-| Aktuelle Siegesserie | Anzahl aufeinanderfolgender Siege bis einschließlich der letzten Partie |
-| Längste Siegesserie | Größte Anzahl aufeinanderfolgender Siege |
-| Durchschnittssiegpunkte | Mittelwert der Siegpunkte über alle Partien mit erfassten Siegpunkten; nur bei Catan; ohne Daten „–“ |
-
-Niederlagen und Unentschieden beenden eine Siegesserie.
-
-**Rangliste:** Das Sortierkriterium ist manuell wählbar: Siege (Standard), Unentschieden, Durchschnittssiegpunkte (nur bei Catan-Filter), aktuelle Siegesserie, längste Siegesserie. Bei Gleichstand im gewählten Kriterium entscheiden nacheinander Siege, Unentschieden und Durchschnittssiegpunkte. Bei vollständigem Gleichstand teilen sich Personen einen Rang. Siegquote und Siege ergeben in einer Gruppe stets dieselbe Reihenfolge und sind deshalb kein eigenes Kriterium.
+| Ewige Serie | Die längste Siegesserie im Filter mit Person sowie Datum der ersten und der letzten Partie der Serie, erst ab zwei Siegen; bei Gleichstand alle gleich langen, auch zwei derselben Person, die zuerst erreichte zuerst; läuft sie noch, „seit“ ihrer ersten Partie *(Gleichstand und Mindestlänge geändert in 0.24, Product Owner 26.11.2026)* |
+| Längste Durststrecke | Die längste Folge von Partien ohne Sieg einer Person im Filter, mit Person sowie Datum der ersten und der letzten Partie, erst ab zwei Partien; bei Gleichstand alle gleich langen wie bei der ewigen Serie; läuft sie noch, „seit“ ihrer ersten Partie *(neu in 0.24)* |
+| Längste Partie | Die Partie mit der größten Spieldauer; nur bei Catan; bei Gleichstand alle, die frühere zuerst nach 3.7 *(geändert in 0.24)* |
+| Kürzeste Partie | Die Partie mit der kleinsten Spieldauer; nur bei Catan und erst ab zwei Partien mit Dauer, und nicht, wenn alle so lang sind wie die längste; bei Gleichstand alle, die frühere zuerst nach 3.7 *(ergänzt in 0.24)* |
+| Bestwert | Die beste Punktzahl einer Person (die höchste, bei „Wenigste Punkte gewinnen“ die niedrigste); nur bei einem einzelnen eigenen Spiel mit Punkten; bei Gleichstand alle Partien mit diesem Wert, die frühere zuerst nach 3.7, je Partie alle Personen mit diesem Wert *(in die Tabelle übernommen und geändert in 0.24)* |
 
 ### 3.9 Kennungen, Export und Import
 
@@ -389,26 +444,28 @@ Die App fordert beim Start persistenten Speicher an. Der Status erscheint im Ber
 
 ### 4.1 Spiele (SP)
 
-#### US-SP-01 Spiel für die Generierung wählen · M
-Als bedienende Person möchte ich zu Beginn einer Partie das Spiel auswählen, damit die passende Generierung startet.
-Bezug: FA-SP-01, FA-AB-01
+#### US-SP-01 Spiel aus der Spielliste wählen · M *(geändert in 0.19)*
+Als bedienende Person möchte ich zu Beginn das Spiel aus einer Liste aller Spiele wählen, damit mich die App zur passenden Generierung oder direkt zum Ergebnis führt.
+Bezug: FA-SP-01, FA-AB-01, FA-ER-01
 
-- **AK-1:** Gegeben die Startansicht, wenn ich „Neue Partie“ wähle, dann zeigt die App alle unterstützten Spiele zur Auswahl; in Version 1 ist das Catan.
-- **AK-2:** Gegeben die Spielauswahl für eine neue Partie, dann erscheinen eigene Spiele dort nicht.
+- **AK-1:** Gegeben die Startansicht und keine laufende Partie, wenn ich „Partie“ wähle, dann zeigt die App eine gemeinsame Spielliste mit allen aktiven Spielen, unterstützten (in Version 1 Catan) wie eigenen. *(geändert in 0.19)*
+- **AK-2:** Gegeben die Spielliste, wenn ich ein eigenes Spiel wähle, dann öffnet sich direkt „Ergebnis eintragen“ mit diesem Spiel; wenn ich Catan wähle, dann fragt die App „Neue Partie“ (Hauptaktion) oder „Ergebnis eintragen“. *(geändert in 0.19)*
+- **AK-3:** Gegeben eine Partie in Generierung oder laufend, wenn ich „Partie“ wähle, dann führt die App zu dieser Partie statt zur Spielliste. *(neu in 0.19)*
 
 #### US-SP-02 Eigenes Spiel anlegen · M
 Als Nutzer möchte ich eigene Spiele wie Uno anlegen, damit ich auch deren Ergebnisse erfassen kann.
-Bezug: FA-SP-02, FA-SP-05
+Bezug: FA-SP-02, FA-SP-05, FA-SP-07
 
-- **AK-1:** Gegeben die Spieleverwaltung, wenn ich einen Namen eingebe und speichere, dann erscheint das Spiel im Bereich „Eigene Spiele“.
+- **AK-1:** Gegeben die Seite „Spiele“, wenn ich „Neues Spiel“ wähle, auf der eigenen Seite „Neues Spiel“ einen Namen eingebe und „Spiel anlegen“ wähle, dann erscheint das Spiel unter „Spiele“ und in der Spielliste. *(geändert in 0.22)*
 - **AK-2:** Gegeben ein Spiel mit gleichem Namen existiert bereits (ohne Beachtung der Groß- und Kleinschreibung, einschließlich Catan), wenn ich speichere, dann weist die App darauf hin und speichert nicht.
-- **AK-3:** Gegeben ein eigenes Spiel, wenn ich dafür ein Ergebnis erfasse, dann gibt es keine Felder für Spielversion, Modus, Farben oder Siegpunkte.
+- **AK-3:** Gegeben ein eigenes Spiel, wenn ich dafür ein Ergebnis erfasse, dann gibt es keine Felder für Spielversion, Modus, Farben oder Spieldauer; Punktfelder nur, wenn das Spiel Punkte zählt (AK-4). *(geändert in 0.21)*
+- **AK-4:** Gegeben ich lege ein eigenes Spiel an, dann wähle ich bei „Punkte“ zwischen „Keine“ (vorausgewählt), „Meiste Punkte gewinnen“ und „Wenigste Punkte gewinnen“. *(neu in 0.21, FA-SP-07)*
 
 #### US-SP-03 Unterstützte und eigene Spiele unterscheiden · S
-Als Nutzer möchte ich unterstützte und eigene Spiele klar getrennt sehen, damit ich weiß, wofür die App eine Generierung anbietet.
+Als Nutzer möchte ich unterstützte und eigene Spiele klar unterscheiden können, damit ich weiß, wofür die App eine Generierung anbietet. *(geändert in 0.22)*
 Bezug: FA-SP-03
 
-- **AK-1:** Gegeben die Spieleliste, dann sind die Bereiche „Unterstützte Spiele“ und „Eigene Spiele“ getrennt dargestellt und beschriftet.
+- **AK-1:** Gegeben die Spielliste der Partie oder die Seite „Spiele“, dann stehen alle Spiele in einem gemeinsamen Raster; unterstützte Spiele erscheinen als Entwicklungskarte mit Bild, eigene als Spielkarte mit ihrem Anfangsbuchstaben, auf beiden Seiten gleich. *(geändert in 0.22, E-46; bis dahin getrennte Bereiche)*
 
 #### US-SP-04 Spielversion und Modus wählen · M
 Als bedienende Person möchte ich Spielversion und Modus festlegen, damit die Generierung den passenden Regeln folgt.
@@ -423,7 +480,7 @@ Bezug: FA-SP-06, E-30
 
 - **AK-1:** Gegeben die Einstellungen, dann gibt es den Schalter „Ich hasse Catan!“ mit dem Untertitel „Die Catan-Funktionen werden ausgeblendet.“; Standard ist aus.
 - **AK-2:** Gegeben ich schalte ihn ein, dann erklärt eine Warnung, was ausgeblendet wird, und die Einstellung wird erst nach Bestätigung aktiv; Abbrechen lässt alles unverändert. Das Ausschalten wirkt ohne Rückfrage.
-- **AK-3:** Gegeben die Einstellung ist an, dann bietet die Startansicht keine neue Partie an, sondern direkt „Ergebnis eintragen“, und Catan erscheint weder in einer Spielauswahl noch in der Spieleverwaltung.
+- **AK-3:** Gegeben die Einstellung ist an, dann erscheint Catan weder in der Spielliste (US-SP-01) noch in einer anderen Spielauswahl oder der Spieleverwaltung; jedes Spiel der Spielliste führt damit direkt zu „Ergebnis eintragen“. *(geändert in 0.19)*
 - **AK-4:** Gegeben die Einstellung ist an, wenn ich eine Gruppe anlege oder bearbeite, dann ist „Catan ausschließen“ eingeschaltet und nicht änderbar und die Bindung „Nur Catan“ ausgegraut und nicht wählbar; neu angelegte Gruppen werden mit „Catan ausschließen“ gespeichert.
 - **AK-5:** Gegeben die Einstellung ist an, dann erscheinen bestehende Gruppen ohne Catan-Farben und Gruppen mit der Bindung „Nur Catan“ ausgegraut; ihre bisherigen Ergebnisse bleiben erreichbar, neue Partien und Ergebnisse sind für sie nicht möglich.
 - **AK-6:** Gegeben bisherige Catan-Ergebnisse, dann bleiben sie in Ergebnislisten und Statistik sichtbar; neue Catan-Ergebnisse kommen nicht hinzu.
@@ -444,7 +501,7 @@ Als Nutzer möchte ich Gruppen mit fester Zusammensetzung anlegen, damit Statist
 Bezug: FA-PG-02, FA-PG-03, FA-PG-04, FA-PG-09, FA-PG-10 → 3.4
 
 - **AK-1:** Gegeben mindestens zwei Personen, wenn ich 2 bis 12 Mitglieder auswähle, eine Bindung (global oder genau ein Spiel) festlege und speichere, dann ist die Gruppe angelegt.
-- **AK-2:** Gegeben ich habe Mitglieder ausgewählt, dann schlägt die App einen Gruppennamen aus den Vornamen der Mitglieder vor, den ich ändern kann. Der Name ist Pflicht.
+- **AK-2:** Gegeben ich lege eine Gruppe an, dann ist das Namensfeld leer und zeigt nur ein Beispiel („z. B. Freitagsrunde“); die App schlägt keinen Namen vor. Der Name ist Pflicht. *(geändert in 0.23: vorher ein Vorschlag aus den Vornamen der Mitglieder, der bei vielen Mitgliedern zu lang wurde; einen selbst gewählten Namen findet man immer wieder, Entscheidung des Product Owners 25.11.2026)*
 - **AK-3:** Gegeben weniger als 2 oder mehr als 12 Mitglieder, wenn ich speichern will, dann ist das nicht möglich.
 - **AK-4:** Gegeben mehr als 4 Mitglieder, dann ist die Bindung an Catan nicht wählbar und die App nennt den Grund.
 - **AK-5:** Gegeben eine Person gehört bereits einer Gruppe an, wenn ich sie einer weiteren Gruppe hinzufüge, dann ist das zulässig.
@@ -487,13 +544,13 @@ Bezug: FA-VW-02 → 3.3, 3.4
 
 - **AK-1:** Gegeben eine Gruppe, dann kann ich Namen und Farben ändern; der Name muss eindeutig sein wie in US-PG-02 AK-8. *(ergänzt in 0.11)*
 - **AK-2:** Gegeben eine Gruppe, dann bietet die App keine Möglichkeit, Mitglieder hinzuzufügen oder zu entfernen.
-- **AK-3:** Gegeben ich ändere die Spielbindung, wenn alle bestehenden Partien und die Mitgliederzahl zur neuen Bindung passen, dann wird die Änderung übernommen; andernfalls verhindert die App sie und nennt den Grund.
+- **AK-3:** Gegeben ich ändere die Spielbindung, wenn die Mitgliederzahl zur neuen Bindung passt, dann wird die Änderung übernommen; andernfalls verhindert die App sie und nennt den Grund. Bestehende Ergebnisse bleiben am Tisch, auch wenn ihr Spiel nicht mehr zur Bindung passt. *(geändert in 0.22, E-48)*
 - **AK-4:** Gegeben die neue Bindung erfordert zusätzliche Farben, dann werden diese gemäß 3.3 automatisch belegt und sind änderbar.
 - **AK-5:** Gegeben die Gruppe ist an einer Partie in Generierung oder laufend beteiligt, dann ist die Änderung der Spielbindung gesperrt (→ 3.5); der Editor nennt den Grund bei der Spielbindung und bietet „Partie beenden“ an. *(ergänzt in 0.14)*
 - **AK-6:** Gegeben eine globale Gruppe, wenn ich Catan ausschließe oder wieder zulasse, dann entfallen die Catan-Farben bzw. werden gemäß 3.3 automatisch belegt; für das Zulassen gilt AK-3. *(neu in 0.8)*
 - **AK-7:** Gegeben die Einstellung „Ich hasse Catan!“ ist an, dann kann ich Catan nicht wieder zulassen und keine Bindung „Nur Catan“ wählen (→ US-SP-05). *(neu in 0.10)*
 
-*Hinweis (0.8):* Die Story ist nach Wunsch des Product Owners von Should (I5) nach Must (I1) vorgezogen. Bis I2 gibt es keine Partien; AK-3 wird deshalb in I1 für die Mitgliederzahl nachgewiesen und mit der Ergebniserfassung (I3) für bestehende Partien, AK-5 mit dem Ablauf einer Partie (I2).
+*Hinweis (0.8):* Die Story ist nach Wunsch des Product Owners von Should (I5) nach Must (I1) vorgezogen. Bis I2 gibt es keine Partien; AK-3 wird deshalb in I1 für die Mitgliederzahl nachgewiesen, AK-5 mit dem Ablauf einer Partie (I2). Seit 0.22 prüft AK-3 bestehende Partien nicht mehr (E-48).
 
 #### US-VW-03 Gruppe archivieren, wiederbeleben und löschen · S
 Als Nutzer möchte ich nicht mehr aktive Gruppen archivieren und bei Bedarf wiederbeleben oder endgültig löschen, damit die Übersicht aufgeräumt bleibt, ohne Statistik zu verlieren.
@@ -532,12 +589,34 @@ Bezug: FA-VW-01, FA-PG-09
 - **AK-1:** Gegeben eine Person, wenn ich sie umbenenne, dann erscheint der neue Name überall, auch in bestehenden Ergebnissen und Statistiken. *(bisher US-VW-01 AK-1; Ergebnisse und Statistiken werden mit I3 nachgewiesen)*
 - **AK-2:** Gegeben der neue Name gleicht dem Namen einer anderen Person (auch archiviert), wenn ich ihn eingebe, dann zeigt die App das sofort an und lässt das Umbenennen nicht zu (→ 3.4). *(bisher US-VW-01 AK-5, geändert in 0.11)*
 
-#### US-VW-07 Eigenes Spiel umbenennen · M
-Als Nutzer möchte ich eigene Spiele umbenennen, damit ich Tippfehler korrigieren kann. *(neu in 0.8, aus US-VW-04)*
-Bezug: FA-VW-04
+#### US-VW-07 Eigenes Spiel bearbeiten · M
+Als Nutzer möchte ich eigene Spiele umbenennen und ihre Punkte einstellen, damit ich Tippfehler korrigieren und die Wertung anpassen kann. *(neu in 0.8, aus US-VW-04; erweitert in 0.21, bis dahin „Eigenes Spiel umbenennen“)*
+Bezug: FA-VW-04, FA-SP-07
 
 - **AK-1:** Gegeben ein eigenes Spiel, dann kann ich es umbenennen (eindeutiger Name wie in US-SP-02). *(bisher US-VW-04 AK-1)*
 - **AK-2:** Gegeben Catan, dann gibt es kein Umbenennen. *(bisher Teil von US-VW-04 AK-5)*
+- **AK-3:** Gegeben ein eigenes Spiel, dann kann ich die Einstellung „Punkte“ ändern (US-SP-02 AK-4). Haben Ergebnisse des Spiels Punkte, warnt die App vor dem Wechsel der Richtung, dass sich Plätze und Statistik dieser Ergebnisse ändern; nach Bestätigung wird gespeichert. *(neu in 0.21)*
+- **AK-4:** Gegeben ein Ergebnis des Spiels hat Punkte, dann ist „Keine“ nicht wählbar, und die App nennt den Grund. *(neu in 0.21)*
+
+#### US-VW-08 Letzte Partien · S *(neu in 0.25)*
+Als Nutzer möchte ich alle Partien aller Tische in einer Liste sehen und durchsuchen, damit ich eine Partie finde, ohne zu wissen, an welchem Tisch sie war.
+Bezug: FA-VW-07, FA-ER-08 → 3.7
+
+- **AK-1:** Gegeben die Verwaltung, dann gibt es neben Personen, Tischen und Spielen die Karte „Letzte Partien“ mit der Anzahl aller Partien und darunter Spiel und Tag der letzten, etwa „Uno · heute“; ohne Partien „noch keine Partien“. Die Startansicht zeigt die Karte nicht.
+- **AK-2:** Gegeben ich öffne die Karte, dann zeigt eine Liste alle Ergebnisse aller Tische, die neueste zuerst gemäß 3.7, mit einer Überschrift je Tag. Jede Zeile gleicht der Ergebnisliste eines Tisches (US-ER-04) und nennt zusätzlich den Tisch nach der Uhrzeit, etwa „19:30 · Spieleabend“.
+- **AK-3:** Gegeben die Liste, wenn ich nach einem Text suche, dann bleiben die Partien, deren Spiel, Tisch oder eine beteiligte Person ihn enthält, wie bei den übrigen Suchen der App; ohne Treffer sagt die App das.
+- **AK-4:** Gegeben ein Eintrag, wenn ich ihn öffne, dann sehe ich seine Detailansicht (US-ER-04 AK-2); „Zurück“ führt wieder zur Liste.
+- **AK-5:** Gegeben es gibt noch kein Ergebnis, dann sagt die Liste das. Wird ein Ergebnis eingetragen, bearbeitet oder gelöscht, sind Liste und Karte sofort aktuell.
+
+#### US-VW-09 Partien einer Person · S *(neu in 0.27)*
+Als Nutzer möchte ich auf der Seite einer Person sehen, wie sie an ihren Tischen steht und welche Partien sie gespielt hat, damit ich ihre Spiele nachsehen kann, ohne jeden Tisch einzeln zu öffnen.
+Bezug: FA-VW-08, FA-ER-08 → 3.7, FA-ST-03 → 3.8, E-61
+
+- **AK-1:** Gegeben die Seite einer Person, dann hat sie die Reiter „Tische“ und „Ergebnisse“ und öffnet auf „Tische“ mit Karte, Zahlen, „Umbenennen“ und ihren Tischen (US-VW-05 AK-2, US-VW-06). Der Reiter steht in der Adresse; „Zurück“ aus einem Ergebnis führt in denselben Reiter.
+- **AK-2:** Gegeben ein Tisch der Person mit Partien, dann nennt seine Zeile ihren Rang nach Siegen und ihre Siege, etwa „Rang 2 · 12 Siege“, genau wie die Rangliste der Statistik dieses Tisches ohne Filter (US-ST-02, Folgekriterien nach 3.8); Rang 1 bis 3 in Gold, Silber und Bronze. Ohne Partien steht dort nichts. Zusammengerechnete Werte über mehrere Tische gibt es nicht (US-ST-01 AK-5, E-61).
+- **AK-3:** Gegeben der Reiter „Ergebnisse“, dann zeigt er alle Partien der Person an allen ihren Tischen wie „Letzte Partien“ (US-VW-08 AK-2) und vorn in der Zeile ihr Ergebnis: „Sieg“, „Unentschieden“, wenn sie mit anderen gewonnen hat, sonst bei Partien mit Plätzen ihren Platz, etwa „Platz 2 · 19:30 · Spieleabend“.
+- **AK-4:** Gegeben der Reiter „Ergebnisse“, dann kann ich die Partien wie in „Letzte Partien“ durchsuchen (US-VW-08 AK-3); ein Eintrag öffnet seine Detailansicht, „Zurück“ führt wieder zur Liste.
+- **AK-5:** Gegeben die Person hat noch keine Partie, dann sagt die Liste das. Wird ein Ergebnis eingetragen, bearbeitet oder gelöscht, sind Liste und Rang sofort aktuell.
 
 ### 4.4 Ablauf einer Partie (AB)
 
@@ -576,7 +655,7 @@ Bezug: FA-AB-04 → 3.1
 Als bedienende Person möchte ich das Ergebnis der Generierung während der Partie jederzeit einsehen, damit wir bei Unklarheiten nachschauen können.
 Bezug: FA-AB-05
 
-- **AK-1:** Gegeben die Generierung ist abgeschlossen, dann zeigt eine Übersicht das Brett mit allen Gebäuden und Straßen, die Ergebnisse von LS-01, LS-03 und LS-04, die Platzierungsreihenfolge mit Kennzeichnung der Startperson und ggf. die Startrohstoffe.
+- **AK-1:** Gegeben die Generierung ist abgeschlossen, dann zeigt eine Übersicht das Brett mit allen Gebäuden und Straßen, die Ergebnisse von LS-01, LS-03 und LS-04, die Platzierungsreihenfolge mit Platznummern und ggf. die Startrohstoffe. *(geändert in 0.29, K-10)*
 - **AK-2:** Gegeben eine Partie in Generierung oder laufend, wenn ich die Startansicht öffne, dann nennt ein Hinweis „‹Gruppe› spielt gerade“, und ich gelange mit einem Tipp zurück zum aktuellen Schritt bzw. zur Übersicht. *(präzisiert in 0.14)*
 - **AK-3:** Gegeben die Generierung läuft und ich bin nicht auf der ersten Ansicht, wenn ich „Zurück“ wähle, dann zeigt die App die vorherige Ansicht mit ihren gespeicherten Ergebnissen und dem Hinweis „Rückblick“ mit „Zum aktuellen Schritt“; es wird nichts gelost. Eine Ansicht ist ein Losschritt, die ganze Reihenfolge, die ganze Platzierung oder die Startrohstoffe einer Person. *(neu in 0.13, FA-AB-10, geändert in 0.15)*
 - **AK-4:** Gegeben der Rückblick oder die Wiederholung eines früheren Schritts, dann führt „Blättern“ genau eine Ansicht weiter bis zur neuesten; erst dort lost der Knopf wieder bzw. führt mit „Weiter“ zur nächsten Ansicht. *(neu in 0.13, ergänzt in 0.14, geändert in 0.15)*
@@ -594,9 +673,21 @@ Als bedienende Person möchte ich eine Partie mit oder ohne Ergebnis beenden, da
 Bezug: FA-AB-06, FA-AB-08 → 3.5
 
 - **AK-1:** Gegeben die Übersicht der laufenden Partie, dann gibt es „Ergebnis eintragen“ und „Partie beenden ohne Ergebnis“.
-- **AK-2:** Gegeben ich wähle „Ergebnis eintragen“, dann ist das Formular mit Spiel, Gruppe, Spielversion, Modus, den Catan-Farben der Partie und dem heutigen Datum vorbelegt; nach dem Speichern ist die Partie beendet.
+- **AK-2:** Gegeben ich wähle „Ergebnis eintragen“, dann ist das Formular mit Spiel, Gruppe, Spielversion, Modus, den Catan-Farben der Partie, Datum und Uhrzeit des Beginns sowie der gemessenen Spieldauer vorbelegt (US-AB-07); nach dem Speichern ist die Partie beendet. *(ergänzt in 0.19)*
 - **AK-3:** Gegeben die Generierung läuft oder ist abgeschlossen, wenn ich „Partie beenden ohne Ergebnis“ wähle und bestätige, dann wird die Generierung verworfen und nichts gespeichert.
 - **AK-4:** Gegeben eine Partie ist beendet, dann ist ihre Generierung nicht mehr abrufbar.
+
+#### US-AB-07 Spieldauer messen · S *(neu in 0.19)*
+Als bedienende Person möchte ich, dass die App die Dauer einer Partie misst, damit wir sie nicht selbst stoppen müssen.
+Bezug: FA-AB-11, FA-ER-10, E-43 → 3.5
+
+- **AK-1:** Gegeben die Generierung ist abgeschlossen, dann beginnt ein Timer, und die Übersicht der laufenden Partie zeigt die bisherige Dauer in Stunden und Minuten, die Sekunden klein daneben. *(ergänzt in 0.22)*
+- **AK-2:** Gegeben der Timer läuft, dann kann ich ihn anhalten und wieder fortsetzen; angehaltene Zeit zählt nicht mit.
+- **AK-3:** Gegeben die App wird geschlossen und neu gestartet, dann zeigt der Timer die seit dem Beginn vergangene Zeit ohne die angehaltene; ein angehaltener Timer bleibt angehalten.
+- **AK-4:** Gegeben ich trage aus der Partie ein Ergebnis ein, dann sind Spieldauer (auf ganze Minuten gerundet, mindestens 1) und Beginn übernommen und im Formular änderbar.
+- **AK-5:** Gegeben ich wiederhole nach Abschluss der Generierung einen Schritt (US-AB-03 AK-6), dann läuft der Timer weiter und beginnt nicht neu; eine falsche Dauer korrigiere ich im Formular. *(neu in 0.20)*
+- **AK-6:** Gegeben die Übersicht der laufenden Partie, wenn ich die Spieldauer antippe, dann zeigt ein Blatt die laufende Dauer und den Verlauf der Partie von oben: Beginn, gespielte Strecken, jede Pause mit Anfang, Ende und Dauer, jetzt. Ich kann den Beginn und die Uhrzeiten jeder Pause ändern, eine Pause löschen und in einer gespielten Strecke eine Pause in Minuten nachtragen (5, 15, 30 oder frei eingegeben, höchstens so lang wie die Strecke); sie liegt in der Mitte der Strecke. Eine Uhrzeit, durch die sich Pausen überschneiden, eine Pause vor dem Beginn liegt oder vor ihrem Anfang endet, wird nicht übernommen, und die App nennt den Grund. Anhalten und Fortsetzen wirken sofort. *(neu in 0.22, nach der Abnahme neu gefasst)*
+- **AK-7:** Gegeben ich habe im Blatt den Beginn oder Pausen geändert, dann speichert erst „Fertig“; schließe ich es anders (nach unten ziehen, daneben tippen, zurück), fragt die App, ob die Änderungen übernommen oder verworfen werden. *(neu in 0.22)*
 
 ### 4.5 Losschritte (LS)
 
@@ -622,7 +713,7 @@ Bezug: FA-LS-02 → 3.1
 
 - **AK-1:** Gegeben die Reihenfolge wird gelost, dann wird LS-02 nach LS-04 ausgeführt. *(geändert in 0.13)*
 - **AK-2:** Gegeben n Personen, dann wird die Reihenfolge in n−1 Drehs aus den jeweils verbleibenden Personen gelost; der letzte Platz ergibt sich automatisch.
-- **AK-3:** Gegeben die Reihenfolge steht fest (gelost oder selbst festgelegt, *ergänzt in 0.13*), dann ist die Person auf Platz 1 als Startperson des Spiels gekennzeichnet.
+- **AK-3:** Gegeben die Reihenfolge wird gelost, dann zeigt die Karte von Platz 1 „Start“ statt „Platz 1“; die Person auf Platz 1 beginnt auch das Spiel (FA-LS-02). Bei einer selbst festgelegten Reihenfolge genügt die Platznummer 1. *(ergänzt in 0.13, geändert in 0.29, K-10)*
 - **AK-4:** Gegeben n Personen, dann ist jede der n! Reihenfolgen gleich wahrscheinlich (Nachweis durch automatisierte Tests).
 
 ### 4.6 Platzierung (PL)
@@ -664,7 +755,7 @@ Als bedienende Person möchte ich die Platzierung ausnahmsweise überspringen k�
 Bezug: FA-PL-09
 
 - **AK-1:** Gegeben der Beginn der Platzierung nach einer gelosten Reihenfolge *(ergänzt in 0.13)*, dann gibt es einen kleinen, unauffälligen Button „Platzierung überspringen“.
-- **AK-2:** Gegeben ich bestätige das Überspringen, dann geht es mit den Startrohstoffen (falls aktiv) oder mit dem Abschluss weiter; die Übersicht zeigt Reihenfolge und Startperson, aber keine Gebäude.
+- **AK-2:** Gegeben ich bestätige das Überspringen, dann geht es mit den Startrohstoffen (falls aktiv) oder mit dem Abschluss weiter; die Übersicht zeigt die Reihenfolge mit Platznummern, aber keine Gebäude. *(geändert in 0.29, K-10)*
 - **AK-3:** Gegeben „Ohne Platzierung“, dann entfällt die Platzierung von Anfang an; die Übersicht zeigt die Sitzreihenfolge ohne Startperson und keine Gebäude. *(neu in 0.13, FA-LS-07)*
 
 ### 4.7 Startrohstoffe (SR)
@@ -726,23 +817,27 @@ Bezug: FA-IN-06
 
 #### US-ER-01 Ergebnis erfassen · M
 Als Nutzer möchte ich jederzeit ein Ergebnis eintragen können, auch ohne Generierung, damit alle Partien in die Statistik eingehen.
-Bezug: FA-ER-01, FA-ER-02, FA-ER-03, FA-ER-07 → 3.4, 3.6
+Bezug: FA-ER-01, FA-ER-02, FA-ER-03, FA-ER-07, FA-ER-10 → 3.4, 3.6
 
-- **AK-1:** Gegeben die Startansicht oder eine Gruppe, wenn ich „Ergebnis eintragen“ wähle, dann öffnet sich das Formular, ohne dass eine Generierung nötig ist.
+- **AK-1:** Gegeben die Spielliste (US-SP-01) oder eine Gruppe, wenn ich „Ergebnis eintragen“ wähle bzw. in der Spielliste ein eigenes Spiel, dann öffnet sich das Formular, ohne dass eine Generierung nötig ist. Aus der Spielliste steht das Spiel fest, danach folgt die Gruppe; von einer Gruppe aus steht die Gruppe fest, danach folgt das Spiel. *(geändert in 0.19)*
 - **AK-2:** Gegeben das Formular, dann sind Datum (Standard: heute), Gruppe, Spiel und Sieger Pflicht, bei Catan zusätzlich die Spielversion.
 - **AK-3:** Gegeben das Feld Uhrzeit, dann ist es optional, und „Jetzt“ setzt die aktuelle Uhrzeit.
-- **AK-4:** Gegeben ich wähle mehrere Sieger, dann wird das Ergebnis als Unentschieden zwischen diesen Personen gespeichert; alle Beteiligten können gleichzeitig Sieger sein.
-- **AK-5:** Gegeben eine gewählte Gruppe, dann stehen nur mit ihr verträgliche, aktive Spiele zur Wahl, und die Mitglieder sind die Beteiligten.
+- **AK-4:** Gegeben ein anderes Spiel als Catan und ich wähle mehrere Sieger, dann wird das Ergebnis als Unentschieden zwischen diesen Personen gespeichert; alle Beteiligten können gleichzeitig Sieger sein. Bei Catan ist genau ein Sieger wählbar. *(geändert in 0.19, E-42)*
+- **AK-5:** Gegeben ein feststehendes Spiel, dann stehen nur damit verträgliche, aktive Gruppen zur Wahl; gegeben eine feststehende Gruppe, dann stehen nur mit ihr verträgliche, aktive Spiele zur Wahl. Die Mitglieder der Gruppe sind die Beteiligten (E-41). *(geändert in 0.19)*
 - **AK-6:** Gegeben Catan, dann ist der Modus optional und mit „Standard“ vorbelegt; Notizen sind bei allen Spielen optional.
+- **AK-7:** Gegeben Catan, dann kann ich optional die Spieldauer in Stunden und Minuten eintragen, zusammen mindestens 1 Minute; bei anderen Spielen gibt es kein Feld für die Spieldauer. *(neu in 0.19, E-43, geändert in 0.22)*
+- **AK-8:** Gegeben das Formular, dann lässt sich kein Datum in der Zukunft wählen, Punkte sind auf 99 999 im Betrag und Notizen auf 1000 Zeichen begrenzt; bei einer Spieldauer über 8 Stunden weist die App vor dem Speichern darauf hin, nach Bestätigung wird gespeichert. *(neu in 0.22)*
 
-#### US-ER-02 Siegpunkte erfassen · S
-Als Nutzer möchte ich bei Catan die Siegpunkte aller Beteiligten erfassen, damit Durchschnittswerte möglich werden.
-Bezug: FA-ER-03, FA-ER-06 → 3.6
+#### US-ER-02 Punkte erfassen · S *(neu gefasst in 0.21, bis dahin „Siegpunkte erfassen“)*
+Als Nutzer möchte ich bei Catan die Siegpunkte und bei eigenen Spielen mit Punkten die Punkte aller Beteiligten erfassen, damit Plätze und Durchschnittswerte möglich werden.
+Bezug: FA-ER-03, FA-ER-06, FA-ER-11, FA-SP-07 → 3.6
 
-- **AK-1:** Gegeben ein Spiel ohne Siegpunkte, dann gibt es keine Siegpunktfelder.
-- **AK-2:** Gegeben Siegpunkte sind nur für einen Teil der Beteiligten eingetragen, wenn ich speichern will, dann ist das erst möglich, wenn alle oder keine Felder ausgefüllt sind.
-- **AK-3:** Gegeben eine Eingabe, dann sind nur ganze Zahlen ab 0 zulässig.
-- **AK-4:** Gegeben ein Sieger hat nicht die höchste Punktzahl oder Unentschieden-Sieger haben unterschiedliche Punktzahlen, wenn ich speichere, dann erscheint eine Warnung; nach Bestätigung wird gespeichert.
+- **AK-1:** Gegeben ein Spiel ohne Punkte (ein eigenes Spiel mit der Einstellung „Keine“), dann gibt es keine Punktfelder. *(geändert in 0.21)*
+- **AK-2:** Gegeben Punkte sind nur für einen Teil der Beteiligten eingetragen, wenn ich speichern will, dann ist das erst möglich, wenn alle oder keine Felder ausgefüllt sind.
+- **AK-3:** Gegeben eine Eingabe, dann sind nur ganze Zahlen zulässig, bei Catan ab 0, bei eigenen Spielen auch negative. *(geändert in 0.21)*
+- **AK-4:** *entfällt seit 0.22 (E-47): Der Sieger ergibt sich aus den Punkten, deshalb gibt es keinen Sieger ohne beste Punktzahl mehr, vor dem gewarnt werden müsste.*
+- **AK-5:** Gegeben Punkte sind erfasst, dann zeigen Formular und Detailansicht die daraus berechneten Plätze nach 3.6 (z. B. 1, 2, 2, 4), bei „Wenigste Punkte gewinnen“ mit der niedrigsten Punktzahl vorn. *(neu in 0.19, E-42, ergänzt in 0.21)*
+- **AK-6:** Gegeben alle Punkte sind eingetragen, dann sind die Personen mit der besten Punktzahl die Sieger; nur bei Gleichstand an der Spitze wähle ich unter ihnen (bei eigenen Spielen zunächst alle als Unentschieden, bei Catan genau eine Person). Bei einem eigenen Spiel mit Punkten sind die Punkte aller Beteiligten Pflicht, solange ich nicht auf „Sieger oder Rangfolge“ schalte. *(neu in 0.21, geändert in 0.22, E-47)*
 
 #### US-ER-03 Catan-Farben im Ergebnis · C
 Als Nutzer möchte ich sehen, wer in einer Partie welche Farbe hatte, damit ich mich an die Partie erinnern kann.
@@ -765,6 +860,17 @@ Bezug: FA-ER-04
 - **AK-1:** Gegeben ich habe ein Ergebnis bearbeitet, wenn ich speichere, dann erscheint vorher eine ausdrückliche Warnung, dass dies die Statistik verändert.
 - **AK-2:** Gegeben ich lösche ein Ergebnis und bestätige die Warnung, dann wird zuvor ein Sicherungspunkt angelegt und das Ergebnis entfernt.
 - **AK-3:** Gegeben eine Änderung oder Löschung, dann sind alle Statistiken sofort aktualisiert.
+- **AK-4:** Gegeben ich bearbeite ein Ergebnis, dann stehen Gruppe und Spiel fest, alle übrigen Felder sind änderbar, auch wenn die Gruppe inzwischen archiviert ist. Ein Ergebnis mit falscher Gruppe oder falschem Spiel lösche ich und trage es neu ein. *(neu in 0.20)*
+
+#### US-ER-06 Rangfolge erfassen · S *(neu in 0.21)*
+Als Nutzer möchte ich die Plätze eintragen, auch ohne Punkte, damit Plätze in die Statistik eingehen, wenn niemand mitgeschrieben hat. *(seit 0.22 auch bei Catan)*
+Bezug: FA-ER-12, E-45, E-49 → 3.6
+
+- **AK-1:** Gegeben keine Punkte eingetragen, dann kann ich optional für alle Beteiligten die Plätze eintragen, auch wenn das Spiel Punkte zählt. Bei Catan steht genau eine Person auf Platz 1; wähle ich eine andere, rückt die bisherige von Platz 1 weg. *(geändert in 0.22, E-49)*
+- **AK-2:** Gegeben eine Rangfolge, dann ist sie nur für alle Beteiligten oder für keinen speicherbar; gleiche Plätze sind möglich, der folgende Platz wird übersprungen (1, 2, 2, 4). Nur den Sieger einzutragen ist ein Ergebnis ohne Rangfolge. *(ergänzt in 0.22)*
+- **AK-3:** Gegeben eine Rangfolge, dann sind die Personen auf Platz 1 die Sieger, mehrere auf Platz 1 ein Unentschieden; einen Sieger wähle ich dann nicht eigens.
+- **AK-4:** Gegeben Punkte sind eingetragen, dann ergibt sich die Rangfolge aus den Punkten (US-ER-02 AK-5) und lässt sich nicht zusätzlich eintragen.
+- **AK-5:** Gegeben eine Rangfolge ist gespeichert, dann zeigt die Detailansicht die Plätze.
 
 ### 4.10 Statistik (ST)
 
@@ -772,11 +878,13 @@ Bezug: FA-ER-04
 Als Spielende möchten wir Kennzahlen je Person sehen, damit wir wissen, wer wie erfolgreich ist.
 Bezug: FA-ST-01, FA-ST-02, FA-ST-05 → 3.8
 
-- **AK-1:** Gegeben eine Gruppe, dann zeigt die Statistik für jedes Mitglied Partien, Siege, Siegquote, Unentschieden, aktuelle und längste Siegesserie; bei Catan zusätzlich die Durchschnittssiegpunkte.
+- **AK-1:** Gegeben eine Gruppe, dann zeigt die Statistik die Anzahl der Partien einmal für die Gruppe und für jedes Mitglied Siege, Siegquote, längste Siegesserie, die aktuelle Durststrecke und die Form der letzten fünf Partien, Unentschieden nur, wenn es im Filter welche gibt; den Durchschnittsplatz, wenn im Filter Partien mit Plätzen liegen; die Durchschnittspunkte bei einem einzelnen Spiel mit Punkten (bei Catan Durchschnittssiegpunkte); bei Catan die durchschnittliche Spieldauer der Gruppe. *(geändert in 0.19, 0.21 und 0.24)*
 - **AK-2:** Gegeben ein Unentschieden, dann zählt es für die beteiligten Sieger als Unentschieden, nicht als Sieg, und beendet ihre Siegesserie.
-- **AK-3:** Gegeben Partien teils mit, teils ohne Siegpunkte, dann wird der Durchschnitt nur über Partien mit Siegpunkten gebildet; ohne solche Partien wird „–“ angezeigt.
+- **AK-3:** Gegeben Partien teils mit, teils ohne Punkte, Plätze bzw. Spieldauer, dann werden Durchschnittspunkte nur über Partien mit Punkten, der Durchschnittsplatz nur über Partien mit Plätzen und die durchschnittliche Spieldauer nur über Partien mit Dauer gebildet; ohne solche Partien wird „–“ angezeigt. *(ergänzt in 0.19 und 0.21)*
 - **AK-4:** Gegeben eine Gruppe ohne Partien im Filter, dann erscheint ein verständlicher Hinweis statt leerer Zahlen.
 - **AK-5:** Gegeben die App, dann gibt es keine gruppenübergreifende Statistik.
+- **AK-6:** Gegeben eine Person hat die letzten zwei oder mehr Partien im Filter allein gewonnen, dann zeigt die Statistik unter dem Podest einen eigenen Hinweis mit Person und Zahl der Siege in Folge; antippen zeigt ihre Kennzahlen. Bei weniger als zwei entfällt er (E-57). *(neu in 0.24)*
+- **AK-7:** Gegeben die Karte „Statistik“ in der Kartenhand, wenn ich sie antippe, dann sehe ich die Tische als Karten mit Partien, letztem Spieltag, Spitzenreiter und den ersten drei genau wie auf dem Podest der Statistikseite des Tisches (Rangliste nach Siegen über alle Partien mit denselben Folgekriterien; nur bei vollständigem Gleichstand „Gleichstand“ und gemeinsam auf einer Stufe, ohne Sieg „noch kein Sieg“; Product Owner 27.11.2026), zuletzt gespielte zuerst; ein Tisch öffnet seinen Reiter „Statistik“. *(neu in 0.24, E-56)*
 
 #### US-ST-02 Rangliste · M
 Als Spielende möchten wir eine Rangliste, deren Sortierung wir wählen können, damit wir uns aus verschiedenen Blickwinkeln vergleichen können.
@@ -788,20 +896,46 @@ Bezug: FA-ST-03 → 3.8
 
 #### US-ST-03 Statistik filtern · S
 Als Spielende möchten wir die Statistik nach Spiel und Spielversion filtern, damit wir Vergleichbares vergleichen.
-Bezug: FA-ST-06, FA-ST-07
+Bezug: FA-ST-06, FA-ST-07, FA-ST-10
 
 - **AK-1:** Gegeben eine globale Gruppe, dann kann ich zwischen „Alle Spiele“ und einem einzelnen Spiel filtern.
 - **AK-2:** Gegeben der Filter steht auf Catan (oder die Gruppe ist an Catan gebunden), dann kann ich zusätzlich zwischen „Gesamt“, „Basisspiel“ und „Städte & Ritter“ wählen.
 - **AK-3:** Gegeben ein Filter, dann gilt er für Kennzahlen, Rangliste und Diagramme gleichermaßen.
-- **AK-4:** Gegeben der Filter umfasst nicht ausschließlich Catan, dann werden keine Durchschnittssiegpunkte angezeigt.
+- **AK-4:** Gegeben der Filter umfasst mehrere Spiele, dann werden keine Durchschnittspunkte, keine durchschnittliche Spieldauer und keine Rekorde einzelner Spiele angezeigt; der Durchschnittsplatz bleibt, weil an einem festen Tisch stets gleich viele Personen spielen (E-45). *(ergänzt in 0.19, geändert in 0.21 und 0.24)*
+- **AK-5:** Gegeben die Statistik, dann kann ich den Zeitraum nach 3.8 wählen (Gesamt, Jahre mit Partien bis zwei Jahre zurück, letzte 3 oder 12 Monate, eigener Zeitraum); der Zeitraum gilt wie der übrige Filter für alles. *(neu in 0.24, FA-ST-10)*
+- **AK-6:** Gegeben ein eigener Zeitraum ohne Beginn oder Ende, mit Beginn nach dem Ende oder Ende nach heute, dann sehe ich den Fehler sofort und kann ihn nicht übernehmen; sonst zeigt die Schaltfläche, wie viele Partien darin liegen. Gibt es im Zeitraum keine Partie, erscheint ein Hinweis mit einer Schaltfläche, den Zeitraum zu ändern. *(neu in 0.24)*
 
 #### US-ST-04 Diagramme · S
-Als Spielende möchten wir Verlauf und Verteilung der Siege grafisch sehen, damit Entwicklungen auf einen Blick erkennbar sind.
-Bezug: FA-ST-04 → 3.7, 3.8
+Als Spielende möchten wir den Verlauf der Siege grafisch sehen, damit Entwicklungen auf einen Blick erkennbar sind. *(geändert in 0.26, bis 0.25 „Verlauf und Verteilung“)*
+Bezug: FA-ST-04, E-60 → 3.7, 3.8
 
-- **AK-1:** Gegeben eine Gruppe mit Partien, dann zeigt ein Liniendiagramm die kumulierten Siege je Person über die Partien in der Reihenfolge aus 3.7.
-- **AK-2:** Gegeben eine Gruppe mit Partien, dann zeigt ein Diagramm die Verteilung der Siege je Person sowie den Anteil der Unentschieden.
+- **AK-1:** Gegeben eine Gruppe mit Partien, dann zeigt ein Liniendiagramm die kumulierten Siege je Person über die Partien in der Reihenfolge aus 3.7. Jede Partie ist ein gleich breiter Schritt; die Linien beginnen am Anfang des Filters bei 0, ein Unentschieden ist kein Sieg (3.8). *(ergänzt in 0.26)*
+- ~~**AK-2:** Verteilung der Siege je Person und Anteil der Unentschieden~~ *(entfällt seit 0.26, E-60: Siegquote und Platzverteilung zeigen sie schon)*
 - **AK-3:** Gegeben die Diagramme, dann werden die Gruppenfarben verwendet und der aktive Filter berücksichtigt.
+- **AK-4:** Gegeben weniger als drei Partien im Filter, dann entfällt der Verlauf; ab drei Partien steht er als eigener Abschnitt unter der Rangliste. *(neu in 0.26)*
+- **AK-5:** Gegeben der Verlauf, dann steht am Ende jeder Linie eine Münze in der Farbe der Person mit ihrem Anfangsbuchstaben; liegen Münzen zu dicht, rücken sie in der Reihenfolge des Stands auseinander und eine gepunktete Linie verbindet sie mit dem Ende ihrer Linie. *(neu in 0.26)*
+- **AK-6:** Gegeben der Verlauf, wenn ich eine Linie oder Münze antippe, dann ist diese Person hervorgehoben (die übrigen Linien blass, oben Name und Siege); antippe ich sie erneut oder daneben, sehe ich wieder alle. *(neu in 0.26)*
+- **AK-7:** Gegeben der Verlauf, wenn ich seitlich darüber wische (am PC: mit der Maus darüberfahre oder mit den Pfeiltasten), dann sehe ich zur Partie unter dem Finger Nummer, Datum, Spiel und Sieger, und die Münzen zeigen den Stand nach dieser Partie; nach dem Loslassen wieder das Ende. Senkrechtes Wischen scrollt die Seite. *(neu in 0.26)*
+
+#### US-ST-05 Rekorde · C *(neu in 0.19)*
+Als Spielende möchten wir die Rekorde unseres Tisches sehen, damit besondere Partien und Serien in Erinnerung bleiben.
+Bezug: FA-ST-08, E-44 → 3.7, 3.8
+
+- **AK-1:** Gegeben eine Gruppe mit Partien, dann zeigt die Statistik die ewige Serie und die längste Durststrecke jeweils mit Person, Länge sowie Datum der ersten und der letzten Partie. *(ergänzt in 0.24)*
+- **AK-2:** Gegeben der Filter steht auf Catan und es gibt Partien mit Spieldauer, dann zeigt die Statistik die längste und, ab zwei solchen Partien, die kürzeste Partie mit Dauer und Datum. *(ergänzt in 0.24)*
+- **AK-3:** Gegeben ein Rekord, der zu einer Partie gehört, wenn ich ihn antippe, dann öffnet sich die Detailansicht dieser Partie. Gegeben eine Serie oder Durststrecke, wenn ich sie antippe, dann sehe ich ihre Partien wie in den Ergebnissen des Tisches, und jede davon öffnet ihre Detailansicht (Product Owner 27.11.2026). *(ergänzt in 0.24)*
+- **AK-4:** Gegeben Gleichstand, dann gilt die Regel aus 3.8; gegeben keine passenden Partien, dann entfällt der Rekord.
+- **AK-5:** Gegeben der Filter steht auf ein eigenes Spiel mit Punkten und es gibt Partien mit Punkten, dann zeigt die Statistik den Bestwert (die höchste bzw. bei „Wenigste Punkte gewinnen“ die niedrigste Punktzahl) mit Person und Datum. *(neu in 0.21)*
+
+#### US-ST-06 Platzverteilung und Spielvergleich · C *(neu in 0.21)*
+Als Spielende möchten wir sehen, wer wie oft welchen Platz belegt und in welchem Spiel wer am stärksten ist, damit die Statistik mehr zeigt als die Siege.
+Bezug: FA-ST-09, E-45 → 3.8
+
+- **AK-1:** Gegeben Partien mit Plätzen im Filter, dann zeigt die Statistik je Person als Balken, wie oft sie welchen Platz belegt hat, rechts dunkelrot, wie oft sie Letzter war; zusammen ergeben sie die Partien mit Plätzen (E-58). Die Plätze 1 bis 3 haben je einen Abschnitt, die Plätze ab 4 einen gemeinsamen grauen; jeder Abschnitt zeigt seine Zahl und ist mindestens so breit wie sie (E-62). *(geändert in 0.24 und 0.28)*
+- **AK-2:** Gegeben Partien mit Plätzen im Filter, dann zeigt die Statistik je Person, wie oft sie Letzter war, nach 3.8. *(geändert in 0.24, bis 0.23 „Rote Laterne“)*
+- **AK-3:** Gegeben der Filter „Alle Spiele“, dann zeigt die Statistik je Person ihr Paradespiel nach 3.8; erreicht kein Spiel die Mindestzahl an Partien, entfällt es.
+- **AK-4:** Gegeben der Filter „Alle Spiele“, dann zeigt die Statistik die Anzahl der Partien je Spiel, das meistgespielte zuerst.
+- ~~**AK-5:** Ø Abstand zum Sieger~~ *(gestrichen in 0.24, E-59)*
 
 ### 4.11 Export und Import (EI)
 
@@ -970,6 +1104,54 @@ Bezug: NFA-GB-03
 - **AK-3:** Gegeben ich wähle ein Design oder eine Akzentfarbe, dann wirkt die Wahl sofort und bleibt gespeichert.
 - **AK-4:** Gegeben ein beliebiges Design, dann sind Catan- und Gruppenfarben unverändert und gut erkennbar.
 
+### 4.16 Notizblock (NB) *(neu in 0.23)*
+
+#### US-NB-01 Notizblock starten · S
+Als Nutzer möchte ich bei einem eigenen Spiel mit Punkten einen Notizblock starten, damit die App die Punkte während des Spiels mitschreibt.
+Bezug: FA-NB-01, FA-NB-02, FA-AB-07, E-51 → 3.5
+
+- **AK-1:** Gegeben der Start, wenn ich „Notizblock“ wähle, dann sehe ich nur die aktiven eigenen Spiele mit Punkten; nach dem Spiel wähle ich den Tisch, bei nur einem passenden Tisch entfällt die Wahl.
+- **AK-2:** Gegeben das Formular eines neuen Ergebnisses zu einem eigenen Spiel mit Punkten, dann startet ein Knopf neben der Überschrift „Ergebnis“ den Notizblock mit diesem Spiel und Tisch. Bei Catan, bei Spielen ohne Punkte, beim Bearbeiten und aus einer laufenden Partie fehlt der Knopf.
+- **AK-3:** Gegeben Spiel und Tisch sind gewählt, dann öffnet sich der leere Notizblock mit dem Blatt „Los geht’s“ (US-NB-03); erst „Starten“ startet ihn. Zurück verwirft die Wahl.
+- **AK-4:** Gegeben ein Notizblock läuft, dann zeigt der Start ihn mit Spiel, Tisch und Runde, und ein Tipp öffnet ihn; wähle ich „Partie“, weist die App auf den laufenden Notizblock hin und bietet „Zum Notizblock“ an. Läuft eine Catan-Partie, startet kein Notizblock, die App bietet „Zur Partie“ an.
+- **AK-5:** Gegeben ein laufender Notizblock, wenn ich die App schließe und neu öffne, dann sind alle gespeicherten Runden und die Einstellungen unverändert.
+
+#### US-NB-02 Runden eintragen und korrigieren · S
+Als Nutzer möchte ich nach jeder Runde die Punkte aller Personen eintragen und Fehler korrigieren, damit Stand und Plätze jederzeit stimmen.
+Bezug: FA-NB-03, FA-NB-04, E-54, E-55 → 3.5
+
+- **AK-1:** Gegeben der Notizblock, dann sehe ich je Person eine Spalte und je Runde eine Zeile mit dem Stand nach der Runde und den Punkten der Runde, darunter die neue Runde und die Plätze nach dem Stand (geteilte Plätze wie 1, 2, 2, 4). Die Namenszeile bleibt beim Scrollen stehen; passen nicht alle Personen nebeneinander, verschiebe ich die Tabelle waagerecht, die Rundennummern bleiben stehen.
+- **AK-2:** Gegeben ich tippe ein Feld der neuen Runde, dann erscheint die Tastatur des Geräts und darüber eine Leiste mit allen Personen, Name, Runde, der Zahl und einem Knopf ±, der das Vorzeichen wechselt; „Weiter“ springt zur nächsten Person, ein Tipp auf eine Person in der Leiste zu ihr.
+- **AK-3:** Gegeben für alle Personen ist ein Wert eingetragen, wenn ich „Weiter“ bzw. „Fertig“ tippe oder die Tastatur schließe, dann ist die Runde gespeichert. Fehlt noch jemand, bleibt die Runde offen und die App sagt „Noch nicht alle eingetragen“.
+- **AK-4:** Gegeben eine gespeicherte Runde, wenn ich eine Zahl antippe, dann kann ich sie ändern; Stand und Plätze folgen sofort. Tippe ich die Rundennummer an, fragt die App „Runde ‹n› löschen?“ und löscht sie nach Bestätigung.
+- **AK-5:** Gegeben eine Eingabe, dann sind nur ganze Zahlen im Betrag bis 99 999 zulässig, auch für den Stand.
+
+#### US-NB-03 Ziel und Rechenweise · S
+Als Nutzer möchte ich je Notizblock ein Ziel und die Rechenweise festlegen, damit die App an das Ende erinnert und so rechnet, wie wir am Tisch zählen.
+Bezug: FA-NB-05, FA-NB-06, E-52
+
+- **AK-1:** Gegeben der Start eines Notizblocks, dann öffnet sich einmal das Blatt „Los geht’s“ mit „Ziel“ (Kein Ziel, Punkte, Runden) und „Rechnen“ (App rechnet, Selbst rechnen); Standard ist kein Ziel und „App rechnet“. Später öffnet der Regler im Kopf dasselbe Blatt als „Einstellungen“; Änderungen gelten nur für diesen Notizblock.
+- **AK-2:** Gegeben „Punkte“ oder „Runden“, dann wähle ich 50, 100, 200, 500 bzw. 5, 10, 15, 20 oder unter „Andere“ eine eigene Zahl von 1 bis 99 999; der Kopf zeigt das Ziel als „100P“ bzw. „15R“.
+- **AK-3:** Gegeben „Selbst rechnen“, dann tippe ich den neuen Stand ein und die App speichert die Differenz als Punkte der Runde; der Notizblock zeigt nur die Stände, die Plätze bleiben. Ändere ich einen Stand, bleiben die späteren Stände gleich. Umschalten ist jederzeit möglich, nichts geht verloren.
+- **AK-4:** Gegeben ein Ziel, wenn eine gespeicherte Runde es erreicht, dann zeigt die App einmal „Ziel erreicht“ mit dem Stand nach Plätzen und den Knöpfen „Weiterspielen“ und „Ergebnis speichern“; danach erinnert sie nicht erneut, bis das Ziel geändert wird. Sie beendet den Notizblock nie selbst.
+
+#### US-NB-04 Notizblock beenden · S
+Als Nutzer möchte ich den Notizblock als Ergebnis speichern oder verwerfen, damit die Partie ohne Abschreiben in die Ergebnisse kommt.
+Bezug: FA-NB-02, FA-NB-07, FA-AB-08 → 3.6
+
+- **AK-1:** Gegeben mindestens eine Runde, wenn ich „Ergebnis speichern“ wähle, dann öffnet sich das Ergebnisformular mit den Ständen als Punkten, den Siegern daraus, Datum und Uhrzeit des Starts; Zurück führt in den Notizblock. Ohne Runde ist der Knopf nicht wählbar.
+- **AK-2:** Gegeben das Formular aus dem Notizblock, wenn ich speichere, dann werden Ergebnis, Runden und Ziel gespeichert und der Notizblock in derselben Transaktion beendet; schlägt das Speichern fehl, läuft er weiter.
+- **AK-3:** Gegeben der Notizblock, wenn ich „Beenden ohne Ergebnis“ wähle, dann fragt die App mit der Zahl der Runden nach und verwirft den Notizblock nach Bestätigung ohne Ergebnis.
+
+#### US-NB-05 Runden im Ergebnis · S
+Als Nutzer möchte ich die Runden eines gespeicherten Ergebnisses nachlesen und korrigieren, damit Fehler im Notizblock auch später behebbar sind.
+Bezug: FA-NB-08, FA-NB-09, FA-ER-04, E-53
+
+- **AK-1:** Gegeben ein Ergebnis mit Runden, dann zeigt die Detailansicht unter dem Ergebnis eine Karte „Runden“ mit der Zahl der Runden und dem Ziel; aufgeklappt zeigt sie den Notizblock zum Lesen.
+- **AK-2:** Gegeben ich bearbeite ein Ergebnis mit Runden, dann steht statt der Punktfelder der Notizblock im Formular; ändere ich eine Zahl oder lösche eine Runde, folgen Punkte, Plätze und Sieger. Die letzte Runde lässt sich nicht löschen.
+- **AK-3:** Gegeben ich schalte beim Bearbeiten auf „Sieger oder Rangfolge“, dann warnt die App, dass die Runden verloren gehen und das Ergebnis ohne Punkte nicht in Ø Punkte und Bestwerte eingeht; nach Bestätigung werden die Runden beim Speichern verworfen.
+- **AK-4:** Gegeben Runden sind gespeichert, dann gehen sie in Version 1 nicht in die Statistik ein (PP-24).
+
 ---
 
 ## 5. Nicht-funktionale Anforderungen: Prüfkriterien
@@ -1010,6 +1192,7 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-SP-04 | US-SP-04 |
 | FA-SP-05 | US-SP-02, US-PG-03 |
 | FA-SP-06 | US-SP-05, US-VW-02 |
+| FA-SP-07 | US-SP-02, US-VW-07, US-ER-02 |
 | FA-PG-01 | US-PG-01 |
 | FA-PG-02 bis FA-PG-04 | US-PG-02; FA-PG-04 auch US-PG-03, US-VW-02 |
 | FA-PG-05 | US-PG-03 |
@@ -1023,6 +1206,8 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-VW-04 | US-VW-04, US-VW-07 |
 | FA-VW-05 | US-VW-01, US-VW-03, US-VW-04 |
 | FA-VW-06 | US-VW-05 |
+| FA-VW-07 | US-VW-08 |
+| FA-VW-08 | US-VW-09 |
 | FA-AB-01 | US-SP-01, US-AB-01 |
 | FA-AB-02 | US-SP-04, US-AB-01 |
 | FA-AB-03 | US-AB-02 |
@@ -1032,6 +1217,7 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-AB-07 | US-AB-05 |
 | FA-AB-08 | US-AB-06 |
 | FA-AB-09 | US-VW-02, US-VW-03, US-EI-03, US-DS-02 |
+| FA-AB-11 | US-AB-07 |
 | FA-LS-01, FA-LS-03, FA-LS-04 | US-LS-02 |
 | FA-LS-02 | US-LS-03 |
 | FA-LS-07 | US-AB-01, US-LS-03, US-PL-05, US-SR-01 |
@@ -1047,17 +1233,28 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-IN-03 bis FA-IN-05 | US-IN-03 (nach Version 1) |
 | FA-IN-06 | US-IN-04 |
 | FA-IN-07 | US-IN-03 (nach Version 1) |
-| FA-ER-01, FA-ER-02, FA-ER-07 | US-ER-01 |
+| FA-ER-01, FA-ER-02, FA-ER-07 | US-SP-01, US-ER-01 |
 | FA-ER-03 | US-ER-01, US-ER-02 |
 | FA-ER-04 | US-ER-05 |
 | FA-ER-05 | Abgrenzung, keine Story |
 | FA-ER-06 | US-ER-02 |
 | FA-ER-08 | US-ER-04 |
 | FA-ER-09 | US-ER-03 |
+| FA-ER-10 | US-ER-01, US-AB-06, US-AB-07 |
+| FA-ER-11 | US-ER-02 |
+| FA-ER-12 | US-ER-06 |
+| FA-NB-01 | US-NB-01 |
+| FA-NB-02 | US-NB-01, US-NB-04 |
+| FA-NB-03, FA-NB-04 | US-NB-02 |
+| FA-NB-05, FA-NB-06 | US-NB-03 |
+| FA-NB-07 | US-NB-04 |
+| FA-NB-08, FA-NB-09 | US-NB-05 |
 | FA-ST-01, FA-ST-02, FA-ST-05 | US-ST-01 |
 | FA-ST-03 | US-ST-02 |
 | FA-ST-04 | US-ST-04 |
-| FA-ST-06, FA-ST-07 | US-ST-03 |
+| FA-ST-06, FA-ST-07, FA-ST-10 | US-ST-03 |
+| FA-ST-08 | US-ST-05 |
+| FA-ST-09 | US-ST-06 |
 | FA-EI-01 | US-EI-01, US-EI-03 |
 | FA-EI-02 | US-EI-02 |
 | FA-EI-03 | US-EI-04 |

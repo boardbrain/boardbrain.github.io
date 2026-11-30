@@ -1,11 +1,14 @@
 import { Dexie, type DexieOptions, type Table, type Transaction } from 'dexie';
 import type { ErrorLogEntry, StoredSession } from '@/app/ports';
+import type { ScorePad } from '@/core/scorepad';
 import type {
   CustomGame,
   GameId,
   Group,
   GroupId,
   IsoTimestamp,
+  Match,
+  MatchId,
   Person,
   PersonId,
 } from '@/core/model';
@@ -56,6 +59,18 @@ export const SCHEMA_VERSIONS: readonly SchemaVersion[] = [
       meta: 'key',
     },
   },
+  {
+    // I3-B: no new store. Its conversion of a running match from a format that only existed
+    // during development was removed before release 0.3.0 (K-25); a session of an unknown format
+    // is reported as unknown (Architecture 10.3).
+    version: 2,
+    stores: {},
+  },
+  {
+    // I3-C2: the running score pad in a store of its own, nothing to convert (Architecture 10.5).
+    version: 3,
+    stores: { scorePad: 'id' },
+  },
 ];
 
 /**
@@ -65,15 +80,16 @@ export const DATABASE_NAME = 'boardbrain';
 
 /**
  * The IndexedDB database of BoardBrain (Architecture 7.3, ADR-007). Only `infra/db` uses it;
- * writes go through the repositories. Tables of matches and snapshots get their types with
- * their increments.
+ * writes go through the repositories. The table of snapshots gets its type with its increment.
  */
 export class BoardBrainDb extends Dexie {
   readonly persons: Table<Person, PersonId>;
   readonly groups: Table<Group, GroupId>;
   readonly games: Table<CustomGame, GameId>;
+  readonly matches: Table<Match, MatchId>;
   readonly meta: Table<MetaEntry, MetaEntry['key']>;
   readonly session: Table<StoredSession, StoredSession['id']>;
+  readonly scorePad: Table<ScorePad, ScorePad['id']>;
 
   /**
    * @param name Database name; tests use a separate name or factory per test.
@@ -95,7 +111,9 @@ export class BoardBrainDb extends Dexie {
     this.persons = this.table('persons');
     this.groups = this.table('groups');
     this.games = this.table('games');
+    this.matches = this.table('matches');
     this.meta = this.table('meta');
     this.session = this.table('session');
+    this.scorePad = this.table('scorePad');
   }
 }

@@ -1,0 +1,119 @@
+/* Design I3-B: the timer of the match; its history is ClockSheet. */
+.pill {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 3px 3px 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+/* The time is tappable without a circle of its own: the dotted underline is enough. Pressed, it
+   shimmers as a small capsule inside the pill; the target is 44 px high through an invisible
+   ::before, so the shimmer never shows the whole target (PO 22.11.2026: a square box stuck out
+   of the pill). Motion moves --paused from 0 to 1 while the timer is paused: the time turns grey. */
+.time {
+  --paused: 0;
+
+  position: relative;
+  min-height: 0;
+  padding: 4px 5px;
+  margin: -4px -5px;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--color-text-muted) calc(var(--paused) * 100%), var(--color-text));
+  background: none;
+  border-radius: 999px;
+}
+
+.time::before {
+  position: absolute;
+  inset: -6px -1px;
+  content: '';
+}
+
+/* The dotted line under the whole time, seconds included: a border, because an underline is
+   drawn in pieces for text of two sizes, with dots that do not line up (PO 21.11.). */
+.time > span {
+  border-bottom: 2px dotted var(--color-text-muted);
+}
+
+/* The symbol of the round button fades in when it changes. */
+.icon {
+  display: grid;
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-height: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--color-accent-text);
+  background: var(--color-surface-overlay);
+  border-radius: 50%;
+}
+
+/* Below the board: "Partie beenden ohne Ergebnis" on the left, the timer on the right. The row
+   never wraps, the timer never moves below (PO 23.11.2026, V1): it keeps its size, the pill gives
+   way. */
+.endRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+/* The pill is as high as the timer. Only where even the tighter sizes do not fit (320 px) its
+   label breaks into two balanced lines: "Partie beenden / ohne Ergebnis". */
+.endRow > :first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  line-height: 1.15;
+  text-align: left;
+  text-wrap: balance;
+}
+
+/* Phones: a tighter timer, so two- and three-digit hours fit beside the pill (PO 21.11., below
+   420 px since 23.11.: at 384 px "12:34" was 1 px too wide). */
+@media (width < 420px) {
+  .endRow {
+    gap: 6px;
+  }
+
+  .pill {
+    gap: 4px;
+    padding-left: 8px;
+  }
+
+  .time {
+    font-size: 1rem;
+  }
+
+  .time span span {
+    font-size: 0.55em;
+  }
+
+  .toggle {
+    width: 32px;
+    min-height: 32px;
+    height: 32px;
+  }
+}
+
+/* Narrow phones (360 px): the pill is a little tighter too. */
+@media (width < 384px) {
+  .endRow > :first-child {
+    gap: 5px;
+    padding-inline: 9px;
+    font-size: 0.8rem;
+  }
+}

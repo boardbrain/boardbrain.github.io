@@ -1,21 +1,9 @@
 import type { MasterDataRepositories, MasterDataStore } from '@/app/ports';
 import { CURRENT_SESSION_ID } from '@/core/generation';
-import type { IsoTimestamp } from '@/core/model';
+import { SCORE_PAD_ID } from '@/core/scorepad';
 import { assert } from '@/core/shared';
 import type { BoardBrainDb } from './database';
-
-/**
- * Records a change of user data in `meta.state` (Architecture 7.4). Called by every
- * repository write inside the same transaction, so no change can be forgotten.
- */
-async function recordUserDataChange(db: BoardBrainDb, at: IsoTimestamp): Promise<void> {
-  const entry = await db.meta.get('state');
-  const state = entry?.key === 'state' ? entry.value : {};
-  await db.meta.put({
-    key: 'state',
-    value: { ...state, lastUserDataChangeAt: at, firstDataAt: state.firstDataAt ?? at },
-  });
-}
+import { recordUserDataChange } from './userDataChange';
 
 function repositories(db: BoardBrainDb): MasterDataRepositories {
   return {
@@ -58,23 +46,38 @@ function repositories(db: BoardBrainDb): MasterDataRepositories {
         await recordUserDataChange(db, game.updatedAt);
       },
     },
+    matches: {
+      // A Dexie promise, so the transaction stays open (Architecture 7.3).
+      hasScores: (gameId) =>
+        db.matches
+          .where('gameId')
+          .equals(gameId)
+          .filter((match) => match.scores !== undefined)
+          .count()
+          .then((count) => count > 0),
+    },
     session: {
       get: () => db.session.get(CURRENT_SESSION_ID),
+    },
+    scorePad: {
+      get: () => db.scorePad.get(SCORE_PAD_ID),
     },
   };
 }
 
 /**
  * Master data storage on IndexedDB (Architecture 7.3). A transaction spans persons, groups, custom
- * games, `meta` and, for the locks during a match, the session; Dexie rolls it back completely
- * if `work` throws.
+ * games, `meta`, the matches (only read, FA-SP-07) and, for the locks during a match, the
+ * session and the score pad; Dexie rolls it back completely if `work` throws.
  */
 export function createDexieMasterDataStore(db: BoardBrainDb): MasterDataStore {
   const repos = repositories(db);
   return {
     transaction: (work) =>
-      db.transaction('rw', [db.persons, db.groups, db.games, db.meta, db.session], () =>
-        work(repos),
+      db.transaction(
+        'rw',
+        [db.persons, db.groups, db.games, db.matches, db.meta, db.session, db.scorePad],
+        () => work(repos),
       ),
   };
 }

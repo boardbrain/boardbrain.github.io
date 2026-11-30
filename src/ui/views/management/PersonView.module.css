@@ -1,0 +1,39 @@
+/* Design I3-E2: her rank by wins at a table and her wins, right before the arrow of the row. */
+.standing {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  line-height: 1.25;
+}
+
+.rank {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* Rank 1 to 3 in gold, silver and bronze as in the ranking of the statistics. */
+.rank1 {
+  color: var(--color-accent-text);
+}
+
+.rank2 {
+  color: var(--color-place-silver);
+}
+
+.rank3 {
+  color: var(--color-place-bronze);
+}
+
+.wins {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* Search row and list of the tab "Ergebnisse". */
+.results {
+  display: grid;
+  gap: 12px;
+}

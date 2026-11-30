@@ -1,5 +1,6 @@
 /* Design D-3: everything sits at the bottom right above the card hand and fits without scrolling. */
 .start {
+  position: relative;
   container-type: size;
   display: flex;
   flex-direction: column;
@@ -46,6 +47,14 @@
    the content down; it shrinks only when the space is not sufficient. */
 .spacerLow {
   flex: 0 1 9cqh;
+}
+
+/* Design K-20 S2: on a phone and in landscape (tablet, PC) the content sits lower, closer to the
+   card hand; sizes stay the same. Tablets in portrait keep the gap. */
+@media (width < 37.5rem), (orientation: landscape) {
+  .spacerLow {
+    flex-basis: 3cqh;
+  }
 }
 
 .cards {
@@ -193,4 +202,130 @@
   background: var(--color-surface-overlay);
   border: 1px solid var(--color-border);
   border-radius: 999px;
+}
+
+/* Design I3-B R3: who won, as a card that floats at the top over the page (its own layer, so
+   nothing moves) and covers the banner of a match while it is shown. */
+.savedNote {
+  position: absolute;
+  top: 72px;
+  right: 0;
+  left: 0;
+  z-index: 30;
+  width: calc(100% - 32px);
+  max-width: 38rem;
+  margin-inline: auto;
+}
+
+.savedButton {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 12px 10px 10px;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  text-align: left;
+  background: var(--color-surface-overlay);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px var(--color-shadow);
+}
+
+.savedIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--color-surface);
+  background: var(--color-accent-text);
+  border-radius: 50%;
+}
+
+/* NB1: the card leads to the result; an arrow on the right says so (design I3-C). */
+.savedArrow {
+  display: grid;
+  flex: none;
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+
+.savedText {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+/* Long names: the winner wraps up to three lines, the line below is cut. */
+.savedText strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.savedText small {
+  overflow: hidden;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Design I3-C2 SL4, SY1: the row "Notizblock" above "Partie", smaller than the pile; while a score
+   pad runs, framed in the accent colour with game, table and round. */
+.padRow {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 64px;
+  padding: 6px 18px 6px 16px;
+  color: var(--color-text);
+  text-align: left;
+  text-decoration: none;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.padRunning {
+  border-color: var(--color-accent-text);
+}
+
+.padText {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.padText small {
+  overflow: hidden;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.padText small.live {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--color-accent-text);
+}
+
+.liveDot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--color-accent-text);
+  border-radius: 50%;
+}
+
+.padArrow {
+  display: grid;
+  flex: none;
+  color: var(--color-text-muted);
 }

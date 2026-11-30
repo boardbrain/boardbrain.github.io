@@ -6,32 +6,26 @@
 /* The tab bar keeps its place when switching tabs: 12 px below the title as on the board tab,
    although the results tab keeps the usual gap of 20 px below the bar. */
 .tabs {
-  display: flex;
   margin-top: -8px;
-  padding: 3px;
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
 }
 
-.tabs > button {
-  flex: 1;
-  min-height: 40px;
-  padding: 0;
-  font-size: 0.92rem;
-  color: var(--color-text);
-  background: none;
-  border-radius: 9px;
+/* The content of a tab lays out like the page around it: a column with the same gaps, and on the
+   board tab the board takes the room that is left. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-height: 0;
 }
 
-.tabs > button[aria-selected='true'] {
-  font-weight: 600;
-  color: var(--color-accent-text);
-  background: var(--color-surface-overlay);
-  box-shadow: inset 0 0 0 1px var(--color-accent-text);
+.boardTab > .panel {
+  flex: 1 1 0;
 }
 
 .ovBoard {
+  /* Room for the hint below the board in portrait. */
+  --board-hint-room: 36px;
+
   position: relative;
   display: grid;
   flex: none;
@@ -54,6 +48,15 @@
 @container (width <= 719px) {
   .boardTab .ovBoard {
     margin: 0 -8px;
+  }
+}
+
+/* Portrait: the board fills the width and leaves room above and below. The hint hangs right below
+   the board, and the room below it is kept free, so board and hint together are centred between
+   the tabs and the coins (Product Owner 20.11.2026). */
+@media (orientation: portrait) {
+  .boardTab .ovBoard {
+    padding-bottom: var(--board-hint-room);
   }
 }
 
@@ -104,6 +107,44 @@
   gap: 10px;
   justify-items: center;
   padding-top: 6px;
+}
+
+.enterResult {
+  width: 100%;
+}
+
+/* Just appeared: the second tap of a double tap on "Zur Übersicht" does not open the result. */
+.justOpened {
+  pointer-events: none;
+}
+
+/* Wide screens in landscape: the board is limited by the height, so the end of the page is one
+   row: "Partie beenden ohne Ergebnis", "Ergebnis eintragen", the timer (Product Owner
+   20.11.2026). Portrait keeps two rows. */
+@media (orientation: landscape) and (width >= 48rem) {
+  .ovEnd {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .ovEnd > :first-child {
+    display: contents;
+  }
+
+  .ovEnd > :first-child > :first-child {
+    order: 1;
+  }
+
+  .enterResult {
+    flex: 1;
+    order: 2;
+    width: auto;
+  }
+
+  .ovEnd > :first-child > :last-child {
+    order: 3;
+  }
 }
 
 .boardTab .ovEnd {
@@ -235,6 +276,7 @@
   right: 0;
   bottom: 2px;
   left: 0;
+  white-space: nowrap;
   z-index: 1;
   display: flex;
   justify-content: center;
@@ -247,4 +289,13 @@
   color: var(--color-text);
   background: var(--color-board-hint);
   border-radius: 999px;
+}
+
+/* Portrait: the hint right below the board (see `.boardTab .ovBoard` above). After the rule of
+   the hint, so it wins. */
+@media (orientation: portrait) {
+  .tapHint {
+    top: calc(100% + 8px);
+    bottom: auto;
+  }
 }

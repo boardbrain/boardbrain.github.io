@@ -1,5 +1,6 @@
 import { useId, useRef, useState, useTransition, type ReactNode } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { TabPanel, Tabs, type TabItem } from '@/ui/components/Tabs';
+import { Navigate, useNavigate } from 'react-router';
 import type { PersonId } from '@/core/model';
 import { CATAN_BOARD, catanSummary, type CatanStep } from '@/games/catan';
 import { t } from '@/i18n/t';
@@ -8,16 +9,19 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import { Board } from '@/ui/board/Board';
 import { PieceMark } from '@/ui/board/PieceMark';
 import { AgainIcon, BackIcon, ExitDoorIcon } from '@/ui/components/Icons';
-import { PressableButton } from '@/ui/components/Pressable';
+import { PressableButton, PressableLink } from '@/ui/components/Pressable';
+import { useJustOpened } from '@/ui/components/useJustOpened';
 import { matchBoardPieces, pieceMarking } from './boardPieces';
 import { Coin } from './Coin';
+import { MatchClock } from './MatchClock';
+import clockStyles from './MatchClock.module.css';
 import { DrawSymbol } from './DrawSymbol';
 import { EndMatchDialog } from './EndMatchDialog';
 import { MatchDialog } from './MatchDialog';
 import { PieceSpot } from './PieceSpot';
 import { colorOf } from './matchColors';
 import { orderOrSeats, stepIndexWhere } from './matchFlow';
-import { DRAW_NAMES, editionName, repeatLines, stepTitle } from './matchTexts';
+import { DRAW_NAMES, editionName, modeName, repeatLines, stepTitle } from './matchTexts';
 import { ResourceIcon } from './ResourceIcon';
 import { UnsupportedSession } from './UnsupportedSession';
 import shared from './Match.module.css';
@@ -26,11 +30,10 @@ import { cx } from '@/ui/components/classNames';
 
 type Tab = 'board' | 'list';
 
-// Where the overview was opened from: the flow (after its last step, state `{ from: 'flow' }`)
-// or the start. "Zurück" leads there (design I2-D, page 9).
-function isFromFlow(state: unknown): boolean {
-  return typeof state === 'object' && state !== null && 'from' in state && state.from === 'flow';
-}
+const OVERVIEW_TABS: readonly TabItem<Tab>[] = [
+  { key: 'board', label: t('partie.reiterBrett') },
+  { key: 'list', label: t('partie.reiterErgebnisse') },
+];
 
 /**
  * Overview of the running match `#/partie/uebersicht` (US-AB-04 AK-1, US-AB-03 AK-6, US-AB-06
@@ -45,10 +48,10 @@ export function MatchOverviewView(): React.JSX.Element | null {
   const group = useGroup(db, current?.status === 'active' ? current.session.groupId : null);
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>('board');
+  const tabsId = useId();
   const [isAskingEnd, setAskingEnd] = useState(false);
   const [repeating, setRepeating] = useState<number | null>(null);
   const [, startTransition] = useTransition();
-  const location = useLocation();
   const boardRef = useRef<HTMLDivElement>(null);
 
   if (current === undefined || persons === undefined) {
@@ -83,6 +86,8 @@ export function MatchOverviewView(): React.JSX.Element | null {
   const steps = session.generation.steps;
   const lastStep = steps.length - 1;
 
+  // The timer of the match (US-AB-07 AK-1, AK-2, AK-6).
+  const clock = session.clock === undefined ? null : <MatchClock clock={session.clock} />;
   const board = summary.placementSkipped ? (
     <div className={styles.skippedBox}>
       <strong>
@@ -107,13 +112,16 @@ export function MatchOverviewView(): React.JSX.Element | null {
         onPieceTap={(key) => {
           setRepeating(pieces.stepOf.get(key) ?? null);
         }}
+        attached={
+          // H1: at the board, nothing moves (design I2-H); in portrait right below it, so board
+          // and hint sit together in the middle of the free room (Product Owner 20.11.2026).
+          pieces.buildings.length > 0 && (
+            <div className={styles.tapHint}>
+              <span>{t('partie.steinAntippen')}</span>
+            </div>
+          )
+        }
       />
-      {/* H1: in the free room below the board, nothing moves (design I2-H). */}
-      {pieces.buildings.length > 0 && (
-        <div className={styles.tapHint}>
-          <span>{t('partie.steinAntippen')}</span>
-        </div>
-      )}
     </div>
   );
 
@@ -273,11 +281,10 @@ export function MatchOverviewView(): React.JSX.Element | null {
           type="button"
           className={shared.iconBtn}
           aria-label={t('allgemein.zurueck')}
-          onClick={() =>
-            void (isFromFlow(location.state)
-              ? navigate(`/partie?schritt=${String(lastStep)}`, { replace: true })
-              : navigate('/'))
-          }
+          // US-AB-04 AK-3: always the last view in the look back, wherever the overview was
+          // opened from, also after a restart (PO 22.11.2026; before, from the start it led back
+          // there). The start is in the card hand.
+          onClick={() => void navigate(`/partie?schritt=${String(lastStep)}`, { replace: true })}
         >
           <BackIcon />
         </PressableButton>
@@ -287,66 +294,62 @@ export function MatchOverviewView(): React.JSX.Element | null {
             {t('partie.uebersichtUnterzeile', {
               tisch: group.name,
               version: editionName(session.setup.options.edition),
-              modus: t('partie.standard'),
+              // C-G-9: the mode of the match, not a fixed text.
+              modus: modeName(session.setup.options.mode),
             })}
           </div>
         </div>
       </div>
-      <div className={styles.tabs} role="tablist">
-        <PressableButton
-          type="button"
-          role="tab"
-          aria-selected={tab === 'board'}
-          onClick={() => {
-            setTab('board');
-          }}
-        >
-          {t('partie.reiterBrett')}
-        </PressableButton>
-        <PressableButton
-          type="button"
-          role="tab"
-          aria-selected={tab === 'list'}
-          onClick={() => {
-            setTab('list');
-          }}
-        >
-          {t('partie.reiterErgebnisse')}
-        </PressableButton>
-      </div>
-      {tab === 'board' ? (
-        <>
-          {board}
-          {!summary.placementSkipped && (
-            <div className={styles.ovNames}>
-              {order.map((personId, place) => (
-                <span key={personId} className={styles.ovName}>
-                  <b className={styles.place}>{place + 1}</b>
-                  <Coin
-                    name={nameOf(personId)}
-                    color={colorOf(session, personId)}
-                    className={styles.smallCoin}
-                  />
-                  <span className={styles.nm}>{nameOf(personId)}</span>
-                </span>
-              ))}
-            </div>
-          )}
-        </>
-      ) : (
-        results
-      )}
+      {/* UE1, C-G-10: the same tabs as on the table page (design I3-C). */}
+      <Tabs
+        label={t('partie.laufendePartie')}
+        idPrefix={tabsId}
+        tabs={OVERVIEW_TABS}
+        selected={tab}
+        onSelect={setTab}
+        className={styles.tabs}
+      />
+      <TabPanel idPrefix={tabsId} tabKey={tab} className={styles.panel}>
+        {tab === 'board' ? (
+          <>
+            {board}
+            {!summary.placementSkipped && (
+              <div className={styles.ovNames}>
+                {order.map((personId, place) => (
+                  <span key={personId} className={styles.ovName}>
+                    <b className={styles.place}>{place + 1}</b>
+                    <Coin
+                      name={nameOf(personId)}
+                      color={colorOf(session, personId)}
+                      className={styles.smallCoin}
+                    />
+                    <span className={styles.nm}>{nameOf(personId)}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          results
+        )}
+      </TabPanel>
+      {/* Product Owner 20.11.2026: "Partie beenden ohne Ergebnis" with the timer beside it, then
+          "Ergebnis eintragen" at the very bottom; the timer takes no room from the board. */}
       <div className={styles.ovEnd}>
-        <PressableButton
-          type="button"
-          className={shared.pill}
-          onClick={() => {
-            setAskingEnd(true);
-          }}
-        >
-          <ExitDoorIcon size={14} />
-          {t('partie.beenden')}
-        </PressableButton>
+        <div className={clockStyles.endRow}>
+          <PressableButton
+            type="button"
+            className={cx(shared.pill, shared.dangerText)}
+            onClick={() => {
+              setAskingEnd(true);
+            }}
+          >
+            <ExitDoorIcon size={14} />
+            <span className={shared.pillText}>{t('partie.beenden')}</span>
+          </PressableButton>
+          {clock}
+        </div>
+        <EnterResultLink />
       </div>
       {repeating !== null && repeatStep !== undefined && (
         <MatchDialog
@@ -390,6 +393,21 @@ export function MatchOverviewView(): React.JSX.Element | null {
         />
       )}
     </main>
+  );
+}
+
+// US-AB-06 AK-1, AK-2: the result of the match, filled in from it. It sits where "Zur Übersicht"
+// ends the flow, so it ignores taps for a moment after it appeared (PO 22.11.2026: double tap);
+// such a tap falls through to the empty row behind it.
+function EnterResultLink(): React.JSX.Element {
+  const isJustOpened = useJustOpened();
+  return (
+    <PressableLink
+      to="/partie/ergebnis"
+      className={cx(shared.primary, styles.enterResult, isJustOpened && styles.justOpened)}
+    >
+      {t('partie.ergebnisEintragen')}
+    </PressableLink>
   );
 }
 

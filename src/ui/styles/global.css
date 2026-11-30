@@ -1,4 +1,15 @@
 /* Global base styles; components use CSS Modules (Architecture 13.4). */
+
+/* E-55, ADR-032: the handwriting of the score pad, shipped with the app (SIL Open Font License,
+   public/fonts/OFL-PatrickHand.txt). Only one weight; bold numbers are drawn by the browser. */
+@font-face {
+  font-family: 'Patrick Hand';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/PatrickHand-Regular.woff2') format('woff2');
+}
+
 *,
 *::before,
 *::after {
@@ -55,6 +66,25 @@ body {
 
 #root {
   height: 100%;
+}
+
+/* K-24: iPadOS and iOS 26 colour the status bar of the installed app after a fixed element at
+   the top, and blur it and the top of the app without one. WebKit looks 4 px below the middle of
+   the top edge and wants an element more than 10 px high, nearly as wide as the screen, with an
+   opaque background colour, not covered by content. The strip has that colour, but paints
+   nothing (clipped to text it does not have): views scroll visibly beneath it, the layout does
+   not change, taps go through. Above the views (up to z-index 6) and the hand, below dialogs
+   and sheets (10 and up), so that they colour the bar when they dim the app. */
+.statusBarStrip {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 9;
+  height: 16px;
+  pointer-events: none;
+  background-color: var(--color-surface);
+  background-clip: text;
 }
 
 h2 {

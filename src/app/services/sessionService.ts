@@ -3,19 +3,30 @@ import {
   CURRENT_SESSION_ID,
   drawNextStep,
   markStaged,
+  checkClock,
+  isSameClock,
+  pauseClock,
   repeatStep,
+  resumeClock,
   revealedStepIndex,
   SESSION_SCHEMA_VERSION,
+  startClock,
+  unstagedStepIndex,
   startGeneration,
   withGameState,
+  type ClockInvalidError,
+  type ClockPausedError,
+  type ClockRunningError,
   type GenerationCompleteError,
   type NoSuchStepError,
+  type SessionClock,
 } from '@/core/generation';
 import {
   areMatchColorsValid,
   matchColorsOf,
   type Group,
   type GroupId,
+  type IsoTimestamp,
   type MatchColor,
   type MatchColors,
   type PersonId,
@@ -74,6 +85,18 @@ export type StepChangedError = 'step-changed';
 export type NothingToConfirmError = 'nothing-to-confirm';
 
 /**
+ * Error code when the timer is paused or resumed before the generation was completed
+ * (US-AB-07 AK-1).
+ */
+export type ClockNotStartedError = 'clock-not-started';
+
+/**
+ * Error code when the timer was changed meanwhile, e.g. paused on another device, so an edit
+ * based on the old one is not stored (US-AB-07 AK-7).
+ */
+export type ClockChangedError = 'clock-changed';
+
+/**
  * Why the stored session cannot be worked with.
  */
 export type SessionAccessError = NoSessionError | SessionUnsupportedError;
@@ -110,11 +133,9 @@ export type StartSessionInput = {
  */
 export type SessionService = {
   /**
-   * The stored match in generation or running, or `null` (US-AB-05 AK-1). Its overview is
-   * `catanSummary` (US-AB-04).
+   * Whether a match is in generation or running or a score pad runs; the services check their
+   * locks with it (Architecture 10.4, FA-NB-02).
    */
-  current(): Promise<Result<StoredSession | null, SessionUnsupportedError>>;
-  /** Whether a match is in generation or running; the services check their locks with it (Architecture 10.4). */
   isSessionActive(): Promise<boolean>;
   /**
    * Default values for preparing a Catan match with this group (US-AB-01, US-SP-04, US-PG-04).
@@ -124,7 +145,8 @@ export type SessionService = {
   /**
    * Starts the generation ("Generierung starten", Specification 3.5). Nothing is drawn yet: the
    * first step is shown without a result (US-AB-02 AK-3). A match without any step is running at
-   * once. Rejected while another match is in generation or running (US-AB-05 AK-2). Options and
+   * once. Rejected while another match is in generation or running or a score pad runs (US-AB-05
+   * AK-2, US-NB-01 AK-4). Options and
    * colours that do not fit, or a group that does not exist, are programming errors and throw.
    */
   start(
@@ -178,6 +200,30 @@ export type SessionService = {
    */
   markStaged(index: number): Promise<Result<StoredSession, SessionAccessError | NoSuchStepError>>;
   /**
+   * Pauses the timer of the match (US-AB-07 AK-2); it stays paused after a restart (AK-3).
+   */
+  pauseClock(): Promise<
+    Result<StoredSession, SessionAccessError | ClockNotStartedError | ClockPausedError>
+  >;
+  /** Resumes the paused timer; the paused time does not count (US-AB-07 AK-2). */
+  resumeClock(): Promise<
+    Result<StoredSession, SessionAccessError | ClockNotStartedError | ClockRunningError>
+  >;
+  /**
+   * Stores the timer edited in its sheet with "Fertig" (US-AB-07 AK-6, AK-7, ADR-031), but only
+   * while the stored timer is still `expected`: `clock-changed` otherwise, `clock-invalid` for a
+   * timer that breaks its rules.
+   */
+  replaceClock(
+    expected: SessionClock,
+    edited: SessionClock,
+  ): Promise<
+    Result<
+      StoredSession,
+      SessionAccessError | ClockNotStartedError | ClockChangedError | ClockInvalidError
+    >
+  >;
+  /**
    * Ends the match without a result: the generation is discarded and nothing is stored
    * (US-AB-06 AK-3, AK-4). Also possible for a session of unknown version.
    */
@@ -214,6 +260,16 @@ async function findGroup(repositories: SessionRepositories, groupId: GroupId): P
   return group;
 }
 
+// FA-AB-11, US-AB-07 AK-1: the timer starts when the generation is completed for the first time.
+// A step repeated afterwards keeps it running (US-AB-07 AK-5): the
+// group is playing already, and the duration can be corrected in the result form.
+function withClock(session: StoredSession, now: IsoTimestamp): StoredSession {
+  if (session.generation.state !== 'running' || session.clock !== undefined) {
+    return session;
+  }
+  return { ...session, clock: startClock(now) };
+}
+
 // Confirms the revealed step, if there is one (US-AB-02 AK-1).
 function confirmRevealed(setup: CatanSetup, generation: CatanGeneration): CatanGeneration {
   const confirmed = confirmStep(CATAN_GENERATION, setup, generation);
@@ -240,26 +296,41 @@ export function createSessionService(deps: SessionServiceDependencies): SessionS
       if (!changed.ok) {
         return changed;
       }
-      const session: StoredSession = { ...read.value, generation: changed.value };
+      const session = withClock({ ...read.value, generation: changed.value }, clock.now());
+      await repositories.session.put(session);
+      return ok(session);
+    });
+  }
+
+  // Pauses or resumes the timer; only these changes store it (Architecture 10.2).
+  function changeClock<E extends string>(
+    work: (timer: SessionClock, now: IsoTimestamp) => Result<SessionClock, E>,
+  ): Promise<Result<StoredSession, SessionAccessError | ClockNotStartedError | E>> {
+    return store.transaction(async (repositories) => {
+      const read = await readSession(repositories);
+      if (!read.ok) {
+        return read;
+      }
+      if (read.value.clock === undefined) {
+        return err('clock-not-started');
+      }
+      const changed = work(read.value.clock, clock.now());
+      if (!changed.ok) {
+        return changed;
+      }
+      const session: StoredSession = { ...read.value, clock: changed.value };
       await repositories.session.put(session);
       return ok(session);
     });
   }
 
   return {
-    current() {
-      return store.transaction(async (repositories) => {
-        const read = await readSession(repositories);
-        if (read.ok) {
-          return read;
-        }
-        return read.error === 'no-session' ? ok(null) : err(read.error);
-      });
-    },
-
     isSessionActive() {
       // A session of unknown version is still a running match and keeps the locks.
-      return store.transaction(async ({ session }) => (await session.get()) !== undefined);
+      return store.transaction(
+        async ({ session, scorePad }) =>
+          (await session.get()) !== undefined || (await scorePad.get()) !== undefined,
+      );
     },
 
     prepare(groupId) {
@@ -279,8 +350,11 @@ export function createSessionService(deps: SessionServiceDependencies): SessionS
 
     start({ groupId, options, colors }) {
       return store.transaction(async (repositories) => {
-        // Specification 3.5: at most one match in generation or running.
-        if ((await repositories.session.get()) !== undefined) {
+        // Specification 3.5, E-51: at most one match in generation or running, a score pad too.
+        if (
+          (await repositories.session.get()) !== undefined ||
+          (await repositories.scorePad.get()) !== undefined
+        ) {
           return err('session-active');
         }
         const group = await findGroup(repositories, groupId);
@@ -295,16 +369,19 @@ export function createSessionService(deps: SessionServiceDependencies): SessionS
         );
         const setup: CatanSetup = { participants, options, colors };
         const started = startGeneration<CatanStep, CatanGameState>(CATAN_INITIAL_GAME_STATE);
-        const session: StoredSession = {
-          id: CURRENT_SESSION_ID,
-          schemaVersion: SESSION_SCHEMA_VERSION,
-          gameId: CATAN_GAME_ID,
-          groupId,
-          setup,
-          // E-35: nothing is drawn yet; without any step the match is running at once.
-          generation: withGameState(CATAN_GENERATION, setup, started, started.gameState),
-          startedAt: clock.now(),
-        };
+        const session = withClock(
+          {
+            id: CURRENT_SESSION_ID,
+            schemaVersion: SESSION_SCHEMA_VERSION,
+            gameId: CATAN_GAME_ID,
+            groupId,
+            setup,
+            // E-35: nothing is drawn yet; without any step the match is running at once.
+            generation: withGameState(CATAN_GENERATION, setup, started, started.gameState),
+            startedAt: clock.now(),
+          },
+          clock.now(),
+        );
         await repositories.session.put(session);
         return ok(session);
       });
@@ -343,10 +420,20 @@ export function createSessionService(deps: SessionServiceDependencies): SessionS
       return change((session) => {
         // A step waiting elsewhere was seen already, e.g. when repeating from the look back.
         const revealed = revealedStepIndex(session.generation);
-        const generation =
+        const confirmed =
           revealed === undefined || revealed === index
             ? session.generation
             : confirmRevealed(session.setup, session.generation);
+        // K-11 (C-M-2): a step whose movement still runs was seen as well. The repetition may
+        // shift its index, so the view could no longer mark it staged, and no later step would
+        // play its movement (FA-AB-07).
+        const unstaged = unstagedStepIndex(confirmed);
+        const staged =
+          unstaged === undefined || unstaged === index
+            ? ok(confirmed)
+            : markStaged(confirmed, unstaged);
+        assert(staged.ok, 'the unstaged step exists');
+        const generation = staged.value;
         const repeated = repeatStep(CATAN_GENERATION, session.setup, generation, index);
         assert(repeated.ok, 'no other step waits for confirmation');
         return repeated;
@@ -365,6 +452,20 @@ export function createSessionService(deps: SessionServiceDependencies): SessionS
 
     markStaged(index) {
       return change((session) => markStaged(session.generation, index));
+    },
+
+    pauseClock() {
+      return changeClock((timer, now) => pauseClock(timer, now));
+    },
+
+    resumeClock() {
+      return changeClock((timer, now) => resumeClock(timer, now));
+    },
+
+    replaceClock(expected, edited) {
+      return changeClock<ClockChangedError | ClockInvalidError>((timer, now) =>
+        isSameClock(timer, expected) ? checkClock(edited, now) : err('clock-changed'),
+      );
     },
 
     endWithoutResult() {

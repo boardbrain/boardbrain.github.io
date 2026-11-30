@@ -1,3 +1,4 @@
+import { utcDateTime } from '@tests/support/masterDataFakes';
 import { describe, expect, it, vi } from 'vitest';
 import type { Clock, ErrorLogEntry, ErrorLogStore } from '@/app/ports';
 import {
@@ -30,6 +31,7 @@ function clockAt(...times: string[]): Clock {
       index += 1;
       return time;
     },
+    localDateTime: utcDateTime,
   };
 }
 
@@ -76,6 +78,15 @@ describe('K-9 error log service', () => {
     ]);
     expect(store.entries[2]?.address).toBe('#/');
     expect(store.entries[2]?.origin).toBeUndefined();
+  });
+
+  it('C-G-4: records a value JSON turns into nothing by its type instead of throwing', async () => {
+    const store = memoryStore();
+    const service = createErrorLogService({ store, clock: clockAt(T0), version: '0.1.0' });
+
+    await service.record({ toJSON: () => undefined }, '#/');
+
+    expect(store.entries.map((entry) => entry.message)).toEqual(['[object Object]']);
   });
 
   it('records an error without a stack without origin', async () => {

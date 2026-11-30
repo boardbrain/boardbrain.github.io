@@ -4,12 +4,16 @@ import { createHashRouter, Navigate } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { createErrorLogService } from '@/app/services/errorLogService';
 import { createMasterDataService } from '@/app/services/masterDataService';
+import { createResultService } from '@/app/services/resultService';
+import { createScorePadService } from '@/app/services/scorePadService';
 import { createSessionService } from '@/app/services/sessionService';
 import { SUPPORTED_GAMES } from '@/games/registry';
 import { t } from '@/i18n/t';
 import { BoardBrainDb } from '@/infra/db/database';
 import { createDexieErrorLogStore } from '@/infra/db/errorLogStore';
 import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
+import { createDexieResultStore } from '@/infra/db/resultStore';
+import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
 import { readDiagnostics } from '@/infra/platform/diagnostics';
 import { systemClock } from '@/infra/platform/systemClock';
@@ -26,11 +30,14 @@ import { GamesView } from '@/ui/views/management/GamesView';
 import { GameView } from '@/ui/views/management/GameView';
 import { GroupsView } from '@/ui/views/management/GroupsView';
 import { GroupView } from '@/ui/views/management/GroupView';
+import { ResultDetailView } from '@/ui/views/management/ResultDetailView';
 import { ManagementView } from '@/ui/views/management/ManagementView';
 import { PersonsView } from '@/ui/views/management/PersonsView';
+import { RecentMatchesView } from '@/ui/views/management/RecentMatchesView';
 import { PersonView } from '@/ui/views/management/PersonView';
 import type * as MatchViews from '@/ui/views/match/matchViews';
 import { StartView } from '@/ui/views/start/StartView';
+import { StatsTablesView } from '@/ui/views/statistics/StatsTablesView';
 
 // Design I2-C: the views of a match load on first use, their pictures are large. As a lazy route
 // of React Router they load during the navigation, and the previous view stays until then;
@@ -90,6 +97,12 @@ const dependencies: AppDependencies = {
     clock: systemClock,
     rng,
   }),
+  results: createResultService({
+    store: createDexieResultStore(db),
+    ids: uuidGenerator,
+    clock: systemClock,
+  }),
+  scorePad: createScorePadService({ store: createDexieScorePadStore(db), clock: systemClock }),
   rng,
   errorLog,
 };
@@ -109,13 +122,32 @@ const router = createHashRouter([
     children: [
       { path: '/', element: view(<StartView />) },
       { path: '/verwaltung', element: view(<ManagementView />) },
+      { path: '/verwaltung/partien', element: view(<RecentMatchesView />) },
       { path: '/verwaltung/personen', element: view(<PersonsView />) },
       { path: '/verwaltung/personen/:personId', element: view(<PersonView />) },
       { path: '/verwaltung/gruppen', element: view(<GroupsView />) },
       { path: '/verwaltung/gruppen/:groupId', element: view(<GroupView />) },
       { path: '/verwaltung/gruppen/:groupId/bearbeiten', element: view(<GroupView isEditing />) },
+      // I3-C: entering a result from the table, a result and changing it (US-ER-01, -04, -05).
+      {
+        path: '/verwaltung/gruppen/:groupId/ergebnis',
+        lazy: matchRoute((match) => view(<match.GameChoiceView />)),
+      },
+      {
+        path: '/verwaltung/gruppen/:groupId/ergebnisse/:matchId',
+        element: view(<ResultDetailView />),
+      },
+      {
+        path: '/verwaltung/gruppen/:groupId/ergebnisse/:matchId/bearbeiten',
+        lazy: matchRoute((match) => view(<match.ResultEditView />)),
+      },
+      // I3-D: the card "Statistik" leads to the tables, a table opens on its statistics (US-ST-01 AK-7).
+      { path: '/statistik', element: view(<StatsTablesView />) },
+      { path: '/statistik/:groupId', element: view(<GroupView isStatistics />) },
       { path: '/verwaltung/spiele', element: view(<GamesView />) },
+      { path: '/verwaltung/spiele/neu', element: view(<GamesView isCreating />) },
       { path: '/verwaltung/spiele/:gameId', element: view(<GameView />) },
+      { path: '/verwaltung/spiele/:gameId/bearbeiten', element: view(<GameView isEditing />) },
       {
         path: '/partie/neu',
         lazy: matchRoute((match) => view(<match.PreparationLayout />)),
@@ -127,6 +159,36 @@ const router = createHashRouter([
         ],
       },
       { path: '/partie', lazy: matchRoute((match) => view(<match.MatchView />)) },
+      {
+        path: '/partie/ergebnis',
+        lazy: matchRoute((match) => view(<match.MatchResultView />)),
+      },
+      {
+        path: '/ergebnis/neu/:gameId',
+        lazy: matchRoute((match) => view(<match.ResultTableView />)),
+      },
+      {
+        path: '/ergebnis/neu/:gameId/:groupId',
+        lazy: matchRoute((match) => view(<match.ResultView />)),
+      },
+      // I3-C2: the score pad (US-NB-01 to US-NB-04, Architecture 13.1).
+      { path: '/notizblock', lazy: matchRoute((match) => view(<match.ScorePadView />)) },
+      {
+        path: '/notizblock/neu',
+        lazy: matchRoute((match) => view(<match.PadGameChoiceView />)),
+      },
+      {
+        path: '/notizblock/neu/:gameId',
+        lazy: matchRoute((match) => view(<match.ResultTableView isForPad />)),
+      },
+      {
+        path: '/notizblock/neu/:gameId/:groupId',
+        lazy: matchRoute((match) => view(<match.NewScorePadView />)),
+      },
+      {
+        path: '/notizblock/ergebnis',
+        lazy: matchRoute((match) => view(<match.PadResultView />)),
+      },
       {
         path: '/partie/uebersicht',
         lazy: matchRoute((match) => view(<match.MatchOverviewView />)),

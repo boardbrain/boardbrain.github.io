@@ -44,7 +44,9 @@ async function seedTable(page: Page, name: string, ...members: string[]): Promis
 // From the start view: "Partie" → Catan → the table, up to the options.
 async function openOptions(page: Page, table: RegExp): Promise<void> {
   await tap(page.getByRole('link', { name: 'Partie' }));
-  await tap(page.getByRole('link', { name: 'Catan' }));
+  // US-SP-01 AK-2: Catan asks "Neue Partie" or "Ergebnis eintragen" (design I3-B Q5).
+  await tap(page.getByRole('button', { name: 'Catan' }));
+  await tap(page.getByRole('button', { name: 'Neue Partie' }));
   await tap(page.getByRole('button', { name: table }));
   await expect(page.getByRole('heading', { name: 'Wie spielt ihr?' })).toBeVisible();
 }
@@ -150,13 +152,15 @@ test.describe('US-AB-01 and US-AB-02 a new match from the start to the overview'
     await expect(page.getByText('Rückblick')).toBeVisible();
     await expect(progress(page)).toContainText('Platzierung 16/16');
 
-    // US-AB-05 AK-1: after a restart the overview opens again from the start.
+    // US-AB-05 AK-1: after a restart the overview opens again from the start; "Zurück" still
+    // leads into the look back (PO 22.11.2026).
     await page.reload();
     await page.goto('/#/');
     await tap(page.getByRole('link', { name: 'Partie' }));
     await expect(page.getByRole('heading', { name: 'Laufende Partie' })).toBeVisible();
     await tap(page.getByRole('button', { name: 'Zurück' }));
-    await expect(page.getByRole('link', { name: 'Partie' })).toBeVisible();
+    await expect(page.getByText('Rückblick')).toBeVisible();
+    await expect(progress(page)).toContainText('Platzierung 16/16');
   });
 
   test('US-SP-04, US-SR-01: three persons, Cities & Knights, resources without replacement', async ({
@@ -231,6 +235,18 @@ test.describe('US-AB-03, US-AB-04, US-PL-05, US-AB-06 repeat, look back, skip an
     await expect(page.getByRole('heading', { name: 'Reihenfolge' })).toBeVisible();
   });
 
+  test('US-LS-03 AK-3: the card on place 1 says "Start" instead of "Platz 1"', async ({ page }) => {
+    const table = page.getByRole('main');
+    await tapForward(page, 'Losen');
+    await expect(table.getByText('Start', { exact: true })).toBeVisible();
+    await tapForward(page, 'Losen');
+
+    await expect(table.getByText('Start', { exact: true })).toBeVisible();
+    await expect(table.getByText('Platz 2', { exact: true })).toBeVisible();
+    await expect(table.getByText('Platz 3', { exact: true })).toBeVisible();
+    await expect(table.getByText('Platz 1', { exact: true })).toHaveCount(0);
+  });
+
   test('US-AB-03 AK-1: repeating a step asks first and shows it without a result', async ({
     page,
   }) => {
@@ -282,9 +298,15 @@ test.describe('US-AB-03, US-AB-04, US-PL-05, US-AB-06 repeat, look back, skip an
 
     await expect(page.getByRole('heading', { name: 'Laufende Partie' })).toBeVisible();
     await expect(page.getByText('Platzierung übersprungen')).toBeVisible();
+    await expect(page.getByTestId('board-settlement')).toHaveCount(0);
+    await tap(page.getByRole('tab', { name: 'Ergebnisse' }));
+    const order = page.getByRole('region', { name: 'Reihenfolge', exact: true });
+    for (const name of ['Anna', 'Ben', 'Clara']) {
+      await expect(order.getByText(name, { exact: true })).toBeVisible();
+    }
   });
 
-  test('US-AB-06 AK-1: ending without a result leads to the start, a new match can begin', async ({
+  test('US-AB-06 AK-3: ending without a result leads to the start, a new match can begin', async ({
     page,
   }) => {
     await tap(page.getByRole('button', { name: 'Partie beenden ohne Ergebnis' }));
@@ -292,7 +314,7 @@ test.describe('US-AB-03, US-AB-04, US-PL-05, US-AB-06 repeat, look back, skip an
 
     await expect(page.getByRole('navigation', { name: 'Karten' })).toBeVisible();
     await tap(page.getByRole('link', { name: 'Partie' }));
-    await expect(page.getByRole('heading', { name: 'Neue Partie' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Partie', level: 1 })).toBeVisible();
   });
 });
 
@@ -354,6 +376,39 @@ test.describe('US-AB-04, US-AB-05 a running match (design I2-D)', () => {
     await expect(page.getByText('Platzierung fertig')).toBeVisible();
     await tapForward(page, 'Zur Übersicht');
     await expect(page.getByRole('heading', { name: 'Laufende Partie' })).toBeVisible();
+  });
+
+  test('AK-1: a second tap of a double tap on "Zur Übersicht" does not reach the overview', async ({
+    page,
+  }) => {
+    await seedMatch(page, { table: TWO });
+    await tap(page.getByRole('tab', { name: 'Ergebnisse' }));
+    await tap(page.getByRole('button', { name: /Straße.*wiederholen/ }).first());
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Wiederholen' }).click();
+    await tapForward(page, 'Losen');
+    await expect(forward(page)).toHaveText('Zur Übersicht');
+
+    // PO 22.11.2026: "Ergebnis eintragen" sits where "Zur Übersicht" was; the second tap of a
+    // double tap opened the result.
+    const spot = await forward(page).boundingBox();
+    expect(spot).not.toBeNull();
+    const x = (spot?.x ?? 0) + (spot?.width ?? 0) / 2;
+    const y = (spot?.y ?? 0) + (spot?.height ?? 0) / 2;
+    await page.mouse.click(x, y);
+    await expect(page.getByRole('heading', { name: 'Laufende Partie' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Ergebnis eintragen' })).toBeVisible();
+    await page.mouse.click(x, y);
+
+    await expect(page.getByRole('heading', { name: 'Laufende Partie' })).toBeVisible();
+    await expect(page).toHaveURL(/#\/partie\/uebersicht$/);
+    // On a tablet across the clock sits at that spot and its sheet may open (PO 22.11.2026: fine,
+    // only "Ergebnis eintragen" is guarded). Afterwards the overview answers as always.
+    // The sheet lives in the history state, so a reload keeps it, and WebKit keeps it for the same
+    // address too; a fresh entry over the start does not.
+    await page.goto('/#/');
+    await page.goto('/#/partie/uebersicht');
+    await page.getByRole('link', { name: 'Ergebnis eintragen' }).click();
+    await expect(page).toHaveURL(/#\/partie\/ergebnis$/);
   });
 
   test('AK-2: the start leads back; a new match asks first (Q1)', async ({ page }) => {
@@ -649,7 +704,7 @@ test.describe('US-AB-03 AK-8 tapping pieces on the board (design I2-H)', () => {
 test.describe('Architecture ADR-030 pictures of a match', () => {
   test('the Catan card and all resource cards are pictures that load', async ({ page }) => {
     await page.goto('/#/partie/neu');
-    const landscape = page.getByRole('link', { name: 'Catan' }).locator('img');
+    const landscape = page.getByRole('button', { name: 'Catan' }).locator('img');
     await expect(landscape).toBeVisible();
     // Visible does not mean loaded: under load the picture may still be on its way (K-5 run,
     // 11.11.2026), so the test waits until it is complete.

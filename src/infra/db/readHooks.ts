@@ -12,11 +12,23 @@ import {
   type IsoTimestamp,
   type Group,
   type GroupId,
+  type Match,
+  type MatchId,
   type Person,
   type PersonId,
 } from '@/core/model';
 import type { BoardBrainDb } from './database';
 import { readErrorLog } from './errorLogStore';
+import type { PlayedGame } from '@/core/results';
+import { SCORE_PAD_ID, SCORE_PAD_SCHEMA_VERSION, type ScorePad } from '@/core/scorepad';
+import {
+  readAllMatches,
+  readMatch,
+  readMatchesByGroup,
+  readMatchesOfGroup,
+  readPlayedGames,
+  readScoredMatchCount,
+} from './matchQueries';
 
 /**
  * All persons sorted by name; `undefined` while loading. The view updates itself on every
@@ -100,6 +112,31 @@ export function useCurrentSession(db: BoardBrainDb): CurrentSession | undefined 
 }
 
 /**
+ * The running score pad as the views read it (Architecture 10.5): none, of a version this app does
+ * not know, or running.
+ */
+export type CurrentScorePad =
+  | { readonly status: 'none' }
+  | { readonly status: 'unsupported' }
+  | { readonly status: 'active'; readonly pad: ScorePad };
+
+/**
+ * The running score pad (US-NB-01 AK-4, AK-5); `undefined` while loading. The views update
+ * themselves on every stored round; they change it only through the score pad service.
+ */
+export function useCurrentScorePad(db: BoardBrainDb): CurrentScorePad | undefined {
+  return useLiveQuery(async (): Promise<CurrentScorePad> => {
+    const pad = await db.scorePad.get(SCORE_PAD_ID);
+    if (pad === undefined) {
+      return { status: 'none' };
+    }
+    return pad.schemaVersion === SCORE_PAD_SCHEMA_VERSION
+      ? { status: 'active', pad }
+      : { status: 'unsupported' };
+  }, [db]);
+}
+
+/**
  * How many records of one kind are stored, archived ones included.
  */
 export type RecordCount = { readonly total: number; readonly archived: number };
@@ -114,6 +151,8 @@ export type DataSummary = {
   readonly persons: RecordCount;
   readonly groups: RecordCount;
   readonly customGames: RecordCount;
+  /** Number of stored results (C-W-4). */
+  readonly matches: number;
   readonly session:
     | { readonly status: 'none' | 'unsupported' }
     | {
@@ -138,10 +177,11 @@ function countOf(records: readonly { readonly archived: boolean }[]): RecordCoun
  */
 export function useDataSummary(db: BoardBrainDb): DataSummary | undefined {
   return useLiveQuery(async (): Promise<DataSummary> => {
-    const [persons, groups, customGames, session, meta] = await Promise.all([
+    const [persons, groups, customGames, matches, session, meta] = await Promise.all([
       db.persons.toArray(),
       db.groups.toArray(),
       db.games.toArray(),
+      db.matches.count(),
       db.session.get(CURRENT_SESSION_ID),
       db.meta.get('state'),
     ]);
@@ -163,6 +203,7 @@ export function useDataSummary(db: BoardBrainDb): DataSummary | undefined {
       persons: countOf(persons),
       groups: countOf(groups),
       customGames: countOf(customGames),
+      matches,
       session: sessionSummary,
       ...(lastChange === undefined ? {} : { lastUserDataChangeAt: lastChange }),
     };
@@ -174,4 +215,60 @@ export function useDataSummary(db: BoardBrainDb): DataSummary | undefined {
  */
 export function useErrorLog(db: BoardBrainDb): readonly ErrorLogEntry[] | undefined {
   return useLiveQuery(() => readErrorLog(db), [db]);
+}
+
+/**
+ * All matches of a group, oldest first (Specification 3.7); `undefined` while loading. Lists,
+ * series and statistics update themselves on every change of a result (US-ER-05 AK-3).
+ */
+export function useMatchesOfGroup(
+  db: BoardBrainDb,
+  groupId: GroupId,
+): readonly Match[] | undefined {
+  return useLiveQuery(() => readMatchesOfGroup(db, groupId), [db, groupId]);
+}
+
+/**
+ * All matches of all groups, oldest first (Specification 3.7); `undefined` while loading. The list
+ * "Letzte Partien" and its card update themselves on every change of a result (US-VW-08 AK-5).
+ */
+export function useAllMatches(db: BoardBrainDb): readonly Match[] | undefined {
+  return useLiveQuery(() => readAllMatches(db), [db]);
+}
+
+/**
+ * The matches of all groups, grouped by group and oldest first (US-ST-01 AK-7); `undefined` while
+ * loading. The table cards of the statistics update themselves on every change of a result.
+ */
+export function useMatchesByGroup(
+  db: BoardBrainDb,
+): ReadonlyMap<GroupId, readonly Match[]> | undefined {
+  return useLiveQuery(() => readMatchesByGroup(db), [db]);
+}
+
+/**
+ * One match (US-ER-04 AK-2); `undefined` while loading, `null` if there is no such match or no
+ * valid id.
+ */
+export function useMatch(db: BoardBrainDb, id: MatchId | null): Match | null | undefined {
+  return useLiveQuery(async () => (id === null ? null : readMatch(db, id)), [db, id]);
+}
+
+/**
+ * Number of matches and the latest day of every played game (design I3-B); `undefined` while
+ * loading. Updates itself when a result is stored, changed or deleted.
+ */
+export function usePlayedGames(db: BoardBrainDb): ReadonlyMap<GameId, PlayedGame> | undefined {
+  return useLiveQuery(() => readPlayedGames(db), [db]);
+}
+
+/**
+ * How many results of a game have points (US-VW-07 AK-3, AK-4); `undefined` while loading, 0
+ * without a game.
+ */
+export function useScoredMatchCount(db: BoardBrainDb, gameId: GameId | null): number | undefined {
+  return useLiveQuery(
+    async () => (gameId === null ? 0 : readScoredMatchCount(db, gameId)),
+    [db, gameId],
+  );
 }

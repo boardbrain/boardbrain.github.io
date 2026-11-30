@@ -63,6 +63,25 @@ export function handState(pathname: string, isPhone: boolean, isOpen: boolean): 
   return isOpen ? 'open' : 'folded';
 }
 
+function mix(from: number, to: number, progress: number): number {
+  return from + (to - from) * progress;
+}
+
+/**
+ * K-22: pose of a card on its way between fanned (`fold` 0) and folded (`fold` 1), as inactive
+ * (`active` 0) or active card (`active` 1). Card and symbol are computed from the same two values
+ * in every frame, so the symbol can never run ahead of its card.
+ */
+export function cardPoseAt(index: number, count: number, fold: number, active: number): CardPose {
+  const fannedY = mix(FANNED_Y, FANNED_ACTIVE_Y, active);
+  const foldedY = CARD_HEIGHT - mix(FOLDED_VISIBLE, FOLDED_ACTIVE_VISIBLE, active);
+  const foldedRotate = (index - (count - 1) / 2) * FOLDED_STEP_DEGREES;
+  return {
+    rotate: mix(cardRotation(index, count), foldedRotate, fold),
+    y: mix(fannedY, foldedY, fold),
+  };
+}
+
 /**
  * Pose of a card: fanned like design D-3 or, when folded, a flat arc of 3° per card where the
  * active card shows 30 px and the others 25 px.
@@ -73,11 +92,7 @@ export function cardPose(
   isActive: boolean,
   state: HandState,
 ): CardPose {
-  if (state !== 'folded') {
-    return { rotate: cardRotation(index, count), y: isActive ? FANNED_ACTIVE_Y : FANNED_Y };
-  }
-  const visible = isActive ? FOLDED_ACTIVE_VISIBLE : FOLDED_VISIBLE;
-  return { rotate: (index - (count - 1) / 2) * FOLDED_STEP_DEGREES, y: CARD_HEIGHT - visible };
+  return cardPoseAt(index, count, state === 'folded' ? 1 : 0, isActive ? 1 : 0);
 }
 
 /**
@@ -93,4 +108,44 @@ export function foldedIconTop(
   const { rotate, y } = cardPose(index, count, isActive, 'folded');
   const visible = CARD_HEIGHT - CARD_PIVOT + (CARD_PIVOT - y) * Math.cos((rotate * Math.PI) / 180);
   return Math.max(1, (visible - iconSize) / 2);
+}
+
+/** Size of the symbol on a fanned card in px. */
+export const ICON_SIZE = 22;
+
+/** Size of the symbol on a folded card in px. */
+export const FOLDED_ICON_SIZE = 16;
+
+/** Line height of the name below the symbol in px; HandNavigation.module.css uses the same. */
+export const NAME_LINE_HEIGHT = 17;
+
+const NAME_GAP = 2;
+
+/** Design K-20 F2: top of the symbol on a fanned card; symbol and name sit in the middle. */
+export const FANNED_ICON_TOP = (CARD_HEIGHT - (ICON_SIZE + NAME_GAP + NAME_LINE_HEIGHT)) / 2;
+
+/** Top of the name on a fanned card, right below the symbol. */
+export const NAME_TOP = FANNED_ICON_TOP + ICON_SIZE + NAME_GAP;
+
+/**
+ * Where the one symbol of a card sits (design K-20 F2, K-22): in the middle above the name while
+ * fanned (`fold` 0), at the top of the visible part and shrunk to the folded size while folded
+ * (`fold` 1). On the way it glides and shrinks in step with its card (see `cardPoseAt`) instead
+ * of fading, so it stays the same symbol.
+ */
+export function iconPoseAt(
+  index: number,
+  count: number,
+  fold: number,
+  active: number,
+): { readonly top: number; readonly scale: number } {
+  const foldedTop = mix(
+    foldedIconTop(index, count, false, FOLDED_ICON_SIZE),
+    foldedIconTop(index, count, true, FOLDED_ICON_SIZE),
+    active,
+  );
+  return {
+    top: mix(FANNED_ICON_TOP, foldedTop, fold),
+    scale: mix(1, FOLDED_ICON_SIZE / ICON_SIZE, fold),
+  };
 }

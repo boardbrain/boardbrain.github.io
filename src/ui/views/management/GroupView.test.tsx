@@ -1,10 +1,13 @@
-import { aCustomGame, aGroup, aPerson } from '@tests/support/masterDataFakes';
+import { aCustomGame, aGroup, aPerson, TEST_NOW } from '@tests/support/masterDataFakes';
 import { OverviewRoutes } from '@tests/support/overviewRoutes';
 import { renderWithApp } from '@tests/support/renderWithApp';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { toGroupId, toPersonId } from '@/core/model';
+import { aStoredSession } from '@tests/support/sessionFakes';
+import { SESSION_SCHEMA_VERSION } from '@/core/generation';
+import { createScorePad, DEFAULT_SCORE_PAD_SETTINGS } from '@/core/scorepad';
 import { CATAN_DEFAULT_OPTIONS, CATAN_GAME_ID } from '@/games/catan';
 import type { BoardBrainDb } from '@/infra/db/database';
 
@@ -32,7 +35,8 @@ describe('US-VW-05 Persons and tables in the overview (table page)', () => {
     expect(screen.getAllByText('Alle Spiele').length).toBeGreaterThan(0);
     expect(screen.getByText('Personen')).toBeInTheDocument();
     expect(screen.getByText('angelegt am 07.10.2026')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Am Tisch · 2', level: 2 })).toBeInTheDocument();
+    // Design I3-C RT2: the members are the tab "Am Tisch", chosen when the page opens.
+    expect(screen.getByRole('tab', { name: 'Am Tisch', selected: true })).toBeInTheDocument();
     const members = within(screen.getByRole('list', { name: 'Mitglieder' })).getAllByRole('link');
     expect(members.map((link) => link.textContent)).toEqual(['AAnnaRot', 'BBenBlau']);
   });
@@ -119,18 +123,21 @@ describe('US-VW-02 Edit a table (table page)', () => {
     await openEditor();
 
     const editor = await screen.findByRole('dialog', { name: 'Tisch bearbeiten' });
-    expect(within(editor).getByLabelText('Gruppenname')).toHaveValue('Freitagsrunde');
+    expect(within(editor).getByLabelText('Name des Tisches')).toHaveValue('Freitagsrunde');
     expect(within(editor).getByText(/Wer am Tisch sitzt, bleibt fest/)).toBeInTheDocument();
     expect(within(editor).queryByRole('heading', { name: 'Wer spielt mit?' })).toBeNull();
-    expect(within(editor).getByRole('button', { name: 'Änderungen speichern' })).toBeDisabled();
+    expect(within(editor).getByRole('button', { name: 'Änderungen speichern' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 
   it('AK-1: saves a new name and colours and closes the editor', async () => {
     const { user, db } = await openEditor();
     const editor = await screen.findByRole('dialog', { name: 'Tisch bearbeiten' });
 
-    await user.clear(within(editor).getByLabelText('Gruppenname'));
-    await user.type(within(editor).getByLabelText('Gruppenname'), 'Zu zweit');
+    await user.clear(within(editor).getByLabelText('Name des Tisches'));
+    await user.type(within(editor).getByLabelText('Name des Tisches'), 'Zu zweit');
     await user.click(within(editor).getByRole('button', { name: 'Gelb' }));
     await user.click(within(editor).getByRole('button', { name: 'Änderungen speichern' }));
 
@@ -162,16 +169,19 @@ describe('US-VW-02 Edit a table (table page)', () => {
     const { user } = await openEditor();
     const editor = await screen.findByRole('dialog', { name: 'Tisch bearbeiten' });
 
-    await user.clear(within(editor).getByLabelText('Gruppenname'));
+    await user.clear(within(editor).getByLabelText('Name des Tisches'));
 
     expect(within(editor).getByRole('alert')).toHaveTextContent('Bitte gib einen Namen ein.');
-    expect(within(editor).getByRole('button', { name: 'Änderungen speichern' })).toBeDisabled();
+    expect(within(editor).getByRole('button', { name: 'Änderungen speichern' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 
   it('closing with unsaved changes asks first', async () => {
     const { user } = await openEditor();
     const editor = await screen.findByRole('dialog', { name: 'Tisch bearbeiten' });
-    await user.type(within(editor).getByLabelText('Gruppenname'), '!');
+    await user.type(within(editor).getByLabelText('Name des Tisches'), '!');
 
     await user.click(within(editor).getByRole('button', { name: 'Schließen' }));
 
@@ -215,7 +225,7 @@ describe('US-VW-02 AK-5 The game of a table in a match (design I2-D, S1)', () =>
     expect(allGames).toBeDisabled();
     expect(within(editor).getByRole('switch', { name: /Catan ausschließen/ })).toBeDisabled();
     // Name and colours stay changeable during the match.
-    expect(within(editor).getByLabelText('Gruppenname')).toBeEnabled();
+    expect(within(editor).getByLabelText('Name des Tisches')).toBeEnabled();
 
     await user.click(within(editor).getByRole('button', { name: 'Partie beenden' }));
     await user.click(
@@ -230,6 +240,84 @@ describe('US-VW-02 AK-5 The game of a table in a match (design I2-D, S1)', () =>
   });
 });
 
+describe('K-11 The game of a table locked by a match the editor cannot read (C-G-3)', () => {
+  it('a match of an unknown version: saving shows the lock instead of a general error', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<OverviewRoutes />, { path: PATH });
+    await addAnnaAndBen(db);
+    await db.groups.add(aGroup({ id: FRIDAY, name: 'Freitagsrunde' }));
+    await db.session.put({
+      ...aStoredSession({ groupId: FRIDAY }),
+      schemaVersion: SESSION_SCHEMA_VERSION + 1,
+    });
+    await user.click(await screen.findByRole('link', { name: 'Bearbeiten' }));
+    const editor = await screen.findByRole('dialog', { name: 'Tisch bearbeiten' });
+    const exclude = within(editor).getByRole('switch', { name: /Catan ausschließen/ });
+    expect(exclude).toBeEnabled();
+
+    await user.click(exclude);
+    await user.click(within(editor).getByRole('button', { name: 'Änderungen speichern' }));
+
+    expect(
+      await within(editor).findByText('Partie läuft · Spiel bis zum Ende fest'),
+    ).toBeInTheDocument();
+    // The game goes back to the stored one and stays fixed; no general error.
+    expect(exclude).toHaveAttribute('aria-checked', 'false');
+    expect(exclude).toBeDisabled();
+    expect(within(editor).queryByText(/konnten nicht gespeichert werden/)).toBeNull();
+
+    await user.click(within(editor).getByRole('button', { name: 'Partie beenden' }));
+    await user.click(
+      within(screen.getByRole('alertdialog', { name: 'Partie beenden ohne Ergebnis?' })).getByRole(
+        'button',
+        { name: 'Beenden' },
+      ),
+    );
+
+    await waitFor(() => {
+      expect(within(editor).getByRole('switch', { name: /Catan ausschließen/ })).toBeEnabled();
+    });
+    expect(await db.session.count()).toBe(0);
+  });
+});
+
+describe('FA-NB-02 The game of a table with a running score pad', () => {
+  it('is locked with a note; "Partie beenden" asks as the score pad does and ends it', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<OverviewRoutes />, { path: PATH });
+    await addAnnaAndBen(db);
+    const game = aCustomGame();
+    await db.games.add(game);
+    await db.groups.add(aGroup({ id: FRIDAY, name: 'Freitagsrunde' }));
+    await db.scorePad.put(
+      createScorePad({
+        gameId: game.id,
+        groupId: FRIDAY,
+        participants: [ANNA, BEN],
+        startedAt: TEST_NOW,
+        settings: DEFAULT_SCORE_PAD_SETTINGS,
+      }),
+    );
+    await user.click(await screen.findByRole('link', { name: 'Bearbeiten' }));
+    const editor = await screen.findByRole('dialog', { name: 'Tisch bearbeiten' });
+
+    expect(
+      await within(editor).findByText('Partie läuft · Spiel bis zum Ende fest'),
+    ).toBeInTheDocument();
+    expect(within(editor).getByRole('button', { name: 'Alle Spiele' })).toBeDisabled();
+
+    await user.click(within(editor).getByRole('button', { name: 'Partie beenden' }));
+    const question = screen.getByRole('alertdialog', { name: 'Notizblock beenden?' });
+    expect(question).toHaveTextContent('Noch keine Runde eingetragen');
+    await user.click(within(question).getByRole('button', { name: 'Beenden' }));
+
+    await waitFor(() => {
+      expect(within(editor).getByRole('button', { name: 'Alle Spiele' })).toBeEnabled();
+    });
+    expect(await db.scorePad.count()).toBe(0);
+  });
+});
+
 describe('US-VW-02 AK-1 Unique table names when editing', () => {
   it('the name of another table is an error while typing; its own name is not', async () => {
     const user = userEvent.setup();
@@ -241,18 +329,24 @@ describe('US-VW-02 AK-1 Unique table names when editing', () => {
     ]);
     await user.click(await screen.findByRole('link', { name: 'Bearbeiten' }));
     const editor = await screen.findByRole('dialog', { name: 'Tisch bearbeiten' });
-    const field = within(editor).getByLabelText('Gruppenname');
+    const field = within(editor).getByLabelText('Name des Tisches');
 
     await user.clear(field);
     await user.type(field, 'familie');
     expect(within(editor).getByRole('alert')).toHaveTextContent(
       'Es gibt bereits einen Tisch namens „familie“.',
     );
-    expect(within(editor).getByRole('button', { name: 'Änderungen speichern' })).toBeDisabled();
+    expect(within(editor).getByRole('button', { name: 'Änderungen speichern' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
 
     await user.clear(field);
     await user.type(field, 'FREITAGSRUNDE');
     expect(within(editor).queryByRole('alert')).not.toBeInTheDocument();
-    expect(within(editor).getByRole('button', { name: 'Änderungen speichern' })).toBeEnabled();
+    expect(within(editor).getByRole('button', { name: 'Änderungen speichern' })).toHaveAttribute(
+      'aria-disabled',
+      'false',
+    );
   });
 });

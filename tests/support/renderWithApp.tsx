@@ -7,12 +7,17 @@ import {
   type RouteObject,
 } from 'react-router';
 import { onTestFinished } from 'vitest';
+import type { Clock } from '@/app/ports';
 import { createErrorLogService } from '@/app/services/errorLogService';
 import { createMasterDataService, type MasterDataService } from '@/app/services/masterDataService';
+import { createResultService } from '@/app/services/resultService';
+import { createScorePadService, type ScorePadService } from '@/app/services/scorePadService';
 import { createSessionService, type SessionService } from '@/app/services/sessionService';
 import type { BoardBrainDb } from '@/infra/db/database';
 import { createDexieErrorLogStore } from '@/infra/db/errorLogStore';
 import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
+import { createDexieResultStore } from '@/infra/db/resultStore';
+import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
 import { AppDependenciesProvider } from '@/ui/AppDependencies';
 import { fixedClock, sequentialIds } from './masterDataFakes';
@@ -28,6 +33,8 @@ type RenderOptions = {
   readonly seed?: number;
   /** Wraps the real service, e.g. to hold back a save in a test. */
   readonly wrapMasterData?: (service: MasterDataService) => MasterDataService;
+  /** Clock of the session service; the timer tests use the real time, like the views. */
+  readonly sessionClock?: Clock;
 };
 
 /**
@@ -37,8 +44,19 @@ type RenderOptions = {
  */
 export function renderWithApp(
   element: ReactNode,
-  { path = '/', routes, seed = 1, wrapMasterData = (service) => service }: RenderOptions = {},
-): { db: BoardBrainDb; session: SessionService; router: DataRouter } {
+  {
+    path = '/',
+    routes,
+    seed = 1,
+    wrapMasterData = (service) => service,
+    sessionClock = fixedClock(),
+  }: RenderOptions = {},
+): {
+  db: BoardBrainDb;
+  session: SessionService;
+  scorePad: ScorePadService;
+  router: DataRouter;
+} {
   const db = createTestDb();
   onTestFinished(() => {
     db.close();
@@ -53,8 +71,12 @@ export function renderWithApp(
   );
   const session = createSessionService({
     store: createDexieSessionStore(db),
-    clock: fixedClock(),
+    clock: sessionClock,
     rng: new SeededRandomSource(seed),
+  });
+  const scorePad = createScorePadService({
+    store: createDexieScorePadStore(db),
+    clock: sessionClock,
   });
   const router = createMemoryRouter(routes ?? [{ path: '*', element }], {
     initialEntries: [path],
@@ -65,6 +87,12 @@ export function renderWithApp(
         db,
         masterData,
         session,
+        results: createResultService({
+          store: createDexieResultStore(db),
+          ids: sequentialIds(),
+          clock: fixedClock(),
+        }),
+        scorePad,
         rng: new SeededRandomSource(seed + 1),
         errorLog: createErrorLogService({
           store: createDexieErrorLogStore(db),
@@ -76,5 +104,5 @@ export function renderWithApp(
       <RouterProvider router={router} />
     </AppDependenciesProvider>,
   );
-  return { db, session, router };
+  return { db, session, scorePad, router };
 }

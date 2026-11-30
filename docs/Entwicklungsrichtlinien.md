@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Verbindliche Arbeitsregeln für Code, Tests, Git, Abhängigkeiten und Dokumentation (EP-12) |
-| Version | 0.15 |
+| Version | 0.23 |
 | Status | Verbindlich ab der Setup-Phase |
-| Stand | 12.11.2026 |
+| Stand | 30.11.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md v0.8, BoardBrain_Spezifikation.md v0.5, BoardBrain_Architektur.md v0.2 |
 | Kurzfassung | `CLAUDE.md` im Wurzelordner des Repositorys |
 | Sprache | Deutsch |
@@ -30,6 +30,14 @@
 | 0.13 | 11.11.2026 | Kleine Aufgabe K-6: Ende-zu-Ende-Tests nach dem Losen beginnen mit einer Partie aus `seedMatch` (8.3) |
 | 0.14 | 11.11.2026 | Kleine Aufgabe K-5: unerwartete Fehler einer Ansicht fängt die Fehleransicht der Routen statt einer eigenen Error Boundary je Ansicht; der Fehlerbildschirm nutzt `PressableButton` und bietet „Zum Start“ und „Details kopieren“ (6, 7.2) |
 | 0.15 | 12.11.2026 | OP-13 (Anforderungsdokumentation E-40): Vorabversionen 0.x je Inkrement (3.7); das Release erzeugt der Product Owner selbst auf GitHub oder Claude Code nach Zustimmung, vor 1.0 als Pre-release markiert (3.8) |
+| 0.16 | 15.11.2026 | Kleine Aufgabe K-8: Reine Doku-Änderungen sind auch auf GitHub schnell grün; `check` und `stat` überspringen ihre Schritte, die Ende-zu-Ende-Läufe entfallen (3.6) |
+| 0.17 | 15.11.2026 | Vorabversionen 0.x als normales Release, „Latest“ statt Pre-release (3.8; Anforderungsdokumentation E-40) |
+| 0.18 | 16.11.2026 | Unterordner `test-reports/analyse/` für Berichte von Prüfungen des Codes und der Fachlogik, erstmals mit der erweiterten Codeanalyse durch Fable (11.2) |
+| 0.19 | 23.11.2026 | Kleine Aufgabe K-18: je Bildschirm gilt nur die jüngste Referenz, Übersicht in `docs/design/README.md`; weicht die App nach der Abnahme ab, wird die Referenz im selben PR nachgezogen (2.5) |
+| 0.20 | 25.11.2026 | Empfehlungen zu Modell und Aufwand entfernt (14) |
+| 0.21 | 29.11.2026 | Aufgabe K-22: Grenzfälle mit dem größten Tisch (12 Personen) und sehr langen Namen auf 320 px in Vorschauen (2.5) und in einem Ende-zu-Ende-Test aller Seiten (8.3); Taste der Bildschirmtastatur (6) |
+| 0.22 | 30.11.2026 | Kleine Aufgabe K-25: vor jedem Release Reste aus der Entwicklung entfernen (3.8); `scripts/check-unused.mjs` meldet ungenutzte Texte, Farbwerte, CSS-Klassen und Exporte (13); Mindestabdeckung auch für `src/app` (8.2, 13; K-12) |
+| 0.23 | 30.11.2026 | Release 0.3.0: Keine Daten durch Updates verlieren, mit Umbau-Schritt und Test von den abgelegten Datenbanken der Releases (8.2, 12.2, 13); im Release-PR die Datenbank des Releases ablegen (3.8); `CHANGELOG.md` zeigt nur Änderungen von Release zu Release, keine Zwischenschritte (3.8) |
 
 ## Inhaltsverzeichnis
 
@@ -111,9 +119,9 @@ Fehlerbehebungen, Dokumentationsänderungen und Abhängigkeits-Updates folgen de
 Vor dem Bau einer neuen oder sichtbar geänderten Oberfläche (Ansicht, Ablauf, Farben) zeigt Claude Code mehrere Vorschläge. Das spart Rückschritte: Ein Aufbau lässt sich in einer Vorschau in Minuten ändern, in fertigem Code mit Tests erst nach Stunden.
 
 - **Form:** eine lokale, klickbare HTML-Datei im Ordner `previews/` (z. B. `previews/groups-preview.html`). Der Name enthält immer `-preview`; `.gitignore` hält den Ordner `/previews/` und zur Sicherheit jede Datei `/*-preview*.html` im Wurzelordner aus dem Repository. *(geändert in 0.12)* Der Entwicklungsserver liefert sie mit aus, sodass der Product Owner sie auf allen Abnahmegeräten öffnen kann (`https://192.168.178.20:5173/previews/‹datei›`).
-- **Inhalt:** mindestens zwei, besser drei bis fünf deutlich verschiedene Ansätze, umschaltbar; Handy hochkant und Tablet quer; die echten Farbwerte aus `tokens.css` und realistische Datenmengen (auch eine volle Liste); bei Farben die Kontraste und Farbabstände als Zahl.
+- **Inhalt:** mindestens zwei, besser drei bis fünf deutlich verschiedene Ansätze, umschaltbar; Handy hochkant und Tablet quer; die echten Farbwerte aus `tokens.css` und realistische Datenmengen (auch eine volle Liste); immer auch der größte Tisch mit 12 Personen und sehr langen Namen, auch ohne Leerzeichen, auf 320 px Breite *(ergänzt in 0.21)*; bei Farben die Kontraste und Farbabstände als Zahl.
 - **Ablauf:** Der Product Owner wählt, kombiniert oder wünscht weitere Varianten; jede Runde bleibt als eigene Datei zum Vergleich erhalten (`…-preview-v1.html`) und wird nie gelöscht. Die gewählte Variante hält Claude Code im Pull Request fest.
-- **Finale Referenz:** Nach der Wahl erstellt Claude Code eine finale Vorschau nur mit der gewählten Variante: umschaltbar nach Gerät, Datenstand und Umfang („jetzt gebaut“ / „mit späteren Funktionen“), darunter Bauangaben mit Maßen, Abständen und Verhalten. Nach Abnahme durch den Product Owner kommt sie als `docs/design/‹id›-‹kurzbeschreibung›-final-preview.html` ins Repository (z. B. `d3-start-navigation-final-preview.html`) und ist die verbindliche Vorlage für dieses und spätere Bündel, die dort andocken. Nach dem Bau vergleicht Claude Code Vorlage und App per Screenshot in denselben Zuständen und behebt Abweichungen, bevor es „fertig“ meldet. *(neu in 0.6)*
+- **Finale Referenz:** Nach der Wahl erstellt Claude Code eine finale Vorschau nur mit der gewählten Variante: umschaltbar nach Gerät, Datenstand und Umfang („jetzt gebaut“ / „mit späteren Funktionen“), darunter Bauangaben mit Maßen, Abständen und Verhalten. Nach Abnahme durch den Product Owner kommt sie als `docs/design/‹id›-‹kurzbeschreibung›-final-preview.html` ins Repository (z. B. `d3-start-navigation-final-preview.html`) und ist die verbindliche Vorlage für dieses und spätere Bündel, die dort andocken. Nach dem Bau vergleicht Claude Code Vorlage und App per Screenshot in denselben Zuständen und behebt Abweichungen, bevor es „fertig“ meldet. *(neu in 0.6)* **Aktualität:** Je Bildschirm gilt nur die jüngste Referenz; `docs/design/README.md` nennt sie und listet ersetzte Dateien, die nur den Stand ihres Bündels zeigen. Ändert sich die App nach der Abnahme bewusst (andere Wahl, Nachbesserung), zieht Claude Code die gültige Referenz im selben PR nach und aktualisiert die Übersicht. Eine neue Vorschau baut nie auf einer veralteten Referenz auf. *(neu in 0.19)*
 - **Ausnahme:** reine Fehlerbehebungen und Änderungen, die einem bereits gewählten Entwurf folgen.
 
 ---
@@ -223,7 +231,7 @@ Automatisch geprüft: ja, die Schutzregeln (Rulesets) erlauben je Branch nur die
 | `develop` | `npm run check`, `npm run test:e2e` | `check`, `e2e`, `pr-title` |
 | `main` | zusätzlich `npm run test:stat` | zusätzlich `stat` und `guard-main` (nur aus `develop` oder `hotfix/…`) |
 
-**Reine Doku-Änderungen** *(neu in 0.9)*: Ändert ein Pull Request nur Dateien unter `docs/` sowie `README.md` oder `CLAUDE.md`, entfallen die lokalen Prüfungen. Keine von ihnen prüft diese Dateien (Prettier lässt Markdown aus, 4.2), und der Code ist derselbe, der auf `develop` schon bestanden hat. Claude Code belegt das vor dem Push mit `git diff --name-only origin/develop` und nennt es in der Beschreibung des Pull Requests. Ist auch nur eine andere Datei geändert, gelten die lokalen Prüfungen wie oben. Auf GitHub laufen alle Prüfungen unverändert.
+**Reine Doku-Änderungen** *(neu in 0.9)*: Ändert ein Pull Request nur Dateien unter `docs/` sowie `README.md` oder `CLAUDE.md`, entfallen die lokalen Prüfungen. Keine von ihnen prüft diese Dateien (Prettier lässt Markdown aus, 4.2), und der Code ist derselbe, der auf `develop` schon bestanden hat. Claude Code belegt das vor dem Push mit `git diff --name-only origin/develop` und nennt es in der Beschreibung des Pull Requests. Ist auch nur eine andere Datei geändert, gelten die lokalen Prüfungen wie oben. Auf GitHub erkennt der Job `changes` solche Pull Requests auf dieselbe Weise: `check` und `stat` überspringen ihre Schritte und melden „bestanden“, die drei Ende-zu-Ende-Läufe starten nicht, und `e2e` meldet „bestanden“. Ein gemischter Pull Request wird immer voll geprüft *(geändert in 0.16, K-8; bis 0.15 liefen auf GitHub alle Prüfungen unverändert)*.
 
 Details der Jobs: Architektur 16.3.
 
@@ -241,14 +249,14 @@ Bis zum Release 1.0 steht in `package.json` eine Version `0.x.y`. Vorabversionen
 
 ### 3.8 Release-Ablauf
 
-1. Claude Code legt `chore/release-x.y.z` von `develop` an, setzt die Version in `package.json`, ergänzt `CHANGELOG.md` und eröffnet den Pull Request nach `develop` (Titel `chore: Release x.y.z vorbereiten`).
+1. Claude Code legt `chore/release-x.y.z` von `develop` an, setzt die Version in `package.json`, ergänzt `CHANGELOG.md` und eröffnet den Pull Request nach `develop` (Titel `chore: Release x.y.z vorbereiten`). Vorher entfernt es alles, was es nur während der Entwicklung gab, in einem eigenen Pull Request: Umbau-Schritte für gespeicherte Formate, die nie in einem Release waren, und was `scripts/check-unused.mjs` nicht findet, etwa Sonderfälle für überholte Zwischenstände. Mit dem Release wird der Stand der gespeicherten Daten festgeschrieben (Architektur 7.3). *(ergänzt in 0.22)* Im Release-PR legt Claude Code die Datenbank des Releases eingefroren in `tests/fixtures/databases/‹version›.json` ab, sofern sich die gespeicherten Daten seit dem letzten Release geändert haben (Architektur 7.3, 8.2). *(ergänzt in 0.23)*
 2. Nach dem Merge eröffnet Claude Code den Pull Request `develop` → `main` mit Titel `release: x.y.z`.
 3. Alle Prüfungen einschließlich der statistischen Suite laufen; der Product Owner führt die manuelle Abnahme nach `docs/Abnahme-Checkliste.md` durch (ab 1.0; beim Platzhalter 0.1.0 entfällt sie).
 4. Der Product Owner mergt.
-5. Das Release mit Tag `vx.y.z` erzeugt der Product Owner selbst auf GitHub (Releases → „Draft a new release“, Tag neu anlegen, Ziel `main`, Titel `x.y.z`, Text aus `CHANGELOG.md`), wobei Claude Code ihn anleitet, oder Claude Code nach seiner Zustimmung mit `gh release create vx.y.z --target main --title "x.y.z" --notes-file ‹Auszug aus CHANGELOG›`. Vor 1.0 ist jedes Release als Vorabversion markiert (Häkchen „Set as a pre-release“ bzw. `--prerelease`, Anforderungsdokumentation E-40). Der Tag löst die Veröffentlichung aus. *(geändert in 0.15)*
+5. Das Release mit Tag `vx.y.z` erzeugt der Product Owner selbst auf GitHub (Releases → „Draft a new release“, Tag neu anlegen, Ziel `main`, Titel `x.y.z`, Text aus `CHANGELOG.md`), wobei Claude Code ihn anleitet, oder Claude Code nach seiner Zustimmung mit `gh release create vx.y.z --target main --title "x.y.z" --notes-file ‹Auszug aus CHANGELOG›`. Auch vor 1.0 ist das Release ein normales Release: Häkchen „Set as a pre-release“ aus, „Set as the latest release“ an (bzw. ohne `--prerelease`); die Nummer 0.x zeigt, dass es eine Vorabversion ist (Anforderungsdokumentation E-40). Der Tag löst die Veröffentlichung aus. *(geändert in 0.15 und 0.17)*
 6. Der Product Owner prüft die veröffentlichte App unter `https://boardbrain.github.io/`.
 
-`CHANGELOG.md` ist deutsch und folgt dem Aufbau von „Keep a Changelog“: je Version ein Abschnitt mit Datum und den Unterabschnitten *Neu*, *Geändert*, *Behoben*, *Entfernt*, *Sicherheit*. Claude Code erstellt die Einträge aus den Titeln der Pull Requests seit dem letzten Release und formuliert sie für Nutzer verständlich.
+`CHANGELOG.md` ist deutsch und folgt dem Aufbau von „Keep a Changelog“: je Version ein Abschnitt mit Datum und den Unterabschnitten *Neu*, *Geändert*, *Behoben*, *Entfernt*, *Sicherheit*. Claude Code erstellt die Einträge aus den Titeln der Pull Requests seit dem letzten Release und formuliert sie für Nutzer verständlich. Der Eintrag zeigt nur, was sich gegenüber dem letzten Release ändert, keine Zwischenschritte: Neue Funktionen stehen unter *Neu* in ihrem fertigen Stand, auch wenn sie in mehreren Pull Requests entstanden oder nachgebessert wurden. Unter *Geändert* und *Behoben* steht nur, was es im letzten Release schon gab; das prüft Claude Code gegen dessen Tag. *(ergänzt in 0.23)*
 
 Ein Release-Tag kann weder verschoben noch gelöscht werden. Ist ein Release fehlerhaft, folgt ein neues mit erhöhter PATCH-Nummer.
 
@@ -375,6 +383,7 @@ Kurzfassung der Architektur; Details in BoardBrain_Architektur.md.
 | Knöpfe und Links nur über `PressableButton` und `PressableLink` (`ui/components/Pressable.tsx`), damit jedes Bedienelement denselben Druckzustand zeigt (K-4, Architektur 13.6); kartenartige Elemente mit `look="card"` | ja, ESLint (Ausnahmen: die Bausteine selbst, Kartenhand) |
 | Jede Route liegt unter der Fehleransicht des Rahmens (`errorElement` in `src/main.tsx`, 7.2); keine Klassenkomponenten | teilweise, ESLint (Klassenkomponenten); sonst Review |
 | Berührungsflächen sind auf Smartphones bequem treffbar (Richtwert 44 × 44 Pixel) | nein (Review, manuelle Abnahme) |
+| Die Taste unten rechts der Bildschirmtastatur speichert nie. Felder eines Abschnitts bilden eine Kette (`fieldChain` aus `ui/components/fieldChain.ts`): „Weiter“ springt ins nächste Feld, im letzten schließt „Fertig“ die Tastatur; ein Feld allein schließt sie nur (`closeKeyboardOnEnter`). Ausnahme: kleine Fenster mit nur einem Namen speichern per Taste (Architektur 13.6) *(neu in 0.21)* | teilweise, Ende-zu-Ende-Tests; sonst Review |
 
 ---
 
@@ -435,7 +444,8 @@ Die Teststrategie steht in Architektur Kapitel 14. Übersicht:
 | Regel | Automatisch |
 |---|---|
 | Jede Funktion in `core`, `games` und `app` hat Unit-Tests; alle Abnahmekriterien zu LS, PL und SR sind automatisiert (NFA-EW-07) | teilweise, Abdeckung ja; Vollständigkeit per Review |
-| Mindestabdeckung 90 % (Zeilen und Verzweigungen) für `src/core` und `src/games` | ja, Vitest |
+| Mindestabdeckung 90 % (Zeilen und Verzweigungen) für `src/core`, `src/games` und `src/app` *(`app` seit 0.22)* | ja, Vitest |
+| Keine Daten durch Updates verlieren (seit Release 0.3.0, Anforderungsdokumentation E-40): Jede Änderung an gespeicherten Daten bekommt eine neue Version der Datenbank mit Umbau-Schritt und einen Test, der eine Datenbank im Stand des letzten Releases umbaut. Die Datenbanken der Releases in `tests/fixtures/databases` werden nie geändert; `tests/integration/releasedDatabases.test.ts` öffnet jede mit der aktuellen App (Architektur 7.3) *(neu in 0.23)* | ja, Vitest für die abgelegten Datenbanken; Umbau-Test per Review |
 | Testnamen englisch, als Verhalten formuliert, mit Bezug: `describe('US-AB-03 Repeat step')`, `it('AK-2: discards all following steps')` (Architektur ADR-027) | nein (Review) |
 | Aufbau jedes Tests: Ausgangslage herstellen, Handlung ausführen, Ergebnis prüfen | nein (Review) |
 | Kein echter Zufall in Unit-, Komponenten- und Ende-zu-Ende-Tests: nur `SeededRandomSource` oder `ScriptedRandomSource`; fast-check mit festem Startwert. Echter Zufall nur in der statistischen Suite | teilweise, ESLint (`Math.random` überall verboten, `crypto` außerhalb von `infra` und `tests/statistical`). Ende-zu-Ende-Tests ersetzen `crypto.getRandomValues` im Browser über `useSeededRandom` aus `tests/e2e/seededRandom.ts` durch einen Generator mit festem Startwert (Architektur 14.5); nur diese Datei darf dafür `crypto` verwenden |
@@ -452,6 +462,7 @@ Die Teststrategie steht in Architektur Kapitel 14. Übersicht:
 - Formate: Smartphones im Hochformat, Tablets im Hoch- und Querformat; der Hinweis zum Drehen auf Smartphones im Querformat hat einen eigenen Test (NFA-PL-04, E-29). *(geändert in 0.6)*
 - Jeder Test beginnt mit leerer Datenbank oder einem definierten Datenstand aus `tests/fixtures`. Braucht ein Test nur Personen und Tische als Ausgangslage, schreibt er sie direkt in die Datenbank (`seedDatabase` aus `tests/e2e/seedDatabase.ts`); wie man sie über die Oberfläche anlegt, prüfen die eigenen Tests der Verwaltung. *(neu in 0.12)*
 - Prüft ein Test, was nach dem Losen kommt (Antippen, Rückblick, Übersicht, Wiederholen), beginnt er mit einer ganz oder teilweise gelosten Partie, die `seedMatch` aus `tests/e2e/seedDatabase.ts` direkt in die Datenbank schreibt. Der Helfer rechnet die Partie mit der Spiellogik der App und festem Startwert aus, sodass sie immer gültig ist und eine Änderung des Datenmodells bei der Typprüfung auffällt. Ganze Partien über die Oberfläche durchgespielt werden nur in den Tests, die genau das prüfen (US-AB-01, US-AB-02, US-AB-05; Architektur 14.5). *(neu in 0.13)*
+- **Grenzfälle (K-22):** `tests/e2e/boundaries.spec.ts` öffnet jede Seite mit den Grenzdaten aus `seedBoundary` (12er-Tisch und Catan-Tisch mit sehr langen Namen, langer Tisch- und Spielname, Ergebnisse jeder Art, laufender Notizblock) auf Handys in 320 px Breite und auf Tablets. Er prüft: nichts ist breiter als der Bildschirm, kein Bereich scrollt zugleich seitlich und nach unten, kein Bedienelement liegt außerhalb oder wird von einem Rahmen abgeschnitten (außer in einer Reihe, die seitlich scrollt), gekürzte Namen zeigen mindestens einige Buchstaben. Jede neue Seite und jedes neue Blatt bekommt dort einen Eintrag. *(neu in 0.21)*
 
 ---
 
@@ -530,7 +541,7 @@ Dependabot-Pull-Requests zielen auf `develop` und tragen das Präfix `deps:`. Ak
 | `Entwicklungsrichtlinien.md` | Dieses Dokument |
 | `Setup-Anleitung.md`, `Setup-DoD.md` | Einrichtung und deren Nachweis |
 | `Abnahme-Checkliste.md` | Manuelle Abnahme vor jedem Release (ab I1) |
-| `test-reports/` | Ergebnisse von Messungen, z. B. Sackgassenquote |
+| `test-reports/` | Ergebnisse von Messungen, z. B. Sackgassenquote; im Unterordner `analyse/` Berichte von Prüfungen des Codes und der Fachlogik, Dateiname mit Datum (`2026-11-16-code-pruefung.md`) |
 | `README.md` (Wurzel) | Kurzbeschreibung, Adresse der App, Stand, Lizenz; keine Verweise auf `docs/` |
 | `CHANGELOG.md` (Wurzel) | Änderungen je Release |
 | `CLAUDE.md` (Wurzel) | Kurzfassung dieser Richtlinien für Claude Code |
@@ -563,7 +574,8 @@ Markdown, deutsch, Tabellen für Festlegungen, Codebeispiele nur als Skizzen. Pr
 2. `npm run test:stat` ist bestanden.
 3. Die manuelle Abnahme nach `docs/Abnahme-Checkliste.md` ist auf allen Abnahmeplattformen bestanden (NFA-PL-01; ab 1.0).
 4. Version und `CHANGELOG.md` sind aktualisiert.
-5. Für Release 1.0 zusätzlich: alle User Stories umgesetzt und abgenommen, alle Prüfkriterien der Spezifikation erfüllt (Spezifikation 2.1).
+5. Kein Update verliert Daten (seit 0.3.0): `tests/integration/releasedDatabases.test.ts` ist mit den Datenbanken aller bisherigen Releases bestanden, und die Datenbank des neuen Releases liegt in `tests/fixtures/databases`, falls sich die gespeicherten Daten geändert haben (8.2). *(neu in 0.23)*
+6. Für Release 1.0 zusätzlich: alle User Stories umgesetzt und abgenommen, alle Prüfkriterien der Spezifikation erfüllt (Spezifikation 2.1).
 
 ---
 
@@ -587,7 +599,9 @@ Markdown, deutsch, Tabellen für Festlegungen, Codebeispiele nur als Skizzen. Pr
 | Keine Farbwerte außerhalb von `tokens.css`; keine CSS-Animationen | Stylelint | `stylelint.config.js` | `check` |
 | Formatierung | Prettier | `.prettierrc.json`, `.prettierignore` | `check` |
 | Schichten, Modulschnittstellen, erlaubte Bibliotheken je Schicht, keine Zyklen | dependency-cruiser | `.dependency-cruiser.cjs` | `check` |
-| Mindestabdeckung `core` und `games` | Vitest | `vitest.config.ts` | `check` |
+| Mindestabdeckung `core`, `games` und `app` | Vitest | `vitest.config.ts` | `check` |
+| Datenbanken der Releases öffnen sich mit allen Daten *(neu in 0.23)* | Vitest | `tests/integration/releasedDatabases.test.ts`, `tests/fixtures/databases` | `check` |
+| Nichts Ungenutztes: Texte in `de.ts`, Farbwerte und andere CSS-Variablen, Klassen in CSS-Modulen, Exporte, die nur Tests oder niemand verwenden *(neu in 0.22)* | eigenes Skript, ohne Paket | `scripts/check-unused.mjs` | `check` |
 | Kein `.only` in Ende-zu-Ende-Tests; Netzwerkwächter; Content-Security-Policy | Playwright | `playwright.config.ts`, `tests/e2e` | `e2e` |
 | Gleichverteilung des Zufalls | Vitest | `tests/statistical` | `stat` |
 | Titel des Pull Requests | commitlint | `commitlint.config.js` | `pr-title` |
@@ -604,9 +618,8 @@ Markdown, deutsch, Tabellen für Festlegungen, Codebeispiele nur als Skizzen. Pr
 
 ## 14. Arbeit mit Claude Code
 
-- **Modelle und Aufwand:** nach Anforderungsdokumentation 9.3. Standard ist Sonnet 5.5 mit Aufwand „medium“; Opus 5.5 mit „high“ für das Setup und die kritischen Teile (Zufall, Platzierung und Sackgassen, Service Worker und Updates, Importkonflikte, Migrationen). Liegt Sonnet zweimal hintereinander daneben, auf Opus wechseln.
 - **Kontext:** Für jedes Bündel eine neue Sitzung beginnen (`/clear`). Das spart Kontingent und verhindert, dass alte Annahmen nachwirken. `CLAUDE.md` wird in jeder Sitzung automatisch gelesen.
 - **Berechtigungen:** nach Architektur 16.5. Harte Grenzen stehen in `.claude/settings.json`, nicht nur in `CLAUDE.md`.
-- **Auftrag formulieren:** Bündel und Aufgaben stehen mit Modell, Aufwand und Branch-Namen in `docs/Umsetzungsplan.md`, ebenso der genaue Ablauf einer Sitzung. Auftrag: „Setze Bündel I1-A aus docs/Umsetzungsplan.md um.“, bei Bedarf mit besonderen Wünschen.
+- **Auftrag formulieren:** Bündel und Aufgaben stehen mit Branch-Namen in `docs/Umsetzungsplan.md`, ebenso der genaue Ablauf einer Sitzung. Auftrag: „Setze Bündel I1-A aus docs/Umsetzungsplan.md um.“, bei Bedarf mit besonderen Wünschen.
 - **Designvorschläge:** bei Oberflächen vor dem Bau (2.5). *(neu in 0.5)*
 - **Nach dem Merge:** Claude Code wechselt zurück auf `develop` und holt den neuen Stand (`git switch develop && git pull`).

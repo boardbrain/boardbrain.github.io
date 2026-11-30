@@ -140,9 +140,7 @@ describe('US-AB-01 choose the table', () => {
   it('leads to the table choice when the options are opened without a table', async () => {
     await setUp('/partie/neu/optionen');
 
-    expect(
-      await screen.findByRole('heading', { name: 'Welcher Tisch spielt?' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcher Tisch?' })).toBeInTheDocument();
   });
 });
 
@@ -194,6 +192,25 @@ describe('US-AB-01 options of the match', () => {
 
     expect(screen.getByRole('button', { name: '4Anna' })).toHaveAttribute('aria-pressed', 'true');
     expect(next).toBeEnabled();
+  });
+
+  it('K-11: the forward button leads back to the options while the order set by hand is incomplete', async () => {
+    const user = userEvent.setup();
+    await setUp();
+    await toColors(user);
+    await act(async () => {
+      await router?.navigate(-1);
+    });
+    await screen.findByRole('heading', { name: 'Wie spielt ihr?' });
+    await user.click(switchOf('Reihenfolge losen'));
+    await user.click(screen.getByRole('button', { name: 'David' }));
+
+    await act(async () => {
+      await router?.navigate(1);
+    });
+
+    expect(await screen.findByRole('heading', { name: 'Wie spielt ihr?' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Generierung starten' })).not.toBeInTheDocument();
   });
 
   it('FA-LS-07: without placement the colours follow at once', async () => {

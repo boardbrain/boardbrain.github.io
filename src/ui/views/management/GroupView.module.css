@@ -1,19 +1,14 @@
-/* Design I1-E T7: table above the members; on wide screens the table on the left. */
-.layout {
+/* SW4: "Ergebnis eintragen" as a round plus in the head (like the sort button of the game list). */
+.plus {
   display: grid;
-  gap: 24px;
-  align-items: start;
-}
-
-@media (width >= 62.5rem) {
-  .layout {
-    grid-template-columns: 380px minmax(0, 1fr);
-  }
-}
-
-.tableColumn {
-  display: grid;
-  gap: 12px;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-accent-text);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
 }
 
 /* The member's seat: group colour with the initial, like at the table. */

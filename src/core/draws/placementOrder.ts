@@ -49,30 +49,6 @@ export function completeOrder<P>(persons: readonly P[], drawn: readonly P[]): P[
   return [...drawn, ...remaining];
 }
 
-/**
- * Draws the whole placement order in n − 1 spins (FA-LS-02, US-LS-03): every one of the n!
- * orders is equally likely (AK-4), because each spin is uniform over the remaining persons.
- * @throws {RangeError} if the list is empty.
- * @throws {InvariantError} if persons repeat.
- */
-export function drawPlacementOrder<P>(persons: readonly P[], rng: RandomSource): P[] {
-  const drawn: P[] = [];
-  for (let spin = 0; spin < orderSpinCount(persons.length); spin++) {
-    drawn.push(drawOrderSpin(persons, drawn, rng));
-  }
-  return completeOrder(persons, drawn);
-}
-
-/**
- * The person on place 1 places first and also starts the game (FA-LS-02, US-LS-03 AK-3).
- * @throws {InvariantError} if the order is empty.
- */
-export function startingPerson<P>(order: readonly P[]): P {
-  const [first] = order;
-  assert(first !== undefined, 'the order has a first place');
-  return first;
-}
-
 function assertDistinct(persons: readonly unknown[]): void {
   assert(new Set(persons).size === persons.length, 'every person occurs only once');
 }

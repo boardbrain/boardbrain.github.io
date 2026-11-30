@@ -12,14 +12,23 @@ async function createPersons(page: Page, ...names: string[]): Promise<void> {
   }
 }
 
+// The app suggests no table name (US-PG-02 AK-2, K-19): the tests name a table after its members
+// as the earlier suggestion did, "Anna, Ben & Clara".
+function tableName(names: readonly string[]): string {
+  return names.length < 2
+    ? names.join('')
+    : `${names.slice(0, -1).join(', ')} & ${names.at(-1) ?? ''}`;
+}
+
 async function createTable(page: Page, ...names: string[]): Promise<void> {
   await page.goto('/#/verwaltung/gruppen');
-  await page.getByRole('button', { name: 'Neuer Tisch' }).click();
+  await page.getByRole('button', { name: 'Neuer Tisch' }).first().click();
   const editor = page.getByRole('dialog', { name: 'Neuer Tisch' });
   for (const name of names) {
     await editor.getByRole('button', { name, exact: true }).click();
   }
-  await page.getByRole('button', { name: 'Gruppe anlegen' }).click();
+  await editor.getByLabel('Name des Tisches').fill(tableName(names));
+  await page.getByRole('button', { name: 'Tisch anlegen' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 
@@ -38,12 +47,14 @@ test.describe('US-VW-05 Persons and tables in the overview', () => {
     // AK-2: a person opens her page with her tables.
     await cards.getByRole('link', { name: 'Anna: Anna & Ben' }).click();
     await expect(page.getByRole('heading', { name: 'Anna', level: 1 })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Tische · 1', level: 2 })).toBeVisible();
+    // Design I3-E2: the tables are the tab "Tische".
+    await expect(page.getByRole('tab', { name: 'Tische', selected: true })).toBeVisible();
 
     // AK-3: the table opens the table page with binding, members and colours.
     await page.getByRole('list', { name: 'Tische' }).getByRole('link').click();
     await expect(page.getByRole('heading', { name: 'Anna & Ben', level: 1 })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Am Tisch · 2', level: 2 })).toBeVisible();
+    // Design I3-C RT2: the members are the tab "Am Tisch".
+    await expect(page.getByRole('tab', { name: 'Am Tisch', selected: true })).toBeVisible();
     await expect(page).toHaveURL(/#\/verwaltung\/gruppen\/[0-9a-f-]{36}$/);
 
     // AK-4: a seat at the table opens the member's page.

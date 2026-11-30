@@ -20,6 +20,30 @@ export {
   type NoSuchStepError,
   type StepPendingError,
 } from './flow';
+export {
+  addPauseInStretch,
+  checkClock,
+  clockStretches,
+  elapsedMilliseconds,
+  isClockPaused,
+  isSameClock,
+  overlappingPause,
+  pauseClock,
+  pausedMilliseconds,
+  removePause,
+  resumeClock,
+  setClockStart,
+  setPauseTimes,
+  startClock,
+  stretchMinutes,
+  type ClockEditError,
+  type ClockInvalidError,
+  type ClockPause,
+  type ClockPausedError,
+  type ClockRunningError,
+  type ClockStretch,
+  type SessionClock,
+} from './clock';
 export { CURRENT_SESSION_ID, SESSION_SCHEMA_VERSION, type Session } from './session';
 export type {
   DrawnStep,

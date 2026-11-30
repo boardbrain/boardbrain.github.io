@@ -1,6 +1,6 @@
 {
   "name": "boardbrain",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Fair random decisions and statistics for game nights",
   "license": "PolyForm-Strict-1.0.0",
@@ -20,7 +20,7 @@
     "format": "prettier --write .",
     "icons": "node scripts/generate-icons.mjs",
     "art": "node scripts/generate-art.mjs",
-    "check": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p tsconfig.sw.json && eslint --max-warnings=0 . && stylelint \"**/*.css\" && prettier --check . && depcruise src && vitest run --project unit --project dom --coverage"
+    "check": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p tsconfig.sw.json && eslint --max-warnings=0 . && stylelint \"**/*.css\" && prettier --check . && depcruise src && node scripts/check-unused.mjs && vitest run --project unit --project dom --coverage"
   },
   "dependencies": {
     "dexie": "4.4.7",

@@ -1,16 +1,10 @@
 import { InvariantError } from '@/core/shared';
+import { drawPlacementOrder } from '@tests/support/placementOrder';
 import { ScriptedRandomSource } from '@tests/support/scriptedRandomSource';
 import { SeededRandomSource } from '@tests/support/seededRandomSource';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import {
-  completeOrder,
-  drawOrderSpin,
-  drawPlacementOrder,
-  orderSpinCount,
-  remainingForOrder,
-  startingPerson,
-} from './placementOrder';
+import { completeOrder, drawOrderSpin, orderSpinCount, remainingForOrder } from './placementOrder';
 
 const FC_SEED = 20261029;
 const PERSONS = ['Anna', 'Ben', 'Clara', 'David'];
@@ -77,13 +71,6 @@ describe('US-LS-03 Draw the placement order', () => {
     expect(() => drawPlacementOrder(['A', 'A'], new ScriptedRandomSource([0]))).toThrow(
       InvariantError,
     );
-  });
-
-  it('AK-3: the person on place 1 is the starting person', () => {
-    const order = drawPlacementOrder(PERSONS, new ScriptedRandomSource([2, 0, 0]));
-
-    expect(startingPerson(order)).toBe('Clara');
-    expect(() => startingPerson([])).toThrow(InvariantError);
   });
 
   it.each([2, 3, 4])(

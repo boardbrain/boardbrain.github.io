@@ -1,4 +1,4 @@
-import { drawPlacementOrder } from '@/core/draws';
+import { drawPlacementOrder } from '../support/placementOrder';
 import { CryptoRandomSource } from '@/infra/random/cryptoRandomSource';
 import { describe, expect, it } from 'vitest';
 import { chiSquareAgainstUniform, criticalValue } from '../support/chiSquare';

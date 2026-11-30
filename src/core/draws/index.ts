@@ -6,11 +6,4 @@
  * lies in the Catan module (ADR-028).
  */
 export { drawPerson } from './drawPerson';
-export {
-  completeOrder,
-  drawOrderSpin,
-  drawPlacementOrder,
-  orderSpinCount,
-  remainingForOrder,
-  startingPerson,
-} from './placementOrder';
+export { completeOrder, drawOrderSpin, orderSpinCount, remainingForOrder } from './placementOrder';

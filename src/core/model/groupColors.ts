@@ -118,17 +118,6 @@ export function normalizeColors(
 }
 
 /**
- * Colours for a new group: assigned in order with free colours, without taking over colours
- * from other groups (US-PG-03 AK-1, FA-PG-08).
- */
-export function defaultColors(memberCount: number, scheme: ColorScheme): MemberColors[] {
-  return normalizeColors(
-    Array.from({ length: memberCount }, () => ({})),
-    scheme,
-  );
-}
-
-/**
  * Gives a member a colour of the given kind. If another member already has that colour, the
  * two swap (US-PG-03 AK-5, FA-PG-08). With `catan-only` the group colour follows the Catan
  * colour. A request that does not fit the scheme leaves the colours unchanged.

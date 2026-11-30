@@ -180,6 +180,17 @@ export function PlusIcon({ size }: IconProps): React.JSX.Element {
 }
 
 /**
+ * Bar chart for the statistics (design I3-C). Decorative.
+ */
+export function ChartIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    </Outline>
+  );
+}
+
+/**
  * Pen for "rename" and "edit". Decorative: the button around it carries the label.
  */
 export function PenIcon({ size }: IconProps): React.JSX.Element {
@@ -335,6 +346,204 @@ export function ShareIcon({ size }: IconProps): React.JSX.Element {
   return (
     <Outline size={size}>
       <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+    </Outline>
+  );
+}
+
+/**
+ * Trophy for the winner and for "Ergebnis eintragen" (design I3-B). Decorative.
+ */
+export function TrophyIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 21h7M10 17h4" />
+    </Outline>
+  );
+}
+
+/**
+ * The game list sorted A–Z: A above Z with an arrow down (design I3-B SO3). Decorative.
+ */
+export function SortAzIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M3.5 10.5 6 4l2.5 6.5M4.4 8.3h3.2M3.5 14h5l-5 6h5M17 4v16M13.5 16.5 17 20l3.5-3.5" />
+    </Outline>
+  );
+}
+
+/**
+ * The game list sorted by the last match: a clock turning back (design I3-B SO3). Decorative.
+ */
+export function SortRecentIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M3.6 12a8.4 8.4 0 1 0 2.5-6M3.6 4v4.2h4.2M12 7.5V12l3 2" />
+    </Outline>
+  );
+}
+
+/**
+ * Two bars for "Anhalten" (US-AB-07 AK-2). Decorative.
+ */
+export function PauseIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M8 5v14M16 5v14" />
+    </Outline>
+  );
+}
+
+/**
+ * Bin for removing the time of a result (design I3-B D1). Decorative.
+ */
+export function TrashIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" />
+    </Outline>
+  );
+}
+
+/**
+ * Score pad with rings and lines (design I3-C2 FB6), e.g. on the button of the result form.
+ * Decorative: the button around it carries the label.
+ */
+export function PadIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M6.5 5h11a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-13A1.5 1.5 0 0 1 6.5 5zM8.5 3v4M12 3v4M15.5 3v4M8.5 11h7M8.5 14.5h7M8.5 18h4" />
+    </Outline>
+  );
+}
+
+/**
+ * Horizontal sliders for the settings of the score pad (design I3-C2 GE2). Decorative.
+ */
+export function SlidersIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" />
+    </Outline>
+  );
+}
+
+/**
+ * Arrow to a finishing line for the target of the score pad (design I3-C2 ZY5). Decorative: the
+ * text beside it says the target.
+ */
+export function TargetIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M3 12h13M12 7.5l4.5 4.5-4.5 4.5M20.5 5v14" />
+    </Outline>
+  );
+}
+
+/**
+ * Crown of the leader on the podium (design I3-D). Filled. Decorative.
+ */
+export function CrownIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <svg
+      width={size ?? ICON_SIZE}
+      height={size ?? ICON_SIZE}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3.5 8l4.3 4.2L12 5l4.2 7.2L20.5 8l-1.8 10.5H5.3z" />
+    </svg>
+  );
+}
+
+/**
+ * Flame of a winning streak (design I3-D). Filled. Decorative.
+ */
+export function FlameIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <svg
+      width={size ?? ICON_SIZE}
+      height={size ?? ICON_SIZE}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3c.5 3.5 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2.3 1.2-3.8 2.3-4.8.1 2 .9 3.1 2 3.3-.3-3.2-.4-5.8.7-9z" />
+    </svg>
+  );
+}
+
+/**
+ * Cactus for the drought (design I3-D DI1). Decorative.
+ */
+export function CactusIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M10 21V6a2 2 0 0 1 4 0v15M10 14H8a2 2 0 0 1-2-2V9M14 11.5h2a2 2 0 0 0 2-2V7M7 21h10" />
+    </Outline>
+  );
+}
+
+/**
+ * Clock for the duration of a match (design I3-D). Decorative.
+ */
+export function ClockIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </Outline>
+  );
+}
+
+/**
+ * Lightning for the shortest match (design I3-D). Decorative.
+ */
+export function BoltIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M13 3L5 14h6l-1 7 8-11h-6z" />
+    </Outline>
+  );
+}
+
+/**
+ * Medal for the best score (design I3-D). Decorative.
+ */
+export function MedalIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M8 3l2.5 6M16 3l-2.5 6M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12z" />
+    </Outline>
+  );
+}
+
+/**
+ * Calendar for the period of the statistics (design I3-D). Decorative.
+ */
+export function CalendarIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />
+    </Outline>
+  );
+}
+
+/**
+ * Chevron pointing down, e.g. a choice that opens a sheet or details that unfold (design I3-D).
+ * Decorative.
+ */
+export function ChevronDownIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M6 9l6 6 6-6" />
     </Outline>
   );
 }

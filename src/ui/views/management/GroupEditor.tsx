@@ -1,4 +1,5 @@
-import { useId, useState, useTransition, type SubmitEvent } from 'react';
+import { useReducedMotion } from 'motion/react';
+import { useId, useRef, useState, useTransition, type SubmitEvent } from 'react';
 import {
   CATAN_COLOR_KEYS,
   cleanName,
@@ -11,7 +12,6 @@ import {
   isBlankName,
   normalizeColors,
   setMemberColor,
-  suggestGroupName,
   type ColorScheme,
   type CustomGame,
   type GameId,
@@ -23,19 +23,22 @@ import {
 } from '@/core/model';
 import { findSupportedGame, gameCapabilities, SUPPORTED_GAMES } from '@/games/registry';
 import { t } from '@/i18n/t';
-import { useCurrentSession } from '@/infra/db/readHooks';
+import { useCurrentScorePad, useCurrentSession } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { ColorPicker } from '@/ui/components/ColorPicker';
 import { LockIcon, PeopleIcon } from '@/ui/components/Icons';
 import { Notice } from '@/ui/components/Notice';
+import { nudgeMissing } from '@/ui/components/nudge';
 import { UnsavedChangesGuard } from '@/ui/components/UnsavedChangesGuard';
 import { EndMatchDialog } from '@/ui/views/match/EndMatchDialog';
+import { EndScorePadDialog } from '@/ui/views/scorepad/EndScorePadDialog';
 import { BindingPicker, type BindingOption } from './BindingPicker';
 import { GroupTable, type TableSeat } from './GroupTable';
 import styles from './GroupEditor.module.css';
 import { PersonBench } from './PersonBench';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
+import { closeKeyboardOnEnter } from '@/ui/components/fieldChain';
 
 type GroupEditorProps = {
   readonly persons: readonly Person[];
@@ -55,6 +58,9 @@ const LOCK_ICON_SIZE = 18;
 
 // `null` = all games; otherwise the game the group is bound to.
 type BindingChoice = GameId | null;
+
+// What fixes the game of the table: a match or a score pad (FA-NB-02); `null` if nothing does.
+type BindingLock = 'match' | 'score-pad' | null;
 
 function schemeOf(
   memberCount: number,
@@ -124,11 +130,25 @@ export function GroupEditor({
   group,
   takenNames,
 }: GroupEditorProps): React.JSX.Element {
-  const { db, masterData, session: sessions } = useAppDependencies();
-  // Specification 3.5, US-VW-02 AK-5: the game of a table in a match is fixed until it ends.
+  const { db, masterData, session: sessions, scorePad } = useAppDependencies();
+  // Specification 3.5, US-VW-02 AK-5: the game of a table in a match is fixed until it ends,
+  // also in a running score pad (FA-NB-02).
   const current = useCurrentSession(db);
-  const isBindingLocked =
-    group !== undefined && current?.status === 'active' && current.session.groupId === group.id;
+  const pad = useCurrentScorePad(db);
+  // K-11 (C-G-3): a match or score pad of an unknown version names no table; then only the
+  // service knows the lock and reports it when saving.
+  const [isLockReported, setIsLockReported] = useState(false);
+  const bindingLock: BindingLock =
+    group === undefined
+      ? null
+      : (current?.status === 'active' && current.session.groupId === group.id) ||
+          (isLockReported && current?.status === 'unsupported')
+        ? 'match'
+        : (pad?.status === 'active' && pad.pad.groupId === group.id) ||
+            (isLockReported && pad?.status === 'unsupported')
+          ? 'score-pad'
+          : null;
+  const isBindingLocked = bindingLock !== null;
   const [isAskingEnd, setIsAskingEnd] = useState(false);
   const [memberIds, setMemberIds] = useState<readonly PersonId[]>(
     group?.members.map((member) => member.personId) ?? [],
@@ -137,19 +157,22 @@ export function GroupEditor({
   const [choice, setChoice] = useState<BindingChoice>(choiceOf(group));
   const [isCatanExcluded, setIsCatanExcluded] = useState(excludesCatan(group));
   const [activeId, setActiveId] = useState<PersonId | null>(group?.members[0]?.personId ?? null);
-  // `null` while the user has not typed a name: the suggestion is shown then (US-PG-02 AK-2).
+  // `null` while the user has not typed a name: no suggestion, the field stays empty with an
+  // example, so each table gets a name of its own that is found again (US-PG-02 AK-2, K-19).
   const [typedName, setTypedName] = useState<string | null>(group?.name ?? null);
   const [hasSaveFailed, setHasSaveFailed] = useState(false);
   const [hasSaved, setHasSaved] = useState(false);
   const [isPending, startTransition] = useTransition();
   const nameId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
+  const isReduced = useReducedMotion() === true;
 
   const members = memberIds.flatMap((id) => {
     const person = persons.find((candidate) => candidate.id === id);
     return person === undefined ? [] : [person];
   });
   const scheme = schemeOf(members.length, choice, isCatanExcluded);
-  const name = typedName ?? suggestGroupName(members);
+  const name = typedName ?? '';
   const sameNamed = findSameNamedPersons(members);
   // US-PG-02 AK-3: fewer than 2 or more than 12 members cannot be saved.
   const isCountValid = members.length >= GROUP_SIZE.min && members.length <= GROUP_SIZE.max;
@@ -160,7 +183,7 @@ export function GroupEditor({
       choice !== choiceOf(group) ||
       (choice === null && isCatanExcluded !== excludesCatan(group)) ||
       !sameColors(colors, colorsOf(group)));
-  // Checked while typing, the suggested name as well (US-PG-02 AK-8, US-VW-02 AK-1).
+  // Checked while typing (US-PG-02 AK-8, US-VW-02 AK-1).
   const isNameTaken = containsName(takenNames, name);
   // A blank name is an error only once something was typed, not before members are chosen.
   const isTypedNameBlank = typedName !== null && isBlankName(typedName);
@@ -234,6 +257,12 @@ export function GroupEditor({
           onSaved();
           return;
         }
+        if (result.error === 'group-in-session' && group !== undefined) {
+          // The game goes back to the stored one; other changes stay and can be saved.
+          setIsLockReported(true);
+          change(memberIds, colors, choiceOf(group), excludesCatan(group));
+          return;
+        }
         setHasSaveFailed(true);
       });
     });
@@ -243,7 +272,11 @@ export function GroupEditor({
     event.preventDefault();
     if (canSave) {
       save();
+      return;
     }
+    // As in the result form (design I3-B E6): the button only looks disabled; a tap lights up
+    // what is missing, the name or the persons (PO 25.11.2026).
+    nudgeMissing(formRef.current, isReduced);
   }
 
   function holderOf(field: 'groupColor' | 'catanColor', color: string): string | undefined {
@@ -283,6 +316,7 @@ export function GroupEditor({
 
   return (
     <form
+      ref={formRef}
       className={styles.form}
       onSubmit={handleSubmit}
       aria-label={t(group === undefined ? 'gruppen.neu' : 'gruppen.bearbeitenTitel')}
@@ -314,12 +348,17 @@ export function GroupEditor({
               {t('gruppen.mitgliederAnzahl', { count: members.length })}
             </span>
           </div>
-          <PersonBench
-            persons={persons}
-            selectedIds={memberIds}
-            isFull={members.length >= GROUP_SIZE.max}
-            onToggle={toggleMember}
-          />
+          <div
+            className={styles.need}
+            data-need={isCountValid && sameNamed.length === 0 ? undefined : ''}
+          >
+            <PersonBench
+              persons={persons}
+              selectedIds={memberIds}
+              isFull={members.length >= GROUP_SIZE.max}
+              onToggle={toggleMember}
+            />
+          </div>
           {sameNamed.length > 0 && (
             <Notice tone="error">
               <p>
@@ -342,7 +381,10 @@ export function GroupEditor({
             size="large"
             selectedId={activePerson?.id}
             onSelect={setActiveId}
-            title={name === '' ? t('gruppen.tischLeer') : name}
+            // Without a typed name: who sits there is asked first, then the table is new.
+            title={
+              name === '' ? t(members.length === 0 ? 'gruppen.tischLeer' : 'gruppen.neu') : name
+            }
             subtitle={
               choice === null
                 ? isSwitchOn
@@ -414,6 +456,11 @@ export function GroupEditor({
             id={nameId}
             type="text"
             autoComplete="off"
+            // K-22: the key of the keyboard only closes it; the table is stored by the button.
+            enterKeyHint="done"
+            onKeyDown={closeKeyboardOnEnter}
+            placeholder={t('gruppen.namePlatzhalter')}
+            data-need={isBlankName(name) || isNameTaken ? '' : undefined}
             value={name}
             onChange={(event) => {
               setTypedName(event.target.value);
@@ -429,9 +476,6 @@ export function GroupEditor({
             <Notice tone="error">
               <p>{t('gruppen.gleicherName', { name: cleanName(name) })}</p>
             </Notice>
-          )}
-          {!isNameTaken && !isTypedNameBlank && group === undefined && (
-            <span className={styles.muted}>{t('gruppen.namenHinweis')}</span>
           )}
         </div>
 
@@ -495,7 +539,21 @@ export function GroupEditor({
           <p>{t(group === undefined ? 'gruppen.fehlerSpeichern' : 'gruppen.fehlerBearbeiten')}</p>
         </Notice>
       )}
-      {isAskingEnd && (
+      {isAskingEnd && bindingLock === 'score-pad' && (
+        <EndScorePadDialog
+          roundCount={pad?.status === 'active' ? pad.pad.rounds.length : null}
+          onCancel={() => {
+            setIsAskingEnd(false);
+          }}
+          onEnd={() => {
+            setIsAskingEnd(false);
+            startTransition(async () => {
+              await scorePad.endWithoutResult();
+            });
+          }}
+        />
+      )}
+      {isAskingEnd && bindingLock !== 'score-pad' && (
         <EndMatchDialog
           onCancel={() => {
             setIsAskingEnd(false);
@@ -509,7 +567,11 @@ export function GroupEditor({
         />
       )}
       <div className={styles.saveBar}>
-        <PressableButton type="submit" className={styles.save} disabled={!canSave}>
+        <PressableButton
+          type="submit"
+          className={cx(styles.save, !canSave && styles.looksOff)}
+          aria-disabled={!canSave}
+        >
           {t(group === undefined ? 'gruppen.speichern' : 'gruppen.aenderungenSpeichern')}
         </PressableButton>
       </div>

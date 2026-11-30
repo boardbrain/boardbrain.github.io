@@ -15,7 +15,7 @@ export {
   type VertexId,
 } from './board/board';
 export { hexCenter, hexCorners, vertexPoint, type BoardPoint } from './board/geometry';
-export { addHex, hexDistance, hexesWithin, hexKey, type HexCoord } from './board/hexCoord';
+export { addHex, hexesWithin, hexKey, type HexCoord } from './board/hexCoord';
 export { CATAN_GAME_ID, CATAN_MODULE } from './catanModule';
 export { canPlayCatan } from './eligibility';
 export {

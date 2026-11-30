@@ -12,16 +12,16 @@
   --color-catan-white: #f1f1f4;
   --color-catan-orange: #f5852b;
 
-  /* Group colours (Specification 3.3, E-28): 12 colours; red, orange, blue, white = Catan tones (FA-PG-07) */
+  /* Group colours (Specification 3.3, E-50): 12 colours; red, orange, blue, white = Catan tones (FA-PG-07) */
   --color-group-red: var(--color-catan-red);
   --color-group-orange: var(--color-catan-orange);
   --color-group-yellow: #e6cb72;
   --color-group-green: #8fb35a;
   --color-group-teal: #5fbfb2;
   --color-group-blue: var(--color-catan-blue);
-  --color-group-indigo: #aeb0f2;
-  --color-group-pink: #eba3bf;
-  --color-group-magenta: #d46bc4;
+  --color-group-indigo: #9873e8;
+  --color-group-pink: #fbb1c6;
+  --color-group-magenta: #f77de2;
   --color-group-brown: #94643f;
   --color-group-gray: #9aa1ab;
   --color-group-white: var(--color-catan-white);
@@ -84,6 +84,97 @@
   --color-card-frame: #b98a3e;
   --color-card-art-shadow: #00000070;
   --color-card-glow: #fff2;
+
+  /* Design I3-B: the light centre behind the first letter of a custom game. */
+  --color-game-letter-glow: #5a4636;
+
+  /* Design I3-C MP2: places 2 and 3 in a circle, number and rim in muted silver and bronze. */
+  --color-place-silver: #c4cad3;
+  --color-place-bronze: #cf9468;
+  --color-place-silver-rim: color-mix(in srgb, var(--color-place-silver) 75%, transparent);
+  --color-place-bronze-rim: color-mix(in srgb, var(--color-place-bronze) 75%, transparent);
+
+  /* Design I3-D (EH3, middle way): the flat wooden look with a few warm accents. "Letzter" in dark
+     red at the right of the place bar (E-58), the other places beyond 3 in grey. */
+  --color-place-last: #8c2f2f;
+  --color-place-last-text: #fbe3e3;
+  --color-place-other: color-mix(in srgb, var(--color-text) 14%, transparent);
+  --color-stats-track: color-mix(in srgb, var(--color-text) 6%, transparent);
+  --color-stats-edge: color-mix(in srgb, var(--color-text) 8%, transparent);
+
+  /* Progression of the wins (I3-E): grid, year marks and the line while reading a match. */
+  --color-chart-grid: color-mix(in srgb, var(--color-text) 9%, transparent);
+  --color-chart-year: color-mix(in srgb, var(--color-text) 16%, transparent);
+  --color-chart-guide: color-mix(in srgb, var(--color-text) 45%, transparent);
+  --color-form-none: color-mix(in srgb, var(--color-text) 18%, transparent);
+  --gradient-stats-hero: radial-gradient(
+    90% 60% at 50% 0%,
+    color-mix(in srgb, var(--color-accent-text) 9%, transparent),
+    transparent 70%
+  );
+  --gradient-stats-glow: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-accent-text) 14%, transparent),
+    transparent 68%
+  );
+  --gradient-podium-1: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-accent-text) 24%, var(--color-surface-overlay)),
+    var(--color-surface-overlay)
+  );
+  --gradient-podium-2: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-place-silver) 16%, var(--color-surface-overlay)),
+    var(--color-surface-overlay)
+  );
+  --gradient-podium-3: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-place-bronze) 18%, var(--color-surface-overlay)),
+    var(--color-surface-overlay)
+  );
+  --shadow-stats-thumb: 0 2px 8px -2px #0009;
+  --shadow-stats-leader: 0 6px 18px -8px var(--color-accent-text);
+
+  /* Records: one colour each, the icon on a soft circle of it (design I3-D). */
+  --color-record-streak: var(--color-group-orange);
+  --color-record-drought: var(--color-group-green);
+  --color-record-long: var(--color-group-yellow);
+  --color-record-short: var(--color-group-teal);
+  --color-record-best: var(--color-accent-text);
+  --color-record-streak-soft: color-mix(in srgb, var(--color-record-streak) 22%, transparent);
+  --color-record-drought-soft: color-mix(in srgb, var(--color-record-drought) 22%, transparent);
+  --color-record-long-soft: color-mix(in srgb, var(--color-record-long) 22%, transparent);
+  --color-record-short-soft: color-mix(in srgb, var(--color-record-short) 22%, transparent);
+  --color-record-best-soft: color-mix(in srgb, var(--color-record-best) 22%, transparent);
+  --gradient-stats-streak: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-record-streak) 14%, var(--color-surface-raised)),
+    var(--color-surface-raised) 60%
+  );
+
+  /* Score pad BD2 (design I3-C2, docs/design/i3c2-score-pad-final-preview.html): dark paper with
+     lines, the red margin right of the round numbers, handwritten numbers; the same in every design */
+  --color-pad-paper: #241e19;
+  --color-pad-edge: #3d332b;
+  --color-pad-line: #3a3029;
+  --color-pad-margin: #7a3a33;
+  --color-pad-round: #c7786d;
+  --color-pad-ink: #efe4d1;
+  --color-pad-ink-muted: #a99a86;
+  --color-pad-minus: #e58e7a;
+  --color-pad-field: #1c1713;
+  --color-pad-field-edge: #4a3e34;
+  --color-pad-lead: color-mix(in srgb, var(--color-piece-mark) 7%, transparent);
+  --color-pad-lead-solid: color-mix(in srgb, var(--color-piece-mark) 7%, var(--color-pad-paper));
+  --color-pad-shadow: #0000008c;
+  --color-pad-gloss: #ffffff0a;
+
+  /* Gold accents of the score pad (FB6, EN2): the button of the form, the target in the sheet "Ziel
+     erreicht" and its leading line */
+  --color-pad-gold-rim: color-mix(in srgb, var(--color-piece-mark) 60%, transparent);
+  --color-pad-gold-edge: color-mix(in srgb, var(--color-piece-mark) 45%, transparent);
+  --color-pad-gold-soft: color-mix(in srgb, var(--color-piece-mark) 14%, transparent);
+  --color-pad-gold-line: color-mix(in srgb, var(--color-piece-mark) 8%, transparent);
 
   /* Card back R1 (design I2-D): dark wood, lozenge pattern, golden frame, medallion with the logo */
   --color-card-back-gold: #e0b25a;
@@ -335,6 +426,12 @@
   --color-backdrop: #000000b3;
   --color-shadow: #0000008c;
 
+  /* History of the timer (US-AB-07, design I3-B Z3+): "Weiter" green as on a stopwatch, the
+     played stretches and the ring around "jetzt". */
+  --color-resume: color-mix(in srgb, var(--color-group-green) 70%, #000);
+  --color-clock-played: color-mix(in srgb, var(--color-accent) 75%, transparent);
+  --color-clock-now: color-mix(in srgb, var(--color-accent-text) 30%, transparent);
+
   /* Home screen icon of the local acceptance app (build mode "acceptance", E-40): violet instead of
      wood and amber, so it can be told apart from the published app; only read by npm run icons */
   --color-acceptance-icon-surface: #211a2e;
@@ -352,6 +449,9 @@
   /* Typography */
   --font-family-base: system-ui, -apple-system, 'Segoe UI', roboto, sans-serif;
   --font-family-mono: ui-monospace, 'Cascadia Mono', consolas, monospace;
+
+  /* Handwriting of the score pad (E-55, ADR-032), shipped as a file, see global.css */
+  --font-family-pad: 'Patrick Hand', cursive;
   --font-size-tiny: 0.75rem;
   --font-size-small: 0.875rem;
   --font-size-base: 1rem;
@@ -374,11 +474,6 @@
   --page-padding-top: 20px;
   --page-padding-side: 16px;
   --page-head-height: 52px;
-
-  /* Durations and easings for Motion (Architecture 13.6) */
-  --duration-fast: 150ms;
-  --duration-base: 250ms;
-  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
 
   /* Pressed state (K-4, NFA-GB-04): cards rise and darken, controls shimmer in their text colour */
   --press-lift: -3px;
