@@ -31,7 +31,11 @@ import { playGlide, snapshotGlide, type GlideSnapshot } from './cards/glide';
 import type { StageRun } from './cards/playStage';
 import type { StageHandle } from './cards/StagedCards';
 import { OrderScene } from './cards/OrderScene';
-import { ResourcesScene, type ResourcesLeave } from './cards/ResourcesScene';
+import {
+  RESOURCES_LEAVE_SECONDS,
+  ResourcesScene,
+  type ResourcesLeave,
+} from './cards/ResourcesScene';
 import { EndMatchDialog } from './EndMatchDialog';
 import { LookBackNote, useLookBackFits } from './LookBackNote';
 import { MatchDialog } from './MatchDialog';
@@ -361,7 +365,8 @@ export function MatchView(): React.JSX.Element | null {
         return false;
       }
       if (forward === 'next' && step?.kind === 'starting-resources' && isDrawnNow) {
-        await leaveRef.current?.leave();
+        // K-11 (C-G-5): a movement that never ends must not keep "Weiter" locked.
+        await atMost(leaveRef.current?.leave() ?? Promise.resolve(), RESOURCES_LEAVE_SECONDS);
       }
       const confirmed = await sessions.confirm(revealed);
       return confirmed.ok && confirmed.value.generation.state === 'running';
@@ -401,8 +406,10 @@ export function MatchView(): React.JSX.Element | null {
     glideRef.current = { before: snapshotGlide(body), from: session };
   };
 
+  // K-11 (C-M-2, US-IN-04 AK-3): during a movement no piece can be repeated; it would shift the
+  // step whose movement runs, and no later step would play its movement.
   const askRepeat = (index: number): void => {
-    if (!isPending) {
+    if (!isPending && !isStaging) {
       setRepeatAt(index);
       setDialog('repeat');
     }
@@ -614,7 +621,7 @@ export function MatchView(): React.JSX.Element | null {
             nameOf={nameOf}
             skip={skip}
             actions={actions}
-            onRepeatPiece={askRepeat}
+            onRepeatPiece={isStaging ? undefined : askRepeat}
             marked={marked}
             boardRef={boardRef}
           />

@@ -3,7 +3,7 @@ import { useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 
 import { flushSync } from 'react-dom';
 import type { StoredSession } from '@/app/ports';
 import type { PersonId } from '@/core/model';
-import { CATAN_RESOURCES, type CatanResource } from '@/games/catan';
+import { CATAN_RESOURCES, CATAN_STARTING_RESOURCES_COUNT, type CatanResource } from '@/games/catan';
 import { t } from '@/i18n/t';
 import { ResourcesOptionIcon } from '@/ui/art/OptionIcons';
 import { ResourceCardPicture } from '@/ui/art/Pictures';
@@ -60,6 +60,9 @@ const TURN_BACK_MS = 340;
 // size, and fade during the last 15 %; 0.06 s apart. Meanwhile the dashed places fade in where
 // they lay and the names below them fade out, so the next person's page looks the same.
 const LEAVE = { duration: 0.42, gap: 0.06, ease: [0.4, 0, 0.2, 1] } as const;
+/** How long the cards take at most to leave the table: the last of five starts 0.24 s later. */
+export const RESOURCES_LEAVE_SECONDS =
+  LEAVE.duration + (CATAN_STARTING_RESOURCES_COUNT.max - 1) * LEAVE.gap;
 const PLACE_IN = 0.2;
 const NAMES_OUT = 0.22;
 const PLACE_OPACITY = 0.55;
