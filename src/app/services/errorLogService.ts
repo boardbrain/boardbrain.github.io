@@ -49,8 +49,10 @@ function messageOf(error: unknown): string {
   }
   const typeName = Object.prototype.toString.call(error);
   try {
-    // C-G-4: `JSON.stringify` gives `undefined` for values like `{ toJSON: () => undefined }`.
-    return JSON.stringify(error) ?? typeName;
+    // C-G-4: `JSON.stringify` gives `undefined` for values like `{ toJSON: () => undefined }`,
+    // although its type promises a string.
+    const stringify: (value: unknown) => string | undefined = JSON.stringify;
+    return stringify(error) ?? typeName;
   } catch {
     // A value JSON cannot encode, e.g. with cycles; its type still says something.
     return typeName;

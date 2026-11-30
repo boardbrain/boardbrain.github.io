@@ -144,10 +144,6 @@
   padding-top: 14px;
 }
 
-.lifted {
-  transform: translateY(-10px);
-}
-
 .bareFront {
   overflow: visible;
   box-shadow: none;

@@ -1,14 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { toPersonId, type PersonId, type ScoringDirection } from '@/core/model';
-import {
-  bestScorers,
-  durationMinutesOf,
-  placesOf,
-  plausibilityWarnings,
-  suggestedWinners,
-  winnersOfRanking,
-} from './evaluation';
+import { bestScorers, durationMinutesOf, placesOf, plausibilityWarnings } from './evaluation';
 
 const FC_SEED = 20261115;
 const ANNA = toPersonId('00000000-0000-4000-8000-0000000000a1');
@@ -43,39 +36,6 @@ describe('US-ER-02 AK-6 best scorers (E-47)', () => {
 
   it('are nobody while points are missing', () => {
     expect(bestScorers({ [ANNA]: 10 }, TABLE, 'highest-wins')).toEqual([]);
-  });
-});
-
-describe('US-ER-02 AK-6 suggested winners', () => {
-  it('suggests the person with the best score once every participant has points', () => {
-    expect(suggestedWinners(points(10, 8, 8, 6), TABLE, 'highest-wins', true)).toEqual([ANNA]);
-    expect(suggestedWinners(points(10, 8, 8, 6), TABLE, 'lowest-wins', false)).toEqual([DAVID]);
-  });
-
-  it('suggests a draw of all persons with the best score in a game with draws', () => {
-    expect(suggestedWinners(points(3, 9, 3, 6), TABLE, 'lowest-wins', false)).toEqual([
-      ANNA,
-      CLARA,
-    ]);
-  });
-
-  it('suggests nobody for a tie at the top in a game with exactly one winner', () => {
-    expect(suggestedWinners(points(9, 9, 8, 6), TABLE, 'highest-wins', true)).toEqual([]);
-  });
-
-  it('suggests nobody while points are missing', () => {
-    expect(suggestedWinners({ [ANNA]: 10, [BEN]: 8 }, TABLE, 'highest-wins', false)).toEqual([]);
-  });
-});
-
-describe('US-ER-06 AK-3 winners of a ranking', () => {
-  it('are the persons on place 1', () => {
-    expect(winnersOfRanking(points(2, 1, 4, 2), TABLE)).toEqual([BEN]);
-    expect(winnersOfRanking(points(1, 3, 1, 4), TABLE)).toEqual([ANNA, CLARA]);
-  });
-
-  it('are nobody while nobody is on place 1', () => {
-    expect(winnersOfRanking({ [ANNA]: 2 }, TABLE)).toEqual([]);
   });
 });
 

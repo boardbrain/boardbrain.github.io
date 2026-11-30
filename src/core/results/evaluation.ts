@@ -62,31 +62,6 @@ export function bestScorers(
 }
 
 /**
- * The winners once every participant has points (FA-ER-06, US-ER-02 AK-6): the persons with the
- * best score, several for a draw. For a game with exactly one winner a tie at the top gives
- * nobody, the form asks to choose among the best. Empty while points are missing.
- */
-export function suggestedWinners(
-  scores: Readonly<Record<PersonId, number>>,
-  participants: readonly PersonId[],
-  scoring: ScoringDirection,
-  hasSingleWinner: boolean,
-): PersonId[] {
-  const winners = bestScorers(scores, participants, scoring);
-  return hasSingleWinner && winners.length > 1 ? [] : winners;
-}
-
-/**
- * The winners of a ranking entered by hand: the persons on place 1 (FA-ER-12, US-ER-06 AK-3).
- */
-export function winnersOfRanking(
-  places: Readonly<Record<PersonId, number>>,
-  participants: readonly PersonId[],
-): PersonId[] {
-  return participants.filter((personId) => places[personId] === 1);
-}
-
-/**
  * The places of a result (FA-ER-11, FA-ER-12, Specification 3.6). A ranking entered by hand is
  * taken as it is. From points, the winners have place 1 and the other participants follow by
  * their score, the best first (the highest, or the lowest if the fewest points win); the same

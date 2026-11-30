@@ -8,7 +8,8 @@ import {
   type GroupChanges,
   type NewGroupFields,
 } from './group';
-import { defaultColors, normalizeColors, type MemberColors } from './groupColors';
+import { normalizeColors, type MemberColors } from './groupColors';
+import { defaultColors } from '@tests/support/groupColors';
 import { toGameId, toGroupId, toPersonId } from './ids';
 import type { Person } from './entities';
 

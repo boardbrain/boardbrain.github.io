@@ -40,7 +40,6 @@ export {
 } from './group';
 export {
   colorSchemeOf,
-  defaultColors,
   normalizeColors,
   setMemberColor,
   type ColorKind,

@@ -1,15 +1,10 @@
 import { InvariantError } from '@/core/shared';
+import { drawPlacementOrder } from '@tests/support/placementOrder';
 import { ScriptedRandomSource } from '@tests/support/scriptedRandomSource';
 import { SeededRandomSource } from '@tests/support/seededRandomSource';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import {
-  completeOrder,
-  drawOrderSpin,
-  drawPlacementOrder,
-  orderSpinCount,
-  remainingForOrder,
-} from './placementOrder';
+import { completeOrder, drawOrderSpin, orderSpinCount, remainingForOrder } from './placementOrder';
 
 const FC_SEED = 20261029;
 const PERSONS = ['Anna', 'Ben', 'Clara', 'David'];

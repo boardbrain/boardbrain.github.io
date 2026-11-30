@@ -128,9 +128,10 @@ export const FANNED_ICON_TOP = (CARD_HEIGHT - (ICON_SIZE + NAME_GAP + NAME_LINE_
 export const NAME_TOP = FANNED_ICON_TOP + ICON_SIZE + NAME_GAP;
 
 /**
- * K-22: where the symbol sits on a card on its way between fanned and folded (see `cardPoseAt`):
- * it glides from the middle above the name to the middle of the visible part and shrinks on the
- * way, in step with its card.
+ * Where the one symbol of a card sits (design K-20 F2, K-22): in the middle above the name while
+ * fanned (`fold` 0), at the top of the visible part and shrunk to the folded size while folded
+ * (`fold` 1). On the way it glides and shrinks in step with its card (see `cardPoseAt`) instead
+ * of fading, so it stays the same symbol.
  */
 export function iconPoseAt(
   index: number,
@@ -147,18 +148,4 @@ export function iconPoseAt(
     top: mix(FANNED_ICON_TOP, foldedTop, fold),
     scale: mix(1, FOLDED_ICON_SIZE / ICON_SIZE, fold),
   };
-}
-
-/**
- * Where the one symbol of a card sits (design K-20 F2): in the middle above the name while
- * fanned, at the top of the visible part and shrunk to the folded size while folded. Between
- * the two it glides instead of fading, so it stays the same symbol.
- */
-export function iconPose(
-  index: number,
-  count: number,
-  isActive: boolean,
-  state: HandState,
-): { readonly top: number; readonly scale: number } {
-  return iconPoseAt(index, count, state === 'folded' ? 1 : 0, isActive ? 1 : 0);
 }
