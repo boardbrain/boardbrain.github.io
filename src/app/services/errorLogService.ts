@@ -47,11 +47,13 @@ function messageOf(error: unknown): string {
   if (typeof error !== 'object' || error === null) {
     return String(error);
   }
+  const typeName = Object.prototype.toString.call(error);
   try {
-    return JSON.stringify(error);
+    // C-G-4: `JSON.stringify` gives `undefined` for values like `{ toJSON: () => undefined }`.
+    return JSON.stringify(error) ?? typeName;
   } catch {
     // A value JSON cannot encode, e.g. with cycles; its type still says something.
-    return Object.prototype.toString.call(error);
+    return typeName;
   }
 }
 

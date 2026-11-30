@@ -133,11 +133,6 @@ export type StartSessionInput = {
  */
 export type SessionService = {
   /**
-   * The stored match in generation or running, or `null` (US-AB-05 AK-1). Its overview is
-   * `catanSummary` (US-AB-04).
-   */
-  current(): Promise<Result<StoredSession | null, SessionUnsupportedError>>;
-  /**
    * Whether a match is in generation or running or a score pad runs; the services check their
    * locks with it (Architecture 10.4, FA-NB-02).
    */
@@ -330,16 +325,6 @@ export function createSessionService(deps: SessionServiceDependencies): SessionS
   }
 
   return {
-    current() {
-      return store.transaction(async (repositories) => {
-        const read = await readSession(repositories);
-        if (read.ok) {
-          return read;
-        }
-        return read.error === 'no-session' ? ok(null) : err(read.error);
-      });
-    },
-
     isSessionActive() {
       // A session of unknown version is still a running match and keeps the locks.
       return store.transaction(

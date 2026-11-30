@@ -275,7 +275,7 @@ describe('US-AB-05 The running match survives a restart', () => {
 
     const second = launch(6);
 
-    expect(await second.service.current()).toEqual({ ok: true, value: revealed });
+    expect(stored()).toEqual(revealed);
     // The same result is shown again, nothing is drawn anew; "Losen" confirms it.
     const next = await value(second.service.draw(shown()));
     expect(next.generation.steps.slice(0, 8).map((record) => record.step)).toEqual(
@@ -302,11 +302,10 @@ describe('US-AB-05 The running match survives a restart', () => {
     const session = await startFour(service);
     store.session = { ...session, schemaVersion: 99 };
 
-    expect(await service.current()).toEqual({ ok: false, error: 'session-unsupported' });
     expect(await service.draw(shown())).toEqual({ ok: false, error: 'session-unsupported' });
     expect(await service.isSessionActive()).toBe(true);
     await service.endWithoutResult();
-    expect(await service.current()).toEqual({ ok: true, value: null });
+    expect(stored()).toBeUndefined();
   });
 });
 
@@ -443,7 +442,7 @@ describe('US-SR-01 AK-6 Turn over the starting resources (service)', () => {
     expect(opened.generation.gameState.openedResources).toEqual([
       { personId: step.personId, cards: [0, 1] },
     ]);
-    expect(await launch(16).service.current()).toEqual({ ok: true, value: opened });
+    expect(stored()).toEqual(opened);
   });
 
   it('US-AB-03: starting resources drawn again lie face down again', async () => {
@@ -508,7 +507,6 @@ describe('US-AB-06 End a match', () => {
     await service.endWithoutResult();
 
     expect(stored()).toBeUndefined();
-    expect(await service.current()).toEqual({ ok: true, value: null });
     expect(await service.isSessionActive()).toBe(false);
     expect(await service.draw(shown())).toEqual({ ok: false, error: 'no-session' });
     expect(await service.openResources(defined(CATAN_TEST_PERSONS[0], 'person'), [0])).toEqual({
@@ -601,7 +599,7 @@ describe('FA-AB-07 and US-IN-04 Animation played once (service)', () => {
     const staged = await value(first.service.markStaged(0));
 
     expect(staged.generation.steps[0]).toMatchObject({ status: 'revealed', isStaged: true });
-    expect(await launch(18).service.current()).toEqual({ ok: true, value: staged });
+    expect(stored()).toEqual(staged);
   });
 
   it('a step drawn after it is not staged yet', async () => {
@@ -712,7 +710,7 @@ describe('US-AB-07 Measure the duration of a match (service)', () => {
     await value(first.service.pauseClock());
 
     clock.advance(120);
-    const after = await value(launch(1, clock).service.current());
+    const after = stored();
 
     expect(elapsedMilliseconds(defined(after?.clock, 'clock'), clock.now())).toBe(45 * MINUTE);
   });
