@@ -65,7 +65,7 @@
 | 0.49 | 26.11.2026 | Bündel I3-D Statistik (Anforderungsdokumentation 0.30, E-56 bis E-59): Schnittstelle von `core/stats` mit Zeitraum, Auswahl, Kennzahlen, Rangliste und Rekorden, Spielwissen über `StatsGame` (4.3); Adressen `#/statistik` und `#/statistik/‹tisch›`, dritte Karte „Statistik“ in der Kartenhand, Filter in der Adresse, Lesehook `useMatchesByGroup` (13.1); Tokens für „Letzter“, Rekorde, Podest und Statistik-Flächen (13.4); hochzählende Zahlen, wachsende Balken, gleitende Umsortierung und Segmentwahl in `StatsMotion` (13.6); Design-Referenz `docs/design/i3d-statistics-final-preview.html` |
 | 0.50 | 29.11.2026 | Aufgabe K-22: Seiten und Blätter nie breiter als der Bildschirm, lange Titel brechen um (13.1); Kartenhand mit zwei Motion-Werten je Karte, aus denen Karte und Symbol berechnet werden (13.1); Taste der Bildschirmtastatur mit `fieldChain` (13.6); Rangfolge bei vielen Personen als seitlich wischbarer Kasten (13.1) |
 | 0.51 | 29.11.2026 | Aufgabe K-23: „Letzte Partien“ als vierte Karte der Verwaltung und Seite `#/verwaltung/partien` mit allen Partien aller Tische, Lesehook `useAllMatches`, `ResultDays` mit Tisch, Zeilen unter dem Titel einer Spielkarte höchstens zweizeilig (13.1) |
-| 0.52 | 30.11.2026 | Aufgabe K-24: Statusleiste unter iOS und iPadOS `default` statt `black-translucent`, dazu ein unsichtbarer fester Streifen am oberen Rand, nach dem das System die Statusleiste färbt; ohne ihn legt iPadOS 26 eine Unschärfe über den oberen Rand (13.1) |
+| 0.52 | 30.11.2026 | Aufgabe K-24: Statusleiste unter iOS und iPadOS `default` statt `black-translucent`, dazu ein unsichtbarer fester Streifen am oberen Rand, nach dem das System die Statusleiste färbt; ohne ihn legt iPadOS 26 eine Unschärfe über den oberen Rand (13.1); stumme Fehler fremder Skripte zeigen keine Fehlerseite (4.6) |
 
 ## Inhaltsverzeichnis
 
@@ -323,7 +323,7 @@ Code ist durchgehend englisch, auch Kommentare und Testnamen; Texte der Oberflä
 | Art | Beispiele | Behandlung |
 |---|---|---|
 | Erwartbare Fehler | Ungültige Eingabe, volle Gruppe, doppelter Name, kaputte Importdatei, gesperrte Aktion während einer Partie | Rückgabe als `Result<T, E>` mit typisiertem Fehlercode; die Oberfläche übersetzt den Code über die Sprachdatei in eine Meldung |
-| Unerwartete Fehler | Programmierfehler, verletzte Invariante, Datenbank antwortet nicht | Werfen (`Error`); Auffangen in den Anwendungsdiensten (Transaktion wird vollständig zurückgerollt), in der Fehleransicht der Routen (`RouteErrorScreen` als `errorElement` des Rahmens, seit K-5) und global (`error`, `unhandledrejection`) |
+| Unerwartete Fehler | Programmierfehler, verletzte Invariante, Datenbank antwortet nicht | Werfen (`Error`); Auffangen in den Anwendungsdiensten (Transaktion wird vollständig zurückgerollt), in der Fehleransicht der Routen (`RouteErrorScreen` als `errorElement` des Rahmens, seit K-5) und global (`error`, `unhandledrejection`; ein stummer „Script error.“ ohne Fehlerobjekt, Datei und Zeile stammt aus einem fremden Skript, etwa dem Teilen-Menü von Safari, und wird übergangen, seit K-24) |
 
 ```ts
 // core/shared/result.ts (Skizze)

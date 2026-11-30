@@ -33,3 +33,19 @@ test.describe('K-5 error screen instead of the developer page of React Router', 
     await expect(page).toHaveURL(/#\/$/);
   });
 });
+
+test.describe('K-24 muted errors of foreign scripts', () => {
+  test('a "Script error." without details, as when Safari opens its share menu, leaves the app as it is', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeAttached();
+
+    await page.evaluate(() => {
+      window.dispatchEvent(new ErrorEvent('error', { message: 'Script error.' }));
+    });
+
+    await expect(page.getByRole('heading', { name: 'Etwas ist schiefgelaufen' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeAttached();
+  });
+});
