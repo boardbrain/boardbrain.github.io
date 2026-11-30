@@ -19,15 +19,6 @@ export function addHex(a: HexCoord, b: HexCoord): HexCoord {
 }
 
 /**
- * Number of steps between two hexes.
- */
-export function hexDistance(a: HexCoord, b: HexCoord): number {
-  const dq = a.q - b.q;
-  const dr = a.r - b.r;
-  return Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr));
-}
-
-/**
  * All hexes at most `radius` steps from the centre, row by row from top to bottom and within a
  * row from left to right. Radius 2 is the standard board (FA-PL-07).
  */

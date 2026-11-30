@@ -1,6 +1,6 @@
 /**
  * Public interface of the module `core/results`: result rules, plausibility warnings, places
- * from points or a ranking, suggested winners, sorting of matches (FA-ER-*, Specification 3.6,
+ * from points or a ranking, the best scorers, sorting of matches (FA-ER-*, Specification 3.6,
  * 3.7).
  *
  * Other modules import only through this file (Architecture 4.3). The rules know no game: what a
@@ -12,8 +12,6 @@ export {
   LONG_DURATION_MINUTES,
   placesOf,
   plausibilityWarnings,
-  suggestedWinners,
-  winnersOfRanking,
   type PlausibilityWarning,
   type ResultOutcome,
 } from './evaluation';

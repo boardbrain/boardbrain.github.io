@@ -1,8 +1,8 @@
 import type { CatanPreparation, StartSessionInput } from '@/app/services/sessionService';
 import { setMatchColor, type CatanColorKey, type MatchColors, type PersonId } from '@/core/model';
 import {
+  CATAN_DEFAULT_STARTING_RESOURCES,
   CATAN_PERSON_DRAWS,
-  CATAN_STARTING_RESOURCES_COUNT,
   type CatanEdition,
   type CatanOrderOption,
   type CatanPersonDraw,
@@ -54,8 +54,9 @@ export function preparationFor(
     orderAlternative: 'manual',
     manualOrder: [],
     hasStartingResources: resources !== null,
-    resourceCount: resources?.count ?? CATAN_STARTING_RESOURCES_COUNT.default,
-    replacement: resources?.replacement ?? 'with',
+    // US-AB-01 AK-4: switched on, the defaults are 2 per person with replacement.
+    resourceCount: (resources ?? CATAN_DEFAULT_STARTING_RESOURCES).count,
+    replacement: (resources ?? CATAN_DEFAULT_STARTING_RESOURCES).replacement,
     colors: base.colors,
   };
 }

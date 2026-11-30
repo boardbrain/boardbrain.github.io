@@ -113,30 +113,7 @@
   white-space: nowrap;
 }
 
-/* Page 5: the result of a draw as a development card D2. Its width follows the app as in the
-   reference; on low screens (tablets in landscape) it also stays within the room left between
-   the progress and the buttons. The width of the reference is computed here, against the app,
-   and passed on as a length. */
-@property --draw-card-width {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 240px;
-}
-
-.resultCard {
-  --draw-card-width: min(60cqw, 40cqh, 240px);
-
-  display: grid;
-  flex: 1;
-  place-items: center;
-  min-height: 0;
-  container-type: size;
-}
-
-.drawCard {
-  width: min(var(--draw-card-width), 100cqh * 5 / 7.4);
-}
-
+/* Page 5: who draws, above the development card D2. */
 .who {
   display: inline-flex;
   gap: 7px;
@@ -161,15 +138,6 @@
 }
 
 /* Page 6: the order as a row of cards Q3. */
-.qRow {
-  display: grid;
-  flex: 1;
-  gap: 8px;
-  align-content: center;
-  align-items: center;
-  min-height: 0;
-}
-
 .qCard {
   position: relative;
   display: grid;
@@ -225,33 +193,6 @@
     var(--color-card-ribbon-top),
     var(--color-card-ribbon-bottom)
   );
-}
-
-.qBack {
-  background:
-    repeating-linear-gradient(45deg, transparent 0 5px, var(--color-border) 5px 6px),
-    repeating-linear-gradient(-45deg, transparent 0 5px, var(--color-border) 5px 6px),
-    var(--color-surface-raised);
-  box-shadow:
-    inset 0 0 0 3px var(--color-surface-raised),
-    inset 0 0 0 4px var(--color-accent-text),
-    0 4px 12px var(--color-shadow);
-}
-
-.qPlace {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  font-weight: 800;
-  color: var(--color-accent-text);
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-accent-text);
-  border-radius: 50%;
-}
-
-.qLast {
-  opacity: 0.6;
 }
 
 /* Page 7: the board with the band of the person at turn (P9). */
@@ -530,43 +471,7 @@
   }
 }
 
-/* Page 8: the starting resources as resource cards S4. As with the draw card, the width of the
-   reference is computed against the app; on low screens a card (2 : 3 and its name) also stays
-   within the room left above the band. */
-@property --res-card-width {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 124px;
-}
-
-.resGrid {
-  --res-card-width: min(28cqw, 124px);
-
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  gap: 12px;
-  place-content: center center;
-  min-height: 0;
-  container-type: size;
-}
-
-.resGridFew {
-  --res-card-width: min(38cqw, 23cqh, 170px);
-}
-
-.resGridMany {
-  --res-card-width: min(22cqw, 96px);
-}
-
-.resCard {
-  position: relative;
-  display: grid;
-  gap: 6px;
-  justify-items: center;
-  width: min(var(--res-card-width), (100cqh - 24px) * 2 / 3);
-}
-
+/* Page 8: the starting resources as resource cards S4. */
 .resCardArt {
   display: block;
   width: 100%;

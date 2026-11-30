@@ -1,12 +1,13 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { addHex, hexDistance, hexesWithin, hexKey } from './hexCoord';
+import { addHex, hexesWithin, hexKey, type HexCoord } from './hexCoord';
 
 const FC_SEED = 20261027;
-const coord = fc.record({
-  q: fc.integer({ min: -20, max: 20 }),
-  r: fc.integer({ min: -20, max: 20 }),
-});
+
+// Steps from the centre, as the reference for the hexes within a radius.
+function stepsFromCentre(hex: HexCoord): number {
+  return Math.max(Math.abs(hex.q), Math.abs(hex.r), Math.abs(hex.q + hex.r));
+}
 
 describe('Architecture 5.2 axial hex coordinates', () => {
   it('builds a key from q and r', () => {
@@ -16,34 +17,6 @@ describe('Architecture 5.2 axial hex coordinates', () => {
 
   it('adds two coordinates', () => {
     expect(addHex({ q: 1, r: -2 }, { q: -1, r: 1 })).toEqual({ q: 0, r: -1 });
-  });
-
-  it('measures the distance in steps, symmetric and zero for the same hex (property)', () => {
-    fc.assert(
-      fc.property(coord, coord, (a, b) => {
-        const distance = hexDistance(a, b);
-        return (
-          distance === hexDistance(b, a) &&
-          distance >= 0 &&
-          (distance === 0) === (hexKey(a) === hexKey(b))
-        );
-      }),
-      { seed: FC_SEED },
-    );
-  });
-
-  it('measures one step to every neighbour', () => {
-    const neighbours = [
-      { q: 1, r: 0 },
-      { q: 1, r: -1 },
-      { q: 0, r: -1 },
-      { q: -1, r: 0 },
-      { q: -1, r: 1 },
-      { q: 0, r: 1 },
-    ];
-
-    expect(neighbours.map((n) => hexDistance({ q: 0, r: 0 }, n))).toEqual([1, 1, 1, 1, 1, 1]);
-    expect(hexDistance({ q: 0, r: 0 }, { q: 2, r: -1 })).toBe(2);
   });
 
   it('FA-PL-07: lists the hexes within a radius row by row, left to right', () => {
@@ -66,7 +39,7 @@ describe('Architecture 5.2 axial hex coordinates', () => {
         return (
           hexes.length === 3 * radius * radius + 3 * radius + 1 &&
           new Set(hexes.map(hexKey)).size === hexes.length &&
-          hexes.every((hex) => hexDistance(hex, { q: 0, r: 0 }) <= radius)
+          hexes.every((hex) => stepsFromCentre(hex) <= radius)
         );
       }),
       { seed: FC_SEED },

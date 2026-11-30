@@ -51,10 +51,11 @@ export default mergeConfig(
         include: ['src/**/*.{ts,tsx}'],
         exclude: ['src/**/*.test.{ts,tsx}', 'src/main.tsx', 'src/**/*.d.ts'],
         reporter: ['text-summary', 'text', 'html'],
-        // Development Guidelines 8.2: at least 90 % for core and games.
+        // Development Guidelines 8.2: at least 90 % for core, games and app (C-T-5).
         thresholds: {
           'src/core/**': { lines: 90, branches: 90, functions: 90, statements: 90 },
           'src/games/**': { lines: 90, branches: 90, functions: 90, statements: 90 },
+          'src/app/**': { lines: 90, branches: 90, functions: 90, statements: 90 },
         },
       },
     },

@@ -1,10 +1,10 @@
+import { defaultColors } from '@tests/support/groupColors';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { CATAN_COLOR_KEYS, GROUP_COLOR_KEYS } from './colors';
 import {
   colorSchemeOf,
   type ColorScheme,
-  defaultColors,
   normalizeColors,
   setMemberColor,
   type MemberColors,

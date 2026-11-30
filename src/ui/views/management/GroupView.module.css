@@ -11,10 +11,6 @@
   border-radius: 50%;
 }
 
-.soon strong {
-  color: var(--color-text);
-}
-
 /* The member's seat: group colour with the initial, like at the table. */
 .seat {
   display: grid;

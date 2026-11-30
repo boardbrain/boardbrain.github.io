@@ -7,19 +7,13 @@ import {
   sequentialIds,
   TEST_NOW,
 } from '@tests/support/masterDataFakes';
+import { defaultColors } from '@tests/support/groupColors';
 import { aMatch } from '@tests/support/resultFakes';
 import { aCatanSetup } from '@tests/support/catanGeneration';
 import { describe, expect, it } from 'vitest';
 import type { MasterDataStore, StoredSession } from '@/app/ports';
 import { startGeneration } from '@/core/generation';
-import {
-  defaultColors,
-  toGameId,
-  toGroupId,
-  toPersonId,
-  type GroupId,
-  type PersonId,
-} from '@/core/model';
+import { toGameId, toGroupId, toPersonId, type GroupId, type PersonId } from '@/core/model';
 import { createScorePad, DEFAULT_SCORE_PAD_SETTINGS } from '@/core/scorepad';
 import { InvariantError } from '@/core/shared';
 import { CATAN_INITIAL_GAME_STATE } from '@/games/catan';

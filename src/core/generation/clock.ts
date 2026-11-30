@@ -24,15 +24,6 @@ export type SessionClock = {
 };
 
 /**
- * The timer as version 4 of the session stored it: the paused time only as a sum.
- */
-export type ClockVersion4 = {
-  readonly startedAt: IsoTimestamp;
-  readonly pausedAt?: IsoTimestamp;
-  readonly pausedMs: number;
-};
-
-/**
  * Error code when the timer is paused although it is paused already.
  */
 export type ClockPausedError = 'clock-paused';
@@ -340,23 +331,4 @@ export function addPauseInStretch(
   const from = Math.max(start, Math.min(middle, end - length));
   const pause = { from: iso(from), to: iso(from + length) };
   return ok({ ...clock, pauses: sorted([...clock.pauses, pause]) });
-}
-
-/**
- * The timer of a session of version 4 (ADR-031): the sum of its pauses becomes one pause right
- * after the beginning, so the measured time stays exactly the same; a running pause follows.
- */
-export function clockFromVersion4(clock: ClockVersion4): SessionClock {
-  const start = time(clock.startedAt);
-  const pausedAt = clock.pausedAt === undefined ? undefined : time(clock.pausedAt);
-  const pauses: ClockPause[] = [];
-  const sum = Math.max(0, clock.pausedMs);
-  if (sum > 0) {
-    pauses.push({ from: clock.startedAt, to: iso(Math.min(start + sum, pausedAt ?? Infinity)) });
-  }
-  if (clock.pausedAt !== undefined && pausedAt !== undefined) {
-    const after = pauses[0]?.to;
-    pauses.push({ from: iso(Math.max(pausedAt, after === undefined ? pausedAt : time(after))) });
-  }
-  return { startedAt: clock.startedAt, pauses };
 }
