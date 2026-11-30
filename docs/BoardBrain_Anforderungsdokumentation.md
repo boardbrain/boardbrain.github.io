@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Anforderungsdokumentation (Ergebnis der Anforderungserhebung) |
-| Version | 0.33 |
+| Version | 0.34 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung (zusammen mit Spezifikation v0.5 und Architektur v0.2) |
 | Stand | 30.11.2026 |
 | Sprache | Deutsch |
@@ -47,6 +47,7 @@
 | 0.31 | 29.11.2026 | Aufgabe K-23 (Wunsch des Product Owners): „Letzte Partien“ in der Verwaltung, alle Partien aller Tische in einer Liste mit Suche (neu FA-VW-07) |
 | 0.32 | 30.11.2026 | Design I3-E Diagramme (Entscheidung des Product Owners): nur noch der Verlauf der kumulierten Siege, die Verteilung der Siege entfällt (FA-ST-04, E-60) |
 | 0.33 | 30.11.2026 | Bündel I3-E2 (Entscheidung des Product Owners): Personenseite mit den Reitern „Tische“ und „Ergebnisse“, Rang nach Siegen je Tisch, alle Partien einer Person an allen Tischen mit ihrem Ergebnis (neu FA-VW-08); bewusst keine Statistik über mehrere Tische (E-61, PP-07 ergänzt) |
+| 0.34 | 30.11.2026 | K-21 (Entscheidung des Product Owners): Platzbalken mit der Zahl in jedem Abschnitt und möglichst wenig Platz dafür, die Plätze ab 4 als ein gemeinsamer grauer Abschnitt (E-62) |
 
 ## Inhaltsverzeichnis
 
@@ -559,6 +560,7 @@ Das Projekt folgt einem strukturierten, sequenziellen Vorgehen:
 | E-59 | Der durchschnittliche Abstand zum Sieger in Punkten entfällt (bisher FA-ST-09 (5), OP-15). Das Paradespiel zählt ab fünf Partien eines Spiels (FA-ST-09) *(neu in 0.30)* | Punkte sind je Spiel ganz anders verteilt, der Abstand wäre schwer zu deuten und zeigte kaum mehr als Ø Punkte und Platzverteilung. Bei weniger als fünf Partien entscheidet ein einzelner Glückstreffer über das Paradespiel. Entscheidungen des Product Owners in der Planung und Designrunde 3 von I3-D (25.11.2026) |
 | E-60 | Die Statistik zeigt nur ein Diagramm: den Verlauf der kumulierten Siege je Person über die Partien. Die Verteilung der Siege als eigenes Diagramm entfällt (bisher FA-ST-04) *(neu in 0.32)* | Siegquote je Person und Platzverteilung zeigen die Verteilung schon; ein Ring oder Balken hätte dieselben Zahlen ein drittes Mal gezeigt. Entscheidung des Product Owners in der Designrunde von I3-E (30.11.2026) |
 | E-61 | Die Personenseite zeigt die Partien einer Person an allen Tischen und je Tisch ihren Rang, aber keine Statistik über mehrere Tische hinweg; FA-ST-01 bleibt *(neu in 0.33)* | Siegquote und Durchschnittsplatz hängen von der Tischgröße ab: am 3er-Tisch gewinnt man im Schnitt jede dritte, am 6er-Tisch jede sechste Partie. Zusammengerechnet wären sie nicht vergleichbar, ein fairer Ausgleich bräuchte eine erklärungsbedürftige Rechnung (PP-07). Weil sich Gesamtwerte jederzeit aus den gespeicherten Partien rechnen lassen, geht durch das Weglassen nichts verloren. Entscheidung des Product Owners in der Klärung von I3-E2 (30.11.2026) |
+| E-62 | Im Platzbalken der Statistik haben die Plätze 1 bis 3 je einen Abschnitt, die Plätze ab 4 einen gemeinsamen grauen. Jeder Abschnitt zeigt seine Zahl und ist mindestens so breit wie sie, mit möglichst wenig Rand; der Balken ist dadurch nicht ganz maßstabsgetreu. Die Rechnung der Platzverteilung (FA-ST-09) bleibt *(neu in 0.34)* | Die Plätze ab 4 waren schon gleich grau und in der Legende als „4.+“ zusammengefasst, ihre Abschnitte ließen sich nicht unterscheiden. Am 12er-Tisch mit vielen Partien liefen auf 320 px fast alle Balken über, Zahlen wurden abgeschnitten. Die Vorschau mit Grenzfällen zeigte: Erst das Zusammenfassen beseitigt den Überlauf, der knappe Rand halbiert die Abweichung vom Maßstab etwa. Eine eigene Zahlenreihe unter dem Balken oder Fähnchen hätten mehr Platz gebraucht. Entscheidung des Product Owners zu K-21 (30.11.2026) |
 
 ---
 
