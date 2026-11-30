@@ -1,5 +1,5 @@
-import { m, useReducedMotion } from 'motion/react';
-import { useRef, useState } from 'react';
+import { inView, m, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import type { GameId, Match, PersonId } from '@/core/model';
 import type { PersonProgression } from '@/core/stats';
 import { t } from '@/i18n/t';
@@ -34,6 +34,10 @@ const DRAW_STEP = 0.03;
 const POP = { duration: 0.42, delay: 0.95, ease: [0.34, 1.32, 0.5, 1] } as const;
 const GLIDE = { duration: 0.16, ease: 'easeOut' } as const;
 const FADE = { duration: 0.25 } as const;
+const HEAD_FADE = { duration: 0.18, ease: 'easeOut' } as const;
+const GLOW = { duration: 0.6, ease: 'easeOut' } as const;
+// The lines draw themselves once half of the chart is on screen (PO 30.11.2026).
+const DRAW_VISIBLE = 0.5;
 const COIN_SIZE = 20;
 // The card has 8 px padding on both sides.
 const CARD_PADDING = 16;
@@ -83,7 +87,11 @@ export function WinsChartBody({
   const pointer = useRef<Pointer | null>(null);
   const dragging = useRef(false);
   const svgRef = useRef<SVGSVGElement>(null);
+  const plotRef = useRef<HTMLDivElement>(null);
   const isReduced = useReducedMotion() === true;
+  const [isInView, setInView] = useState(false);
+  // The drawing that has been shown; a new one waits until the chart is on screen.
+  const [shownKey, setShownKey] = useState<string | null>(null);
 
   const count = matches.length;
   const plot = plotHeight(progression.length, width);
@@ -132,6 +140,29 @@ export function WinsChartBody({
     matches.at(-1)?.id,
     ...progression.map(finalOf),
   ].join('|');
+  // Motion watches whether half of the chart is on screen (an external system). Without an
+  // IntersectionObserver (the tests) the chart counts as on screen.
+  useEffect(() => {
+    const element = plotRef.current;
+    if (element === null || !('IntersectionObserver' in window)) {
+      return;
+    }
+    return inView(
+      element,
+      () => {
+        setInView(true);
+        return () => {
+          setInView(false);
+        };
+      },
+      { amount: DRAW_VISIBLE },
+    );
+  }, []);
+  const isOnScreen = isInView || !('IntersectionObserver' in window);
+  if (isOnScreen && shownKey !== drawKey) {
+    setShownKey(drawKey);
+  }
+  const isDrawn = isReduced || shownKey === drawKey || isOnScreen;
   const isFaded = (personId: PersonId): boolean => highlighted !== null && highlighted !== personId;
   const toggle = (personId: PersonId | null): void => {
     setHighlighted(personId === null || personId === highlighted ? null : personId);
@@ -160,59 +191,69 @@ export function WinsChartBody({
   return (
     <>
       <div className={styles.head}>
-        {readMatch !== undefined && readMatch !== null ? (
-          <>
+        {/* The line above fades over between hint, person and match (PO 30.11.2026). */}
+        <m.div
+          key={reading !== null ? 'reading' : (highlighted ?? 'hint')}
+          className={styles.headInner}
+          initial={isReduced ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={HEAD_FADE}
+        >
+          {readMatch !== undefined && readMatch !== null ? (
+            <>
+              <span className={styles.headText}>
+                <b>{t('statistik.verlaufPartie', { nummer: reading ?? 0 })}</b>
+                <span className={styles.muted}>
+                  {t('statistik.verlaufPartieOrt', {
+                    datum: fullDate(readMatch.date),
+                    spiel: gameNameOf(readMatch.gameId),
+                  })}
+                </span>
+              </span>
+              <span className={styles.headWinners}>
+                {readMatch.winnerIds.length > 1 && (
+                  <small className={styles.muted}>{t('statistik.kennzahlen.unentschieden')}</small>
+                )}
+                {readMatch.winnerIds.slice(0, 3).map((personId) => (
+                  <ChartCoin
+                    key={personId}
+                    name={nameOf(personId)}
+                    color={colorOf(personId)}
+                    label={initialOf(nameOf(personId))}
+                  />
+                ))}
+                {readMatch.winnerIds.length === 1 && <TrophyIcon size={15} />}
+              </span>
+            </>
+          ) : highlighted !== null ? (
             <span className={styles.headText}>
-              <b>{t('statistik.verlaufPartie', { nummer: reading ?? 0 })}</b>
+              <ChartCoin
+                name={nameOf(highlighted)}
+                color={colorOf(highlighted)}
+                label={initialOf(nameOf(highlighted))}
+              />
+              <b>{nameOf(highlighted)}</b>
               <span className={styles.muted}>
-                {t('statistik.verlaufPartieOrt', {
-                  datum: fullDate(readMatch.date),
-                  spiel: gameNameOf(readMatch.gameId),
+                {t('statistik.verlaufPerson', {
+                  siege: winsText(
+                    finalOf(
+                      progression.find((person) => person.personId === highlighted) ?? {
+                        personId: highlighted,
+                        wins: [],
+                      },
+                    ),
+                  ),
+                  partien: matchCountText(count),
                 })}
               </span>
             </span>
-            <span className={styles.headWinners}>
-              {readMatch.winnerIds.length > 1 && (
-                <small className={styles.muted}>{t('statistik.kennzahlen.unentschieden')}</small>
-              )}
-              {readMatch.winnerIds.slice(0, 3).map((personId) => (
-                <ChartCoin
-                  key={personId}
-                  name={nameOf(personId)}
-                  color={colorOf(personId)}
-                  label={initialOf(nameOf(personId))}
-                />
-              ))}
-              {readMatch.winnerIds.length === 1 && <TrophyIcon size={15} />}
-            </span>
-          </>
-        ) : highlighted !== null ? (
-          <span className={styles.headText}>
-            <ChartCoin
-              name={nameOf(highlighted)}
-              color={colorOf(highlighted)}
-              label={initialOf(nameOf(highlighted))}
-            />
-            <b>{nameOf(highlighted)}</b>
-            <span className={styles.muted}>
-              {t('statistik.verlaufPerson', {
-                siege: winsText(
-                  finalOf(
-                    progression.find((person) => person.personId === highlighted) ?? {
-                      personId: highlighted,
-                      wins: [],
-                    },
-                  ),
-                ),
-                partien: matchCountText(count),
-              })}
-            </span>
-          </span>
-        ) : (
-          <span className={cx(styles.headText, styles.muted)}>{t('statistik.verlaufTipp')}</span>
-        )}
+          ) : (
+            <span className={cx(styles.headText, styles.muted)}>{t('statistik.verlaufTipp')}</span>
+          )}
+        </m.div>
       </div>
       <div
+        ref={plotRef}
         className={styles.plot}
         style={{ height: `${String(height)}px` }}
         role="slider"
@@ -341,33 +382,36 @@ export function WinsChartBody({
             {drawn.map((person) => {
               const path = linePath(xs, person.wins.map(yOf));
               const delay = order.indexOf(person) * DRAW_STEP;
+              const isOn = highlighted === person.personId;
               const draw = isReduced
-                ? { initial: false as const }
+                ? { initial: false as const, animate: { pathLength: 1 } }
                 : {
                     initial: { pathLength: 0 },
-                    animate: { pathLength: 1 },
-                    transition: { ...DRAW, delay },
+                    animate: { pathLength: isDrawn ? 1 : 0 },
+                    transition: { pathLength: { ...DRAW, delay }, strokeWidth: FADE },
                   };
               return (
                 <m.g
                   key={person.personId}
-                  className={cx(styles.line, highlighted === person.personId && styles.on)}
                   animate={{ opacity: isFaded(person.personId) ? 0.16 : 1 }}
                   transition={isReduced ? { duration: 0 } : FADE}
                 >
                   <m.path className={styles.halo} d={path} {...draw} />
+                  {/* The highlighted line grows thicker softly (PO 30.11.2026). */}
                   <m.path
                     className={styles.stroke}
                     d={path}
                     style={{ stroke: colorOf(person.personId) }}
                     data-testid={`line-${person.personId}`}
                     {...draw}
+                    animate={{ ...draw.animate, strokeWidth: isOn ? 3.25 : 2.25 }}
                   />
                 </m.g>
               );
             })}
           </g>
           {reading === null ? (
+            isDrawn &&
             progression.map((person) => {
               const end = yOf(finalOf(person));
               const placed = coinTops.get(person.personId) ?? end;
@@ -404,6 +448,24 @@ export function WinsChartBody({
                     style={{ fill: colorOf(person.personId) }}
                   />
                 ))}
+              {/* The dot of the winner lights up once (PO 30.11.2026). */}
+              {!isReduced &&
+                (readMatch?.winnerIds ?? [])
+                  .filter((personId) => !isFaded(personId))
+                  .map((personId) => (
+                    <m.circle
+                      key={`${String(reading)}-${personId}`}
+                      cx={xs[reading]}
+                      cy={yOf(
+                        progression.find((person) => person.personId === personId)?.wins[reading] ??
+                          0,
+                      )}
+                      style={{ fill: colorOf(personId) }}
+                      initial={{ r: 4, opacity: 0.7 }}
+                      animate={{ r: 11, opacity: 0 }}
+                      transition={GLOW}
+                    />
+                  ))}
             </>
           )}
         </svg>
@@ -427,7 +489,7 @@ export function WinsChartBody({
                 key={drawKey}
                 className={styles.coinPop}
                 initial={isReduced ? false : { opacity: 0, scale: 0.4 }}
-                animate={{ opacity: 1, scale: 1 }}
+                animate={isDrawn ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.4 }}
                 transition={isReduced ? { duration: 0 } : POP}
               >
                 <PressableButton

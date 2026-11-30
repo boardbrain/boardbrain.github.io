@@ -11486,6 +11486,17 @@
       .chLink.dim {
         opacity: 0.15;
       }
+      /* PO 30.11.2026: only the persons glide on the podium, the blocks stay */
+      .sxStepTop {
+        display: grid;
+        gap: 4px;
+        justify-items: center;
+        min-width: 0;
+        max-width: 100%;
+      }
+      .chSvg .chLine {
+        transition: stroke-width 0.25s;
+      }
     </style>
   </head>
   <body>
@@ -22536,13 +22547,21 @@
         plot.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !start) chScrub(el, null); });
         // the lines draw themselves from the left when the data or the form changes
         const sig = [S.t.id, S.F.game, S.F.edition, S.F.period, ui.DFO, ui.DAX, ui.DBE, ui.DLA, ui.DHE, CH.open, Math.round(W)].join('|');
+        // PO 30.11.2026: the lines draw themselves once half of the chart is on screen.
         if (CH.sigs.get(key) !== sig && sx.motion !== 'off') {
-          svg.querySelectorAll('.chLn').forEach((g, i) => g.querySelectorAll('path').forEach((path) => {
-            const L = path.getTotalLength();
-            path.style.strokeDasharray = `${L} ${L}`;
-            path.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: sxMs(1200), delay: sxMs(30 * i), easing: SX_EASE, fill: 'backwards' }).onfinish = () => { path.style.strokeDasharray = ''; };
-          }));
-          coins.forEach((c) => c.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], { duration: sxMs(420), delay: sxMs(950), easing: SX_SPRING, fill: 'backwards' }));
+          const paths = [...svg.querySelectorAll('.chLn')].flatMap((g, i) => [...g.querySelectorAll('path')].map((path) => ({ path, i, L: path.getTotalLength() })));
+          const links = svg.querySelector('.chLinks');
+          chWhenVisible(plot, 0.5, () => {
+            paths.forEach(({ path, L }) => { path.style.strokeDasharray = `${L} ${L}`; path.style.strokeDashoffset = L; });
+            links.style.opacity = 0;
+            coins.forEach((c) => { c.style.opacity = 0; });
+          }, () => {
+            paths.forEach(({ path, i, L }) => {
+              path.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: sxMs(1200), delay: sxMs(30 * i), easing: SX_EASE, fill: 'forwards' }).onfinish = (e) => { path.style.strokeDasharray = ''; path.style.strokeDashoffset = ''; e.target.cancel(); };
+            });
+            links.animate([{ opacity: 0 }, { opacity: 1 }], { duration: sxMs(300), delay: sxMs(950), fill: 'forwards' }).onfinish = (e) => { links.style.opacity = ''; e.target.cancel(); };
+            coins.forEach((c) => { c.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], { duration: sxMs(420), delay: sxMs(950), easing: SX_SPRING, fill: 'forwards' }).onfinish = (e) => { c.style.opacity = ''; e.target.cancel(); }; });
+          });
         }
         CH.sigs.set(key, sig);
       }
@@ -22578,6 +22597,23 @@
             av.classList.toggle('chVal3', k !== null && v >= 100);
           });
         }
+        // PO 30.11.2026: the line above fades over when it changes between hint, person and match;
+        // the dot of the winner lights up once.
+        const mode = k !== null ? 'reading' : CH.hl || 'hint';
+        if (el._mode !== undefined && el._mode !== mode && sx.motion !== 'off') head.animate([{ opacity: 0 }, { opacity: 1 }], { duration: sxMs(180), easing: 'ease-out' });
+        el._mode = mode;
+        if (k !== null && k !== el._k && sx.motion !== 'off') {
+          i3cWinners(S.list[k - 1]).filter((p) => !CH.hl || CH.hl === p).forEach((p) => {
+            const glow = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            glow.setAttribute('cx', xs[k].toFixed(1));
+            glow.setAttribute('cy', Y(series.pts[p][k]).toFixed(1));
+            glow.setAttribute('r', 4);
+            glow.style.fill = chColor(S.t, p);
+            dots.append(glow);
+            glow.animate([{ r: '4px', opacity: 0.7 }, { r: '11px', opacity: 0 }], { duration: sxMs(600), easing: 'ease-out', fill: 'forwards' });
+          });
+        }
+        el._k = k;
         if (k !== null) {
           const r = S.list[k - 1];
           const w = i3cWinners(r);
@@ -22589,6 +22625,145 @@
         } else {
           const hints = [ui.DAB === 'AB1' && 'Wischen für jede Partie', ui.DHE !== 'HE3' && 'Antippen hebt hervor'].filter(Boolean);
           head.replaceChildren(h('span', { class: 'chHeadText muted' }, hints.join(' · ')));
+        }
+      }
+
+      // ---------- PO 30.11.2026: movements start in view, podium blocks stand still ----------
+      // Watches the parent: a bar scaled to 0 or clipped away has no area of its own.
+      const CH_WATCHERS = [];
+      function chWhenVisible(el, amount, prepare, run) {
+        prepare();
+        const target = el.parentElement || el;
+        const io = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting && e.intersectionRatio >= amount - 0.01)) {
+            io.disconnect();
+            run();
+          }
+        }, { threshold: [amount] });
+        io.observe(target);
+        CH_WATCHERS.push(io);
+      }
+      function sxPodium(S) {
+        const steps = sxPodiumSteps(S);
+        const order = [steps[1], steps[0], steps[2]].filter(Boolean);
+        if (!order.length) return null;
+        const H = { 1: 96, 2: 66, 3: 44 };
+        const SIZE = { 1: [68, 46, 38], 2: [54, 40, 32], 3: [54, 40, 32] };
+        return h('div', { class: 'sxPodium n' + order.length },
+          order.map(({ rank, rows }) => {
+            const r = Math.min(rank, 3);
+            const lead = rows[0].x;
+            const m = sxMetric(S, lead);
+            const size = SIZE[r][Math.min(rows.length, 3) - 1];
+            const names = rows.map((row) => nameOf(row.x.p));
+            // only the persons glide (data-flip on the top part), the block keeps its place
+            return h('div', { class: 'sxStep r' + r },
+              h('div', { class: 'sxStepTop', 'data-flip': 'pod' + lead.p },
+                h('span', { class: 'sxStepCoins' + (rows.length > 1 ? ' many' : '') },
+                  rows.slice(0, 3).map((row) => sxAv(S.t, row.x.p, size, { crown: rank === 1, ring: 'r' + r })),
+                  rows.length > 3 && h('span', { class: 'sxStepMore' }, `+${rows.length - 3}`)),
+                h('strong', { class: 'sxStepName' }, h('span', {}, names.length <= 2 ? names.join(', ') : `${names.slice(0, 2).join(', ')} +${names.length - 2}`)),
+                h('span', { class: 'sxStepVal' }, sxNum('pod' + lead.p, m.v, m.fmt), h('small', {}, m.unit))),
+              h('span', { class: 'sxBlock', style: { height: H[r] + 'px' } }, sxBar('blk' + r, 1, 'blockFill r' + r, true), h('b', {}, rank)));
+          }));
+      }
+      // Record values as "3 Siege", "22 Partien", "1 h 20 min", "312 Punkte": the number counts.
+      function chRecordNumber(text) {
+        const hm = /^(\d+) h (\d+) min$/.exec(text);
+        if (hm) return { v: Number(hm[1]) * 60 + Number(hm[2]), fmt: (v) => stDur(Math.round(v)) };
+        const plain = /^(-?\d+)(.*)$/.exec(text);
+        if (plain) return { v: Number(plain[1]), fmt: (v) => `${Math.round(v)}${plain[2]}` };
+        return null;
+      }
+      function sxAnimate(frame, snap) {
+        const on = sx.motion !== 'off';
+        CH_WATCHERS.splice(0).forEach((io) => io.disconnect());
+        frame.querySelectorAll('[data-seg]').forEach((c) => {
+          const act = c.querySelector('[aria-pressed="true"]');
+          const th = c.querySelector('.sxThumb');
+          if (!act || !th) return;
+          const box = { x: act.offsetLeft, w: act.offsetWidth };
+          th.style.transform = `translateX(${box.x}px)`;
+          th.style.width = box.w + 'px';
+          const old = sx.mem.get('seg' + c.dataset.seg);
+          sx.mem.set('seg' + c.dataset.seg, box);
+          if (on && old && (old.x !== box.x || old.w !== box.w)) th.animate([{ transform: `translateX(${old.x}px)`, width: old.w + 'px' }, { transform: `translateX(${box.x}px)`, width: box.w + 'px' }], { duration: sxMs(420), easing: SX_SPRING });
+          if (c.scrollWidth > c.clientWidth) c.scrollTo({ left: Math.max(0, box.x - c.clientWidth / 2 + box.w / 2), behavior: on ? 'smooth' : 'auto' });
+        });
+        // numbers count once half on screen
+        frame.querySelectorAll('[data-num]').forEach((el) => {
+          const key = 'n' + el.dataset.num;
+          const to = el.dataset.val === '' ? null : Number(el.dataset.val);
+          const from = sx.mem.has(key) ? sx.mem.get(key) : 0;
+          sx.mem.set(key, to);
+          if (!on || to === null || from === null || from === to) return;
+          chWhenVisible(el, 0.5, () => { el.textContent = sxFmt(from, el.dataset.fmt); }, () => sxTween(el, from, to, el.dataset.fmt, sxMs(800)));
+        });
+        // bars grow once on screen
+        frame.querySelectorAll('[data-bar]').forEach((el) => {
+          const key = 'b' + el.dataset.bar;
+          const to = Number(el.dataset.val);
+          const from = sx.mem.has(key) ? sx.mem.get(key) : 0;
+          sx.mem.set(key, to);
+          if (!on || from === to) return;
+          const f = el.dataset.dir === 'y' ? 'scaleY' : 'scaleX';
+          chWhenVisible(el, 0.5, () => { el.style.transform = `${f}(${from})`; }, () => {
+            el.style.transform = `${f}(${to})`;
+            el.animate([{ transform: `${f}(${from})` }, { transform: `${f}(${to})` }], { duration: sxMs(760), easing: SX_EASE });
+          });
+        });
+        frame.querySelectorAll('[data-ring]').forEach((el) => {
+          const key = 'r' + el.dataset.ring;
+          const to = Number(el.dataset.val);
+          const from = sx.mem.has(key) ? sx.mem.get(key) : 0;
+          sx.mem.set(key, to);
+          const c = Number(el.dataset.c);
+          if (!on || from === to) return;
+          el.animate([{ strokeDashoffset: c * (1 - from) }, { strokeDashoffset: c * (1 - to) }], { duration: sxMs(900), easing: SX_EASE });
+        });
+        if (!on) return;
+        frame.querySelectorAll('[data-flip]').forEach((el) => {
+          const a = snap.pos.get(el.dataset.flip);
+          if (!a) return;
+          const b = el.getBoundingClientRect();
+          const dx = a.left - b.left, dy = a.top - b.top;
+          if (Math.abs(dy) > 1 || Math.abs(dx) > 1) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: sxMs(560), easing: SX_EASE });
+        });
+        const open = frame.querySelector('[data-open]');
+        if (open && snap.open !== open.dataset.open) {
+          const hgt = open.scrollHeight;
+          open.animate([{ height: '0px', opacity: 0 }, { height: hgt + 'px', opacity: 1 }], { duration: sxMs(380), easing: SX_EASE });
+        }
+        const sheet = frame.querySelector('.sxSheet');
+        if (sheet && snap.sheet !== sheet.dataset.key) {
+          sheet.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: sxMs(420), easing: SX_EASE });
+          sheet.parentElement.animate([{ opacity: 0 }, { opacity: 1 }], { duration: sxMs(260) });
+        }
+        // first appearance of the page: each part rises when it comes into view, place bars
+        // uncover from the left, record values count
+        const page = frame.querySelector('.sx');
+        if (page && sx.lastPage !== page.dataset.page) {
+          [...page.querySelectorAll(':scope > *')].forEach((el, i) => chWhenVisible(el, 0.1, () => { el.style.opacity = 0; }, () => {
+            el.style.opacity = '';
+            el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: sxMs(520), delay: sxMs(40 * Math.min(i, 3)), easing: SX_EASE, fill: 'backwards' });
+          }));
+          page.querySelectorAll('.sxStack:not(.empty)').forEach((el) => chWhenVisible(el, 0.5, () => { el.style.clipPath = 'inset(0 100% 0 0)'; }, () => {
+            el.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], { duration: sxMs(750), easing: SX_EASE }).onfinish = () => { el.style.clipPath = ''; };
+          }));
+          page.querySelectorAll('.sxRecVal').forEach((el) => {
+            const n = chRecordNumber(el.textContent);
+            if (!n) return;
+            chWhenVisible(el, 0.5, () => { el.textContent = n.fmt(0); }, () => {
+              const t0 = performance.now();
+              const ms = sxMs(800);
+              const stepFn = (now) => {
+                const k = Math.min(1, (now - t0) / ms);
+                el.textContent = n.fmt(n.v * (1 - Math.pow(1 - k, 4)));
+                if (k < 1) requestAnimationFrame(stepFn);
+              };
+              requestAnimationFrame(stepFn);
+            });
+          });
         }
       }
 
@@ -22605,7 +22780,8 @@
         'Hervorheben (HE1): Linie oder Münze antippen hebt die Person hervor (Linie kräftig, die anderen blass), oben Name und Siege; nochmal antippen oder daneben zeigt wieder alle.',
         'Einzelne Partien (AB1): seitlich wischen zeigt eine senkrechte Linie mit Punkten, oben „Partie n · Datum · Spiel“ und die Sieger; die Münzen rücken auf den Stand nach dieser Partie und zeigen die Zahl. Loslassen zeigt wieder das Ende. Senkrecht scrollt die Seite; am PC genügt die Maus über dem Diagramm, über den Münzen zeigt es das Ende, damit man sie anklicken kann. Ohne Interaktion steht oben „Wischen für jede Partie · Antippen hebt hervor“.',
         'Verteilung (VE0): kein eigenes Diagramm; Siegquote und Plätze zeigen sie schon (US-ST-04 AK-2 entfällt). Erst ab 3 Partien im Filter (MI3), sonst entfällt der Abschnitt.',
-        'Bewegung: die Linien zeichnen sich von links, wenn die Seite erscheint oder Filter und Daten wechseln; danach springen die Münzen auf. Bei „Bewegung reduzieren“ nichts davon.',
+        'Bewegung (PO 30.11.2026): die Linien zeichnen sich von links, sobald das Diagramm zur Hälfte zu sehen ist, nach dem Wechsel von Filter und Daten erneut; danach springen die Münzen auf. Antippen: die Linie wird weich dicker, die Münzen der anderen werden zugleich mit ihren Linien blass, die Zeile oben blendet über. Beim Ablesen leuchtet der Punkt der Sieger einmal auf. Bei „Bewegung reduzieren“ nichts davon.',
+        'Ganze Seite (PO 30.11.2026): jede Bewegung beginnt erst, wenn ihr Teil zu sehen ist: Abschnitte steigen auf, Zahlen zählen, Balken wachsen, der Platzbalken deckt sich von links auf, die Werte der Rekorde zählen hoch. Podest: die Sockel stehen fest, beim Wechsel des Kriteriums gleiten nur Münzen, Namen und Zahlen auf ihre neue Stufe, die Zahlen zählen um.',
       ];
       function finShowE(key) {
         Object.assign(CH, { hl: null, scrollTo: key === 'stats' ? 'chart' : null });

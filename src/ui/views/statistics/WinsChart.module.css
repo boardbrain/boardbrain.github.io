@@ -9,12 +9,15 @@
 }
 
 .head {
+  padding: 0 6px 6px;
+  font-size: 0.8rem;
+}
+
+.headInner {
   display: flex;
   gap: 8px;
   align-items: center;
-  min-height: 30px;
-  padding: 0 6px 6px;
-  font-size: 0.8rem;
+  min-height: 24px;
 }
 
 .headText {
@@ -95,13 +98,8 @@
 
 .stroke {
   fill: none;
-  stroke-width: 2.25;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.line.on .stroke {
-  stroke-width: 3.25;
 }
 
 /* A coin that had to move away is linked to its line end by dots (AK-5). */

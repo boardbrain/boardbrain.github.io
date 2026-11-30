@@ -46,7 +46,7 @@ import { PeriodSheet } from './PeriodSheet';
 import { RecordMatchesSheet } from './RecordMatchesSheet';
 import { StatsInfoSheet } from './StatsInfoSheet';
 import { WinsChart } from './WinsChart';
-import { CountUp, GrowBar, SlidingSegments, useGlide } from './StatsMotion';
+import { CountUp, GrowBar, RevealBar, SlidingSegments, useGlide } from './StatsMotion';
 import {
   averageText,
   criterionText,
@@ -70,7 +70,11 @@ import styles from './GroupStatistics.module.css';
 
 const RISE = { duration: 0.5, ease: [0.22, 1, 0.36, 1] } as const;
 const RISE_STEP = 0.04;
+// A part rises once a little of it is on screen (PO 30.11.2026, I3-E).
+const RISE_VISIBLE = 0.1;
 const STEP_HEIGHT = { 1: 96, 2: 66, 3: 44 } as const;
+// Space between a person and the top of its block, as the gap of a step.
+const STEP_GAP = 4;
 const MAX_PLACE_COLOUR = 4;
 
 type Names = (personId: PersonId) => string;
@@ -359,7 +363,7 @@ function wholeNumber(value: number): string {
   return String(Math.round(value));
 }
 
-// The parts rise gently one after another when the tab opens (design I3-D).
+// The parts rise gently one after another when they come into view (design I3-D, PO 30.11.2026).
 function Rise({
   order,
   className,
@@ -373,7 +377,8 @@ function Rise({
     <m.div
       className={cx(styles.part, className)}
       initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: RISE_VISIBLE }}
       transition={{ ...RISE, delay: order * RISE_STEP }}
     >
       {children}
@@ -551,79 +556,96 @@ function Podium({
   if (order.length === 0) {
     return null;
   }
+  // The blocks stand still in their columns; only the persons glide to their new step when the
+  // ranking changes (PO 30.11.2026). Both lie in the same grid cell, the persons on top of their
+  // block; keyed by person, so a number counts from its old value.
+  const podiumClass = cx(
+    styles.podium,
+    order.length === 2 && styles.podiumTwo,
+    order.length === 1 && styles.podiumOne,
+  );
   return (
-    <ol
-      className={cx(
-        styles.podium,
-        order.length === 2 && styles.podiumTwo,
-        order.length === 1 && styles.podiumOne,
-      )}
-    >
-      {order.map(({ rank, persons }) => {
+    <div className={podiumClass}>
+      {order.map(({ rank }, index) => {
         const place = rank === 1 ? 1 : rank === 2 ? 2 : 3;
-        const [lead] = persons;
-        if (lead === undefined) {
-          return null;
-        }
-        const metric = metricOf(lead, criterion, gameId);
-        const names = persons.map((person) => nameOf(person.personId));
-        const size = STEP_COIN[place][Math.min(persons.length, STEP_COINS_SHOWN) - 1] ?? 32;
         return (
-          <li
-            key={lead.personId}
-            className={cx(styles.step, place === 1 && styles.stepFirst)}
-            data-flip={`podium-${lead.personId}`}
-            aria-label={t('statistik.podestPlatz', {
-              rang: rank,
-              name: names.join(', '),
-              wert: `${metric.text} ${metric.unit}`.trim(),
-            })}
+          <span
+            key={`block-${String(place)}`}
+            className={cx(
+              styles.block,
+              place === 1 ? styles.block1 : place === 2 ? styles.block2 : styles.block3,
+            )}
+            style={{ height: `${String(STEP_HEIGHT[place])}px`, gridColumn: index + 1, gridRow: 1 }}
+            aria-hidden="true"
           >
-            <span className={cx(styles.stepCoins, persons.length > 1 && styles.stepCoinsMany)}>
-              {/* Everybody on step 1 wears the crown, not only the first (PO 27.11.2026). */}
-              {persons.slice(0, STEP_COINS_SHOWN).map((person) => (
-                <span key={person.personId}>{coin(person.personId, size, place, rank === 1)}</span>
-              ))}
-              {persons.length > STEP_COINS_SHOWN && (
-                <span className={styles.stepMore}>
-                  {t('statistik.mehrPersonen', { anzahl: persons.length - STEP_COINS_SHOWN })}
-                </span>
-              )}
-            </span>
-            <strong className={styles.stepName}>
-              {names.length <= 2
-                ? names.join(', ')
-                : t('statistik.namenMehr', {
-                    namen: names.slice(0, 2).join(', '),
-                    anzahl: names.length - 2,
-                  })}
-            </strong>
-            <span className={styles.stepValue} aria-hidden="true">
-              {metric.value === null ? (
-                <span className={styles.stepNumber}>{metric.text}</span>
-              ) : (
-                <CountUp
-                  value={metric.value}
-                  format={metric.isDecimal ? averageText : wholeNumber}
-                  className={styles.stepNumber}
-                />
-              )}
-              <small>{metric.unit}</small>
-            </span>
-            <span
-              className={cx(
-                styles.block,
-                place === 1 ? styles.block1 : place === 2 ? styles.block2 : styles.block3,
-              )}
-              style={{ height: `${String(STEP_HEIGHT[place])}px` }}
-              aria-hidden="true"
-            >
-              <b>{rank}</b>
-            </span>
-          </li>
+            <b>{rank}</b>
+          </span>
         );
       })}
-    </ol>
+      <ol className={styles.podiumPersons}>
+        {order.map(({ rank, persons }, index) => {
+          const place = rank === 1 ? 1 : rank === 2 ? 2 : 3;
+          const [lead] = persons;
+          if (lead === undefined) {
+            return null;
+          }
+          const metric = metricOf(lead, criterion, gameId);
+          const names = persons.map((person) => nameOf(person.personId));
+          const size = STEP_COIN[place][Math.min(persons.length, STEP_COINS_SHOWN) - 1] ?? 32;
+          return (
+            <li
+              key={lead.personId}
+              className={cx(styles.step, place === 1 && styles.stepFirst)}
+              style={{
+                gridColumn: index + 1,
+                gridRow: 1,
+                marginBottom: `${String(STEP_HEIGHT[place] + STEP_GAP)}px`,
+              }}
+              data-flip={`podium-${lead.personId}`}
+              aria-label={t('statistik.podestPlatz', {
+                rang: rank,
+                name: names.join(', '),
+                wert: `${metric.text} ${metric.unit}`.trim(),
+              })}
+            >
+              <span className={cx(styles.stepCoins, persons.length > 1 && styles.stepCoinsMany)}>
+                {/* Everybody on step 1 wears the crown, not only the first (PO 27.11.2026). */}
+                {persons.slice(0, STEP_COINS_SHOWN).map((person) => (
+                  <span key={person.personId}>
+                    {coin(person.personId, size, place, rank === 1)}
+                  </span>
+                ))}
+                {persons.length > STEP_COINS_SHOWN && (
+                  <span className={styles.stepMore}>
+                    {t('statistik.mehrPersonen', { anzahl: persons.length - STEP_COINS_SHOWN })}
+                  </span>
+                )}
+              </span>
+              <strong className={styles.stepName}>
+                {names.length <= 2
+                  ? names.join(', ')
+                  : t('statistik.namenMehr', {
+                      namen: names.slice(0, 2).join(', '),
+                      anzahl: names.length - 2,
+                    })}
+              </strong>
+              <span className={styles.stepValue} aria-hidden="true">
+                {metric.value === null ? (
+                  <span className={styles.stepNumber}>{metric.text}</span>
+                ) : (
+                  <CountUp
+                    value={metric.value}
+                    format={metric.isDecimal ? averageText : wholeNumber}
+                    className={styles.stepNumber}
+                  />
+                )}
+                <small>{metric.unit}</small>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 
@@ -924,12 +946,12 @@ function PlaceBar({ person }: { readonly person: PersonStatistics }): React.JSX.
     </span>
   );
   return (
-    <span className={styles.placeBar} role="img" aria-label={parts.join(', ')}>
+    <RevealBar className={styles.placeBar} label={parts.join(', ')}>
       {places.map(([place, count]) =>
         segment(String(place), count, styles[`place${String(Math.min(place, MAX_PLACE_COLOUR))}`]),
       )}
       {person.lastCount > 0 && segment('last', person.lastCount, styles.placeLast)}
-    </span>
+    </RevealBar>
   );
 }
 
@@ -1012,6 +1034,8 @@ function Records({
       key: 'streak',
       title: t('statistik.ewigeSerie'),
       value: winsText(records.longestStreak[0]?.length ?? 0),
+      amount: records.longestStreak[0]?.length ?? 0,
+      format: winsText,
       entries: runEntries(records.longestStreak),
       icon: <FlameIcon size={18} />,
       tone: styles.recordStreak,
@@ -1020,6 +1044,8 @@ function Records({
       key: 'drought',
       title: t('statistik.laengsteDurststrecke'),
       value: matchCountText(records.longestDrought[0]?.length ?? 0),
+      amount: records.longestDrought[0]?.length ?? 0,
+      format: matchCountText,
       entries: runEntries(records.longestDrought),
       icon: <CactusIcon size={18} />,
       tone: styles.recordDrought,
@@ -1028,6 +1054,8 @@ function Records({
       key: 'long',
       title: t('statistik.laengstePartie'),
       value: durationText(records.longestMatch[0]?.value ?? 0),
+      amount: records.longestMatch[0]?.value ?? 0,
+      format: durationText,
       entries: matchEntries(records.longestMatch),
       icon: <ClockIcon size={18} />,
       tone: styles.recordLong,
@@ -1036,6 +1064,8 @@ function Records({
       key: 'short',
       title: t('statistik.kuerzestePartie'),
       value: durationText(records.shortestMatch[0]?.value ?? 0),
+      amount: records.shortestMatch[0]?.value ?? 0,
+      format: durationText,
       entries: matchEntries(records.shortestMatch),
       icon: <BoltIcon size={18} />,
       tone: styles.recordShort,
@@ -1045,6 +1075,8 @@ function Records({
       title:
         stats.scoring === 'lowest-wins' ? t('statistik.bestwertWenigste') : t('statistik.bestwert'),
       value: t('statistik.punkteAnzahl', { anzahl: records.bestScore[0]?.value ?? 0 }),
+      amount: records.bestScore[0]?.value ?? 0,
+      format: (anzahl: number) => t('statistik.punkteAnzahl', { anzahl }),
       entries: matchEntries(records.bestScore),
       icon: <MedalIcon size={18} />,
       tone: styles.recordBest,
@@ -1081,6 +1113,8 @@ function Records({
 function RecordCard({
   title,
   value,
+  amount,
+  format,
   entries,
   icon,
   tone,
@@ -1091,6 +1125,9 @@ function RecordCard({
 }: {
   readonly title: string;
   readonly value: string;
+  /** The record value as a number; it counts up when the card comes into view (PO 30.11.2026). */
+  readonly amount: number;
+  readonly format: (amount: number) => string;
   readonly entries: readonly RecordEntry[];
   readonly icon: React.JSX.Element;
   readonly tone: string | undefined;
@@ -1106,7 +1143,11 @@ function RecordCard({
         {icon}
       </span>
       <span className={styles.label}>{title}</span>
-      <strong className={styles.recordValue}>{value}</strong>
+      <CountUp
+        value={amount}
+        format={(current) => format(Math.round(current))}
+        className={styles.recordValue}
+      />
     </>
   );
   const [only] = entries;

@@ -177,10 +177,17 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  column-gap: 8px;
   align-items: end;
   margin: 0;
   padding: 26px 0 0;
+}
+
+/* The persons lie on the grid of the podium, each in the cell of its block (PO 30.11.2026). */
+.podiumPersons {
+  display: contents;
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
