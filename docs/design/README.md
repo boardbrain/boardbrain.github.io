@@ -13,7 +13,7 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 | Uhr-Blatt (Verlauf der Uhr) | `i3b-clock-final-preview.html` |
 | Ergebnis eintragen, Ergebnisliste, Detail, Korrektur, Tischseite | `i3c-result-list-final-preview.html`; mit Notizblock (Knopf im Formular, Runden im Detail und beim Bearbeiten): `i3c2-score-pad-final-preview.html`; „Sieger oder Rangfolge“ bei vielen Personen (Kasten wischt seitlich, Kreis bleibt): `k22-ranking-final-preview.html` |
 | Notizblock (Start-Zeile, Spielwahl, Block, Eingabe, Einstellungen, Ziel erreicht) | `i3c2-score-pad-final-preview.html` |
-| Statistik (Reiter „Statistik“ am Tisch, Tischwahl der Karte „Statistik“, Zeitraum, Kartenhand mit „Statistik“) | `i3d-statistics-final-preview.html` |
+| Statistik (Reiter „Statistik“ am Tisch mit Verlauf, Tischwahl der Karte „Statistik“, Zeitraum, Kartenhand mit „Statistik“) | `i3e-charts-final-preview.html` |
 | Verwaltung: Spiele, Personen, Tische (Übersicht) | `i3c-result-list-final-preview.html`; Verwaltung mit der vierten Karte „Letzte Partien“ und höchstens zweizeiligen Zeilen unter dem Titel: `k23-recent-matches-final-preview.html` |
 | Letzte Partien (alle Partien aller Tische, Suche, leere Liste) | `k23-recent-matches-final-preview.html` |
 | Personen- und Tischdetail | `i1e-persons-tables-final-preview.html` |
@@ -35,6 +35,7 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 | `i2g-more-room-final-preview.html` (Mehr Platz) | `i3c-result-list-final-preview.html` |
 | `i2h-tap-pieces-final-preview.html` (Steine antippen) | `i3c-result-list-final-preview.html` |
 | `i3b-result-entry-final-preview.html` (Spielliste, Ergebnis eintragen; Uhr oben rechts, Spieldauer in Minuten) | `i3c-result-list-final-preview.html`, Uhr-Blatt: `i3b-clock-final-preview.html` |
+| `i3d-statistics-final-preview.html` (Statistik ohne Verlauf) | `i3e-charts-final-preview.html` |
 
 ## Stand der Prüfung (K-18, 23.11.2026)
 

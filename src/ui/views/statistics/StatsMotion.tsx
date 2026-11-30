@@ -1,4 +1,4 @@
-import { animate, useReducedMotion } from 'motion/react';
+import { animate, inView, useReducedMotion } from 'motion/react';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react';
 import { GlideMarker } from '@/ui/components/GlideMarker';
 import { PressableButton } from '@/ui/components/Pressable';
@@ -9,6 +9,132 @@ import styles from './StatsMotion.module.css';
 const COUNT = { duration: 0.8, ease: [0.22, 1, 0.36, 1] } as const;
 const GROW = { duration: 0.75, ease: [0.22, 1, 0.36, 1] } as const;
 const GLIDE = { duration: 0.55, ease: [0.22, 1, 0.36, 1] } as const;
+const REVEAL = { duration: 0.75, ease: [0.22, 1, 0.36, 1] } as const;
+const ROW = { duration: 0.45, ease: [0.22, 1, 0.36, 1] } as const;
+// Share of an element on screen before its movement starts (PO 30.11.2026, I3-E).
+const VISIBLE = 0.5;
+// Rows entering together follow one another, all within ROW_STAGGER_MAX; a bar or number in a
+// row starts a little after it.
+const ROW_STAGGER = 0.06;
+const ROW_STAGGER_MAX = 0.4;
+const ROW_FOLLOW = 0.12;
+// A row counts as entered once it is a little above the lower edge of the screen.
+const ROW_MARGIN = '0px 0px -6% 0px';
+const ROW_RISE = 10;
+// Marks a row that appears by itself when it scrolls into view (useRowReveal).
+const REVEAL_ROW = 'data-reveal';
+const REVEALED = 'revealed';
+const REVEAL_EVENT = 'statsreveal';
+
+/**
+ * Rows of the statistics appear one by one as they scroll into view (PO 30.11.2026, I3-E):
+ * they rise a little and fade in; rows entering together follow one another. Every element
+ * inside `root` with the attribute `data-reveal` is such a row; bars and numbers inside start
+ * after their row (`whenVisible`). A new `key` (another filter) picks up new rows. The screen is
+ * an external system (IntersectionObserver); without it (the tests) and with reduced motion the
+ * rows simply stand.
+ */
+export function useRowReveal(root: RefObject<HTMLElement | null>, key: string): void {
+  const isReduced = useReducedMotion() === true;
+  // Hiding the new rows before they are painted (external system: the DOM and the screen).
+  useLayoutEffect(() => {
+    const container = root.current;
+    if (container === null) {
+      return;
+    }
+    const rows = Array.from(container.querySelectorAll(`[${REVEAL_ROW}]`)).filter(
+      (row): row is HTMLElement => row instanceof HTMLElement && row.dataset.reveal !== REVEALED,
+    );
+    if (isReduced || !('IntersectionObserver' in window)) {
+      for (const row of rows) {
+        row.dataset.reveal = REVEALED;
+      }
+      return;
+    }
+    for (const row of rows) {
+      row.style.opacity = '0';
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entering = entries
+          .filter((entry) => entry.isIntersecting)
+          .map((entry) => entry.target)
+          .filter((row) => row instanceof HTMLElement)
+          .toSorted(
+            (a, b) =>
+              a.getBoundingClientRect().top - b.getBoundingClientRect().top ||
+              a.getBoundingClientRect().left - b.getBoundingClientRect().left,
+          );
+        const step = Math.min(ROW_STAGGER, ROW_STAGGER_MAX / Math.max(1, entering.length - 1));
+        entering.forEach((row, index) => {
+          observer.unobserve(row);
+          const delay = index * step;
+          row.dataset.reveal = REVEALED;
+          void animate(row, { opacity: [0, 1], y: [ROW_RISE, 0] }, { ...ROW, delay });
+          row.dispatchEvent(new CustomEvent(REVEAL_EVENT, { detail: delay }));
+        });
+      },
+      { rootMargin: ROW_MARGIN },
+    );
+    for (const row of rows) {
+      observer.observe(row);
+    }
+    return () => {
+      observer.disconnect();
+    };
+  }, [root, key, isReduced]);
+}
+
+/**
+ * Starts a movement only once the element is at least half on screen, so nothing moves unseen
+ * further down the page (PO 30.11.2026, I3-E). `prepare` puts the element into its start state
+ * meanwhile. Motion's `inView` watches the screen (an external system). It watches the parent:
+ * a bar scaled to 0 or clipped away has no area and would never count as on screen. Without an
+ * IntersectionObserver (the tests) the movement starts at once. Returns the cleanup.
+ */
+export function whenVisible(
+  element: Element,
+  prepare: () => void,
+  run: () => () => void,
+): () => void {
+  if (!('IntersectionObserver' in window)) {
+    return run();
+  }
+  prepare();
+  let stopRun: (() => void) | null = null;
+  // Inside a row that has not appeared yet: start a little after the row (useRowReveal).
+  const row = element.closest(`[${REVEAL_ROW}]`);
+  if (row instanceof HTMLElement && row.dataset.reveal !== REVEALED) {
+    let timer = 0;
+    const follow = (event: Event): void => {
+      const delay =
+        event instanceof CustomEvent && typeof event.detail === 'number' ? event.detail : 0;
+      timer = window.setTimeout(
+        () => {
+          stopRun ??= run();
+        },
+        (delay + ROW_FOLLOW) * 1000,
+      );
+    };
+    row.addEventListener(REVEAL_EVENT, follow, { once: true });
+    return () => {
+      row.removeEventListener(REVEAL_EVENT, follow);
+      window.clearTimeout(timer);
+      stopRun?.();
+    };
+  }
+  const stopWatching = inView(
+    element.parentElement ?? element,
+    () => {
+      stopRun ??= run();
+    },
+    { amount: VISIBLE },
+  );
+  return () => {
+    stopWatching();
+    stopRun?.();
+  };
+}
 
 /**
  * A number that counts from its previous value to the new one, from 0 the first time
@@ -35,14 +161,25 @@ export function CountUp({
     if (element === null || isReduced || from === value) {
       return;
     }
-    const controls = animate(from, value, {
-      ...COUNT,
-      onUpdate: (current) => {
-        element.textContent = show(current);
+    const stop = whenVisible(
+      element,
+      () => {
+        element.textContent = show(from);
       },
-    });
+      () => {
+        const controls = animate(from, value, {
+          ...COUNT,
+          onUpdate: (current) => {
+            element.textContent = show(current);
+          },
+        });
+        return () => {
+          controls.stop();
+        };
+      },
+    );
     return () => {
-      controls.stop();
+      stop();
       element.textContent = show(value);
     };
   }, [value, isReduced]);
@@ -79,10 +216,18 @@ export function GrowBar({
     if (element === null || isReduced || from === scale) {
       return;
     }
-    const controls = animate(element, { [axis]: [from, scale] }, GROW);
-    return () => {
-      controls.stop();
-    };
+    return whenVisible(
+      element,
+      () => {
+        element.style.transform = `${axis}(${String(from)})`;
+      },
+      () => {
+        const controls = animate(element, { [axis]: [from, scale] }, GROW);
+        return () => {
+          controls.stop();
+        };
+      },
+    );
   }, [scale, axis, isReduced]);
   return (
     <span
@@ -90,6 +235,52 @@ export function GrowBar({
       className={cx(isVertical ? styles.fillVertical : styles.fill, className)}
       style={{ transform: `${axis}(${String(scale)})` }}
     />
+  );
+}
+
+/**
+ * A bar that uncovers itself from the left the first time it comes into view, e.g. the place bar
+ * with its numbers (PO 30.11.2026, I3-E); later changes show at once.
+ */
+export function RevealBar({
+  className,
+  label,
+  children,
+}: {
+  readonly className?: string | undefined;
+  readonly label: string;
+  readonly children: React.ReactNode;
+}): React.JSX.Element {
+  const ref = useRef<HTMLSpanElement>(null);
+  const isReduced = useReducedMotion() === true;
+  // Motion (external system) uncovers the bar once it is on screen.
+  useEffect(() => {
+    const element = ref.current;
+    if (element === null || isReduced) {
+      return;
+    }
+    return whenVisible(
+      element,
+      () => {
+        element.style.clipPath = 'inset(0 100% 0 0)';
+      },
+      () => {
+        const controls = animate(
+          element,
+          { clipPath: ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'] },
+          REVEAL,
+        );
+        return () => {
+          controls.stop();
+          element.style.clipPath = '';
+        };
+      },
+    );
+  }, [isReduced]);
+  return (
+    <span ref={ref} className={className} role="img" aria-label={label}>
+      {children}
+    </span>
   );
 }
 

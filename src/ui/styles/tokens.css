@@ -101,6 +101,11 @@
   --color-place-other: color-mix(in srgb, var(--color-text) 14%, transparent);
   --color-stats-track: color-mix(in srgb, var(--color-text) 6%, transparent);
   --color-stats-edge: color-mix(in srgb, var(--color-text) 8%, transparent);
+
+  /* Progression of the wins (I3-E): grid, year marks and the line while reading a match. */
+  --color-chart-grid: color-mix(in srgb, var(--color-text) 9%, transparent);
+  --color-chart-year: color-mix(in srgb, var(--color-text) 16%, transparent);
+  --color-chart-guide: color-mix(in srgb, var(--color-text) 45%, transparent);
   --color-form-none: color-mix(in srgb, var(--color-text) 18%, transparent);
   --gradient-stats-hero: radial-gradient(
     90% 60% at 50% 0%,

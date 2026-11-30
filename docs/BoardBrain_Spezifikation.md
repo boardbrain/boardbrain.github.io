@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.25 |
+| Version | 0.26 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 29.11.2026 |
+| Stand | 30.11.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, Version 0.8; technische Umsetzung in BoardBrain_Architektur.md, Version 0.2; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -39,6 +39,7 @@
 | 0.23 | 24.11.2026 | Notizblock für eigene Spiele mit Punkten (Anforderungsdokumentation 0.28, FA-NB-01 bis FA-NB-09, E-51 bis E-55): neu 4.16 mit US-NB-01 bis US-NB-05; der laufende Notizblock als laufende Partie mit denselben Sperren (3.5); Runden und Ziel im Ergebnis (3.6); Umfang und Übersicht (2.3, 2.5); Rückverfolgbarkeit (6); Abnahme: kein Namensvorschlag für neue Gruppen mehr, das Namensfeld bleibt leer mit Beispiel (US-PG-02 AK-2, K-19) |
 | 0.24 | 25.11.2026 | Design I3-D Statistik (Anforderungsdokumentation 0.30, E-56 bis E-59): aktuelle Siegesserie nur noch als Hinweis ab zwei Siegen in Folge, kein Kriterium und keine Kennzahl je Person; Form der letzten fünf Partien; „Letzter“ statt „Rote Laterne“ ohne Doppelzählung; Filter nach Zeitraum (neu US-ST-03 AK-5, AK-6); längste Durststrecke als Rekord, kürzeste Partie ab zwei Partien mit Dauer, Bestwert in der Rekordtabelle; Paradespiel ab fünf Partien und nur mit Sieg; Ø Abstand zum Sieger gestrichen (US-ST-06 AK-5); Einstieg über die Karte „Statistik“ (neu US-ST-01 AK-6, AK-7); Filter nur mit Spielen und Versionen, die gespielt wurden (3.8, US-ST-01 bis US-ST-06) |
 | 0.25 | 29.11.2026 | Aufgabe K-23 (Anforderungsdokumentation 0.31): neu US-VW-08 „Letzte Partien“ (Should, I3) zu FA-VW-07, alle Partien aller Tische mit Suche in der Verwaltung, Design `docs/design/k23-recent-matches-final-preview.html` (2.3, 2.5, 4.3, 6) |
+| 0.26 | 30.11.2026 | Design I3-E Diagramme (Anforderungsdokumentation 0.32, E-60): US-ST-04 nur noch Verlauf der Siege, AK-2 (Verteilung) entfällt; neu AK-4 bis AK-7 (Mindestzahl, Münzen, Hervorheben, einzelne Partien ablesen) (4.10) |
 
 ## Inhaltsverzeichnis
 
@@ -891,12 +892,16 @@ Bezug: FA-ST-06, FA-ST-07, FA-ST-10
 - **AK-6:** Gegeben ein eigener Zeitraum ohne Beginn oder Ende, mit Beginn nach dem Ende oder Ende nach heute, dann sehe ich den Fehler sofort und kann ihn nicht übernehmen; sonst zeigt die Schaltfläche, wie viele Partien darin liegen. Gibt es im Zeitraum keine Partie, erscheint ein Hinweis mit einer Schaltfläche, den Zeitraum zu ändern. *(neu in 0.24)*
 
 #### US-ST-04 Diagramme · S
-Als Spielende möchten wir Verlauf und Verteilung der Siege grafisch sehen, damit Entwicklungen auf einen Blick erkennbar sind.
-Bezug: FA-ST-04 → 3.7, 3.8
+Als Spielende möchten wir den Verlauf der Siege grafisch sehen, damit Entwicklungen auf einen Blick erkennbar sind. *(geändert in 0.26, bis 0.25 „Verlauf und Verteilung“)*
+Bezug: FA-ST-04, E-60 → 3.7, 3.8
 
-- **AK-1:** Gegeben eine Gruppe mit Partien, dann zeigt ein Liniendiagramm die kumulierten Siege je Person über die Partien in der Reihenfolge aus 3.7.
-- **AK-2:** Gegeben eine Gruppe mit Partien, dann zeigt ein Diagramm die Verteilung der Siege je Person sowie den Anteil der Unentschieden.
+- **AK-1:** Gegeben eine Gruppe mit Partien, dann zeigt ein Liniendiagramm die kumulierten Siege je Person über die Partien in der Reihenfolge aus 3.7. Jede Partie ist ein gleich breiter Schritt; die Linien beginnen am Anfang des Filters bei 0, ein Unentschieden ist kein Sieg (3.8). *(ergänzt in 0.26)*
+- ~~**AK-2:** Verteilung der Siege je Person und Anteil der Unentschieden~~ *(entfällt seit 0.26, E-60: Siegquote und Platzverteilung zeigen sie schon)*
 - **AK-3:** Gegeben die Diagramme, dann werden die Gruppenfarben verwendet und der aktive Filter berücksichtigt.
+- **AK-4:** Gegeben weniger als drei Partien im Filter, dann entfällt der Verlauf; ab drei Partien steht er als eigener Abschnitt unter der Rangliste. *(neu in 0.26)*
+- **AK-5:** Gegeben der Verlauf, dann steht am Ende jeder Linie eine Münze in der Farbe der Person mit ihrem Anfangsbuchstaben; liegen Münzen zu dicht, rücken sie in der Reihenfolge des Stands auseinander und eine gepunktete Linie verbindet sie mit dem Ende ihrer Linie. *(neu in 0.26)*
+- **AK-6:** Gegeben der Verlauf, wenn ich eine Linie oder Münze antippe, dann ist diese Person hervorgehoben (die übrigen Linien blass, oben Name und Siege); antippe ich sie erneut oder daneben, sehe ich wieder alle. *(neu in 0.26)*
+- **AK-7:** Gegeben der Verlauf, wenn ich seitlich darüber wische (am PC: mit der Maus darüberfahre oder mit den Pfeiltasten), dann sehe ich zur Partie unter dem Finger Nummer, Datum, Spiel und Sieger, und die Münzen zeigen den Stand nach dieser Partie; nach dem Loslassen wieder das Ende. Senkrechtes Wischen scrollt die Seite. *(neu in 0.26)*
 
 #### US-ST-05 Rekorde · C *(neu in 0.19)*
 Als Spielende möchten wir die Rekorde unseres Tisches sehen, damit besondere Partien und Serien in Erinnerung bleiben.

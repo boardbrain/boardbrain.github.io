@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Anforderungsdokumentation (Ergebnis der Anforderungserhebung) |
-| Version | 0.31 |
+| Version | 0.32 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung (zusammen mit Spezifikation v0.5 und Architektur v0.2) |
-| Stand | 29.11.2026 |
+| Stand | 30.11.2026 |
 | Sprache | Deutsch |
 | Ablage | Ab Abschluss des Setups ausschließlich im Repository unter `docs/` (EP-09) |
 
@@ -45,6 +45,7 @@
 | 0.29 | 25.11.2026 | Empfehlungen zum Einsatz der Claude-Modelle entfernt (bisher 9.3) |
 | 0.30 | 25.11.2026 | Design I3-D Statistik (Entscheidungen des Product Owners in vier Designrunden): aktuelle Siegesserie kein Kriterium der Rangliste mehr, sondern ein eigener Hinweis ab zwei Siegen in Folge; Form der letzten fünf Partien; „Letzter“ statt „Rote Laterne“, wer Letzter war, zählt nicht zusätzlich bei seiner Platzzahl; Filter nach Zeitraum (neu FA-ST-10); längste Durststrecke als Rekord; Paradespiel ab fünf Partien; Ø Abstand zum Sieger gestrichen, OP-15 geklärt (FA-ST-02, FA-ST-03, FA-ST-06 bis FA-ST-10, E-56 bis E-59) |
 | 0.31 | 29.11.2026 | Aufgabe K-23 (Wunsch des Product Owners): „Letzte Partien“ in der Verwaltung, alle Partien aller Tische in einer Liste mit Suche (neu FA-VW-07) |
+| 0.32 | 30.11.2026 | Design I3-E Diagramme (Entscheidung des Product Owners): nur noch der Verlauf der kumulierten Siege, die Verteilung der Siege entfällt (FA-ST-04, E-60) |
 
 ## Inhaltsverzeichnis
 
@@ -271,7 +272,7 @@ Die Losschritte werden in der Reihenfolge LS-01, LS-03, LS-04, LS-02 ausgeführt
 | FA-ST-01 | Statistiken werden ausschließlich pro Gruppe geführt. Gruppenübergreifende Auswertungen sind in Version 1 nicht vorgesehen. |
 | FA-ST-02 | Die Anzahl der Partien wird für die Gruppe angegeben, weil an jeder Partie alle Mitglieder beteiligt sind. Folgende Kennzahlen werden je Person bereitgestellt: Siege, Siegquote, Unentschieden (nur wenn im Filter Unentschieden vorkommen), längste Siegesserie, die aktuelle Durststrecke (Partien seit dem letzten Sieg) und die Form der letzten fünf Partien (Sieg, Unentschieden oder keins); Niederlagen und Unentschieden beenden eine Serie. Eine aktuelle Siegesserie kann nur eine Person haben, die die letzte Partie allein gewonnen hat; sie erscheint ab zwei Siegen in Folge als eigener Hinweis für die Gruppe, nicht als Kennzahl je Person (E-57). Der Durchschnittsplatz über alle Partien mit Plätzen (FA-ER-11, FA-ER-12), auch über mehrere Spiele hinweg; die Durchschnittspunkte nur, wenn der Filter ein einzelnes Spiel mit Punkten zeigt, über dessen Partien mit erfassten Punkten (bei Catan Durchschnittssiegpunkte); bei Catan für die Gruppe die durchschnittliche Spieldauer über Partien mit erfasster Dauer. *(präzisiert in 0.4, ergänzt in 0.23 und 0.25, geändert in 0.30)* |
 | FA-ST-03 | Es gibt eine Rangliste innerhalb der Gruppe. Das Sortierkriterium ist manuell wählbar; Standard sind die Siege. Der Durchschnittsplatz ist wählbar, wenn im Filter Partien mit Plätzen liegen, die Durchschnittspunkte nur bei einem einzelnen Spiel mit Punkten, außerdem die längste Siegesserie. Unentschieden und die aktuelle Siegesserie sind kein eigenes Kriterium (E-57). *(präzisiert in 0.4, ergänzt in 0.23 und 0.25, geändert in 0.30)* |
-| FA-ST-04 | Es gibt eine grafische Darstellung des Verlaufs über die Zeit (kumulierte Siege je Person) sowie der Verteilung der Siege (je Person und Anteil der Unentschieden). *(präzisiert in 0.4)* |
+| FA-ST-04 | Es gibt eine grafische Darstellung des Verlaufs über die Partien (kumulierte Siege je Person). ~~Dazu die Verteilung der Siege (je Person und Anteil der Unentschieden).~~ *(präzisiert in 0.4, geändert in 0.32, E-60)* |
 | FA-ST-05 | Unentschieden werden als eigene Kategorie gezählt, nicht als Sieg. |
 | FA-ST-06 | Bei globalen Gruppen lässt sich die Statistik nach Spiel filtern; zur Wahl stehen die Spiele, von denen die Gruppe Partien hat, und nur wenn es mehr als eines ist. *(ergänzt in 0.30)* |
 | FA-ST-07 | Bei Catan lässt sich die Statistik nach Spielversion (Basisspiel, Städte & Ritter) filtern und zusätzlich als Gesamtauswertung über alle Catan-Partien anzeigen; die Wahl erscheint nur, wenn beide Versionen gespielt wurden. *(ergänzt in 0.30)* |
@@ -554,6 +555,7 @@ Das Projekt folgt einem strukturierten, sequenziellen Vorgehen:
 | E-57 | Die aktuelle Siegesserie ist kein Kriterium der Rangliste und keine Kennzahl je Person; ab zwei Siegen in Folge zeigt die Statistik sie als eigene schmale Karte unter dem Podest (FA-ST-02, FA-ST-03) *(neu in 0.30)* | Eine aktuelle Serie hat höchstens eine Person, nämlich die alleinige Siegerin oder den alleinigen Sieger der letzten Partie; alle anderen stehen auf 0. Als Kriterium sortiert sie nichts. Ein einzelner Sieg ist noch keine Serie. Frage und Vorschlag des Product Owners in Designrunde 3 und 4 von I3-D (25.11.2026) |
 | E-58 | „Letzter“ statt „Rote Laterne“: In der Platzverteilung erscheint der letzte Platz einer Partie als eigener dunkelroter Abschnitt rechts, die Partie zählt dort und nicht zusätzlich bei ihrer Platzzahl (FA-ST-09). Neu ist ein Filter nach Zeitraum mit Jahren, den letzten 3 oder 12 Monaten und einem eigenen Zeitraum (FA-ST-10) *(neu in 0.30)* | Ein Balken, der aus allen Partien besteht, ist ohne Doppelzählung leichter zu lesen; „Letzter“ versteht jede Person sofort. Den Zeitraum frei zu wählen erlaubt etwa die Statistik eines Urlaubs oder einer Saison. Wünsche des Product Owners in Designrunde 2 und 3 von I3-D (25.11.2026) |
 | E-59 | Der durchschnittliche Abstand zum Sieger in Punkten entfällt (bisher FA-ST-09 (5), OP-15). Das Paradespiel zählt ab fünf Partien eines Spiels (FA-ST-09) *(neu in 0.30)* | Punkte sind je Spiel ganz anders verteilt, der Abstand wäre schwer zu deuten und zeigte kaum mehr als Ø Punkte und Platzverteilung. Bei weniger als fünf Partien entscheidet ein einzelner Glückstreffer über das Paradespiel. Entscheidungen des Product Owners in der Planung und Designrunde 3 von I3-D (25.11.2026) |
+| E-60 | Die Statistik zeigt nur ein Diagramm: den Verlauf der kumulierten Siege je Person über die Partien. Die Verteilung der Siege als eigenes Diagramm entfällt (bisher FA-ST-04) *(neu in 0.32)* | Siegquote je Person und Platzverteilung zeigen die Verteilung schon; ein Ring oder Balken hätte dieselben Zahlen ein drittes Mal gezeigt. Entscheidung des Product Owners in der Designrunde von I3-E (30.11.2026) |
 
 ---
 

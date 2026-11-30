@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Reihenfolge, Zuschnitt der Story-Bündel und Ablauf der Sitzungen mit Claude Code |
-| Version | 0.51 |
+| Version | 0.52 |
 | Stand | 30.11.2026 |
 | Grundlage | BoardBrain_Spezifikation.md v0.17 (2.2, 2.3, 2.5), Entwicklungsrichtlinien.md v0.13 (2, 14), BoardBrain_Anforderungsdokumentation.md v0.21 (13, E-32, E-38, E-39), BoardBrain_Architektur.md v0.32 (13.6, 19) |
 | Sprache | Deutsch |
@@ -64,6 +64,7 @@
 | 0.49 | 25.11.2026 | Bündel I3-D: Planung und vier Designrunden (Referenz `docs/design/i3d-statistics-final-preview.html`), Ø Abstand zum Sieger gestrichen (OP-15); I3-C3 „Spielsymbole“ nach I6 verschoben (Wunsch des Product Owners: nicht wichtig); neues Bündel I3-E2 „Personenseite mit Reitern“ nach I3-E (Frage PS1 aus I3-C, Entscheidung des Product Owners); I3-D umgesetzt (#64; 2, 7, 9); neue kleine Aufgabe K-21 „Platzbalken maßstabsgetreu“, zu klären vor Release 0.3.0 (Frage des Product Owners) |
 | 0.50 | 29.11.2026 | Neue kleine Aufgaben K-22 „Grenzfälle und Tastatur“ (Meldungen des Product Owners: Tisch-Editor, Rangfolge bei 12 Personen, Tastatur, Kartenhand) K-23 „Letzte Partien“ (Wunsch des Product Owners) und K-24 „Unscharfer oberer Rand auf dem iPad“ (Frage des Product Owners) |
 | 0.51 | 30.11.2026 | K-24 nach Testseiten am iPad mit Weg 2 umgesetzt: Weg 1 half nicht, Statusleiste `default` mit unsichtbarem Streifen am oberen Rand; Neuinstallation nur unter iOS und iPadOS |
+| 0.52 | 30.11.2026 | Bündel I3-E Diagramme: Planung und Designrunde (Referenz `docs/design/i3e-charts-final-preview.html`), nur noch der Verlauf der Siege, die Verteilung entfällt (E-60), kein Hilfspaket; umgesetzt (#68; 2, 9) |
 
 ## 1. Zweck
 
@@ -89,7 +90,7 @@ Rangfolge bei Widerspruch bleibt: Anforderungen > Spezifikation > Architektur > 
 | 4 | Entscheidung über Vorabversionen (OP-13) und lokale Abnahme-App mit lila Symbol | nach I2 | umgesetzt (#45) |
 | 4b | Release 0.2.0 als erste Vorabversion nach Richtlinien 3.8 | nach OP-13 | veröffentlicht: vorbereitet (#46), Release-PR nach `main` (#47), Tag `v0.2.0` |
 | 4a | Kleine Aufgabe K-8: Doku-PRs auf GitHub schnell grün | am Anfang von I3 (verschoben in 0.33) | umgesetzt (#48) |
-| 5 | Inkrement I3 Ergebnisse und Statistik: Klärung I3-0, Bündel I3-A, I3-A2, I3-B, I3-C, I3-C2, I3-D, I3-E, I3-E2 (Kapitel 9; I3-C3 seit 0.49 in I6) | nach I2, in dieser Reihenfolge | in Arbeit: zugeschnitten (#48), I3-0 umgesetzt (#49), I3-A umgesetzt (#50), I3-A2 umgesetzt (#52), I3-B umgesetzt (#56), I3-C umgesetzt (#59), I3-C2 umgesetzt (#61) |
+| 5 | Inkrement I3 Ergebnisse und Statistik: Klärung I3-0, Bündel I3-A, I3-A2, I3-B, I3-C, I3-C2, I3-D, I3-E, I3-E2 (Kapitel 9; I3-C3 seit 0.49 in I6) | nach I2, in dieser Reihenfolge | in Arbeit: zugeschnitten (#48), I3-0 umgesetzt (#49), I3-A umgesetzt (#50), I3-A2 umgesetzt (#52), I3-B umgesetzt (#56), I3-C umgesetzt (#59), I3-C2 umgesetzt (#61), I3-D umgesetzt (#64), I3-E umgesetzt (#68) |
 | 5c | Kleine Aufgabe K-18: Referenzen auf Aktualität prüfen (Kapitel 6) *(neu in 0.44)* | nach I3-C, in einer eigenen Sitzung | umgesetzt (#60) |
 | 5d | Kleine Aufgabe K-19: kein Namensvorschlag für neue Tische (Kapitel 6) *(neu in 0.46)* | im PR von I3-C2 nebenbei (Wunsch des Product Owners) | umgesetzt (#61) |
 | 5e | Kleine Aufgabe K-20: Feinschliff Start und Kartenhand (Kapitel 6) *(neu in 0.47)* | nach I3-C2, vor I3-C3 (Wunsch des Product Owners) | umgesetzt (#62) |
@@ -434,7 +435,7 @@ Ergebnis: Die Langzeitstatistik ist nutzbar (Spezifikation 2.3). Als ganzer Bloc
 | I3-C2 Notizblock für eigene Spiele *(neu in 0.42)* | US-NB-01 bis US-NB-05 *(seit 0.46)* | `feat/i3c2-score-pad` | umgesetzt (#61); Referenz `docs/design/i3c2-score-pad-final-preview.html` |
 | ~~I3-C3 Spielsymbole~~ *(neu in 0.44)* | *seit 0.49 in I6 (Kapitel 7)* | – | verschoben |
 | I3-D Statistik | US-ST-01, US-ST-02, US-ST-03, US-ST-05, US-ST-06 | `feat/us-st-01-statistics` | umgesetzt (#64); Referenz `docs/design/i3d-statistics-final-preview.html` |
-| I3-E Diagramme | US-ST-04 | `feat/us-st-04-charts` | offen |
+| I3-E Diagramme | US-ST-04 | `feat/us-st-04-charts` | umgesetzt (#68); Referenz `docs/design/i3e-charts-final-preview.html` |
 | I3-E2 Personenseite mit Reitern *(neu in 0.49)* | neue Anforderung, Stories folgen aus der Klärung | nach der Klärung | offen |
 
 **Warum diese Reihenfolge:** Zuerst die Klärung, weil die Daten eines Ergebnisses ins Exportformat (I4) eingehen und ein später ergänztes Feld eine Migration bräuchte, ohne Werte für ältere Partien. Dann wie in I2 die Fachlogik ohne Oberfläche (A), weil die Statistik nur mit gespeicherten Ergebnissen rechnet und Fehler dort die Langzeitstatistik verfälschen. Danach Erfassen (B), Ansehen und Korrigieren (C), der Notizblock (C2), Auswerten (D) und Diagramme (E); jedes Bündel baut auf den Daten des vorigen auf.
@@ -553,6 +554,10 @@ Ergebnis: Die Langzeitstatistik ist nutzbar (Spezifikation 2.3). Als ganzer Bloc
 - **Inhalt:** Diagramme nach US-ST-04 im Stil der App, Daten fertig aus `core/stats`, Farben aus den Gruppenfarben, der Filter wirkt.
 - **Offener Punkt für die Vorschau (I3-0):** Welche Diagramme es gibt, bespricht der Product Owner anhand der Vorschau. Der Verlauf der kumulierten Siege gilt als sinnvoll; die Verteilung der Siege zeigt dasselbe wie die Siegquote und bleibt nur, wenn sie in der Vorschau überzeugt. *(neu in 0.37)*
 - **Pakete:** ADR-021 sieht eigene SVG-Diagramme vor. Kleine Hilfspakete für die Rechnung (etwa `d3-scale`, `d3-shape`) sind für den Product Owner denkbar, solange die Diagramme im Stil der App bleiben. Claude Code zeigt dazu Vorschauen mit und ohne Pakete und stellt den Antrag nach Richtlinien 10.1; eine Entscheidung für ein Paket ändert ADR-021.
+- **Entschieden in der Planung (30.11.2026):** kein Hilfspaket, die Vorschau nur ohne, weil ein Paket am Aussehen nichts ändert (ADR-021); die Verteilung der Siege nur in der Vorschau zeigen und bei „entfällt“ die Spezifikation im selben PR ändern; I3-E vor K-21, K-10 und K-11. *(neu in 0.52)*
+- **Entschieden in der Designrunde (30.11.2026, Referenz `docs/design/i3e-charts-final-preview.html`):** Abschnitt „Verlauf“ unter der Rangliste (LA1), gerade Linien (FO2), jede Partie ein gleich breiter Schritt (AX1), Münzen am Linienende (BE1), Antippen hebt eine Person hervor (HE1), seitlich wischen zeigt jede Partie mit dem Stand in den Münzen (AB1), keine Verteilung (VE0, E-60, US-ST-04 AK-2 entfällt), ab drei Partien im Filter (MI3). Die Vorschau prüfte ein Skript gegen eine Nachrechnung über alle Beispieltische, Spiele, Versionen und Zeiträume, dazu Überläufe und Umbrüche auf vier Gerätegrößen mit einem 12er-Tisch und 220 Partien (`previews/tools/i3e`). *(neu in 0.52)*
+- **Rückmeldungen aus der Abnahme (30.11.2026):** Die Münzen am Linienende blassten beim Antippen erst nach einer Sekunde ab, weil die Verzögerung ihres Aufspringens auch dafür galt; behoben. Auf Wunsch des Product Owners beginnt jede Bewegung der Statistik erst, wenn ihr Teil zu sehen ist: die Linien des Verlaufs, Abschnitte, Zahlen, Balken, der Platzbalken (deckt sich von links auf) und die Werte der Rekorde (zählen hoch); im Verlauf wird die hervorgehobene Linie weich dicker, die Zeile oben blendet über, und beim Ablesen leuchtet der Punkt der Sieger einmal auf. Auf dem Podest stehen die Sockel fest, beim Wechsel des Kriteriums gleiten nur die Personen auf ihre neue Stufe (bisher wanderte die ganze Stufe, so auch in der Referenz von I3-D). Die Referenz ist nachgezogen. *(neu in 0.52)*
+- **Zweite Rückmeldung (30.11.2026):** Ganze Abschnitte wirkten beim Scrollen, als würden sie ruckartig erzeugt und erst dann bewegt, vor allem „Plätze“: Jeder Abschnitt war bis 10 % Sicht unsichtbar und blendete dann als Ganzes ein, die Balken darin liefen getrennt davon. Jetzt stehen die Abschnitte fest, und jede Zeile erscheint für sich, sobald sie ins Bild kommt; ihr Balken deckt sich danach auf. Die Referenz ist nachgezogen; eine Prüfung beim Scrollen belegt, dass keine Zeile vorher sichtbar und keine sichtbare verborgen ist. Nebenbei repariert: ein Test der Tischwahl las die Karten, bevor alle Partien gespeichert waren. *(neu in 0.52)*
 
 ### I3-E2 Personenseite mit Reitern *(neu in 0.49)*
 
