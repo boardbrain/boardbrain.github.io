@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Verbindliche Arbeitsregeln für Code, Tests, Git, Abhängigkeiten und Dokumentation (EP-12) |
-| Version | 0.22 |
+| Version | 0.23 |
 | Status | Verbindlich ab der Setup-Phase |
 | Stand | 30.11.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md v0.8, BoardBrain_Spezifikation.md v0.5, BoardBrain_Architektur.md v0.2 |
@@ -37,6 +37,7 @@
 | 0.20 | 25.11.2026 | Empfehlungen zu Modell und Aufwand entfernt (14) |
 | 0.21 | 29.11.2026 | Aufgabe K-22: Grenzfälle mit dem größten Tisch (12 Personen) und sehr langen Namen auf 320 px in Vorschauen (2.5) und in einem Ende-zu-Ende-Test aller Seiten (8.3); Taste der Bildschirmtastatur (6) |
 | 0.22 | 30.11.2026 | Kleine Aufgabe K-25: vor jedem Release Reste aus der Entwicklung entfernen (3.8); `scripts/check-unused.mjs` meldet ungenutzte Texte, Farbwerte, CSS-Klassen und Exporte (13); Mindestabdeckung auch für `src/app` (8.2, 13; K-12) |
+| 0.23 | 30.11.2026 | Release 0.3.0: Keine Daten durch Updates verlieren, mit Umbau-Schritt und Test von den abgelegten Datenbanken der Releases (8.2, 12.2, 13); im Release-PR die Datenbank des Releases ablegen (3.8) |
 
 ## Inhaltsverzeichnis
 
@@ -248,7 +249,7 @@ Bis zum Release 1.0 steht in `package.json` eine Version `0.x.y`. Vorabversionen
 
 ### 3.8 Release-Ablauf
 
-1. Claude Code legt `chore/release-x.y.z` von `develop` an, setzt die Version in `package.json`, ergänzt `CHANGELOG.md` und eröffnet den Pull Request nach `develop` (Titel `chore: Release x.y.z vorbereiten`). Vorher entfernt es alles, was es nur während der Entwicklung gab, in einem eigenen Pull Request: Umbau-Schritte für gespeicherte Formate, die nie in einem Release waren, und was `scripts/check-unused.mjs` nicht findet, etwa Sonderfälle für überholte Zwischenstände. Mit dem Release wird der Stand der gespeicherten Daten festgeschrieben (Architektur 7.3). *(ergänzt in 0.22)*
+1. Claude Code legt `chore/release-x.y.z` von `develop` an, setzt die Version in `package.json`, ergänzt `CHANGELOG.md` und eröffnet den Pull Request nach `develop` (Titel `chore: Release x.y.z vorbereiten`). Vorher entfernt es alles, was es nur während der Entwicklung gab, in einem eigenen Pull Request: Umbau-Schritte für gespeicherte Formate, die nie in einem Release waren, und was `scripts/check-unused.mjs` nicht findet, etwa Sonderfälle für überholte Zwischenstände. Mit dem Release wird der Stand der gespeicherten Daten festgeschrieben (Architektur 7.3). *(ergänzt in 0.22)* Im Release-PR legt Claude Code die Datenbank des Releases eingefroren in `tests/fixtures/databases/‹version›.json` ab, sofern sich die gespeicherten Daten seit dem letzten Release geändert haben (Architektur 7.3, 8.2). *(ergänzt in 0.23)*
 2. Nach dem Merge eröffnet Claude Code den Pull Request `develop` → `main` mit Titel `release: x.y.z`.
 3. Alle Prüfungen einschließlich der statistischen Suite laufen; der Product Owner führt die manuelle Abnahme nach `docs/Abnahme-Checkliste.md` durch (ab 1.0; beim Platzhalter 0.1.0 entfällt sie).
 4. Der Product Owner mergt.
@@ -444,6 +445,7 @@ Die Teststrategie steht in Architektur Kapitel 14. Übersicht:
 |---|---|
 | Jede Funktion in `core`, `games` und `app` hat Unit-Tests; alle Abnahmekriterien zu LS, PL und SR sind automatisiert (NFA-EW-07) | teilweise, Abdeckung ja; Vollständigkeit per Review |
 | Mindestabdeckung 90 % (Zeilen und Verzweigungen) für `src/core`, `src/games` und `src/app` *(`app` seit 0.22)* | ja, Vitest |
+| Keine Daten durch Updates verlieren (seit Release 0.3.0, Anforderungsdokumentation E-40): Jede Änderung an gespeicherten Daten bekommt eine neue Version der Datenbank mit Umbau-Schritt und einen Test, der eine Datenbank im Stand des letzten Releases umbaut. Die Datenbanken der Releases in `tests/fixtures/databases` werden nie geändert; `tests/integration/releasedDatabases.test.ts` öffnet jede mit der aktuellen App (Architektur 7.3) *(neu in 0.23)* | ja, Vitest für die abgelegten Datenbanken; Umbau-Test per Review |
 | Testnamen englisch, als Verhalten formuliert, mit Bezug: `describe('US-AB-03 Repeat step')`, `it('AK-2: discards all following steps')` (Architektur ADR-027) | nein (Review) |
 | Aufbau jedes Tests: Ausgangslage herstellen, Handlung ausführen, Ergebnis prüfen | nein (Review) |
 | Kein echter Zufall in Unit-, Komponenten- und Ende-zu-Ende-Tests: nur `SeededRandomSource` oder `ScriptedRandomSource`; fast-check mit festem Startwert. Echter Zufall nur in der statistischen Suite | teilweise, ESLint (`Math.random` überall verboten, `crypto` außerhalb von `infra` und `tests/statistical`). Ende-zu-Ende-Tests ersetzen `crypto.getRandomValues` im Browser über `useSeededRandom` aus `tests/e2e/seededRandom.ts` durch einen Generator mit festem Startwert (Architektur 14.5); nur diese Datei darf dafür `crypto` verwenden |
@@ -572,7 +574,8 @@ Markdown, deutsch, Tabellen für Festlegungen, Codebeispiele nur als Skizzen. Pr
 2. `npm run test:stat` ist bestanden.
 3. Die manuelle Abnahme nach `docs/Abnahme-Checkliste.md` ist auf allen Abnahmeplattformen bestanden (NFA-PL-01; ab 1.0).
 4. Version und `CHANGELOG.md` sind aktualisiert.
-5. Für Release 1.0 zusätzlich: alle User Stories umgesetzt und abgenommen, alle Prüfkriterien der Spezifikation erfüllt (Spezifikation 2.1).
+5. Kein Update verliert Daten (seit 0.3.0): `tests/integration/releasedDatabases.test.ts` ist mit den Datenbanken aller bisherigen Releases bestanden, und die Datenbank des neuen Releases liegt in `tests/fixtures/databases`, falls sich die gespeicherten Daten geändert haben (8.2). *(neu in 0.23)*
+6. Für Release 1.0 zusätzlich: alle User Stories umgesetzt und abgenommen, alle Prüfkriterien der Spezifikation erfüllt (Spezifikation 2.1).
 
 ---
 
@@ -597,6 +600,7 @@ Markdown, deutsch, Tabellen für Festlegungen, Codebeispiele nur als Skizzen. Pr
 | Formatierung | Prettier | `.prettierrc.json`, `.prettierignore` | `check` |
 | Schichten, Modulschnittstellen, erlaubte Bibliotheken je Schicht, keine Zyklen | dependency-cruiser | `.dependency-cruiser.cjs` | `check` |
 | Mindestabdeckung `core`, `games` und `app` | Vitest | `vitest.config.ts` | `check` |
+| Datenbanken der Releases öffnen sich mit allen Daten *(neu in 0.23)* | Vitest | `tests/integration/releasedDatabases.test.ts`, `tests/fixtures/databases` | `check` |
 | Nichts Ungenutztes: Texte in `de.ts`, Farbwerte und andere CSS-Variablen, Klassen in CSS-Modulen, Exporte, die nur Tests oder niemand verwenden *(neu in 0.22)* | eigenes Skript, ohne Paket | `scripts/check-unused.mjs` | `check` |
 | Kein `.only` in Ende-zu-Ende-Tests; Netzwerkwächter; Content-Security-Policy | Playwright | `playwright.config.ts`, `tests/e2e` | `e2e` |
 | Gleichverteilung des Zufalls | Vitest | `tests/statistical` | `stat` |

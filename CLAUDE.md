@@ -67,6 +67,7 @@ Frage mit begründetem Vorschlag und Alternativen. Alles andere entscheidest du 
 - Kein `any`, kein `!`, kein `as` (außer `as const`), keine `enum`. Nur benannte Exporte. Module in `core` nur über ihre `index.ts` importieren; über Modulgrenzen mit `@/`.
 - Dateien: Komponenten PascalCase mit `*.module.css` daneben, sonst camelCase; Ordner klein.
 - Erwartbare Fehler als `Result<T, E>` zurückgeben, unerwartete werfen (ADR-025). Kein leerer `catch`, jedes Promise behandelt. Daten von außen mit Valibot prüfen.
+- Keine Daten durch Updates verlieren (seit 0.3.0, E-40): Änderung an gespeicherten Daten nur mit neuer Datenbankversion, Umbau-Schritt und Test; Release-Datenbanken in `tests/fixtures/databases` nie ändern, im Release-PR die neue ablegen (Architektur 7.3, Richtlinien 8.2).
 
 **Tests**
 - Jede Funktion in `core`, `games`, `app` hat Tests; Abdeckung `core`/`games`/`app` ≥ 90 %.
