@@ -67,6 +67,7 @@ Frage mit begründetem Vorschlag und Alternativen. Alles andere entscheidest du 
 - Kein `any`, kein `!`, kein `as` (außer `as const`), keine `enum`. Nur benannte Exporte. Module in `core` nur über ihre `index.ts` importieren; über Modulgrenzen mit `@/`.
 - Dateien: Komponenten PascalCase mit `*.module.css` daneben, sonst camelCase; Ordner klein.
 - Erwartbare Fehler als `Result<T, E>` zurückgeben, unerwartete werfen (ADR-025). Kein leerer `catch`, jedes Promise behandelt. Daten von außen mit Valibot prüfen.
+- Keine Daten durch Updates verlieren (seit 0.3.0, E-40): Änderung an gespeicherten Daten nur mit neuer Datenbankversion, Umbau-Schritt und Test; Release-Datenbanken in `tests/fixtures/databases` nie ändern, im Release-PR die neue ablegen (Architektur 7.3, Richtlinien 8.2).
 
 **Tests**
 - Jede Funktion in `core`, `games`, `app` hat Tests; Abdeckung `core`/`games`/`app` ≥ 90 %.
@@ -78,7 +79,7 @@ Frage mit begründetem Vorschlag und Alternativen. Alles andere entscheidest du 
 **Git**
 - PR-Titel nach Conventional Commits, Beschreibung deutsch: `feat(placement): Gebäude zufällig platzieren`. Typen: feat, fix, refactor, test, docs, chore, build, ci, deps, release, revert.
 - Squash nach `develop`, Merge commit nach `main`. Nach `main` nur aus `develop` oder `hotfix/…`.
-- Release nach Richtlinien 3.8; davor in eigenem PR alles entfernen, was es nur während der Entwicklung gab (z. B. Umbau-Schritte für nie veröffentlichte Formate); vor 1.0 Vorabversionen 0.x je Inkrement, als normales Release („Latest“, nicht Pre-release; E-40). Das Release legt der Product Owner meist selbst auf GitHub an, Claude Code leitet an. `git tag` und `gh release` nur nach ausdrücklicher Zustimmung.
+- Release nach Richtlinien 3.8; davor in eigenem PR alles entfernen, was es nur während der Entwicklung gab (z. B. Umbau-Schritte für nie veröffentlichte Formate); vor 1.0 Vorabversionen 0.x je Inkrement, als normales Release („Latest“, nicht Pre-release; E-40). `CHANGELOG.md` zeigt nur Änderungen gegenüber dem letzten Release, keine Zwischenschritte; *Behoben*/*Geändert* nur für das, was es dort schon gab. Das Release legt der Product Owner meist selbst auf GitHub an, Claude Code leitet an. `git tag` und `gh release` nur nach ausdrücklicher Zustimmung.
 - Kein Force-Push, kein Umschreiben veröffentlichter Geschichte.
 - Keine Hinweise auf Claude in Commits und PRs: kein `Co-Authored-By`, kein „Generated with Claude Code“ (Richtlinien 3.3).
 

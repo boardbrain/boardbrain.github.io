@@ -6,6 +6,38 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 
 ## [Unveröffentlicht]
 
+## [0.3.0] – 2026-11-30
+
+Zweite Testversion: Ergebnisse eintragen und auswerten, für Catan und eigene Spiele. Jeder Tisch hat jetzt seine Ergebnisse und seine Statistik. Eine neue Version wird aktiv, sobald die App ganz geschlossen und wieder geöffnet wird. Weil es eine Testversion ist, gibt es für gespeicherte Daten noch keine Zusage.
+
+**Wichtig vor dem Update:** Eine laufende Partie vor dem Update beenden. Eine mit 0.2.0 begonnene Partie lässt sich danach nur noch beenden.
+
+### Neu
+
+- Ergebnis eintragen: Unter „Partie“ stehen alle Spiele zur Auswahl, sortiert nach „zuletzt gespielt“ oder A–Z und durchsuchbar. Nach dem Tisch folgen Sieger, Punkte oder Rangfolge, Datum und Uhrzeit, Notizen; bei Catan dazu Spielversion, Spieldauer und Farben.
+- Das Ergebnis einer laufenden Partie Catan lässt sich direkt aus der Partie eintragen. Eine Uhr misst die Spieldauer, auch mit Pause.
+- Eigene Spiele können Punkte zählen: Es gewinnen die meisten oder die wenigsten Punkte. Ohne Punkte lässt sich eine Rangfolge von Hand eintragen.
+- Notizblock für eigene Spiele mit Punkten: schreibt die Punkte Runde für Runde mit, zeigt Stand und Plätze, erinnert an ein Ziel und füllt am Ende das Ergebnis aus.
+- Tischseite mit den Reitern „Am Tisch“, „Ergebnisse“ und „Statistik“. Ergebnisse lassen sich ansehen, bearbeiten und löschen. Ein gelöschtes Ergebnis ist endgültig weg.
+- Statistik je Tisch: Podest, Rangliste mit Form und Kennzahlen, aktuelle Serie, Rekorde, Plätze, Partien je Spiel und der Verlauf der Siege als Diagramm. Filter nach Spiel, Spielversion und Zeitraum. Alle Tische stehen unter der neuen Karte „Statistik“ in der Kartenhand.
+- Personenseite mit den Reitern „Tische“ (Rang und Siege je Tisch) und „Ergebnisse“ (alle Partien der Person).
+- „Letzte Partien“ in der Verwaltung: alle Partien aller Tische, mit Suche.
+- Die Diagnose zählt auch die Ergebnisse.
+
+### Geändert
+
+- Neue Personenfarben mit einfachen Namen; Personen erscheinen als Spielkarten.
+- Startansicht mit zwei Karten als Logo; die Kartenhand gleitet ruhiger.
+- Ein neuer Tisch bekommt keinen Namensvorschlag mehr.
+- Die Eingabetaste der Bildschirmtastatur speichert in den Editoren nicht mehr, sie schließt nur die Tastatur.
+- Auf dem iPad bleibt der obere Rand der installierten App scharf.
+
+### Behoben
+
+- Wird ein Stein angetippt, während er noch aufblinkt, bleibt die Inszenierung für den Rest der Partie erhalten.
+- Beim Anlegen eines Tisches mit vielen oder langen Namen lässt sich die Seite auf schmalen Bildschirmen nicht mehr seitlich verschieben.
+- Das Teilen-Menü in Safari auf dem iPad zeigt keine Fehlerseite mehr.
+
 ## [0.2.0] – 2026-11-13
 
 Erste Testversion zum Ausprobieren am Spieleabend: Personen und Tische anlegen und eine Partie Catan fair auslosen lassen. Ergebnisse und Statistik kommen mit den nächsten Versionen. Weil es eine Testversion ist, können gespeicherte Daten bei einem späteren Update verloren gehen. Eine neue Version wird aktiv, sobald die App ganz geschlossen und wieder geöffnet wird.
@@ -39,6 +71,7 @@ Erste Veröffentlichung: ein technischer Platzhalter, der zeigt, dass Aufbau, Pr
 
 - Die App lädt Inhalte nur von ihrer eigenen Adresse (Content Security Policy).
 
-[Unveröffentlicht]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.2.0...HEAD
+[Unveröffentlicht]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/boardbrain/boardbrain.github.io/releases/tag/v0.1.0

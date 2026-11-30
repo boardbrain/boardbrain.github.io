@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Architektur und Technologieentscheidungen |
-| Version | 0.56 |
+| Version | 0.57 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
 | Stand | 30.11.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md v0.8, BoardBrain_Spezifikation.md v0.5 |
@@ -70,6 +70,7 @@
 | 0.54 | 30.11.2026 | Bündel I3-E2: Personenseite mit den Reitern „Tische | Ergebnisse“ im selben Aufbau wie die Tischseite (`TabbedPage.module.css`), Rang nach Siegen je Tisch über `defaultStatisticsOf` (dieselbe Rechnung wie die Tischkarten der Statistik), Partien der Person mit `ResultDays` und `outcomeOf` (13.1) |
 | 0.55 | 30.11.2026 | K-10: `startingPerson` in `core/draws` und das Feld `startingPersonId` der Catan-Übersicht entfallen, weil niemand sie las; die Karte von Platz 1 zeigt „Start“ (5) |
 | 0.56 | 30.11.2026 | K-25: Eine Version der Datenbank ist erst mit dem Release festgeschrieben, Umbau-Schritte für nie veröffentlichte Formate entfallen davor (7.3); Version 2 der Datenbank wandelt keine Sitzung mehr um, `clockFromVersion4` entfällt (10.2, ADR-031); `SessionService.current` entfällt (10.4; K-12) |
+| 0.57 | 30.11.2026 | Release 0.3.0: Ab 0.3.0 verliert kein Update gespeicherte Daten; jedes Release legt seine Datenbank in `tests/fixtures/databases` ab, ein Test öffnet sie mit der aktuellen App (7.3; Anforderungsdokumentation E-40) |
 
 ## Inhaltsverzeichnis
 
@@ -693,7 +694,11 @@ export class BoardBrainDb extends Dexie {
 
 `chromeTransactionDurability: 'strict'` sorgt dafür, dass Chromium-Browser wie Brave eine Transaktion erst als abgeschlossen melden, wenn sie dauerhaft geschrieben ist. Das ist für die laufende Partie wichtig.
 
-**Migrationsgerüst:** Die Schemaversionen stehen als Liste in `SCHEMA_VERSIONS`. Eine Schemaänderung hängt eine neue Version mit den geänderten Stores und, falls Daten umgewandelt werden müssen, einer `upgrade`-Funktion an; bestehende Einträge werden nie geändert, damit jede ältere Datenbank Schritt für Schritt aktualisiert werden kann. Festgeschrieben ist eine Version erst mit dem Release, das sie enthält: Bis dahin darf sie noch geändert werden, und Umbau-Schritte für Formate, die nur während der Entwicklung bestanden, entfallen vor dem Release (Entwicklungsrichtlinien 3.8). So wandelt Version 2 keine Sitzung um, weil das Format 4 der Sitzung nie veröffentlicht war; eine Sitzung eines älteren Formats gilt als unbekannt (10.3). *(ergänzt in 0.56)* Version 1 enthält bereits alle Stores der Version 1 der App, damit spätere Bündel für ihre Stores keine Migration brauchen. Die Tabellen werden ohne Definite-Assignment-Behauptung (`!`) mit `this.table(…)` belegt; Tests übergeben eine eigene IndexedDB aus `fake-indexeddb`. `src/main.tsx` öffnet die Datenbank, bevor die App bedienbar wird (11.3, Schritt 7); scheitert das Öffnen, erscheint der Fehlerbildschirm.
+**Migrationsgerüst:** Die Schemaversionen stehen als Liste in `SCHEMA_VERSIONS`. Eine Schemaänderung hängt eine neue Version mit den geänderten Stores und, falls Daten umgewandelt werden müssen, einer `upgrade`-Funktion an; bestehende Einträge werden nie geändert, damit jede ältere Datenbank Schritt für Schritt aktualisiert werden kann. Festgeschrieben ist eine Version erst mit dem Release, das sie enthält: Bis dahin darf sie noch geändert werden, und Umbau-Schritte für Formate, die nur während der Entwicklung bestanden, entfallen vor dem Release (Entwicklungsrichtlinien 3.8). So wandelt Version 2 keine Sitzung um, weil das Format 4 der Sitzung nie veröffentlicht war; eine Sitzung eines älteren Formats gilt als unbekannt (10.3). *(ergänzt in 0.56)*
+
+**Keine Daten durch Updates verlieren (seit Release 0.3.0):** Ab 0.3.0 verliert kein Update gespeicherte Personen, Tische, eigene Spiele oder Ergebnisse (Anforderungsdokumentation E-40). Jede Änderung an gespeicherten Daten bekommt deshalb eine neue Version in `SCHEMA_VERSIONS` mit Umbau-Schritt, sobald alte Einträge nicht mehr passen. Jedes Release legt seine Datenbank eingefroren in `tests/fixtures/databases/‹version›.json` ab: das Schema und je Store Einträge genau so, wie dieses Release sie schreibt. `tests/integration/releasedDatabases.test.ts` schreibt jede dieser Datenbanken mit Dexie im Stand ihres Releases, öffnet sie mit der aktuellen App und prüft, dass jeder Eintrag erhalten ist und die App Personen, Tische, Spiele und Ergebnisse lesen kann. Eine abgelegte Datenbank wird nie geändert. Die laufende Partie und den laufenden Notizblock über ein Update zu retten, folgt erst mit der Sperre von Updates in I4 (FA-UP-02); bis dahin gilt eine Sitzung oder ein Notizblock eines älteren Formats als unbekannt und lässt sich nur beenden (10.3, 10.5). Verbindlich zugesagt wird das erst ab 1.0. *(neu in 0.57)*
+
+Version 1 enthält bereits alle Stores der Version 1 der App, damit spätere Bündel für ihre Stores keine Migration brauchen. Die Tabellen werden ohne Definite-Assignment-Behauptung (`!`) mit `this.table(…)` belegt; Tests übergeben eine eigene IndexedDB aus `fake-indexeddb`. `src/main.tsx` öffnet die Datenbank, bevor die App bedienbar wird (11.3, Schritt 7); scheitert das Öffnen, erscheint der Fehlerbildschirm.
 
 **Schnittstellen:** `app/ports.ts` definiert `MasterDataStore` mit `transaction(work)` und den Repositories, dazu `IdGenerator` und `Clock`. `infra/db` implementiert den Speicher (`createDexieMasterDataStore`), `infra/random/uuidGenerator.ts` die Kennungen und `infra/platform/systemClock.ts` die Uhr.
 
