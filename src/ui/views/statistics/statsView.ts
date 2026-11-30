@@ -4,11 +4,14 @@ import {
   type CustomGame,
   type GameId,
   type LocalDate,
+  type Match,
   type PersonId,
 } from '@/core/model';
 import {
   ALL_TIME,
+  computeStatistics,
   criterionValue,
+  selectMatches,
   type GroupStatistics,
   type MatchRun,
   type PersonStatistics,
@@ -357,4 +360,26 @@ export function namesOf(
   persons: readonly { readonly id: PersonId; readonly name: string }[],
 ): (personId: PersonId) => string {
   return (personId) => persons.find((person) => person.id === personId)?.name ?? '';
+}
+
+/**
+ * The statistics of a table as its page first shows them, without a filter in the address: all
+ * matches, and a table that played a single game counts that game, e.g. its points (US-ST-01
+ * AK-7, PO 27.11.2026). The table cards and the person page rank with it, so they always agree
+ * with the podium and the ranking of the table.
+ */
+export function defaultStatisticsOf(
+  matches: readonly Match[],
+  participants: readonly PersonId[],
+  customGames: readonly CustomGame[],
+  today: LocalDate,
+): GroupStatistics {
+  const selection = selectMatches(matches, readStatsParams(new URLSearchParams()).request, today);
+  return computeStatistics(
+    selection.matches,
+    participants,
+    selection.gameId,
+    statsGameOf(customGames),
+    selection.isCurrent,
+  );
 }

@@ -47,7 +47,8 @@ test.describe('US-VW-05 Persons and tables in the overview', () => {
     // AK-2: a person opens her page with her tables.
     await cards.getByRole('link', { name: 'Anna: Anna & Ben' }).click();
     await expect(page.getByRole('heading', { name: 'Anna', level: 1 })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Tische · 1', level: 2 })).toBeVisible();
+    // Design I3-E2: the tables are the tab "Tische".
+    await expect(page.getByRole('tab', { name: 'Tische', selected: true })).toBeVisible();
 
     // AK-3: the table opens the table page with binding, members and colours.
     await page.getByRole('list', { name: 'Tische' }).getByRole('link').click();
