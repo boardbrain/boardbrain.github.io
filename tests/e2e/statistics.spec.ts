@@ -103,6 +103,10 @@ test.describe('US-ST-01 to US-ST-05 statistics of a table (design I3-D)', () => 
 
     // AK-7: a sideways drag reads single matches; letting go shows the end again.
     const plot = progression.getByRole('slider', { name: 'Partie im Verlauf' });
+    // The mouse only reaches what is on screen: the chart in the middle, also on tall tablets.
+    await plot.evaluate((element) => {
+      element.scrollIntoView({ block: 'center' });
+    });
     const box = await plot.boundingBox();
     if (box === null) throw new Error('no plot');
     await page.mouse.move(box.x + 30, box.y + box.height / 2);
