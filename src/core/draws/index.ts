@@ -12,5 +12,4 @@ export {
   drawPlacementOrder,
   orderSpinCount,
   remainingForOrder,
-  startingPerson,
 } from './placementOrder';

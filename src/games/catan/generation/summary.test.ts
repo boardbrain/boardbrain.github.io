@@ -23,13 +23,12 @@ describe('US-AB-04 Overview of the running match (Catan summary)', () => {
     ]);
   });
 
-  it('AK-1, US-LS-03 AK-3: shows the order with place 1 as starting person', () => {
+  it('AK-1: shows the drawn order with the last place completed', () => {
     const drawn = summary.orderSpins.map((line) => line.personId);
 
     expect(summary.orderSpins.map((line) => line.position)).toEqual([0, 1, 2]);
     expect(summary.order?.slice(0, 3)).toEqual(drawn);
     expect(summary.order).toHaveLength(4);
-    expect(summary.startingPersonId).toBe(drawn[0]);
   });
 
   it('AK-1, US-PL-04 AK-1: shows buildings and roads in the colour of the person in this match', () => {
@@ -54,7 +53,7 @@ describe('US-AB-04 Overview of the running match (Catan summary)', () => {
     expect(summary.startingResources.every((line) => line.resources.length === 2)).toBe(true);
   });
 
-  it('US-PL-05 AK-2: after skipping, shows order and starting person but no buildings', () => {
+  it('US-PL-05 AK-2: after skipping, shows the order but no buildings', () => {
     const plain = aCatanSetup(3);
     const atPlacement = runCatanGeneration(plain, new SeededRandomSource(7), undefined, 5);
     const skipped = skipCatanPlacement(plain, atPlacement);
@@ -64,12 +63,12 @@ describe('US-AB-04 Overview of the running match (Catan summary)', () => {
 
     expect(overview.placementSkipped).toBe(true);
     expect(overview.order).toHaveLength(3);
-    expect(overview.startingPersonId).toBe(overview.order?.[0]);
+    expect(overview.order?.slice(0, 2)).toEqual(overview.orderSpins.map((line) => line.personId));
     expect(overview.buildings).toEqual([]);
     expect(overview.roads).toEqual([]);
   });
 
-  it('FA-LS-07, US-LS-03 AK-3: an order set by hand with place 1 as starting person', () => {
+  it('FA-LS-07: shows an order set by hand as it was set', () => {
     const order = [...setup.participants].reverse();
     const manual = aCatanSetup(4, { order: { mode: 'manual', order } });
 
@@ -77,11 +76,10 @@ describe('US-AB-04 Overview of the running match (Catan summary)', () => {
 
     expect(overview.orderSpins).toEqual([]);
     expect(overview.order).toEqual(order);
-    expect(overview.startingPersonId).toBe(order[0]);
     expect(overview.buildings).toHaveLength(8);
   });
 
-  it('US-PL-05 AK-3: without placement, no order, no starting person, resources by seat', () => {
+  it('US-PL-05 AK-3: without placement, no order, resources by seat', () => {
     const none = aCatanSetup(3, {
       order: { mode: 'none' },
       startingResources: { count: 2, replacement: 'with' },
@@ -89,14 +87,14 @@ describe('US-AB-04 Overview of the running match (Catan summary)', () => {
 
     const overview = catanSummary(none, runCatanGeneration(none, new SeededRandomSource(4)));
 
-    expect(overview).toMatchObject({ order: null, startingPersonId: null, placementSkipped: true });
+    expect(overview).toMatchObject({ order: null, placementSkipped: true });
     expect(overview.startingResources.map((line) => line.personId)).toEqual(none.participants);
   });
 
   it('has no order while spins are missing', () => {
     const early = runCatanGeneration(setup, new SeededRandomSource(1), undefined, 4);
 
-    expect(catanSummary(setup, early)).toMatchObject({ order: null, startingPersonId: null });
+    expect(catanSummary(setup, early).order).toBeNull();
   });
 
   it('throws if a person has no colour in this match', () => {

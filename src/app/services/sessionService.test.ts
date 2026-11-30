@@ -394,7 +394,7 @@ describe('US-AB-02 and US-AB-03 Confirm and repeat steps (service)', () => {
     expect(confirmed.generation.state).toBe('running');
   });
 
-  it('AK-7: a repetition is recorded nowhere', async () => {
+  it('AK-7: a repetition adds no field and no step to the session', async () => {
     const { service } = launch(13);
     await startFour(service);
     const before = await finish(service, 26);
