@@ -673,22 +673,24 @@
 .placeBar {
   display: flex;
   flex: 1;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
   height: 22px;
 }
 
-/* A short part is as wide as its number, so no number is missing (PO 27.11.2026). */
+/* A short part is just as wide as its number, so no number is missing (PO 27.11.2026); as little
+   room as possible keeps the bar close to scale (K-21, E-62): narrow rim, digits of one width. */
 .segment {
   display: grid;
   flex-basis: 0;
   place-items: center;
   min-width: max-content;
-  padding: 0 4px;
+  padding: 0 2px;
   font-size: 0.7rem;
-  font-weight: 800;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--color-surface);
-  border-radius: 7px;
+  border-radius: 6px;
 }
 
 .place1 {

@@ -57,6 +57,7 @@ import {
 import {
   averageText,
   criterionText,
+  GROUPED_PLACE,
   editionText,
   fullDate,
   initialOf,
@@ -65,6 +66,7 @@ import {
   namesOf,
   percentText,
   periodLabel,
+  placeBarOf,
   readStatsParams,
   runText,
   shareOf,
@@ -82,7 +84,6 @@ const RISE_VISIBLE = 0.1;
 const STEP_HEIGHT = { 1: 96, 2: 66, 3: 44 } as const;
 // Space between a person and the top of its block, as the gap of a step.
 const STEP_GAP = 4;
-const MAX_PLACE_COLOUR = 4;
 
 type Names = (personId: PersonId) => string;
 
@@ -940,27 +941,22 @@ function PersonDetails({
 }
 
 function PlaceBar({ person }: { readonly person: PersonStatistics }): React.JSX.Element {
-  const places = [...person.placeCounts].toSorted(([a], [b]) => a - b);
-  const parts = [
-    ...places.map(([place, count]) => t('statistik.platzAnzahl', { platz: place, anzahl: count })),
-    t('statistik.letzterAnzahl', { anzahl: person.lastCount }),
-  ];
-  // Every part shows its number, a short one is just wide enough for it (PO 27.11.2026).
-  const segment = (
-    key: string,
-    count: number,
-    className: string | undefined,
-  ): React.JSX.Element => (
-    <span key={key} className={cx(styles.segment, className)} style={{ flexGrow: count }}>
-      {count}
-    </span>
-  );
+  const { segments, label } = placeBarOf(person);
+  // Every part shows its number in as little room as possible (K-21, E-62).
   return (
-    <RevealBar className={styles.placeBar} label={parts.join(', ')}>
-      {places.map(([place, count]) =>
-        segment(String(place), count, styles[`place${String(Math.min(place, MAX_PLACE_COLOUR))}`]),
-      )}
-      {person.lastCount > 0 && segment('last', person.lastCount, styles.placeLast)}
+    <RevealBar className={styles.placeBar} label={label}>
+      {segments.map(({ tone, count }) => (
+        <span
+          key={tone}
+          className={cx(
+            styles.segment,
+            tone === 'last' ? styles.placeLast : styles[`place${String(tone)}`],
+          )}
+          style={{ flexGrow: count }}
+        >
+          {count}
+        </span>
+      ))}
     </RevealBar>
   );
 }
@@ -968,7 +964,7 @@ function PlaceBar({ person }: { readonly person: PersonStatistics }): React.JSX.
 function PlaceLegend({ size }: { readonly size: number }): React.JSX.Element {
   // The largest place is always "Letzter", so the numbers go up to one below the table size.
   const numbers = Array.from(
-    { length: Math.min(size - 1, MAX_PLACE_COLOUR) },
+    { length: Math.min(size - 1, GROUPED_PLACE) },
     (_, index) => index + 1,
   );
   return (
@@ -976,7 +972,7 @@ function PlaceLegend({ size }: { readonly size: number }): React.JSX.Element {
       {numbers.map((place) => (
         <span key={place}>
           <i className={styles[`place${String(place)}`]} />
-          {place === MAX_PLACE_COLOUR && size - 1 > MAX_PLACE_COLOUR
+          {place === GROUPED_PLACE && size - 1 > GROUPED_PLACE
             ? t('statistik.platzAbVier')
             : t('statistik.platzKurz', { platz: place })}
         </span>

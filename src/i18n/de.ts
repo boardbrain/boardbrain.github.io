@@ -291,6 +291,7 @@ export const de = {
     plaetzeHinweis: '{anzahl} Partien mit Plätzen',
     plaetzePerson: 'Plätze · {anzahl} Partien',
     platzAnzahl: '{platz}. Platz {anzahl}',
+    platzAbVierAnzahl: 'ab 4. Platz {anzahl}',
     letzterAnzahl: 'Letzter {anzahl}',
     platzKurz: '{platz}.',
     platzSchnitt: 'Ø {wert}',

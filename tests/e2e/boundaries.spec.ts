@@ -1,7 +1,14 @@
 import type { Page } from '@playwright/test';
 import { CATAN_GAME_ID } from '@/games/catan';
 import { expect, test } from './fixtures';
-import { BOUNDARY_CATAN_TABLE, BOUNDARY_TABLE, seedBoundary, seedMatch } from './seedDatabase';
+import {
+  BOUNDARY_CATAN_TABLE,
+  BOUNDARY_TABLE,
+  seedBoundary,
+  seedMatch,
+  seedResults,
+  type SeedResult,
+} from './seedDatabase';
 
 // Ids of the boundary data (seedDatabase.ts): the large table and Wizard come first.
 const id = (number: number): string =>
@@ -131,6 +138,41 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     ]) {
       await visit(page, hash);
     }
+  });
+
+  test('K-21: the place bars of 12 persons after 140 matches show every number', async ({
+    page,
+  }) => {
+    // Every place about 12 times per person: two digits in every part (E-62).
+    const seats = BOUNDARY_TABLE.members.length;
+    const results: SeedResult[] = Array.from({ length: 140 }, (_, match) => {
+      const places = BOUNDARY_TABLE.members.map((_, seat) => ((seat * 5 + match) % seats) + 1);
+      const date = new Date(Date.UTC(2025, 0, 1 + match)).toISOString().slice(0, 10);
+      return {
+        date,
+        game: 'Rangspiel',
+        places,
+        winners: BOUNDARY_TABLE.members.filter((_, seat) => places[seat] === 1),
+      };
+    });
+    await seedResults(page, BOUNDARY_TABLE, results);
+    await visit(page, `/statistik/${LARGE}`);
+
+    const bars = page.getByRole('img', { name: /Letzter \d+$/u });
+    await expect(bars).toHaveCount(seats);
+    const cut = await bars.evaluateAll((elements) =>
+      elements.flatMap((bar) => {
+        const right = bar.getBoundingClientRect().right;
+        return Array.from(bar.children)
+          .filter(
+            (part) =>
+              part.scrollWidth > part.clientWidth || part.getBoundingClientRect().right > right + 1,
+          )
+          .map((part) => `${bar.getAttribute('aria-label') ?? ''}: ${part.textContent}`);
+      }),
+    );
+    expect(cut).toEqual([]);
+    await expect(bars.first()).toHaveAccessibleName(/, ab 4\. Platz \d+, Letzter \d+$/u);
   });
 
   test('K-23: no line of a management card runs over its edge; the search of all matches', async ({
