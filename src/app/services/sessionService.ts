@@ -11,6 +11,7 @@ import {
   revealedStepIndex,
   SESSION_SCHEMA_VERSION,
   startClock,
+  unstagedStepIndex,
   startGeneration,
   withGameState,
   type ClockInvalidError,
@@ -434,10 +435,20 @@ export function createSessionService(deps: SessionServiceDependencies): SessionS
       return change((session) => {
         // A step waiting elsewhere was seen already, e.g. when repeating from the look back.
         const revealed = revealedStepIndex(session.generation);
-        const generation =
+        const confirmed =
           revealed === undefined || revealed === index
             ? session.generation
             : confirmRevealed(session.setup, session.generation);
+        // K-11 (C-M-2): a step whose movement still runs was seen as well. The repetition may
+        // shift its index, so the view could no longer mark it staged, and no later step would
+        // play its movement (FA-AB-07).
+        const unstaged = unstagedStepIndex(confirmed);
+        const staged =
+          unstaged === undefined || unstaged === index
+            ? ok(confirmed)
+            : markStaged(confirmed, unstaged);
+        assert(staged.ok, 'the unstaged step exists');
+        const generation = staged.value;
         const repeated = repeatStep(CATAN_GENERATION, session.setup, generation, index);
         assert(repeated.ok, 'no other step waits for confirmation');
         return repeated;

@@ -12,7 +12,12 @@ import { SeededRandomSource } from '@tests/support/seededRandomSource';
 import { aStoredSession, InMemorySessionStore } from '@tests/support/sessionFakes';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Clock, StoredSession } from '@/app/ports';
-import { elapsedMilliseconds, revealedStepIndex, stepsDiscardedBy } from '@/core/generation';
+import {
+  elapsedMilliseconds,
+  revealedStepIndex,
+  stepsDiscardedBy,
+  unstagedStepIndex,
+} from '@/core/generation';
 import { CATAN_COLOR_KEYS, toGameId, toGroupId, type Group, type MemberColors } from '@/core/model';
 import { createScorePad, DEFAULT_SCORE_PAD_SETTINGS } from '@/core/scorepad';
 import { InvariantError, type Result } from '@/core/shared';
@@ -608,6 +613,26 @@ describe('FA-AB-07 and US-IN-04 Animation played once (service)', () => {
     const next = await value(service.draw(0));
 
     expect(next.generation.steps.map((record) => record.isStaged)).toEqual([true, false]);
+  });
+
+  it('K-11: repeating an earlier step while the movement of the last one runs marks it staged', async () => {
+    const { service } = launch(17);
+    await startFour(service);
+    await value(service.draw(null));
+    await value(service.markStaged(0));
+    await value(service.draw(0));
+    await value(service.markStaged(1));
+    await value(service.draw(1));
+
+    const repeated = await value(service.repeatStep(1));
+
+    // Step 2 moved to index 1; its movement must not hold up the movement of every later step.
+    expect(
+      repeated.generation.steps.map(({ status, isStaged }) => `${status} ${String(isStaged)}`),
+    ).toEqual(['confirmed true', 'confirmed true']);
+    expect(unstagedStepIndex(repeated.generation)).toBeUndefined();
+    const next = await value(service.draw(null));
+    expect(unstagedStepIndex(next.generation)).toBe(1);
   });
 
   it('reports a step that no longer exists, e.g. repeated meanwhile', async () => {

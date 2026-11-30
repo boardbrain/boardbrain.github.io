@@ -23,7 +23,7 @@ import {
 } from '@/core/model';
 import { findSupportedGame, gameCapabilities, SUPPORTED_GAMES } from '@/games/registry';
 import { t } from '@/i18n/t';
-import { useCurrentSession } from '@/infra/db/readHooks';
+import { useCurrentScorePad, useCurrentSession } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { ColorPicker } from '@/ui/components/ColorPicker';
 import { LockIcon, PeopleIcon } from '@/ui/components/Icons';
@@ -31,6 +31,7 @@ import { Notice } from '@/ui/components/Notice';
 import { nudgeMissing } from '@/ui/components/nudge';
 import { UnsavedChangesGuard } from '@/ui/components/UnsavedChangesGuard';
 import { EndMatchDialog } from '@/ui/views/match/EndMatchDialog';
+import { EndScorePadDialog } from '@/ui/views/scorepad/EndScorePadDialog';
 import { BindingPicker, type BindingOption } from './BindingPicker';
 import { GroupTable, type TableSeat } from './GroupTable';
 import styles from './GroupEditor.module.css';
@@ -57,6 +58,9 @@ const LOCK_ICON_SIZE = 18;
 
 // `null` = all games; otherwise the game the group is bound to.
 type BindingChoice = GameId | null;
+
+// What fixes the game of the table: a match or a score pad (FA-NB-02); `null` if nothing does.
+type BindingLock = 'match' | 'score-pad' | null;
 
 function schemeOf(
   memberCount: number,
@@ -126,11 +130,25 @@ export function GroupEditor({
   group,
   takenNames,
 }: GroupEditorProps): React.JSX.Element {
-  const { db, masterData, session: sessions } = useAppDependencies();
-  // Specification 3.5, US-VW-02 AK-5: the game of a table in a match is fixed until it ends.
+  const { db, masterData, session: sessions, scorePad } = useAppDependencies();
+  // Specification 3.5, US-VW-02 AK-5: the game of a table in a match is fixed until it ends,
+  // also in a running score pad (FA-NB-02).
   const current = useCurrentSession(db);
-  const isBindingLocked =
-    group !== undefined && current?.status === 'active' && current.session.groupId === group.id;
+  const pad = useCurrentScorePad(db);
+  // K-11 (C-G-3): a match or score pad of an unknown version names no table; then only the
+  // service knows the lock and reports it when saving.
+  const [isLockReported, setIsLockReported] = useState(false);
+  const bindingLock: BindingLock =
+    group === undefined
+      ? null
+      : (current?.status === 'active' && current.session.groupId === group.id) ||
+          (isLockReported && current?.status === 'unsupported')
+        ? 'match'
+        : (pad?.status === 'active' && pad.pad.groupId === group.id) ||
+            (isLockReported && pad?.status === 'unsupported')
+          ? 'score-pad'
+          : null;
+  const isBindingLocked = bindingLock !== null;
   const [isAskingEnd, setIsAskingEnd] = useState(false);
   const [memberIds, setMemberIds] = useState<readonly PersonId[]>(
     group?.members.map((member) => member.personId) ?? [],
@@ -237,6 +255,12 @@ export function GroupEditor({
         if (result.ok) {
           setHasSaved(true);
           onSaved();
+          return;
+        }
+        if (result.error === 'group-in-session' && group !== undefined) {
+          // The game goes back to the stored one; other changes stay and can be saved.
+          setIsLockReported(true);
+          change(memberIds, colors, choiceOf(group), excludesCatan(group));
           return;
         }
         setHasSaveFailed(true);
@@ -515,7 +539,21 @@ export function GroupEditor({
           <p>{t(group === undefined ? 'gruppen.fehlerSpeichern' : 'gruppen.fehlerBearbeiten')}</p>
         </Notice>
       )}
-      {isAskingEnd && (
+      {isAskingEnd && bindingLock === 'score-pad' && (
+        <EndScorePadDialog
+          roundCount={pad?.status === 'active' ? pad.pad.rounds.length : null}
+          onCancel={() => {
+            setIsAskingEnd(false);
+          }}
+          onEnd={() => {
+            setIsAskingEnd(false);
+            startTransition(async () => {
+              await scorePad.endWithoutResult();
+            });
+          }}
+        />
+      )}
+      {isAskingEnd && bindingLock !== 'score-pad' && (
         <EndMatchDialog
           onCancel={() => {
             setIsAskingEnd(false);

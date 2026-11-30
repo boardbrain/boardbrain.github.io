@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router';
+import { Navigate, useNavigate } from 'react-router';
 import { CATAN_COLOR_KEYS, type PersonId } from '@/core/model';
 import { t } from '@/i18n/t';
 import { useGroup, usePersons } from '@/infra/db/readHooks';
@@ -8,7 +8,7 @@ import { AgainIcon, PlayIcon } from '@/ui/components/Icons';
 import { MiniTable } from '@/ui/components/MiniTable';
 import { PressableButton } from '@/ui/components/Pressable';
 import { recapLine } from './matchTexts';
-import { chooseColor, isColorChanged, startInputOf } from './preparation';
+import { chooseColor, isColorChanged, isOrderComplete, startInputOf } from './preparation';
 import { useChosenPreparation } from './PreparationLayout';
 import { WizardDots } from './WizardDots';
 import shared from './Match.module.css';
@@ -28,6 +28,11 @@ export function ColorsView(): React.JSX.Element | null {
   const navigate = useNavigate();
   if (redirect !== null || preparation === null) {
     return redirect;
+  }
+  // K-11 (C-G-1, FA-LS-07): the forward button of a browser can open the colours while an order
+  // set by hand still misses persons; the options ask for them first.
+  if (!isOrderComplete(preparation)) {
+    return <Navigate to="/partie/neu/optionen" replace />;
   }
   if (group === undefined || group === null || persons === undefined) {
     return null;
