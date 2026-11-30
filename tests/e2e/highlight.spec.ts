@@ -14,6 +14,7 @@ const TABLE = { name: 'Freitagsrunde', members: ['Anna', 'Ben', 'Clara', 'David'
 // 7 its road.
 const FIRST_BUILDING = 6;
 const FIRST_ROAD = 7;
+const SECOND_BUILDING = 8;
 // 4 persons set 8 buildings and 8 roads: step 21 is the last road.
 const LAST_ROAD = 21;
 
@@ -171,5 +172,35 @@ test.describe('US-IN-04 and FA-AB-07 at the stop before the duel (design D-2)', 
     await expect(main(page).getByTestId('highlight')).toHaveAttribute('data-highlight', 'run');
     await expect(tensionSwitch(page)).toHaveAttribute('aria-pressed', 'false');
     await expect(settlements(page)).toHaveCount(1, { timeout: 10_000 });
+  });
+});
+
+test.describe('US-IN-04 AK-3 and FA-AB-07 a tap on the board during the highlighting (K-11)', () => {
+  test('a set piece cannot be repeated meanwhile; the next piece still plays its movement', async ({
+    page,
+  }) => {
+    await openPlacement(page, SECOND_BUILDING);
+    const road = await main(page).getByTestId('board-road').first().boundingBox();
+    expect(road).not.toBeNull();
+    await main(page).getByRole('button', { name: 'Losen' }).click();
+    await expect(main(page).getByTestId('highlight')).toHaveAttribute('data-highlight', 'run');
+
+    // C-M-2: the tap opened "Wiederholen?"; repeating the road shifted the building whose light
+    // ran, and every later step appeared without its movement.
+    await expect(
+      main(page).getByRole('button', { name: /^Straße von .* wiederholen$/ }),
+    ).toHaveCount(0);
+    if (road !== null) {
+      await page.mouse.click(road.x + road.width / 2, road.y + road.height / 2);
+    }
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+
+    await expect(main(page).getByTestId('highlight')).toHaveCount(0, { timeout: 10_000 });
+    await expect(settlements(page)).toHaveCount(2);
+    await expect(
+      main(page).getByRole('button', { name: /^Straße von .* wiederholen$/ }),
+    ).not.toHaveCount(0);
+    await main(page).getByRole('button', { name: 'Losen' }).click();
+    await expect(main(page).getByTestId('highlight')).toHaveAttribute('data-highlight', 'run');
   });
 });
