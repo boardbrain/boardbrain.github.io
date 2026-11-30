@@ -10,6 +10,7 @@ import {
   percentText,
   periodLabel,
   periodParam,
+  placeBarOf,
   readStatsParams,
   runText,
   runUnit,
@@ -106,5 +107,64 @@ describe('Design I3-D texts of the statistics', () => {
   it('average points of Catan are victory points', () => {
     expect(criterionText('average-score', CATAN_GAME_ID)).toBe('Ø Siegpunkte');
     expect(criterionText('average-score', null)).toBe('Ø Punkte');
+  });
+});
+
+describe('US-ST-06 the place bar (K-21, E-62)', () => {
+  const bar = (
+    places: readonly (readonly [number, number])[],
+    lastCount: number,
+  ): ReturnType<typeof placeBarOf> => placeBarOf({ placeCounts: new Map(places), lastCount });
+
+  it('AK-1: places 1 to 3 each, the places from 4 on as one part, "Letzter" at the right', () => {
+    const { segments, label } = bar(
+      [
+        [1, 25],
+        [2, 18],
+        [3, 22],
+        [4, 17],
+        [5, 11],
+        [11, 3],
+      ],
+      1,
+    );
+    expect(segments).toEqual([
+      { tone: 1, count: 25 },
+      { tone: 2, count: 18 },
+      { tone: 3, count: 22 },
+      { tone: 4, count: 31 },
+      { tone: 'last', count: 1 },
+    ]);
+    expect(label).toBe('1. Platz 25, 2. Platz 18, 3. Platz 22, ab 4. Platz 31, Letzter 1');
+  });
+
+  it('AK-1: together the parts make the matches with places', () => {
+    const places = [
+      [2, 4],
+      [6, 2],
+      [7, 5],
+    ] as const;
+    const { segments } = bar(places, 3);
+    expect(segments.reduce((sum, part) => sum + part.count, 0)).toBe(4 + 2 + 5 + 3);
+  });
+
+  it('AK-1: a single place from 4 on keeps its own name', () => {
+    expect(bar([[4, 2]], 0).label).toBe('4. Platz 2, Letzter 0');
+  });
+
+  it('AK-1: a table of up to 4 places stays as it was, parts without matches are left out', () => {
+    const { segments, label } = bar(
+      [
+        [1, 40],
+        [2, 0],
+        [3, 1],
+      ],
+      0,
+    );
+    expect(segments).toEqual([
+      { tone: 1, count: 40 },
+      { tone: 3, count: 1 },
+    ]);
+    expect(label).toBe('1. Platz 40, 3. Platz 1, Letzter 0');
   });
 });

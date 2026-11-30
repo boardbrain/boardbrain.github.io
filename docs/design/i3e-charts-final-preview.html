@@ -11497,6 +11497,18 @@
       .chSvg .chLine {
         transition: stroke-width 0.25s;
       }
+      /* K-21 (E-62): every part of the places bar shows its number in as little room as possible:
+         narrow rim and gap, digits of one width. */
+      .sxStack {
+        gap: 2px;
+      }
+      .sxStackSeg {
+        min-width: max-content;
+        padding: 0 2px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        border-radius: 6px;
+      }
     </style>
   </head>
   <body>
@@ -22868,6 +22880,21 @@
       app.session = null;
       i3c.results = [...i3c3Seed(), spPadResult(), ...stGenerated(), ...CH_SPECS.flatMap(stGenerate)];
       finShowE('stats');
+      // K-21 (E-62, PO 30.11.2026): places 1 to 3 each, the places from 4 on as one grey part,
+      // "Letzter" at the right; the label reads the bar as it is seen.
+      function sxPlaceBar(S, x) {
+        if (!x.placeN) return h('span', { class: 'sxStack empty' });
+        const { d } = sxDist(S, x.p);
+        const nums = Object.keys(d).filter((k) => k !== 'L').map(Number).sort((a, b) => a - b);
+        const parts = nums.filter((k) => k < 4).map((k) => ['q' + k, `${k}. Platz`, d[k]]);
+        const rest = nums.filter((k) => k >= 4);
+        const restN = rest.reduce((a, k) => a + d[k], 0);
+        if (restN) parts.push(['q4', rest.length === 1 ? `${rest[0]}. Platz` : 'ab 4. Platz', restN]);
+        const label = [...parts.map(([, k, v]) => `${k} ${v}`), `Letzter ${d.L || 0}`].join(', ');
+        if (d.L) parts.push(['last', 'Letzter', d.L]);
+        return h('span', { class: 'sxStack', 'aria-label': label },
+          parts.map(([cls, k, v]) => h('span', { class: 'sxStackSeg ' + cls, style: { flexGrow: v }, title: `${k}: ${v}` }, h('span', {}, v))));
+      }
       function spBarVal(v) {
         return v === undefined || v === '' ? '' : v === '-' ? '−' : spVal(v);
       }

@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.27 |
+| Version | 0.28 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
 | Stand | 30.11.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, Version 0.8; technische Umsetzung in BoardBrain_Architektur.md, Version 0.2; Arbeitsregeln in Entwicklungsrichtlinien.md |
@@ -41,6 +41,7 @@
 | 0.25 | 29.11.2026 | Aufgabe K-23 (Anforderungsdokumentation 0.31): neu US-VW-08 „Letzte Partien“ (Should, I3) zu FA-VW-07, alle Partien aller Tische mit Suche in der Verwaltung, Design `docs/design/k23-recent-matches-final-preview.html` (2.3, 2.5, 4.3, 6) |
 | 0.26 | 30.11.2026 | Design I3-E Diagramme (Anforderungsdokumentation 0.32, E-60): US-ST-04 nur noch Verlauf der Siege, AK-2 (Verteilung) entfällt; neu AK-4 bis AK-7 (Mindestzahl, Münzen, Hervorheben, einzelne Partien ablesen) (4.10) |
 | 0.27 | 30.11.2026 | Bündel I3-E2 (Anforderungsdokumentation 0.33, E-61): neu US-VW-09 „Partien einer Person“ (Should, I3) zu FA-VW-08, Personenseite mit den Reitern „Tische“ und „Ergebnisse“, Rang nach Siegen je Tisch, Partien aller Tische mit ihrem Ergebnis und Suche; keine Statistik über mehrere Tische (US-ST-01 AK-5 bleibt) (2.3, 2.5, 4.3, 6) |
+| 0.28 | 30.11.2026 | K-21 (Anforderungsdokumentation 0.34, E-62): Im Platzbalken bilden die Plätze ab 4 einen gemeinsamen grauen Abschnitt; jede Zahl steht im Abschnitt, der Balken ist dafür nicht ganz maßstabsgetreu (3.8, US-ST-06 AK-1) |
 
 ## Inhaltsverzeichnis
 
@@ -340,7 +341,7 @@ Alle Kennzahlen beziehen sich auf eine Gruppe und den aktuell gewählten Filter 
 | Durchschnittspunkte | Person | Mittelwert der Punkte über alle Partien mit erfassten Punkten; nur wenn der Filter ein einzelnes Spiel mit Punkten zeigt, bei Catan als „Durchschnittssiegpunkte“; ohne Daten „–“ *(geändert in 0.21)* |
 | Durchschnittsplatz | Person | Mittelwert der Plätze (3.6) über alle Partien mit Plätzen, aus Punkten oder aus einer Rangfolge, auch über mehrere Spiele; ohne Daten „–“ *(geändert in 0.21)* |
 | Durchschnittliche Spieldauer | Gruppe | Mittelwert der Spieldauer über alle Partien mit erfasster Dauer, in Minuten; nur bei Catan; ohne Daten „–“ |
-| Platzverteilung | Person | Wie oft die Person Platz 1, 2, 3 usw. belegt hat und wie oft sie Letzter war, über alle Partien mit Plätzen; eine Partie als Letzter zählt nur dort, nicht zusätzlich bei ihrer Platzzahl (E-58) *(neu in 0.21, geändert in 0.24)* |
+| Platzverteilung | Person | Wie oft die Person Platz 1, 2, 3 usw. belegt hat und wie oft sie Letzter war, über alle Partien mit Plätzen; eine Partie als Letzter zählt nur dort, nicht zusätzlich bei ihrer Platzzahl (E-58). Im Balken stehen die Plätze ab 4 zusammen (E-62) *(neu in 0.21, geändert in 0.24 und 0.28)* |
 | Letzter | Person | Wie oft die Person Letzter war, also den größten Platz einer Partie hatte, über alle Partien mit Plätzen; stehen alle auf Platz 1, ist niemand Letzter (bis 0.23 „Rote Laterne“) *(neu in 0.21, umbenannt in 0.24)* |
 | Paradespiel | Person | Das Spiel mit der höchsten Siegquote der Person; nur im Filter „Alle Spiele“, nur über Spiele mit mindestens 5 Partien und nur mit mindestens einem Sieg; bei gleicher Quote das Spiel mit mehr Partien; sind auch die Partien gleich, alle diese Spiele, das zuerst gespielte zuerst *(neu in 0.21, ergänzt und geändert in 0.24)* |
 | Partien je Spiel | Gruppe | Anzahl der Partien je Spiel, das meistgespielte zuerst, bei Gleichstand das zuerst gespielte; nur im Filter „Alle Spiele“ *(neu in 0.21, ergänzt in 0.24)* |
@@ -929,7 +930,7 @@ Bezug: FA-ST-08, E-44 → 3.7, 3.8
 Als Spielende möchten wir sehen, wer wie oft welchen Platz belegt und in welchem Spiel wer am stärksten ist, damit die Statistik mehr zeigt als die Siege.
 Bezug: FA-ST-09, E-45 → 3.8
 
-- **AK-1:** Gegeben Partien mit Plätzen im Filter, dann zeigt die Statistik je Person als Balken, wie oft sie welchen Platz belegt hat, rechts dunkelrot, wie oft sie Letzter war; zusammen ergeben sie die Partien mit Plätzen (E-58). *(geändert in 0.24)*
+- **AK-1:** Gegeben Partien mit Plätzen im Filter, dann zeigt die Statistik je Person als Balken, wie oft sie welchen Platz belegt hat, rechts dunkelrot, wie oft sie Letzter war; zusammen ergeben sie die Partien mit Plätzen (E-58). Die Plätze 1 bis 3 haben je einen Abschnitt, die Plätze ab 4 einen gemeinsamen grauen; jeder Abschnitt zeigt seine Zahl und ist mindestens so breit wie sie (E-62). *(geändert in 0.24 und 0.28)*
 - **AK-2:** Gegeben Partien mit Plätzen im Filter, dann zeigt die Statistik je Person, wie oft sie Letzter war, nach 3.8. *(geändert in 0.24, bis 0.23 „Rote Laterne“)*
 - **AK-3:** Gegeben der Filter „Alle Spiele“, dann zeigt die Statistik je Person ihr Paradespiel nach 3.8; erreicht kein Spiel die Mindestzahl an Partien, entfällt es.
 - **AK-4:** Gegeben der Filter „Alle Spiele“, dann zeigt die Statistik die Anzahl der Partien je Spiel, das meistgespielte zuerst.

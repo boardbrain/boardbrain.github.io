@@ -347,6 +347,62 @@ export function shareOf(
 }
 
 /**
+ * The first place that shares one grey part of the place bar with all larger places (K-21,
+ * E-62): grey parts of single places could not be told apart, and their numbers cut off at a
+ * table of 12 on a narrow phone.
+ */
+export const GROUPED_PLACE = 4;
+
+/**
+ * The colour of a part of the place bar: places 1 to 3, the grey places from 4 on, or "Letzter".
+ */
+export type PlaceTone = 1 | 2 | 3 | typeof GROUPED_PLACE | 'last';
+
+/**
+ * One part of the place bar of a person.
+ */
+export type PlaceSegment = {
+  readonly tone: PlaceTone;
+  readonly count: number;
+};
+
+/**
+ * The place bar of a person (US-ST-06 AK-1, K-21, E-62): places 1 to 3 each, the places from 4
+ * on as one part, "Letzter" at the right; parts without matches are left out. The label reads
+ * the bar as it is seen.
+ */
+export function placeBarOf(person: Pick<PersonStatistics, 'placeCounts' | 'lastCount'>): {
+  readonly segments: readonly PlaceSegment[];
+  readonly label: string;
+} {
+  const places = [...person.placeCounts].toSorted(([a], [b]) => a - b);
+  const single = places.filter(([place, count]) => place < GROUPED_PLACE && count > 0);
+  const grouped = places.filter(([place, count]) => place >= GROUPED_PLACE && count > 0);
+  const groupedCount = grouped.reduce((sum, [, count]) => sum + count, 0);
+  const segments: PlaceSegment[] = single.map(([place, count]) => ({
+    tone: place === 1 ? 1 : place === 2 ? 2 : 3,
+    count,
+  }));
+  const parts = single.map(([place, count]) =>
+    t('statistik.platzAnzahl', { platz: place, anzahl: count }),
+  );
+  if (groupedCount > 0) {
+    segments.push({ tone: GROUPED_PLACE, count: groupedCount });
+    const onlyPlace = grouped.length === 1 ? grouped[0]?.[0] : undefined;
+    parts.push(
+      onlyPlace === undefined
+        ? t('statistik.platzAbVierAnzahl', { anzahl: groupedCount })
+        : t('statistik.platzAnzahl', { platz: onlyPlace, anzahl: groupedCount }),
+    );
+  }
+  if (person.lastCount > 0) {
+    segments.push({ tone: 'last', count: person.lastCount });
+  }
+  parts.push(t('statistik.letzterAnzahl', { anzahl: person.lastCount }));
+  return { segments, label: parts.join(', ') };
+}
+
+/**
  * The first letter of a name for a coin.
  */
 export function initialOf(name: string): string {
