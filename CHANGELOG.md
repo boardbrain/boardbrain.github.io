@@ -29,16 +29,13 @@ Zweite Testversion: Ergebnisse eintragen und auswerten, für Catan und eigene Sp
 - Neue Personenfarben mit einfachen Namen; Personen erscheinen als Spielkarten.
 - Startansicht mit zwei Karten als Logo; die Kartenhand gleitet ruhiger.
 - Ein neuer Tisch bekommt keinen Namensvorschlag mehr.
-- Auf der Bildschirmtastatur springt „Weiter“ ins nächste Feld, „Fertig“ schließt die Tastatur. Die Taste speichert nie.
+- Die Eingabetaste der Bildschirmtastatur speichert in den Editoren nicht mehr, sie schließt nur die Tastatur.
 - Auf dem iPad bleibt der obere Rand der installierten App scharf.
 
 ### Behoben
 
 - Wird ein Stein angetippt, während er noch aufblinkt, bleibt die Inszenierung für den Rest der Partie erhalten.
-- Große Tische und lange Namen passen auf schmale Bildschirme; die Seite lässt sich nicht mehr seitlich verschieben.
-- Bei vielen Personen bleiben in der Rangfolge alle Namen und Plätze erreichbar.
-- Die Uhr der Partie bleibt bei zweistelligen Stunden in einer Zeile.
-- Ein doppelter Tipp auf „Zur Übersicht“ öffnet nicht mehr versehentlich „Ergebnis eintragen“.
+- Beim Anlegen eines Tisches mit vielen oder langen Namen lässt sich die Seite auf schmalen Bildschirmen nicht mehr seitlich verschieben.
 - Das Teilen-Menü in Safari auf dem iPad zeigt keine Fehlerseite mehr.
 
 ## [0.2.0] – 2026-11-13
