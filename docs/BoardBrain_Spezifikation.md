@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.28 |
+| Version | 0.29 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
 | Stand | 30.11.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, Version 0.8; technische Umsetzung in BoardBrain_Architektur.md, Version 0.2; Arbeitsregeln in Entwicklungsrichtlinien.md |
@@ -42,6 +42,7 @@
 | 0.26 | 30.11.2026 | Design I3-E Diagramme (Anforderungsdokumentation 0.32, E-60): US-ST-04 nur noch Verlauf der Siege, AK-2 (Verteilung) entfällt; neu AK-4 bis AK-7 (Mindestzahl, Münzen, Hervorheben, einzelne Partien ablesen) (4.10) |
 | 0.27 | 30.11.2026 | Bündel I3-E2 (Anforderungsdokumentation 0.33, E-61): neu US-VW-09 „Partien einer Person“ (Should, I3) zu FA-VW-08, Personenseite mit den Reitern „Tische“ und „Ergebnisse“, Rang nach Siegen je Tisch, Partien aller Tische mit ihrem Ergebnis und Suche; keine Statistik über mehrere Tische (US-ST-01 AK-5 bleibt) (2.3, 2.5, 4.3, 6) |
 | 0.28 | 30.11.2026 | K-21 (Anforderungsdokumentation 0.34, E-62): Im Platzbalken bilden die Plätze ab 4 einen gemeinsamen grauen Abschnitt; jede Zahl steht im Abschnitt, der Balken ist dafür nicht ganz maßstabsgetreu (3.8, US-ST-06 AK-1) |
+| 0.29 | 30.11.2026 | K-10 (Entscheidung des Product Owners): Die Startperson ist nur beim Losen der Reihenfolge gekennzeichnet, die Karte von Platz 1 zeigt „Start“; in der Übersicht und bei einer selbst festgelegten Reihenfolge genügt die Platznummer 1 (US-LS-03 AK-3, US-AB-04 AK-1, US-PL-05 AK-2) |
 
 ## Inhaltsverzeichnis
 
@@ -654,7 +655,7 @@ Bezug: FA-AB-04 → 3.1
 Als bedienende Person möchte ich das Ergebnis der Generierung während der Partie jederzeit einsehen, damit wir bei Unklarheiten nachschauen können.
 Bezug: FA-AB-05
 
-- **AK-1:** Gegeben die Generierung ist abgeschlossen, dann zeigt eine Übersicht das Brett mit allen Gebäuden und Straßen, die Ergebnisse von LS-01, LS-03 und LS-04, die Platzierungsreihenfolge mit Kennzeichnung der Startperson und ggf. die Startrohstoffe.
+- **AK-1:** Gegeben die Generierung ist abgeschlossen, dann zeigt eine Übersicht das Brett mit allen Gebäuden und Straßen, die Ergebnisse von LS-01, LS-03 und LS-04, die Platzierungsreihenfolge mit Platznummern und ggf. die Startrohstoffe. *(geändert in 0.29, K-10)*
 - **AK-2:** Gegeben eine Partie in Generierung oder laufend, wenn ich die Startansicht öffne, dann nennt ein Hinweis „‹Gruppe› spielt gerade“, und ich gelange mit einem Tipp zurück zum aktuellen Schritt bzw. zur Übersicht. *(präzisiert in 0.14)*
 - **AK-3:** Gegeben die Generierung läuft und ich bin nicht auf der ersten Ansicht, wenn ich „Zurück“ wähle, dann zeigt die App die vorherige Ansicht mit ihren gespeicherten Ergebnissen und dem Hinweis „Rückblick“ mit „Zum aktuellen Schritt“; es wird nichts gelost. Eine Ansicht ist ein Losschritt, die ganze Reihenfolge, die ganze Platzierung oder die Startrohstoffe einer Person. *(neu in 0.13, FA-AB-10, geändert in 0.15)*
 - **AK-4:** Gegeben der Rückblick oder die Wiederholung eines früheren Schritts, dann führt „Blättern“ genau eine Ansicht weiter bis zur neuesten; erst dort lost der Knopf wieder bzw. führt mit „Weiter“ zur nächsten Ansicht. *(neu in 0.13, ergänzt in 0.14, geändert in 0.15)*
@@ -712,7 +713,7 @@ Bezug: FA-LS-02 → 3.1
 
 - **AK-1:** Gegeben die Reihenfolge wird gelost, dann wird LS-02 nach LS-04 ausgeführt. *(geändert in 0.13)*
 - **AK-2:** Gegeben n Personen, dann wird die Reihenfolge in n−1 Drehs aus den jeweils verbleibenden Personen gelost; der letzte Platz ergibt sich automatisch.
-- **AK-3:** Gegeben die Reihenfolge steht fest (gelost oder selbst festgelegt, *ergänzt in 0.13*), dann ist die Person auf Platz 1 als Startperson des Spiels gekennzeichnet.
+- **AK-3:** Gegeben die Reihenfolge wird gelost, dann zeigt die Karte von Platz 1 „Start“ statt „Platz 1“; die Person auf Platz 1 beginnt auch das Spiel (FA-LS-02). Bei einer selbst festgelegten Reihenfolge genügt die Platznummer 1. *(ergänzt in 0.13, geändert in 0.29, K-10)*
 - **AK-4:** Gegeben n Personen, dann ist jede der n! Reihenfolgen gleich wahrscheinlich (Nachweis durch automatisierte Tests).
 
 ### 4.6 Platzierung (PL)
@@ -754,7 +755,7 @@ Als bedienende Person möchte ich die Platzierung ausnahmsweise überspringen k�
 Bezug: FA-PL-09
 
 - **AK-1:** Gegeben der Beginn der Platzierung nach einer gelosten Reihenfolge *(ergänzt in 0.13)*, dann gibt es einen kleinen, unauffälligen Button „Platzierung überspringen“.
-- **AK-2:** Gegeben ich bestätige das Überspringen, dann geht es mit den Startrohstoffen (falls aktiv) oder mit dem Abschluss weiter; die Übersicht zeigt Reihenfolge und Startperson, aber keine Gebäude.
+- **AK-2:** Gegeben ich bestätige das Überspringen, dann geht es mit den Startrohstoffen (falls aktiv) oder mit dem Abschluss weiter; die Übersicht zeigt die Reihenfolge mit Platznummern, aber keine Gebäude. *(geändert in 0.29, K-10)*
 - **AK-3:** Gegeben „Ohne Platzierung“, dann entfällt die Platzierung von Anfang an; die Übersicht zeigt die Sitzreihenfolge ohne Startperson und keine Gebäude. *(neu in 0.13, FA-LS-07)*
 
 ### 4.7 Startrohstoffe (SR)
