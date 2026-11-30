@@ -113,9 +113,12 @@ function homeScreenTags(identity: AppIdentity): Plugin {
         attrs: { name: 'apple-mobile-web-app-title', content: identity.name },
         injectTo: 'head',
       },
+      // K-24: not black-translucent. Since iPadOS and iOS 26 the system blurs the status bar and
+      // the top of a translucent installed app, whatever the page paints. With the default bar
+      // it fills the bar in the colour of the strip in index.html (global.css).
       {
         tag: 'meta',
-        attrs: { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+        attrs: { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
         injectTo: 'head',
       },
     ],
