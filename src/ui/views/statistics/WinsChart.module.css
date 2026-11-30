@@ -1,0 +1,181 @@
+/* Progression of the wins (US-ST-04, design I3-E): a card like the other parts of the page. */
+.card {
+  min-width: 0;
+  padding: 10px 8px 8px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 var(--color-stats-edge);
+}
+
+.head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 6px 6px;
+  font-size: 0.8rem;
+}
+
+.headText {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.headText > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.headWinners {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  color: var(--color-accent-text);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* Sideways drags belong to the chart, vertical ones scroll the page (AK-7). */
+.plot {
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+  outline: none;
+  border-radius: 8px;
+}
+
+.plot:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-accent-text);
+}
+
+.svg {
+  display: block;
+  overflow: visible;
+}
+
+.tick {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--color-text-muted);
+}
+
+.yearText {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  fill: var(--color-text-muted);
+}
+
+.grid {
+  stroke: var(--color-chart-grid);
+}
+
+.year {
+  stroke: var(--color-chart-year);
+  stroke-dasharray: 2 4;
+}
+
+/* A dark rim under each line keeps crossing lines apart. */
+.halo {
+  fill: none;
+  stroke: var(--color-surface-raised);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stroke {
+  fill: none;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line.on .stroke {
+  stroke-width: 3.25;
+}
+
+/* A coin that had to move away is linked to its line end by dots (AK-5). */
+.link {
+  fill: none;
+  stroke-width: 1.4;
+  stroke-dasharray: 0.1 3.2;
+  stroke-linecap: round;
+}
+
+.guide {
+  stroke: var(--color-chart-guide);
+  stroke-width: 1;
+}
+
+.dot {
+  stroke: var(--color-surface-raised);
+  stroke-width: 2;
+}
+
+.coinSpot {
+  position: absolute;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 22px;
+}
+
+/* The visible shape is the coin; the tap area reaches the next coin (K-4). */
+.coinButton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  min-width: 0;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+.coinButton::before {
+  position: absolute;
+  inset: -1px -5px;
+  content: '';
+}
+
+.coin {
+  display: grid;
+  flex: none;
+  place-items: center;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-surface);
+  border-radius: 50%;
+}
+
+.coinButton.on .coin {
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 3.5px var(--color-accent-text);
+}
+
+.coinValue {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.coinWide {
+  font-size: 8px;
+  letter-spacing: -0.03em;
+}

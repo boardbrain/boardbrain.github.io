@@ -22506,7 +22506,8 @@
         plot.addEventListener('pointermove', (e) => {
           if (ui.DAB !== 'AB1') return;
           if (e.pointerType === 'mouse' && !start) {
-            chScrub(el, kAt(e.clientX));
+            // over the coins the mouse shows the end, so a coin can be clicked
+            chScrub(el, e.clientX - svg.getBoundingClientRect().left > x1 + 4 ? null : kAt(e.clientX));
             return;
           }
           if (!start) return;
@@ -22602,7 +22603,7 @@
         'Form (FO2, AX1): gerade Linien von Partie zu Partie, jede Partie gleich breit; Linien in der Personenfarbe mit dunklem Rand gegen Überdeckung, die Führenden oben. Achse links mit höchstens fünf runden Werten, unten erstes und letztes Datum, ein gestrichelter Strich mit der Jahreszahl, wo ein neues Jahr beginnt. Höhe wächst mit der Zahl der Personen und der Breite (140 bis 260 px).',
         'Beschriftung (BE1): Münzen in Personenfarbe am Linienende, mindestens 21 px auseinander in der Reihenfolge des Stands; muss eine Münze ausweichen, verbindet sie eine gepunktete Linie mit dem Ende ihrer Linie.',
         'Hervorheben (HE1): Linie oder Münze antippen hebt die Person hervor (Linie kräftig, die anderen blass), oben Name und Siege; nochmal antippen oder daneben zeigt wieder alle.',
-        'Einzelne Partien (AB1): seitlich wischen zeigt eine senkrechte Linie mit Punkten, oben „Partie n · Datum · Spiel“ und die Sieger; die Münzen rücken auf den Stand nach dieser Partie und zeigen die Zahl. Loslassen zeigt wieder das Ende. Senkrecht scrollt die Seite; am PC genügt die Maus über dem Diagramm. Ohne Interaktion steht oben „Wischen für jede Partie · Antippen hebt hervor“.',
+        'Einzelne Partien (AB1): seitlich wischen zeigt eine senkrechte Linie mit Punkten, oben „Partie n · Datum · Spiel“ und die Sieger; die Münzen rücken auf den Stand nach dieser Partie und zeigen die Zahl. Loslassen zeigt wieder das Ende. Senkrecht scrollt die Seite; am PC genügt die Maus über dem Diagramm, über den Münzen zeigt es das Ende, damit man sie anklicken kann. Ohne Interaktion steht oben „Wischen für jede Partie · Antippen hebt hervor“.',
         'Verteilung (VE0): kein eigenes Diagramm; Siegquote und Plätze zeigen sie schon (US-ST-04 AK-2 entfällt). Erst ab 3 Partien im Filter (MI3), sonst entfällt der Abschnitt.',
         'Bewegung: die Linien zeichnen sich von links, wenn die Seite erscheint oder Filter und Daten wechseln; danach springen die Münzen auf. Bei „Bewegung reduzieren“ nichts davon.',
       ];

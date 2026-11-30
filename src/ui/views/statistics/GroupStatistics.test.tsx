@@ -375,6 +375,33 @@ describe('US-ST-03 Filter of the statistics (design I3-D ZE2)', () => {
   });
 });
 
+describe('US-ST-04 Progression of the wins (design I3-E)', () => {
+  it('AK-4: from three matches in the filter the progression stands under the ranking', async () => {
+    await renderStatistics(PAGE);
+
+    const ranking = await screen.findByRole('heading', { name: 'Rangliste' });
+    const progression = screen.getByRole('heading', { name: 'Verlauf' });
+    expect(
+      ranking.compareDocumentPosition(progression) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.getByText('Siege je Partie')).toBeInTheDocument();
+  });
+
+  it('AK-4: with fewer than three matches there is no progression', async () => {
+    await renderStatistics(PAGE, MATCHES.slice(0, 2));
+
+    await screen.findByRole('heading', { name: 'Rangliste' });
+    expect(screen.queryByRole('heading', { name: 'Verlauf' })).not.toBeInTheDocument();
+  });
+
+  it('AK-3: the filter applies, one Catan match is too few for a progression', async () => {
+    await renderStatistics(`${PAGE}?spiel=${CATAN_GAME_ID}`);
+
+    await screen.findByRole('heading', { name: 'Rangliste' });
+    expect(screen.queryByRole('heading', { name: 'Verlauf' })).not.toBeInTheDocument();
+  });
+});
+
 describe('US-ST-05 Records (design I3-D)', () => {
   it('AK-1: the series and the drought name the person and the span', async () => {
     await renderStatistics(PAGE);

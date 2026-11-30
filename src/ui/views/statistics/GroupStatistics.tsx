@@ -5,6 +5,7 @@ import type { CustomGame, GameId, Group, MatchId, Person, PersonId } from '@/cor
 import {
   computeStatistics,
   podiumOf,
+  PROGRESSION_MIN_MATCHES,
   rankingCriteria,
   rankPersons,
   selectMatches,
@@ -16,6 +17,7 @@ import {
   type RunRecord,
   type StatsPeriod,
   type StatsSelection,
+  winProgression,
 } from '@/core/stats';
 import { t } from '@/i18n/t';
 import { useMatchesOfGroup } from '@/infra/db/readHooks';
@@ -43,6 +45,7 @@ import { durationText } from '@/ui/views/management/resultList';
 import { PeriodSheet } from './PeriodSheet';
 import { RecordMatchesSheet } from './RecordMatchesSheet';
 import { StatsInfoSheet } from './StatsInfoSheet';
+import { WinsChart } from './WinsChart';
 import { CountUp, GrowBar, SlidingSegments, useGlide } from './StatsMotion';
 import {
   averageText,
@@ -265,7 +268,24 @@ export function GroupStatistics({
               coin={coin}
             />
           </Rise>
-          <Rise order={3}>
+          {selection.matches.length >= PROGRESSION_MIN_MATCHES && (
+            <Rise order={3}>
+              <section className={styles.section} aria-label={t('statistik.verlauf')}>
+                <div className={styles.sectionHead}>
+                  <h3 className={styles.sectionTitle}>{t('statistik.verlauf')}</h3>
+                  <span className={styles.note}>{t('statistik.verlaufHinweis')}</span>
+                </div>
+                <WinsChart
+                  progression={winProgression(selection.matches, participants)}
+                  matches={selection.matches}
+                  nameOf={nameOf}
+                  colorOf={colorOf}
+                  gameNameOf={(gameId) => gameNameOf(gameId, customGames)}
+                />
+              </section>
+            </Rise>
+          )}
+          <Rise order={4}>
             <Records
               stats={stats}
               groupId={group.id}
@@ -274,11 +294,11 @@ export function GroupStatistics({
               onShow={setShownRecord}
             />
           </Rise>
-          <Rise order={4}>
+          <Rise order={5}>
             <Places stats={stats} ranking={ranking} nameOf={nameOf} coin={coin} />
           </Rise>
           {singleGame === null && selection.games.length > 1 && (
-            <Rise order={5}>
+            <Rise order={6}>
               <Games
                 selection={selection}
                 customGames={customGames}

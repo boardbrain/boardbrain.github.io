@@ -79,6 +79,55 @@ test.describe('US-ST-01 to US-ST-05 statistics of a table (design I3-D)', () => 
     await expect(page.getByRole('button', { name: 'Rang 1, Ben, 2 Siege' })).toBeVisible();
   });
 
+  test('US-ST-04: the progression of the wins, highlight, reading a match, filter', async ({
+    page,
+  }) => {
+    await seedResults(page, TABLE, RESULTS);
+    await page.goto('/#/statistik');
+    await page.getByRole('link', { name: 'Freitagsrunde, 5 Partien, vorn Ben, 3 Siege' }).click();
+
+    // AK-1, AK-4: under the ranking, a draw-free line per person.
+    const progression = page.getByRole('region', { name: 'Verlauf' });
+    await progression.scrollIntoViewIfNeeded();
+    await expect(
+      progression.getByRole('img', { name: 'Verlauf der Siege: Ben 3, Anna 1, Clara 1, David 0' }),
+    ).toBeVisible();
+
+    // AK-5, AK-6: a coin highlights its person, a second tap shows all again.
+    const ben = progression.getByRole('button', { name: 'Ben, 3 Siege' });
+    await ben.click();
+    await expect(ben).toHaveAttribute('aria-pressed', 'true');
+    await expect(progression.getByText('· 3 Siege in 5 Partien')).toBeVisible();
+    await ben.click();
+    await expect(ben).toHaveAttribute('aria-pressed', 'false');
+
+    // AK-7: a sideways drag reads single matches; letting go shows the end again.
+    const plot = progression.getByRole('slider', { name: 'Partie im Verlauf' });
+    const box = await plot.boundingBox();
+    if (box === null) throw new Error('no plot');
+    await page.mouse.move(box.x + 30, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.45, box.y + box.height / 2, { steps: 6 });
+    await expect(progression.getByText(/^Partie [23]$/u)).toBeVisible();
+    await page.mouse.up();
+    await page.mouse.move(box.x + box.width + 40, box.y - 40);
+    await expect(progression.getByText(/^Partie \d$/u)).toBeHidden();
+
+    // AK-3: the filter applies to the progression.
+    await page
+      .getByRole('radiogroup', { name: 'Spiel' })
+      .getByRole('radio', { name: /Uno/u })
+      .click();
+    await expect(
+      progression.getByRole('img', { name: 'Verlauf der Siege: Ben 2, Clara 1, Anna 0, David 0' }),
+    ).toBeVisible();
+    await page
+      .getByRole('radiogroup', { name: 'Spiel' })
+      .getByRole('radio', { name: /Catan/u })
+      .click();
+    await expect(progression).toBeHidden();
+  });
+
   test('a table without results invites to enter the first one', async ({ page }) => {
     await seedDatabase(page, [TABLE]);
 
