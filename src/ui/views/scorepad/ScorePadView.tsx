@@ -30,6 +30,7 @@ import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import { useGoBack } from '@/ui/components/useGoBack';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
+import { EndScorePadDialog } from './EndScorePadDialog';
 import shared from '@/ui/views/match/Match.module.css';
 import type { ResultPerson } from '@/ui/views/result/ResultRows';
 import { EntryBar, type EntryTarget } from './EntryBar';
@@ -463,23 +464,12 @@ function PadPage({ pad, game, group, persons, isNew }: PadPageProps): React.JSX.
         />
       )}
       {asking?.kind === 'quit' && (
-        <MatchDialog
-          title={t('notizblock.beendenFrage')}
-          lines={[
-            rounds.length === 0
-              ? t('notizblock.beendenKeineRunde')
-              : rounds.length === 1
-                ? t('notizblock.beendenEineRunde')
-                : t('notizblock.beendenRunden', { anzahl: rounds.length }),
-            t('notizblock.beendenText'),
-          ]}
-          cancelLabel={t('allgemein.abbrechen')}
+        <EndScorePadDialog
+          roundCount={rounds.length}
           onCancel={() => {
             setAsking(null);
           }}
-          confirmLabel={t('notizblock.beenden')}
-          isDanger
-          onConfirm={() => {
+          onEnd={() => {
             setAsking(null);
             if (isNew) {
               void navigate('/', { replace: true });

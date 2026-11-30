@@ -1,10 +1,13 @@
-import { aCustomGame, aGroup, aPerson } from '@tests/support/masterDataFakes';
+import { aCustomGame, aGroup, aPerson, TEST_NOW } from '@tests/support/masterDataFakes';
 import { OverviewRoutes } from '@tests/support/overviewRoutes';
 import { renderWithApp } from '@tests/support/renderWithApp';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { toGroupId, toPersonId } from '@/core/model';
+import { aStoredSession } from '@tests/support/sessionFakes';
+import { SESSION_SCHEMA_VERSION } from '@/core/generation';
+import { createScorePad, DEFAULT_SCORE_PAD_SETTINGS } from '@/core/scorepad';
 import { CATAN_DEFAULT_OPTIONS, CATAN_GAME_ID } from '@/games/catan';
 import type { BoardBrainDb } from '@/infra/db/database';
 
@@ -234,6 +237,84 @@ describe('US-VW-02 AK-5 The game of a table in a match (design I2-D, S1)', () =>
     });
     expect(within(editor).queryByText('Partie läuft · Spiel bis zum Ende fest')).toBeNull();
     expect(await db.session.count()).toBe(0);
+  });
+});
+
+describe('K-11 The game of a table locked by a match the editor cannot read (C-G-3)', () => {
+  it('a match of an unknown version: saving shows the lock instead of a general error', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<OverviewRoutes />, { path: PATH });
+    await addAnnaAndBen(db);
+    await db.groups.add(aGroup({ id: FRIDAY, name: 'Freitagsrunde' }));
+    await db.session.put({
+      ...aStoredSession({ groupId: FRIDAY }),
+      schemaVersion: SESSION_SCHEMA_VERSION + 1,
+    });
+    await user.click(await screen.findByRole('link', { name: 'Bearbeiten' }));
+    const editor = await screen.findByRole('dialog', { name: 'Tisch bearbeiten' });
+    const exclude = within(editor).getByRole('switch', { name: /Catan ausschließen/ });
+    expect(exclude).toBeEnabled();
+
+    await user.click(exclude);
+    await user.click(within(editor).getByRole('button', { name: 'Änderungen speichern' }));
+
+    expect(
+      await within(editor).findByText('Partie läuft · Spiel bis zum Ende fest'),
+    ).toBeInTheDocument();
+    // The game goes back to the stored one and stays fixed; no general error.
+    expect(exclude).toHaveAttribute('aria-checked', 'false');
+    expect(exclude).toBeDisabled();
+    expect(within(editor).queryByText(/konnten nicht gespeichert werden/)).toBeNull();
+
+    await user.click(within(editor).getByRole('button', { name: 'Partie beenden' }));
+    await user.click(
+      within(screen.getByRole('alertdialog', { name: 'Partie beenden ohne Ergebnis?' })).getByRole(
+        'button',
+        { name: 'Beenden' },
+      ),
+    );
+
+    await waitFor(() => {
+      expect(within(editor).getByRole('switch', { name: /Catan ausschließen/ })).toBeEnabled();
+    });
+    expect(await db.session.count()).toBe(0);
+  });
+});
+
+describe('FA-NB-02 The game of a table with a running score pad', () => {
+  it('is locked with a note; "Partie beenden" asks as the score pad does and ends it', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<OverviewRoutes />, { path: PATH });
+    await addAnnaAndBen(db);
+    const game = aCustomGame();
+    await db.games.add(game);
+    await db.groups.add(aGroup({ id: FRIDAY, name: 'Freitagsrunde' }));
+    await db.scorePad.put(
+      createScorePad({
+        gameId: game.id,
+        groupId: FRIDAY,
+        participants: [ANNA, BEN],
+        startedAt: TEST_NOW,
+        settings: DEFAULT_SCORE_PAD_SETTINGS,
+      }),
+    );
+    await user.click(await screen.findByRole('link', { name: 'Bearbeiten' }));
+    const editor = await screen.findByRole('dialog', { name: 'Tisch bearbeiten' });
+
+    expect(
+      await within(editor).findByText('Partie läuft · Spiel bis zum Ende fest'),
+    ).toBeInTheDocument();
+    expect(within(editor).getByRole('button', { name: 'Alle Spiele' })).toBeDisabled();
+
+    await user.click(within(editor).getByRole('button', { name: 'Partie beenden' }));
+    const question = screen.getByRole('alertdialog', { name: 'Notizblock beenden?' });
+    expect(question).toHaveTextContent('Noch keine Runde eingetragen');
+    await user.click(within(question).getByRole('button', { name: 'Beenden' }));
+
+    await waitFor(() => {
+      expect(within(editor).getByRole('button', { name: 'Alle Spiele' })).toBeEnabled();
+    });
+    expect(await db.scorePad.count()).toBe(0);
   });
 });
 
