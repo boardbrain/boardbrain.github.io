@@ -37,7 +37,7 @@
 | 0.20 | 25.11.2026 | Empfehlungen zu Modell und Aufwand entfernt (14) |
 | 0.21 | 29.11.2026 | Aufgabe K-22: Grenzfälle mit dem größten Tisch (12 Personen) und sehr langen Namen auf 320 px in Vorschauen (2.5) und in einem Ende-zu-Ende-Test aller Seiten (8.3); Taste der Bildschirmtastatur (6) |
 | 0.22 | 30.11.2026 | Kleine Aufgabe K-25: vor jedem Release Reste aus der Entwicklung entfernen (3.8); `scripts/check-unused.mjs` meldet ungenutzte Texte, Farbwerte, CSS-Klassen und Exporte (13); Mindestabdeckung auch für `src/app` (8.2, 13; K-12) |
-| 0.23 | 30.11.2026 | Release 0.3.0: Keine Daten durch Updates verlieren, mit Umbau-Schritt und Test von den abgelegten Datenbanken der Releases (8.2, 12.2, 13); im Release-PR die Datenbank des Releases ablegen (3.8) |
+| 0.23 | 30.11.2026 | Release 0.3.0: Keine Daten durch Updates verlieren, mit Umbau-Schritt und Test von den abgelegten Datenbanken der Releases (8.2, 12.2, 13); im Release-PR die Datenbank des Releases ablegen (3.8); `CHANGELOG.md` zeigt nur Änderungen von Release zu Release, keine Zwischenschritte (3.8) |
 
 ## Inhaltsverzeichnis
 
@@ -256,7 +256,7 @@ Bis zum Release 1.0 steht in `package.json` eine Version `0.x.y`. Vorabversionen
 5. Das Release mit Tag `vx.y.z` erzeugt der Product Owner selbst auf GitHub (Releases → „Draft a new release“, Tag neu anlegen, Ziel `main`, Titel `x.y.z`, Text aus `CHANGELOG.md`), wobei Claude Code ihn anleitet, oder Claude Code nach seiner Zustimmung mit `gh release create vx.y.z --target main --title "x.y.z" --notes-file ‹Auszug aus CHANGELOG›`. Auch vor 1.0 ist das Release ein normales Release: Häkchen „Set as a pre-release“ aus, „Set as the latest release“ an (bzw. ohne `--prerelease`); die Nummer 0.x zeigt, dass es eine Vorabversion ist (Anforderungsdokumentation E-40). Der Tag löst die Veröffentlichung aus. *(geändert in 0.15 und 0.17)*
 6. Der Product Owner prüft die veröffentlichte App unter `https://boardbrain.github.io/`.
 
-`CHANGELOG.md` ist deutsch und folgt dem Aufbau von „Keep a Changelog“: je Version ein Abschnitt mit Datum und den Unterabschnitten *Neu*, *Geändert*, *Behoben*, *Entfernt*, *Sicherheit*. Claude Code erstellt die Einträge aus den Titeln der Pull Requests seit dem letzten Release und formuliert sie für Nutzer verständlich.
+`CHANGELOG.md` ist deutsch und folgt dem Aufbau von „Keep a Changelog“: je Version ein Abschnitt mit Datum und den Unterabschnitten *Neu*, *Geändert*, *Behoben*, *Entfernt*, *Sicherheit*. Claude Code erstellt die Einträge aus den Titeln der Pull Requests seit dem letzten Release und formuliert sie für Nutzer verständlich. Der Eintrag zeigt nur, was sich gegenüber dem letzten Release ändert, keine Zwischenschritte: Neue Funktionen stehen unter *Neu* in ihrem fertigen Stand, auch wenn sie in mehreren Pull Requests entstanden oder nachgebessert wurden. Unter *Geändert* und *Behoben* steht nur, was es im letzten Release schon gab; das prüft Claude Code gegen dessen Tag. *(ergänzt in 0.23)*
 
 Ein Release-Tag kann weder verschoben noch gelöscht werden. Ist ein Release fehlerhaft, folgt ein neues mit erhöhter PATCH-Nummer.
 

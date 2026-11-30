@@ -79,7 +79,7 @@ Frage mit begründetem Vorschlag und Alternativen. Alles andere entscheidest du 
 **Git**
 - PR-Titel nach Conventional Commits, Beschreibung deutsch: `feat(placement): Gebäude zufällig platzieren`. Typen: feat, fix, refactor, test, docs, chore, build, ci, deps, release, revert.
 - Squash nach `develop`, Merge commit nach `main`. Nach `main` nur aus `develop` oder `hotfix/…`.
-- Release nach Richtlinien 3.8; davor in eigenem PR alles entfernen, was es nur während der Entwicklung gab (z. B. Umbau-Schritte für nie veröffentlichte Formate); vor 1.0 Vorabversionen 0.x je Inkrement, als normales Release („Latest“, nicht Pre-release; E-40). Das Release legt der Product Owner meist selbst auf GitHub an, Claude Code leitet an. `git tag` und `gh release` nur nach ausdrücklicher Zustimmung.
+- Release nach Richtlinien 3.8; davor in eigenem PR alles entfernen, was es nur während der Entwicklung gab (z. B. Umbau-Schritte für nie veröffentlichte Formate); vor 1.0 Vorabversionen 0.x je Inkrement, als normales Release („Latest“, nicht Pre-release; E-40). `CHANGELOG.md` zeigt nur Änderungen gegenüber dem letzten Release, keine Zwischenschritte; *Behoben*/*Geändert* nur für das, was es dort schon gab. Das Release legt der Product Owner meist selbst auf GitHub an, Claude Code leitet an. `git tag` und `gh release` nur nach ausdrücklicher Zustimmung.
 - Kein Force-Push, kein Umschreiben veröffentlichter Geschichte.
 - Keine Hinweise auf Claude in Commits und PRs: kein `Co-Authored-By`, kein „Generated with Claude Code“ (Richtlinien 3.3).
 
