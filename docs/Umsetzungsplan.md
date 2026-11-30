@@ -65,7 +65,7 @@
 | 0.50 | 29.11.2026 | Neue kleine Aufgaben K-22 „Grenzfälle und Tastatur“ (Meldungen des Product Owners: Tisch-Editor, Rangfolge bei 12 Personen, Tastatur, Kartenhand) K-23 „Letzte Partien“ (Wunsch des Product Owners) und K-24 „Unscharfer oberer Rand auf dem iPad“ (Frage des Product Owners) |
 | 0.51 | 30.11.2026 | K-24 nach Testseiten am iPad mit Weg 2 umgesetzt: Weg 1 half nicht, Statusleiste `default` mit unsichtbarem Streifen am oberen Rand; Neuinstallation nur unter iOS und iPadOS |
 | 0.52 | 30.11.2026 | Bündel I3-E Diagramme: Planung und Designrunde (Referenz `docs/design/i3e-charts-final-preview.html`), nur noch der Verlauf der Siege, die Verteilung entfällt (E-60), kein Hilfspaket; umgesetzt (#68; 2, 9) |
-| 0.53 | 30.11.2026 | Bündel I3-E2 Personenseite: Klärung mit dem Product Owner (Reiter „Tische | Ergebnisse“, Rang je Tisch, keine Statistik über mehrere Tische, E-61), ohne Vorschau umgesetzt (Wunsch des Product Owners); Referenz aus der fertigen App (2, 9) |
+| 0.53 | 30.11.2026 | Bündel I3-E2 Personenseite: Klärung mit dem Product Owner (Reiter „Tische | Ergebnisse“, Rang je Tisch, keine Statistik über mehrere Tische, E-61), ohne Vorschau umgesetzt (#69, Wunsch des Product Owners); Referenz aus der fertigen App (2, 9) |
 
 ## 1. Zweck
 
@@ -91,7 +91,7 @@ Rangfolge bei Widerspruch bleibt: Anforderungen > Spezifikation > Architektur > 
 | 4 | Entscheidung über Vorabversionen (OP-13) und lokale Abnahme-App mit lila Symbol | nach I2 | umgesetzt (#45) |
 | 4b | Release 0.2.0 als erste Vorabversion nach Richtlinien 3.8 | nach OP-13 | veröffentlicht: vorbereitet (#46), Release-PR nach `main` (#47), Tag `v0.2.0` |
 | 4a | Kleine Aufgabe K-8: Doku-PRs auf GitHub schnell grün | am Anfang von I3 (verschoben in 0.33) | umgesetzt (#48) |
-| 5 | Inkrement I3 Ergebnisse und Statistik: Klärung I3-0, Bündel I3-A, I3-A2, I3-B, I3-C, I3-C2, I3-D, I3-E, I3-E2 (Kapitel 9; I3-C3 seit 0.49 in I6) | nach I2, in dieser Reihenfolge | in Arbeit: zugeschnitten (#48), I3-0 umgesetzt (#49), I3-A umgesetzt (#50), I3-A2 umgesetzt (#52), I3-B umgesetzt (#56), I3-C umgesetzt (#59), I3-C2 umgesetzt (#61), I3-D umgesetzt (#64), I3-E umgesetzt (#68), I3-E2 in Arbeit |
+| 5 | Inkrement I3 Ergebnisse und Statistik: Klärung I3-0, Bündel I3-A, I3-A2, I3-B, I3-C, I3-C2, I3-D, I3-E, I3-E2 (Kapitel 9; I3-C3 seit 0.49 in I6) | nach I2, in dieser Reihenfolge | in Arbeit: zugeschnitten (#48), I3-0 umgesetzt (#49), I3-A umgesetzt (#50), I3-A2 umgesetzt (#52), I3-B umgesetzt (#56), I3-C umgesetzt (#59), I3-C2 umgesetzt (#61), I3-D umgesetzt (#64), I3-E umgesetzt (#68), I3-E2 umgesetzt (#69) |
 | 5c | Kleine Aufgabe K-18: Referenzen auf Aktualität prüfen (Kapitel 6) *(neu in 0.44)* | nach I3-C, in einer eigenen Sitzung | umgesetzt (#60) |
 | 5d | Kleine Aufgabe K-19: kein Namensvorschlag für neue Tische (Kapitel 6) *(neu in 0.46)* | im PR von I3-C2 nebenbei (Wunsch des Product Owners) | umgesetzt (#61) |
 | 5e | Kleine Aufgabe K-20: Feinschliff Start und Kartenhand (Kapitel 6) *(neu in 0.47)* | nach I3-C2, vor I3-C3 (Wunsch des Product Owners) | umgesetzt (#62) |
@@ -437,7 +437,7 @@ Ergebnis: Die Langzeitstatistik ist nutzbar (Spezifikation 2.3). Als ganzer Bloc
 | ~~I3-C3 Spielsymbole~~ *(neu in 0.44)* | *seit 0.49 in I6 (Kapitel 7)* | – | verschoben |
 | I3-D Statistik | US-ST-01, US-ST-02, US-ST-03, US-ST-05, US-ST-06 | `feat/us-st-01-statistics` | umgesetzt (#64); Referenz `docs/design/i3d-statistics-final-preview.html` |
 | I3-E Diagramme | US-ST-04 | `feat/us-st-04-charts` | umgesetzt (#68); Referenz `docs/design/i3e-charts-final-preview.html` |
-| I3-E2 Personenseite mit Reitern *(neu in 0.49)* | US-VW-09 *(neu in 0.53)* | `feat/us-vw-09-person-page` | in Arbeit; Referenz `docs/design/i3e2-person-page-final-preview.html` |
+| I3-E2 Personenseite mit Reitern *(neu in 0.49)* | US-VW-09 *(neu in 0.53)* | `feat/us-vw-09-person-page` | umgesetzt (#69); Referenz `docs/design/i3e2-person-page-final-preview.html` |
 
 **Warum diese Reihenfolge:** Zuerst die Klärung, weil die Daten eines Ergebnisses ins Exportformat (I4) eingehen und ein später ergänztes Feld eine Migration bräuchte, ohne Werte für ältere Partien. Dann wie in I2 die Fachlogik ohne Oberfläche (A), weil die Statistik nur mit gespeicherten Ergebnissen rechnet und Fehler dort die Langzeitstatistik verfälschen. Danach Erfassen (B), Ansehen und Korrigieren (C), der Notizblock (C2), Auswerten (D) und Diagramme (E); jedes Bündel baut auf den Daten des vorigen auf.
 
