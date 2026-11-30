@@ -106,8 +106,9 @@ export function GroupResults({
 
 /**
  * Results as in the list of a table (design I3-C EM3): newest first, a heading per day, each
- * result a row that opens it. Also the matches of a record (PO 27.11.2026) and, with
- * `hasTable`, the matches of all tables (US-VW-08 AK-2, design K-23 Z2).
+ * result a row that opens it. Also the matches of a record (PO 27.11.2026), with `hasTable` the
+ * matches of all tables (US-VW-08 AK-2, design K-23 Z2) and with `outcomeOf` those of a person
+ * with her result in front (US-VW-09 AK-3).
  */
 export function ResultDays({
   ref,
@@ -116,6 +117,7 @@ export function ResultDays({
   persons,
   customGames,
   hasTable = false,
+  outcomeOf,
 }: {
   readonly ref?: Ref<HTMLDivElement> | undefined;
   readonly matches: readonly Match[];
@@ -125,6 +127,8 @@ export function ResultDays({
   readonly customGames: readonly CustomGame[];
   /** Names the table of each result beside its time. */
   readonly hasTable?: boolean;
+  /** The result of one person in a match, e.g. "Platz 2", put in front of the line. */
+  readonly outcomeOf?: ((match: Match, group: Group) => string | null) | undefined;
 }): React.JSX.Element {
   const today = localToday();
   const nameOf = (id: string): string => persons.find((person) => person.id === id)?.name ?? '';
@@ -147,6 +151,7 @@ export function ResultDays({
                         gameName={gameNameOf(match.gameId, customGames)}
                         nameOf={nameOf}
                         hasTable={hasTable}
+                        outcome={outcomeOf?.(match, group) ?? null}
                       />
                     </li>
                   )
@@ -183,22 +188,44 @@ function rowTexts(
     : { label: t('ergebnisse.zeile', { spiel, zeit, sieger }), note: zeit };
 }
 
+// With the result of a person in front (US-VW-09 AK-3): "Platz 2 · 19:30 · Spieleabend".
+function withOutcome(
+  texts: { readonly label: string; readonly note: string | null },
+  outcome: string | null,
+): { readonly label: string; readonly note: string | null } {
+  if (outcome === null) {
+    return texts;
+  }
+  return {
+    label: t('personen.zeileErgebnis', { ergebnis: outcome, zeile: texts.label }),
+    note:
+      texts.note === null
+        ? outcome
+        : t('personen.notizErgebnis', { ergebnis: outcome, notiz: texts.note }),
+  };
+}
+
 function ResultRow({
   match,
   group,
   gameName,
   nameOf,
   hasTable,
+  outcome,
 }: {
   readonly match: Match;
   readonly group: Group;
   readonly gameName: string;
   readonly nameOf: (id: string) => string;
   readonly hasTable: boolean;
+  readonly outcome: string | null;
 }): React.JSX.Element {
   const winners = match.winnerIds;
   const sieger = winnerText(winners.map(nameOf));
-  const { label, note } = rowTexts(match, group.name, gameName, sieger, hasTable);
+  const { label, note } = withOutcome(
+    rowTexts(match, group.name, gameName, sieger, hasTable),
+    outcome,
+  );
   return (
     <PressableLink
       to={resultHref(group.id, match.id)}

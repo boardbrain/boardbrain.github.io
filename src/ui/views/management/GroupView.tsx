@@ -19,6 +19,7 @@ import { bindingLongLabel } from './groupBinding';
 import { GroupTable, type TableSeat } from './GroupTable';
 import overview from './Overview.module.css';
 import styles from './GroupView.module.css';
+import tabbed from './TabbedPage.module.css';
 import { PressableLink } from '@/ui/components/Pressable';
 
 const CHEVRON_SIZE = 18;
@@ -150,9 +151,9 @@ export function GroupView({
         )
       }
     >
-      <div className={styles.layout}>
+      <div className={tabbed.layout}>
         {/* RT2: the big table belongs to "Am Tisch"; from 1000 px it stays on the left. */}
-        <div className={cx(styles.tableColumn, tab !== 'am-tisch' && styles.onlyWide)}>
+        <div className={cx(tabbed.side, tab !== 'am-tisch' && tabbed.onlyWide)}>
           <GroupTable
             seats={seatsOf(group, persons)}
             size="detail"
@@ -191,9 +192,9 @@ export function GroupView({
           tabs={TABLE_TABS}
           selected={tab}
           onSelect={selectTab}
-          className={styles.tabs}
+          className={tabbed.tabs}
         />
-        <TabPanel idPrefix={tabsId} tabKey={tab} className={styles.panel}>
+        <TabPanel idPrefix={tabsId} tabKey={tab} className={tabbed.panel}>
           {tab === 'am-tisch' && (
             <ul className={overview.rows} aria-label={t('gruppen.mitglieder')}>
               {group.members.map((member) => {

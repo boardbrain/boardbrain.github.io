@@ -1,10 +1,21 @@
-import { aGroup, aPerson } from '@tests/support/masterDataFakes';
+import { aCustomGame, aGroup, aPerson } from '@tests/support/masterDataFakes';
 import { OverviewRoutes } from '@tests/support/overviewRoutes';
 import { renderWithApp } from '@tests/support/renderWithApp';
+import { aMatch } from '@tests/support/resultFakes';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { toGroupId, toPersonId } from '@/core/model';
+import {
+  parseLocalDate,
+  parseLocalTime,
+  toGroupId,
+  toMatchId,
+  toPersonId,
+  type LocalDate,
+  type LocalTime,
+  type Match,
+} from '@/core/model';
+import { CATAN_GAME_ID } from '@/games/catan';
 import type { BoardBrainDb } from '@/infra/db/database';
 
 const ANNA = toPersonId('00000000-0000-4000-8000-0000000000a1');
@@ -33,7 +44,6 @@ describe('US-VW-05 Persons and tables in the overview (person page)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Anna', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('dabei seit 07.10.2026')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Tische · 1', level: 2 })).toBeInTheDocument();
     expect(screen.getByText('Tisch')).toBeInTheDocument();
     expect(screen.getByText('Mitspieler')).toBeInTheDocument();
     const row = within(screen.getByRole('list', { name: 'Tische' })).getByRole('link');
@@ -47,7 +57,7 @@ describe('US-VW-05 Persons and tables in the overview (person page)', () => {
     await db.persons.add(aPerson({ id: ZOE, name: 'Zoe' }));
 
     expect(await screen.findByText('Zoe sitzt noch an keinem Tisch.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Tische · 0', level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Tische' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('AK-3: a table of the person opens the table page', async () => {
@@ -200,6 +210,163 @@ describe('US-VW-06 Rename a person (person page)', () => {
     await user.click(await screen.findByRole('button', { name: 'Verwerfen' }));
     expect(
       await screen.findByRole('heading', { name: 'Freitagsrunde', level: 1 }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('US-VW-09 Matches of a person (design I3-E2)', () => {
+  const CLARA = toPersonId('00000000-0000-4000-8000-0000000000a4');
+  const FAMILY = aGroup({
+    id: toGroupId('00000000-0000-4000-8000-0000000000c2'),
+    name: 'Familie Weber',
+    members: [
+      { personId: ANNA, groupColor: 'yellow' },
+      { personId: CLARA, groupColor: 'green' },
+    ],
+  });
+  const EMPTY = aGroup({
+    id: toGroupId('00000000-0000-4000-8000-0000000000c3'),
+    name: 'Neue Runde',
+  });
+
+  function day(text: string): LocalDate {
+    const parsed = parseLocalDate(text);
+    if (!parsed.ok) throw new Error(text);
+    return parsed.value;
+  }
+
+  function at(text: string): LocalTime {
+    const parsed = parseLocalTime(text);
+    if (!parsed.ok) throw new Error(text);
+    return parsed.value;
+  }
+
+  function match(id: number, fields: Partial<Match>): Match {
+    return aMatch({ id: toMatchId(`00000000-0000-4000-8000-0000000000${String(id)}`), ...fields });
+  }
+
+  // Friday: Anna wins Uno once, draws once with Ben, Ben wins once. Family: Clara wins a Catan
+  // match, Anna is second of two.
+  const MATCHES = [
+    match(11, { date: day('2026-11-13'), time: at('20:00'), winnerIds: [ANNA] }),
+    match(12, { date: day('2026-11-14'), winnerIds: [ANNA, BEN] }),
+    match(13, { date: day('2026-11-20'), time: at('21:15'), winnerIds: [BEN] }),
+    match(14, {
+      groupId: FAMILY.id,
+      gameId: CATAN_GAME_ID,
+      date: day('2026-11-21'),
+      time: at('19:30'),
+      winnerIds: [CLARA],
+      scores: { [ANNA]: 7, [CLARA]: 10 },
+    }),
+  ];
+
+  async function seed(db: BoardBrainDb, matches: readonly Match[] = MATCHES): Promise<void> {
+    await addAnnaAndBen(db);
+    await db.persons.add(aPerson({ id: CLARA, name: 'Clara' }));
+    await db.games.add(aCustomGame());
+    await db.groups.bulkAdd([aGroup({ id: FRIDAY, name: 'Freitagsrunde' }), FAMILY, EMPTY]);
+    await db.matches.bulkAdd([...matches]);
+  }
+
+  it('AK-1: opens on "Tische" and switches to "Ergebnisse"', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<OverviewRoutes />, { path: `/verwaltung/personen/${ANNA}` });
+    await seed(db);
+
+    const tables = await screen.findByRole('tab', { name: 'Tische' });
+    expect(tables).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: 'Umbenennen' })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Ergebnisse' }));
+
+    expect(screen.getByRole('tab', { name: 'Ergebnisse' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(await screen.findAllByRole('link', { name: /gewinnt|Unentschieden/u })).toHaveLength(4);
+  });
+
+  it('AK-1: the address opens "Ergebnisse" directly', async () => {
+    const { db } = renderWithApp(<OverviewRoutes />, {
+      path: `/verwaltung/personen/${ANNA}?reiter=ergebnisse`,
+    });
+    await seed(db);
+
+    expect(await screen.findByRole('tab', { name: 'Ergebnisse' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('AK-2: every table with matches shows her rank by wins and her wins', async () => {
+    const { db } = renderWithApp(<OverviewRoutes />, { path: `/verwaltung/personen/${ANNA}` });
+    await seed(db);
+
+    const friday = await screen.findByRole('link', { name: /Freitagsrunde/u });
+    await waitFor(() => {
+      expect(friday).toHaveTextContent('Rang 1');
+    });
+    expect(friday).toHaveTextContent('1 Sieg');
+    const family = screen.getByRole('link', { name: /Familie Weber/u });
+    expect(family).toHaveTextContent('Rang 2');
+    expect(family).toHaveTextContent('0 Siege');
+    // A table without matches shows no rank.
+    expect(screen.getByRole('link', { name: /Neue Runde/u })).not.toHaveTextContent('Rang');
+  });
+
+  it('AK-3: lists her matches of all tables with her result, time and table', async () => {
+    const { db } = renderWithApp(<OverviewRoutes />, {
+      path: `/verwaltung/personen/${ANNA}?reiter=ergebnisse`,
+    });
+    await seed(db);
+
+    const rows = await screen.findAllByRole('link', { name: /gewinnt|Unentschieden/u });
+    expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual([
+      'Platz 2: Catan, 19:30, Familie Weber, Clara gewinnt',
+      'Uno, 21:15, Freitagsrunde, Ben gewinnt',
+      'Unentschieden: Uno, Freitagsrunde, Unentschieden: Anna und Ben',
+      'Sieg: Uno, 20:00, Freitagsrunde, Anna gewinnt',
+    ]);
+    expect(rows[0]).toHaveTextContent('Platz 2 · 19:30 · Familie Weber');
+    expect(rows[2]).toHaveTextContent('Unentschieden · Freitagsrunde');
+  });
+
+  it('AK-4: the search keeps matches whose game, table or persons fit', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<OverviewRoutes />, {
+      path: `/verwaltung/personen/${ANNA}?reiter=ergebnisse`,
+    });
+    await seed(db);
+
+    await user.click(await screen.findByRole('button', { name: 'Partien suchen' }));
+    await user.type(screen.getByLabelText('Spiel, Tisch oder Person suchen'), 'weber');
+    expect(screen.getAllByRole('link', { name: /gewinnt|Unentschieden/u })).toHaveLength(1);
+
+    await user.clear(screen.getByLabelText('Spiel, Tisch oder Person suchen'));
+    await user.type(screen.getByLabelText('Spiel, Tisch oder Person suchen'), 'Skat');
+    expect(screen.getByText('Keine Partie gefunden für „Skat“.')).toBeInTheDocument();
+  });
+
+  it('AK-4: the search is only on "Ergebnisse"', async () => {
+    const { db } = renderWithApp(<OverviewRoutes />, { path: `/verwaltung/personen/${ANNA}` });
+    await seed(db);
+
+    await screen.findByRole('link', { name: /Freitagsrunde/u });
+    expect(screen.queryByRole('button', { name: 'Partien suchen' })).not.toBeInTheDocument();
+  });
+
+  it('AK-5: without matches the list says so, and a new match shows at once', async () => {
+    const { db } = renderWithApp(<OverviewRoutes />, {
+      path: `/verwaltung/personen/${ANNA}?reiter=ergebnisse`,
+    });
+    await seed(db, []);
+
+    expect(await screen.findByText('Noch keine Ergebnisse')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Partien suchen' })).not.toBeInTheDocument();
+    await db.matches.add(MATCHES[0] ?? aMatch());
+
+    expect(
+      await screen.findByRole('link', { name: 'Sieg: Uno, 20:00, Freitagsrunde, Anna gewinnt' }),
     ).toBeInTheDocument();
   });
 });

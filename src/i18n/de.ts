@@ -87,7 +87,6 @@ export const de = {
     tisch: 'Tisch',
     tische: 'Tische',
     mitspieler: 'Mitspieler',
-    tischeUeberschrift: 'Tische · {anzahl}',
     tischZeile: '{bindung} · {farbe}',
     alleTische: 'Alle {anzahl} anzeigen ▾',
     wenigerTische: 'Weniger ▴',
@@ -95,6 +94,14 @@ export const de = {
     nichtGefunden: 'Diese Person gibt es nicht.',
     umbenennen: 'Umbenennen',
     neuerName: 'Neuer Name',
+    // I3-E2: tabs of the person page, her rank at each table and her result in each match
+    reiter: 'Person {name}',
+    rang: 'Rang {rang}',
+    sieg: 'Sieg',
+    unentschieden: 'Unentschieden',
+    platz: 'Platz {platz}',
+    zeileErgebnis: '{ergebnis}: {zeile}',
+    notizErgebnis: '{ergebnis} · {notiz}',
   },
   // Design I3-C: results of a table, details, changing and deleting (US-ER-04, US-ER-05)
   ergebnisse: {

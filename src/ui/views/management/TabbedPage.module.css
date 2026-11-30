@@ -1,0 +1,55 @@
+/* Pages of a table and of a person with tabs (design I3-C RT2, I3-E2): the tabs right below the
+   head; the side column (big table or profile) only on the first tab. From 1000 px as before two
+   columns: the side column on the left, tabs and content on the right (I1-E T7). */
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* In the page the side column comes first, so screen readers meet it before the tabs; on a phone
+   the tabs stand above it. A hidden side column leaves no gap. */
+.tabs {
+  order: -1;
+  margin-top: -8px;
+}
+
+.side {
+  display: grid;
+  gap: 12px;
+}
+
+.panel:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 4px;
+}
+
+@media (width < 62.5rem) {
+  .onlyWide {
+    display: none;
+  }
+}
+
+@media (width >= 62.5rem) {
+  .layout {
+    display: grid;
+    align-items: start;
+    grid-template:
+      'side tabs' auto
+      'side panel' 1fr / 380px minmax(0, 1fr);
+    gap: 16px 24px;
+  }
+
+  .tabs {
+    grid-area: tabs;
+    margin-top: 0;
+  }
+
+  .side {
+    grid-area: side;
+  }
+
+  .panel {
+    grid-area: panel;
+  }
+}

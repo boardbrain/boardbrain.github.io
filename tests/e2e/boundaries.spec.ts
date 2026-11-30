@@ -114,6 +114,7 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
       '/verwaltung/partien',
       '/verwaltung/personen',
       `/verwaltung/personen/${FIRST_PERSON}`,
+      `/verwaltung/personen/${FIRST_PERSON}?reiter=ergebnisse`,
       '/verwaltung/gruppen',
       `/verwaltung/gruppen/${LARGE}`,
       `/verwaltung/gruppen/${LARGE}/bearbeiten`,
@@ -160,6 +161,16 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await page.getByRole('button', { name: 'Partien suchen' }).click();
     await page.getByRole('searchbox').fill('Donaudampfschifffahrtskapitänin');
     await expectNoProblems(page, 'recent matches, search');
+  });
+
+  test('I3-E2: the matches of a person with the longest name and their search', async ({
+    page,
+  }) => {
+    await seedBoundary(page);
+    await page.goto(`/#/verwaltung/personen/${FIRST_PERSON}?reiter=ergebnisse`);
+    await page.getByRole('button', { name: 'Partien suchen' }).click();
+    await page.getByRole('searchbox').fill('Donaudampfschifffahrtskapitänin');
+    await expectNoProblems(page, 'matches of a person, search');
   });
 
   test('a new table with all twelve persons, bench folded and unfolded', async ({ page }) => {

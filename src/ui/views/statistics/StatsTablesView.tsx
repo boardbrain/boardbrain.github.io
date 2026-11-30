@@ -1,5 +1,5 @@
 import type { CustomGame, Group, Match, Person, PersonId } from '@/core/model';
-import { computeStatistics, leadersOf, selectMatches, winsPodiumOf } from '@/core/stats';
+import { leadersOf, winsPodiumOf } from '@/core/stats';
 import { t } from '@/i18n/t';
 import { useCustomGames, useGroups, useMatchesByGroup, usePersons } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
@@ -8,14 +8,7 @@ import { Page } from '@/ui/components/Page';
 import { PressableLink } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import { localToday, shortDate } from '@/ui/views/games/dates';
-import {
-  initialOf,
-  matchCountText,
-  namesOf,
-  readStatsParams,
-  statsGameOf,
-  winsText,
-} from './statsView';
+import { defaultStatisticsOf, initialOf, matchCountText, namesOf, winsText } from './statsView';
 import styles from './StatsTablesView.module.css';
 
 const SEAT_COINS = 4;
@@ -127,17 +120,14 @@ function Card({
       </PressableLink>
     );
   }
-  const participants = group.members.map((member) => member.personId);
   // The podium by wins exactly as the page of the table shows it first, with its filter: a table
   // with a single game counts that game, e.g. its points (PO 27.11.2026).
   const today = localToday();
-  const selection = selectMatches(matches, readStatsParams(new URLSearchParams()).request, today);
-  const stats = computeStatistics(
-    selection.matches,
-    participants,
-    selection.gameId,
-    statsGameOf(customGames),
-    selection.isCurrent,
+  const stats = defaultStatisticsOf(
+    matches,
+    group.members.map((member) => member.personId),
+    customGames,
+    today,
   );
   const leaders = leadersOf(stats);
   const steps = winsPodiumOf(stats);
