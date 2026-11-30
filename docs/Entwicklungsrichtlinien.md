@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Verbindliche Arbeitsregeln für Code, Tests, Git, Abhängigkeiten und Dokumentation (EP-12) |
-| Version | 0.21 |
+| Version | 0.22 |
 | Status | Verbindlich ab der Setup-Phase |
-| Stand | 29.11.2026 |
+| Stand | 30.11.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md v0.8, BoardBrain_Spezifikation.md v0.5, BoardBrain_Architektur.md v0.2 |
 | Kurzfassung | `CLAUDE.md` im Wurzelordner des Repositorys |
 | Sprache | Deutsch |
@@ -36,6 +36,7 @@
 | 0.19 | 23.11.2026 | Kleine Aufgabe K-18: je Bildschirm gilt nur die jüngste Referenz, Übersicht in `docs/design/README.md`; weicht die App nach der Abnahme ab, wird die Referenz im selben PR nachgezogen (2.5) |
 | 0.20 | 25.11.2026 | Empfehlungen zu Modell und Aufwand entfernt (14) |
 | 0.21 | 29.11.2026 | Aufgabe K-22: Grenzfälle mit dem größten Tisch (12 Personen) und sehr langen Namen auf 320 px in Vorschauen (2.5) und in einem Ende-zu-Ende-Test aller Seiten (8.3); Taste der Bildschirmtastatur (6) |
+| 0.22 | 30.11.2026 | Kleine Aufgabe K-25: vor jedem Release Reste aus der Entwicklung entfernen (3.8); `scripts/check-unused.mjs` meldet ungenutzte Texte, Farbwerte, CSS-Klassen und Exporte (13); Mindestabdeckung auch für `src/app` (8.2, 13; K-12) |
 
 ## Inhaltsverzeichnis
 
@@ -247,7 +248,7 @@ Bis zum Release 1.0 steht in `package.json` eine Version `0.x.y`. Vorabversionen
 
 ### 3.8 Release-Ablauf
 
-1. Claude Code legt `chore/release-x.y.z` von `develop` an, setzt die Version in `package.json`, ergänzt `CHANGELOG.md` und eröffnet den Pull Request nach `develop` (Titel `chore: Release x.y.z vorbereiten`).
+1. Claude Code legt `chore/release-x.y.z` von `develop` an, setzt die Version in `package.json`, ergänzt `CHANGELOG.md` und eröffnet den Pull Request nach `develop` (Titel `chore: Release x.y.z vorbereiten`). Vorher entfernt es alles, was es nur während der Entwicklung gab, in einem eigenen Pull Request: Umbau-Schritte für gespeicherte Formate, die nie in einem Release waren, und was `scripts/check-unused.mjs` nicht findet, etwa Sonderfälle für überholte Zwischenstände. Mit dem Release wird der Stand der gespeicherten Daten festgeschrieben (Architektur 7.3). *(ergänzt in 0.22)*
 2. Nach dem Merge eröffnet Claude Code den Pull Request `develop` → `main` mit Titel `release: x.y.z`.
 3. Alle Prüfungen einschließlich der statistischen Suite laufen; der Product Owner führt die manuelle Abnahme nach `docs/Abnahme-Checkliste.md` durch (ab 1.0; beim Platzhalter 0.1.0 entfällt sie).
 4. Der Product Owner mergt.
@@ -442,7 +443,7 @@ Die Teststrategie steht in Architektur Kapitel 14. Übersicht:
 | Regel | Automatisch |
 |---|---|
 | Jede Funktion in `core`, `games` und `app` hat Unit-Tests; alle Abnahmekriterien zu LS, PL und SR sind automatisiert (NFA-EW-07) | teilweise, Abdeckung ja; Vollständigkeit per Review |
-| Mindestabdeckung 90 % (Zeilen und Verzweigungen) für `src/core` und `src/games` | ja, Vitest |
+| Mindestabdeckung 90 % (Zeilen und Verzweigungen) für `src/core`, `src/games` und `src/app` *(`app` seit 0.22)* | ja, Vitest |
 | Testnamen englisch, als Verhalten formuliert, mit Bezug: `describe('US-AB-03 Repeat step')`, `it('AK-2: discards all following steps')` (Architektur ADR-027) | nein (Review) |
 | Aufbau jedes Tests: Ausgangslage herstellen, Handlung ausführen, Ergebnis prüfen | nein (Review) |
 | Kein echter Zufall in Unit-, Komponenten- und Ende-zu-Ende-Tests: nur `SeededRandomSource` oder `ScriptedRandomSource`; fast-check mit festem Startwert. Echter Zufall nur in der statistischen Suite | teilweise, ESLint (`Math.random` überall verboten, `crypto` außerhalb von `infra` und `tests/statistical`). Ende-zu-Ende-Tests ersetzen `crypto.getRandomValues` im Browser über `useSeededRandom` aus `tests/e2e/seededRandom.ts` durch einen Generator mit festem Startwert (Architektur 14.5); nur diese Datei darf dafür `crypto` verwenden |
@@ -595,7 +596,8 @@ Markdown, deutsch, Tabellen für Festlegungen, Codebeispiele nur als Skizzen. Pr
 | Keine Farbwerte außerhalb von `tokens.css`; keine CSS-Animationen | Stylelint | `stylelint.config.js` | `check` |
 | Formatierung | Prettier | `.prettierrc.json`, `.prettierignore` | `check` |
 | Schichten, Modulschnittstellen, erlaubte Bibliotheken je Schicht, keine Zyklen | dependency-cruiser | `.dependency-cruiser.cjs` | `check` |
-| Mindestabdeckung `core` und `games` | Vitest | `vitest.config.ts` | `check` |
+| Mindestabdeckung `core`, `games` und `app` | Vitest | `vitest.config.ts` | `check` |
+| Nichts Ungenutztes: Texte in `de.ts`, Farbwerte und andere CSS-Variablen, Klassen in CSS-Modulen, Exporte, die nur Tests oder niemand verwenden *(neu in 0.22)* | eigenes Skript, ohne Paket | `scripts/check-unused.mjs` | `check` |
 | Kein `.only` in Ende-zu-Ende-Tests; Netzwerkwächter; Content-Security-Policy | Playwright | `playwright.config.ts`, `tests/e2e` | `e2e` |
 | Gleichverteilung des Zufalls | Vitest | `tests/statistical` | `stat` |
 | Titel des Pull Requests | commitlint | `commitlint.config.js` | `pr-title` |

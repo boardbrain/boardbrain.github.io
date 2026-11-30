@@ -14,7 +14,7 @@ Grundlagen in `docs/`: `BoardBrain_Anforderungsdokumentation.md` (Was), `BoardBr
 |---|---|
 | `npm run dev` | Entwicklungsserver (HTTPS mit mkcert, im WLAN erreichbar) |
 | `npm run build:acceptance` | Build der lokalen Abnahme-App „BoardBrain Dev“ mit lila Symbol nach `dist-acceptance/`; ausliefern mit `npm run preview:acceptance` (Port 4174) |
-| `npm run check` | Typen, ESLint, Stylelint, Prettier, dependency-cruiser, Unit-Tests mit Abdeckung |
+| `npm run check` | Typen, ESLint, Stylelint, Prettier, dependency-cruiser, ungenutzte Reste (`scripts/check-unused.mjs`), Unit-Tests mit Abdeckung |
 | `npm run test:e2e` | Playwright |
 | `npm run test:stat` | Statistische Suite |
 | `npm run format` | Prettier schreibt |
@@ -69,7 +69,7 @@ Frage mit begründetem Vorschlag und Alternativen. Alles andere entscheidest du 
 - Erwartbare Fehler als `Result<T, E>` zurückgeben, unerwartete werfen (ADR-025). Kein leerer `catch`, jedes Promise behandelt. Daten von außen mit Valibot prüfen.
 
 **Tests**
-- Jede Funktion in `core`, `games`, `app` hat Tests; Abdeckung `core`/`games` ≥ 90 %.
+- Jede Funktion in `core`, `games`, `app` hat Tests; Abdeckung `core`/`games`/`app` ≥ 90 %.
 - Testnamen englisch mit Bezug: `describe('US-AB-03 …')`, `it('AK-2: …')`.
 - Neue UI-Abläufe: Ende-zu-Ende-Test für den Hauptweg; Elemente über Rolle und Name finden.
 - Jede neue Seite und jedes Blatt in `tests/e2e/boundaries.spec.ts` aufnehmen (12er-Tisch, lange Namen, 320 px; Richtlinien 8.3). Vorschauen ebenso mit diesen Grenzdaten.
@@ -78,7 +78,7 @@ Frage mit begründetem Vorschlag und Alternativen. Alles andere entscheidest du 
 **Git**
 - PR-Titel nach Conventional Commits, Beschreibung deutsch: `feat(placement): Gebäude zufällig platzieren`. Typen: feat, fix, refactor, test, docs, chore, build, ci, deps, release, revert.
 - Squash nach `develop`, Merge commit nach `main`. Nach `main` nur aus `develop` oder `hotfix/…`.
-- Release nach Richtlinien 3.8; vor 1.0 Vorabversionen 0.x je Inkrement, als normales Release („Latest“, nicht Pre-release; E-40). Das Release legt der Product Owner meist selbst auf GitHub an, Claude Code leitet an. `git tag` und `gh release` nur nach ausdrücklicher Zustimmung.
+- Release nach Richtlinien 3.8; davor in eigenem PR alles entfernen, was es nur während der Entwicklung gab (z. B. Umbau-Schritte für nie veröffentlichte Formate); vor 1.0 Vorabversionen 0.x je Inkrement, als normales Release („Latest“, nicht Pre-release; E-40). Das Release legt der Product Owner meist selbst auf GitHub an, Claude Code leitet an. `git tag` und `gh release` nur nach ausdrücklicher Zustimmung.
 - Kein Force-Push, kein Umschreiben veröffentlichter Geschichte.
 - Keine Hinweise auf Claude in Commits und PRs: kein `Co-Authored-By`, kein „Generated with Claude Code“ (Richtlinien 3.3).
 
