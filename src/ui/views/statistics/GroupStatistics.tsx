@@ -46,7 +46,14 @@ import { PeriodSheet } from './PeriodSheet';
 import { RecordMatchesSheet } from './RecordMatchesSheet';
 import { StatsInfoSheet } from './StatsInfoSheet';
 import { WinsChart } from './WinsChart';
-import { CountUp, GrowBar, RevealBar, SlidingSegments, useGlide } from './StatsMotion';
+import {
+  CountUp,
+  GrowBar,
+  RevealBar,
+  SlidingSegments,
+  useGlide,
+  useRowReveal,
+} from './StatsMotion';
 import {
   averageText,
   criterionText,
@@ -107,6 +114,8 @@ export function GroupStatistics({
   const rootRef = useRef<HTMLDivElement>(null);
   const { request, criterion: requested } = readStatsParams(searchParams);
   useGlide(rootRef, searchParams.toString());
+  // New rows also come with the loaded matches, not only with another filter.
+  useRowReveal(rootRef, `${searchParams.toString()}|${String(matches?.length ?? -1)}`);
 
   if (matches === undefined) {
     return null;
@@ -254,7 +263,7 @@ export function GroupStatistics({
               </PressableButton>
             </Rise>
           )}
-          <Rise order={2}>
+          <div className={styles.part}>
             <Ranking
               stats={stats}
               ranking={ranking}
@@ -271,9 +280,9 @@ export function GroupStatistics({
               nameOf={nameOf}
               coin={coin}
             />
-          </Rise>
+          </div>
           {selection.matches.length >= PROGRESSION_MIN_MATCHES && (
-            <Rise order={3}>
+            <div className={styles.part}>
               <section className={styles.section} aria-label={t('statistik.verlauf')}>
                 <div className={styles.sectionHead}>
                   <h3 className={styles.sectionTitle}>{t('statistik.verlauf')}</h3>
@@ -287,9 +296,9 @@ export function GroupStatistics({
                   gameNameOf={(gameId) => gameNameOf(gameId, customGames)}
                 />
               </section>
-            </Rise>
+            </div>
           )}
-          <Rise order={4}>
+          <div className={styles.part}>
             <Records
               stats={stats}
               groupId={group.id}
@@ -297,12 +306,12 @@ export function GroupStatistics({
               coin={coin}
               onShow={setShownRecord}
             />
-          </Rise>
-          <Rise order={5}>
+          </div>
+          <div className={styles.part}>
             <Places stats={stats} ranking={ranking} nameOf={nameOf} coin={coin} />
-          </Rise>
+          </div>
           {singleGame === null && selection.games.length > 1 && (
-            <Rise order={6}>
+            <div className={styles.part}>
               <Games
                 selection={selection}
                 customGames={customGames}
@@ -310,7 +319,7 @@ export function GroupStatistics({
                   update({ gameId });
                 }}
               />
-            </Rise>
+            </div>
           )}
         </>
       )}
@@ -764,6 +773,7 @@ function Ranking({
               key={person.personId}
               className={cx(styles.rankItem, isOpen && styles.rankItemOpen)}
               data-flip={`rank-${person.personId}`}
+              data-reveal
             >
               <PressableButton
                 type="button"
@@ -1157,6 +1167,7 @@ function RecordCard({
       <PressableLink
         to={resultHref(groupId, onlyMatch)}
         className={cx(styles.record, tone)}
+        data-reveal
         aria-label={t('statistik.rekordOeffnen', { titel: title, wert: value })}
       >
         {head}
@@ -1175,6 +1186,7 @@ function RecordCard({
       <PressableButton
         type="button"
         className={cx(styles.record, tone)}
+        data-reveal
         aria-label={t('statistik.rekordPartienZeigen', { titel: title, wert: value })}
         onClick={() => {
           show(only);
@@ -1233,7 +1245,7 @@ function RecordCard({
   };
   const rest = entries.slice(SHOWN_HOLDERS);
   return (
-    <div className={cx(styles.record, tone)}>
+    <div className={cx(styles.record, tone)} data-reveal>
       {head}
       <ul className={styles.recordLines}>{entries.slice(0, SHOWN_HOLDERS).map(line)}</ul>
       {rest.length > 0 && (
@@ -1309,6 +1321,7 @@ function Places({
             key={person.personId}
             className={styles.placeRow}
             data-flip={`places-${person.personId}`}
+            data-reveal
           >
             {coin(person.personId, 30)}
             <span className={styles.placeMiddle}>
@@ -1348,7 +1361,7 @@ function Games({
         {selection.games.map((game) => {
           const name = gameNameOf(game.gameId, customGames);
           return (
-            <li key={game.gameId}>
+            <li key={game.gameId} data-reveal>
               <PressableButton
                 type="button"
                 className={styles.gameRow}

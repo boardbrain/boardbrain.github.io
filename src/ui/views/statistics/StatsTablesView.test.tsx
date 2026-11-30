@@ -1,7 +1,7 @@
 import { aCustomGame, aGroup, aPerson } from '@tests/support/masterDataFakes';
 import { renderWithApp } from '@tests/support/renderWithApp';
 import { aMatch } from '@tests/support/resultFakes';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router';
 import { describe, expect, it } from 'vitest';
@@ -73,12 +73,18 @@ describe('US-ST-01 AK-7 Choice of the table (design I3-D KS2, TW1)', () => {
     await seed(db, MATCHES);
 
     expect(await screen.findByRole('heading', { name: 'Statistik' })).toBeInTheDocument();
-    const cards = await screen.findAllByRole('link', { name: /Partien/u });
-    expect(cards.map((card) => card.getAttribute('aria-label'))).toEqual([
-      'Familie, 2 Partien, vorn Gleichstand, 1 Sieg',
-      'Freitagsrunde, 3 Partien, vorn Ben, 2 Siege',
-      'Freunde, noch keine Partien',
-    ]);
+    // The seed writes tables before their matches; wait until all matches are counted.
+    await waitFor(() => {
+      expect(
+        screen
+          .getAllByRole('link', { name: /Partien/u })
+          .map((card) => card.getAttribute('aria-label')),
+      ).toEqual([
+        'Familie, 2 Partien, vorn Gleichstand, 1 Sieg',
+        'Freitagsrunde, 3 Partien, vorn Ben, 2 Siege',
+        'Freunde, noch keine Partien',
+      ]);
+    });
   });
 
   it('a card opens the statistics of its table', async () => {

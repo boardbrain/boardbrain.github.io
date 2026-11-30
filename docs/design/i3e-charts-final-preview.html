@@ -22631,8 +22631,16 @@
       // ---------- PO 30.11.2026: movements start in view, podium blocks stand still ----------
       // Watches the parent: a bar scaled to 0 or clipped away has no area of its own.
       const CH_WATCHERS = [];
+      const CH_ROWS = '.sxRankItem, .sxPlaceRow, .sxGameRow, .sxRec';
+      const CH_REVEALED = new Set();
+      const chRowKey = (row) => row.dataset.flip || 'rec:' + (row.querySelector('.sxLabel')?.textContent || '');
       function chWhenVisible(el, amount, prepare, run) {
         prepare();
+        const row = el.closest(CH_ROWS);
+        if (row && row.dataset.pending === '1') {
+          row.addEventListener('chreveal', (e) => setTimeout(run, sxMs((e.detail + 0.12) * 1000)), { once: true });
+          return;
+        }
         const target = el.parentElement || el;
         const io = new IntersectionObserver((entries) => {
           if (entries.some((e) => e.isIntersecting && e.intersectionRatio >= amount - 0.01)) {
@@ -22678,6 +22686,10 @@
       function sxAnimate(frame, snap) {
         const on = sx.motion !== 'off';
         CH_WATCHERS.splice(0).forEach((io) => io.disconnect());
+        // rows that have not appeared yet wait for the screen (before bars and numbers look)
+        const page0 = frame.querySelector('.sx');
+        if (page0 && sx.lastPage !== page0.dataset.page) CH_REVEALED.clear();
+        if (page0 && on) page0.querySelectorAll(CH_ROWS).forEach((row) => { if (!CH_REVEALED.has(chRowKey(row))) { row.dataset.pending = '1'; row.style.opacity = 0; } });
         frame.querySelectorAll('[data-seg]').forEach((c) => {
           const act = c.querySelector('[aria-pressed="true"]');
           const th = c.querySelector('.sxThumb');
@@ -22739,14 +22751,29 @@
           sheet.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: sxMs(420), easing: SX_EASE });
           sheet.parentElement.animate([{ opacity: 0 }, { opacity: 1 }], { duration: sxMs(260) });
         }
-        // first appearance of the page: each part rises when it comes into view, place bars
-        // uncover from the left, record values count
+        // first appearance of the page: hero and series rise at once; every row (ranking, places,
+        // games, records) appears when it scrolls into view, rows entering together one after
+        // another within 0.4 s; bars and numbers in a row follow it
         const page = frame.querySelector('.sx');
+        if (page) {
+          const rows = [...page.querySelectorAll(CH_ROWS)].filter((row) => row.dataset.pending === '1');
+          const io = new IntersectionObserver((entries) => {
+            const entering = entries.filter((e) => e.isIntersecting).map((e) => e.target).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+            const step = Math.min(0.06, 0.4 / Math.max(1, entering.length - 1));
+            entering.forEach((row, i) => {
+              io.unobserve(row);
+              CH_REVEALED.add(chRowKey(row));
+              row.dataset.pending = '';
+              row.style.opacity = '';
+              row.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: sxMs(450), delay: sxMs(i * step * 1000), easing: SX_EASE, fill: 'backwards' });
+              row.dispatchEvent(new CustomEvent('chreveal', { detail: i * step }));
+            });
+          }, { rootMargin: '0px 0px -6% 0px' });
+          rows.forEach((row) => io.observe(row));
+          CH_WATCHERS.push(io);
+        }
         if (page && sx.lastPage !== page.dataset.page) {
-          [...page.querySelectorAll(':scope > *')].forEach((el, i) => chWhenVisible(el, 0.1, () => { el.style.opacity = 0; }, () => {
-            el.style.opacity = '';
-            el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: sxMs(520), delay: sxMs(40 * Math.min(i, 3)), easing: SX_EASE, fill: 'backwards' });
-          }));
+          [...page.querySelectorAll(':scope > .sxHero, :scope > .sxStreak')].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: sxMs(520), delay: sxMs(40 * i), easing: SX_EASE, fill: 'backwards' }));
           page.querySelectorAll('.sxStack:not(.empty)').forEach((el) => chWhenVisible(el, 0.5, () => { el.style.clipPath = 'inset(0 100% 0 0)'; }, () => {
             el.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], { duration: sxMs(750), easing: SX_EASE }).onfinish = () => { el.style.clipPath = ''; };
           }));
