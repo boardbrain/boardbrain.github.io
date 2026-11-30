@@ -23,7 +23,6 @@ export {
 export {
   addPauseInStretch,
   checkClock,
-  clockFromVersion4,
   clockStretches,
   elapsedMilliseconds,
   isClockPaused,
@@ -43,7 +42,6 @@ export {
   type ClockPausedError,
   type ClockRunningError,
   type ClockStretch,
-  type ClockVersion4,
   type SessionClock,
 } from './clock';
 export { CURRENT_SESSION_ID, SESSION_SCHEMA_VERSION, type Session } from './session';

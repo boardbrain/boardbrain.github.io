@@ -3,7 +3,6 @@ import { InvariantError, type Result } from '@/core/shared';
 import {
   addPauseInStretch,
   checkClock,
-  clockFromVersion4,
   clockStretches,
   elapsedMilliseconds,
   isClockPaused,
@@ -255,26 +254,5 @@ describe('ADR-031 a timer is checked as a whole', () => {
     ['a time that is no time', { startedAt: 'gestern', pauses: [] }],
   ])('rejects %s', (_name, clock: SessionClock) => {
     expect(checkClock(clock, NOW)).toEqual({ ok: false, error: 'clock-invalid' });
-  });
-});
-
-describe('ADR-031 a timer of session version 4', () => {
-  it('turns the sum of its pauses into one pause after the beginning, same time measured', () => {
-    const clock = clockFromVersion4({ startedAt: START, pausedMs: 12 * MINUTE });
-
-    expect(clock).toEqual({ startedAt: START, pauses: [{ from: START, to: at(12) }] });
-    expect(elapsedMilliseconds(clock, NOW)).toBe(83 * MINUTE);
-  });
-
-  it('keeps a paused timer paused at the same time', () => {
-    const clock = clockFromVersion4({ startedAt: START, pausedAt: at(60), pausedMs: 5 * MINUTE });
-
-    expect(clock.pauses).toEqual([{ from: START, to: at(5) }, { from: at(60) }]);
-    expect(elapsedMilliseconds(clock, NOW)).toBe(55 * MINUTE);
-    expect(checkClock(clock, NOW).ok).toBe(true);
-  });
-
-  it('a timer without pauses stays without', () => {
-    expect(clockFromVersion4({ startedAt: START, pausedMs: 0 })).toEqual(startClock(START));
   });
 });
