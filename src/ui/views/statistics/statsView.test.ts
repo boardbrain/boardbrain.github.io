@@ -111,8 +111,10 @@ describe('Design I3-D texts of the statistics', () => {
 });
 
 describe('US-ST-06 the place bar (K-21, E-62)', () => {
-  const bar = (places: readonly (readonly [number, number])[], lastCount: number) =>
-    placeBarOf({ placeCounts: new Map(places), lastCount });
+  const bar = (
+    places: readonly (readonly [number, number])[],
+    lastCount: number,
+  ): ReturnType<typeof placeBarOf> => placeBarOf({ placeCounts: new Map(places), lastCount });
 
   it('AK-1: places 1 to 3 each, the places from 4 on as one part, "Letzter" at the right', () => {
     const { segments, label } = bar(
