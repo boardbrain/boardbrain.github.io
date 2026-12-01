@@ -1,5 +1,5 @@
 import { AnimatePresence, m } from 'motion/react';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { parseGroupId, parseMatchId, type GroupId, type MatchId } from '@/core/model';
 import { t } from '@/i18n/t';
@@ -90,9 +90,15 @@ export function StartView(): React.JSX.Element {
   const location = useLocation();
   const navigate = useNavigate();
   const saved = savedNoteOf(location.state);
+  const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // NB1: the card leads to the result in the list of its table, lit up once (design I3-C).
+  // K-27: the tap stops the timer at once, so it cannot fire once the table is shown.
   const openSaved = (note: SavedNote): void => {
-    void navigate('.', { replace: true, state: null });
+    if (noteTimer.current !== null) {
+      clearTimeout(noteTimer.current);
+      noteTimer.current = null;
+    }
+    void navigate('/', { replace: true, state: null });
     void navigate(`/verwaltung/gruppen/${note.groupId}?reiter=ergebnisse`, {
       state: { highlight: note.matchId },
     });
@@ -106,11 +112,19 @@ export function StartView(): React.JSX.Element {
     if (noteMs === 0) {
       return undefined;
     }
+    // K-27: the router may already show another page while the start is still mounted; the
+    // address of the browser tells, so the timer then leaves that page as it is.
+    const shownAt = window.location.href;
     const timer = setTimeout(() => {
-      void navigate('.', { replace: true, state: null });
+      noteTimer.current = null;
+      if (window.location.href === shownAt) {
+        void navigate('/', { replace: true, state: null });
+      }
     }, noteMs);
+    noteTimer.current = timer;
     return () => {
       clearTimeout(timer);
+      noteTimer.current = null;
     };
   }, [noteMs, navigate, location.key]);
   return (
