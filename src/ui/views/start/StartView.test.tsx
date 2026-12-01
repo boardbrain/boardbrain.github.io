@@ -1,7 +1,7 @@
 import { aCustomGame, aGroup, aPerson } from '@tests/support/masterDataFakes';
 import { renderWithApp } from '@tests/support/renderWithApp';
-import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { toGameId, toPersonId } from '@/core/model';
 import { CATAN_DEFAULT_OPTIONS } from '@/games/catan';
 import { StartView } from './StartView';
@@ -94,5 +94,68 @@ describe('US-AB-04 the match pile on the start', () => {
 
     await screen.findByRole('link', { name: 'Partie' });
     expect(screen.queryByText(/spielt gerade/)).not.toBeInTheDocument();
+  });
+});
+
+describe('K-27 the note after storing a result', () => {
+  const NOTE = {
+    saved: {
+      who: 'Ben gewinnt',
+      where: 'Uno · Freitagsrunde',
+      groupId: aGroup().id,
+      matchId: '00000000-0000-4000-8000-0000000000c1',
+    },
+  };
+  const NOTE_NAME = 'Ben gewinnt, Uno · Freitagsrunde, Ergebnis ansehen';
+
+  afterEach(() => {
+    vi.useRealTimers();
+    window.location.hash = '';
+  });
+
+  async function startWithNote(): Promise<ReturnType<typeof renderWithApp>['router']> {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+    const { router } = renderWithApp(<StartView />, {
+      routes: [
+        { path: '/', element: <StartView /> },
+        { path: '/verwaltung/gruppen/:id', element: <p>Tisch</p> },
+      ],
+    });
+    await act(() => router.navigate('/', { state: NOTE }));
+    expect(screen.getByRole('button', { name: NOTE_NAME })).toBeInTheDocument();
+    return router;
+  }
+
+  it('disappears on its own after at least 5 seconds', async () => {
+    const router = await startWithNote();
+
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: NOTE_NAME })).not.toBeInTheDocument();
+    });
+    expect(router.state.location.pathname).toBe('/');
+  });
+
+  it('a tap opens the results of the table, which stay when the time of the note passes', async () => {
+    const router = await startWithNote();
+
+    fireEvent.click(screen.getByRole('button', { name: NOTE_NAME }));
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+
+    expect(router.state.location.pathname).toBe(`/verwaltung/gruppen/${aGroup().id}`);
+    expect(router.state.location.search).toBe('?reiter=ergebnisse');
+    expect(router.state.location.state).toEqual({ highlight: NOTE.saved.matchId });
+  });
+
+  it('leaves the address as it is when another page is shown as the time passes', async () => {
+    const router = await startWithNote();
+    const before = router.state.location;
+
+    // As when the router has just changed the page while the start is still mounted.
+    window.location.hash = '#/partie';
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+
+    expect(router.state.location).toBe(before);
   });
 });

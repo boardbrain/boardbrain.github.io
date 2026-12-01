@@ -258,6 +258,28 @@ test.describe('US-ER-04 and US-ER-05 the results of a table (design I3-C)', () =
     await expect(page.getByRole('link', { name: 'Uno, Ben gewinnt' })).toBeInViewport();
   });
 
+  test('K-27: a tap on the note just before it disappears keeps the results open', async ({
+    page,
+  }) => {
+    // The clock of Playwright lets the test skip the seconds of the note. Its jumps put the
+    // animations of Motion out of step, so the disappearing itself is a component test.
+    await page.clock.install();
+    await seedResults(page, TABLE, [{ date: day(2), game: 'Uno', winners: ['Anna'] }]);
+    await page.getByRole('link', { name: 'Partie' }).click();
+    await page.getByRole('link', { name: 'Uno' }).click();
+    await page.getByRole('button', { name: 'Ben Platz 1' }).click();
+    await page.getByRole('button', { name: 'Ergebnis speichern' }).click();
+    await expect(saved(page).getByRole('button')).toBeVisible();
+
+    await page.clock.runFor(4900);
+    await saved(page).getByRole('button').click();
+    await page.clock.runFor(5000);
+    await expect(page.getByRole('heading', { name: 'Freitagsrunde', level: 1 })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Ergebnisse', selected: true })).toBeVisible();
+    await expect(page).toHaveURL(/\?reiter=ergebnisse$/u);
+    await expect(page.getByRole('link', { name: 'Uno, Ben gewinnt' })).toBeVisible();
+  });
+
   test('AK-2, US-ER-05 AK-1: a result opens; a change asks first, without one nothing is asked', async ({
     page,
   }) => {
