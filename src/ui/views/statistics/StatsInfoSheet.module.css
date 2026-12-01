@@ -15,3 +15,23 @@
   line-height: 1.45;
   color: var(--color-text-muted);
 }
+
+/* K-28: an order to read at a glance, e.g. what decides a tie; numbers in the text colour. */
+.order {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 0 1.6em;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.order li {
+  padding-left: 0.2em;
+}
+
+.order li::marker {
+  font-weight: 600;
+  color: var(--color-text);
+}

@@ -214,10 +214,32 @@ describe('US-ST-01 Key figures and ranking of a table (design I3-D)', () => {
 
     await user.click(await screen.findByRole('button', { name: 'So rechnet die Statistik' }));
     const sheet = screen.getByRole('dialog', { name: 'So rechnet die Statistik' });
+    // K-28: by relevance and the order of the page, the podium first, the filter last.
     expect(
-      within(sheet).getByRole('heading', { name: 'Sieg und Unentschieden' }),
-    ).toBeInTheDocument();
-    expect(within(sheet).getByRole('heading', { name: 'Durststrecke' })).toBeInTheDocument();
+      within(sheet)
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual([
+      'Podest',
+      'Rangliste',
+      'Sieg und Unentschieden',
+      'Letzte fünf',
+      'Siegquote',
+      'Serie',
+      'Durststrecke',
+      'Plätze und Ø\u00a0Platz',
+      'Ø\u00a0Punkte',
+      'Paradespiel',
+      'Rekorde',
+      'Welche Partien zählen',
+      'Zeitraum',
+    ]);
+    // K-28: what decides a tie, as a numbered list in the order of the ranking.
+    expect(
+      within(within(sheet).getByRole('list'))
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Siege', 'Unentschieden', 'Ø Platz', 'Ø Punkte']);
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
