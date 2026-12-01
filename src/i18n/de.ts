@@ -224,46 +224,51 @@ export const de = {
     info: {
       oeffnen: 'So rechnet die Statistik',
       titel: 'So rechnet die Statistik',
-      partienTitel: 'Welche Partien zählen',
-      partien:
-        'Die Statistik rechnet nur mit den Partien, die gerade im Filter liegen. Wählst du oben ein Spiel, eine Spielversion oder einen Zeitraum, ändern sich alle Zahlen auf dieser Seite mit.',
+      // K-28: by relevance and the order of the page, podium first; short, only what is not seen.
+      // A no-break space keeps "Ø" and "Platz" together with the next word.
+      podestTitel: 'Podest',
+      podest:
+        'Sortiert nach dem Wert, den du darüber wählst. Der Spitzenreiter auf der Tischkarte zählt immer nach Siegen.',
+      gleichstand: 'Bei Gleichstand entscheiden der Reihe nach:',
+      podestGleich:
+        'Wer in allem gleich ist, teilt sich die Stufe. Wie im Sport üblich entfällt dann die nächste: zweimal Platz\u00a01, dann Platz\u00a03. Bei Siegen und Serie steht nur darauf, wer mindestens einmal gewonnen hat.',
+      ranglisteTitel: 'Rangliste',
+      rangliste: 'Gleiche Reihenfolge wie das Podest, nur mit allen Personen.',
       siegTitel: 'Sieg und Unentschieden',
-      sieg: 'Ein Sieg zählt nur, wenn eine Person allein gewinnt. Gewinnen mehrere zusammen, ist das für jede von ihnen ein Unentschieden. Unentschieden werden eigens gezählt. Bei Siegquote, Serie und Durststrecke zählen sie aber wie eine Partie ohne Sieg.',
+      sieg: 'Ein Sieg zählt nur, wenn eine Person allein gewinnt. Gewinnen mehrere zusammen, ist es für jede ein Unentschieden. Bei Siegquote, Serie und Durststrecke zählt es als Partie ohne Sieg.',
+      formTitel: 'Letzte fünf',
+      form: 'Die fünf Punkte sind die letzten fünf Partien, die neueste rechts. Gefüllt: Sieg, umrandet: Unentschieden, blass: kein Sieg.',
       quoteTitel: 'Siegquote',
-      quote:
-        'Die Siege geteilt durch alle Partien im Filter. Wer von 10 Partien 3 allein gewinnt, hat 30 %, auch wenn noch Unentschieden dazukommen.',
+      quote: 'Siege geteilt durch alle Partien, Unentschieden eingeschlossen.',
       serieTitel: 'Serie',
       serie:
-        'Eine Serie sind Siege direkt hintereinander. Jede Partie ohne eigenen Sieg beendet sie, auch ein Unentschieden. „Längste Serie“ ist die längste Serie einer Person im Filter. Gewinnt jemand gerade mindestens zwei Partien in Folge, erscheint unter dem Podest die Karte „Aktuelle Serie“, aber nur, wenn der Zeitraum bis zur neuesten Partie reicht.',
+        'Siege direkt hintereinander. Die Karte „Aktuelle Serie“ erscheint ab zwei Siegen in Folge, wenn der Zeitraum bis zur neuesten Partie reicht.',
       durstTitel: 'Durststrecke',
       durst:
-        'Die Durststrecke zählt die Partien seit dem letzten eigenen Sieg und fällt mit dem nächsten Sieg wieder auf 0. Hat jemand im Filter noch nie gewonnen, zählen alle Partien. Klein darunter steht die längste Durststrecke der Person.',
-      formTitel: 'Letzte fünf',
-      form: 'Die fünf Punkte stehen für die letzten fünf Partien, die neueste rechts. Ein gefüllter Punkt ist ein Sieg, ein umrandeter ein Unentschieden, ein blasser eine Partie ohne Sieg.',
-      platzTitel: 'Plätze und Ø Platz',
+        'Partien seit dem letzten eigenen Sieg. Klein darunter die längste Durststrecke der Person.',
+      platzTitel: 'Plätze und Ø\u00a0Platz',
       platz:
-        'Plätze gibt es nur bei Partien mit Punkten oder mit einer eingetragenen Rangfolge. Bei Catan ergeben sie sich aus den Siegpunkten. Wer gleich viele Punkte hat, teilt sich den Platz. Der Durchschnittsplatz rechnet nur mit diesen Partien, ein kleinerer Wert ist besser.',
+        'Plätze gibt es nur bei Partien mit Punkten oder Rangfolge. Gleiche Punkte, gleicher Platz.',
       letzter:
-        'Im Balken unter „Plätze“ zählt der letzte Platz einer Partie als „Letzter“ (dunkelrot) und nicht noch einmal bei seiner Platzzahl. Teilen sich alle Platz 1, gibt es keinen Letzten.',
-      punkteTitel: 'Ø Punkte',
+        'Im Balken unter „Plätze“ zählt der letzte Platz als „Letzter“ (dunkelrot), nicht zusätzlich als Platzzahl.',
+      punkteTitel: 'Ø\u00a0Punkte',
       punkte:
-        'Durchschnittspunkte gibt es nur, wenn genau ein Spiel mit Punkten gewählt ist, weil sich Punkte verschiedener Spiele nicht vergleichen lassen. Gewinnen bei einem Spiel die wenigsten Punkte, ist der kleinere Wert besser. Bei Catan sind es die Siegpunkte.',
-      ranglisteTitel: 'Rangliste und Podest',
-      rangliste:
-        'Oben wählst du, wonach sortiert wird: Siege, Ø Platz, Ø Punkte oder längste Serie. Bei Gleichstand entscheiden der Reihe nach die Siege, die Unentschieden, der Ø Platz und die Ø Punkte. Wer in allem gleich ist, teilt sich den Rang und steht auf dem Podest mit auf derselben Stufe. Wer bei Siegen oder der längsten Serie 0 hat, steht nicht auf dem Podest.',
+        'Gibt es nur, wenn genau ein Spiel mit Punkten gewählt ist. Gewinnen dort die wenigsten Punkte, ist weniger besser.',
       paradeTitel: 'Paradespiel',
       parade:
-        'Das Spiel, in dem eine Person ihre höchste Siegquote hat. Es zählt erst ab fünf Partien in diesem Spiel und braucht mindestens einen Sieg. Haben zwei Spiele die gleiche Siegquote bei gleich vielen Partien, stehen beide da. Du siehst es nur, wenn alle Spiele gewählt sind.',
+        'Das Spiel mit der höchsten Siegquote einer Person, ab fünf Partien und einem Sieg darin. Zu sehen, wenn alle Spiele gewählt sind.',
       rekordeTitel: 'Rekorde',
       rekordeSerie:
-        '„Ewige Serie“ und „Längste Durststrecke“ sind die längsten Folgen über alle Personen im Filter, gezählt ab zwei Partien. Sind mehrere gleich lang, stehen alle in der Karte, auch zwei derselben Person. Steht dort „seit“, läuft sie noch.',
+        '„Ewige Serie“ und „Längste Durststrecke“ zählen ab zwei Partien. Steht dort „seit“, läuft sie noch.',
       rekordeDauer:
-        'Längste und kürzeste Partie gibt es nur bei Catan, weil nur dort die Zeit gemessen wird, und nur wenn das Spiel gewählt ist. Die kürzeste erscheint erst ab zwei Partien mit Dauer, ebenso gilt die durchschnittliche Dauer oben nur für Catan.',
+        'Längste und kürzeste Partie gibt es nur, wenn Catan gewählt ist, die kürzeste ab zwei Partien mit Dauer.',
       rekordeBestwert:
-        'Der Bestwert ist die beste einzelne Punktzahl in einem eigenen Spiel mit Punkten. Auch hier stehen bei Gleichstand alle Partien und Personen in der Karte. Antippen eines Rekords zeigt seine Partien: Eine einzelne Partie öffnet sich direkt, bei einer Serie oder Durststrecke erscheinen alle ihre Partien.',
+        'Der Bestwert ist die beste einzelne Punktzahl in einem eigenen Spiel. Bei Gleichstand stehen alle da. Antippen eines Rekords zeigt seine Partien.',
+      partienTitel: 'Welche Partien zählen',
+      partien: 'Alle Zahlen gelten nur für die Partien im Filter oben.',
       zeitraumTitel: 'Zeitraum',
       zeitraum:
-        '„Letzte 3 Monate“ und „Letzte 12 Monate“ reichen bis einschließlich heute. Als Schnellwahl stehen das laufende und die zwei vorigen Jahre bereit, ältere Jahre wählst du über „Eigener Zeitraum“.',
+        '„Letzte 3 Monate“ und „Letzte 12 Monate“ reichen bis heute. Ältere Jahre wählst du über „Eigener Zeitraum“.',
     },
     kennzahlen: {
       siege: 'Siege',

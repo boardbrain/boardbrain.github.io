@@ -416,6 +416,9 @@ test.describe('US-AB-06 AK-2 and US-AB-07 the result of the running match', () =
     await time.click();
     await sheet.getByRole('button', { name: 'Pause in dieser Strecke nachtragen' }).first().click();
     await sheet.getByRole('button', { name: 'Hinzufügen' }).click();
+    // The added pause shows that the draft has changed; going back sooner raced the router's
+    // blocker on a slow WebKit (CI of #82).
+    await expect(sheet.getByText('Pause 3', { exact: true })).toBeVisible();
     await page.goBack();
     await question.getByRole('button', { name: 'Verwerfen' }).click();
     await expect(sheet).toBeHidden();

@@ -3,17 +3,36 @@ import { BottomSheet } from '@/ui/components/BottomSheet';
 import { t, type TextKey } from '@/i18n/t';
 import styles from './StatsInfoSheet.module.css';
 
-// The topics of the explanation in the order of the page: a title and its paragraphs.
-const TOPICS: readonly (readonly [TextKey, readonly TextKey[]])[] = [
-  ['statistik.info.partienTitel', ['statistik.info.partien']],
+// A paragraph, or a lead with a numbered list, for an order that is quicker read as a list.
+type Paragraph = TextKey | { readonly lead: TextKey; readonly items: readonly TextKey[] };
+
+// K-28: the topics by relevance and the order of the page, the podium first as the least
+// self-explanatory; the filter last, as it explains itself best (PO 01.12.2026).
+const TOPICS: readonly (readonly [TextKey, readonly Paragraph[]])[] = [
+  [
+    'statistik.info.podestTitel',
+    [
+      'statistik.info.podest',
+      {
+        lead: 'statistik.info.gleichstand',
+        items: [
+          'statistik.kriterien.siege',
+          'statistik.kennzahlen.unentschieden',
+          'statistik.kriterien.platz',
+          'statistik.kriterien.punkte',
+        ],
+      },
+      'statistik.info.podestGleich',
+    ],
+  ],
+  ['statistik.info.ranglisteTitel', ['statistik.info.rangliste']],
   ['statistik.info.siegTitel', ['statistik.info.sieg']],
+  ['statistik.info.formTitel', ['statistik.info.form']],
   ['statistik.info.quoteTitel', ['statistik.info.quote']],
   ['statistik.info.serieTitel', ['statistik.info.serie']],
   ['statistik.info.durstTitel', ['statistik.info.durst']],
-  ['statistik.info.formTitel', ['statistik.info.form']],
   ['statistik.info.platzTitel', ['statistik.info.platz', 'statistik.info.letzter']],
   ['statistik.info.punkteTitel', ['statistik.info.punkte']],
-  ['statistik.info.ranglisteTitel', ['statistik.info.rangliste']],
   ['statistik.info.paradeTitel', ['statistik.info.parade']],
   [
     'statistik.info.rekordeTitel',
@@ -23,8 +42,25 @@ const TOPICS: readonly (readonly [TextKey, readonly TextKey[]])[] = [
       'statistik.info.rekordeBestwert',
     ],
   ],
+  ['statistik.info.partienTitel', ['statistik.info.partien']],
   ['statistik.info.zeitraumTitel', ['statistik.info.zeitraum']],
 ];
+
+function ParagraphText({ paragraph }: { readonly paragraph: Paragraph }): React.JSX.Element {
+  if (typeof paragraph === 'string') {
+    return <p className={styles.text}>{t(paragraph)}</p>;
+  }
+  return (
+    <>
+      <p className={styles.text}>{t(paragraph.lead)}</p>
+      <ol className={styles.order}>
+        {paragraph.items.map((item) => (
+          <li key={item}>{t(item)}</li>
+        ))}
+      </ol>
+    </>
+  );
+}
 
 /**
  * How the statistics count, as a sheet from below (design I3-D, wish of the PO 26.11.2026): one
@@ -44,9 +80,10 @@ export function StatsInfoSheet({ onClose }: { readonly onClose: () => void }): R
         <section key={title} className={styles.topic}>
           <h3 className={styles.topicTitle}>{t(title)}</h3>
           {paragraphs.map((paragraph) => (
-            <p key={paragraph} className={styles.text}>
-              {t(paragraph)}
-            </p>
+            <ParagraphText
+              key={typeof paragraph === 'string' ? paragraph : paragraph.lead}
+              paragraph={paragraph}
+            />
           ))}
         </section>
       ))}
