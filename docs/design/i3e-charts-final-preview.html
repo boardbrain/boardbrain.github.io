@@ -11126,6 +11126,23 @@
         line-height: 1.45;
         color: var(--muted);
       }
+      /* K-28: what decides a tie, as a numbered list; numbers in the text colour. */
+      .sxInfoOrder {
+        display: grid;
+        gap: 2px;
+        margin: 0;
+        padding: 0 0 0 1.6em;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+      .sxInfoOrder li {
+        padding-left: 0.2em;
+      }
+      .sxInfoOrder li::marker {
+        font-weight: 600;
+        color: var(--text);
+      }
 
       /* Equal records: every holder on its own line (PO 26.11.2026). */
       .sxRecHolder {
@@ -21678,8 +21695,8 @@
             periodPill),
           edition);
       }
-      // How the statistics count: the same texts as the app (src/i18n/de.ts, statistik.info).
-      const SX_INFO = [["Welche Partien zählen", ["Die Statistik rechnet nur mit den Partien, die gerade im Filter liegen. Wählst du oben ein Spiel, eine Spielversion oder einen Zeitraum, ändern sich alle Zahlen auf dieser Seite mit."]], ["Sieg und Unentschieden", ["Ein Sieg zählt nur, wenn eine Person allein gewinnt. Gewinnen mehrere zusammen, ist das für jede von ihnen ein Unentschieden. Unentschieden werden eigens gezählt. Bei Siegquote, Serie und Durststrecke zählen sie aber wie eine Partie ohne Sieg."]], ["Siegquote", ["Die Siege geteilt durch alle Partien im Filter. Wer von 10 Partien 3 allein gewinnt, hat 30 %, auch wenn noch Unentschieden dazukommen."]], ["Serie", ["Eine Serie sind Siege direkt hintereinander. Jede Partie ohne eigenen Sieg beendet sie, auch ein Unentschieden. „Längste Serie“ ist die längste Serie einer Person im Filter. Gewinnt jemand gerade mindestens zwei Partien in Folge, erscheint unter dem Podest die Karte „Aktuelle Serie“, aber nur, wenn der Zeitraum bis zur neuesten Partie reicht."]], ["Durststrecke", ["Die Durststrecke zählt die Partien seit dem letzten eigenen Sieg und fällt mit dem nächsten Sieg wieder auf 0. Hat jemand im Filter noch nie gewonnen, zählen alle Partien. Klein darunter steht die längste Durststrecke der Person."]], ["Letzte fünf", ["Die fünf Punkte stehen für die letzten fünf Partien, die neueste rechts. Ein gefüllter Punkt ist ein Sieg, ein umrandeter ein Unentschieden, ein blasser eine Partie ohne Sieg."]], ["Plätze und Ø Platz", ["Plätze gibt es nur bei Partien mit Punkten oder mit einer eingetragenen Rangfolge. Bei Catan ergeben sie sich aus den Siegpunkten. Wer gleich viele Punkte hat, teilt sich den Platz. Der Durchschnittsplatz rechnet nur mit diesen Partien, ein kleinerer Wert ist besser.", "Im Balken unter „Plätze“ zählt der letzte Platz einer Partie als „Letzter“ (dunkelrot) und nicht noch einmal bei seiner Platzzahl. Teilen sich alle Platz 1, gibt es keinen Letzten."]], ["Ø Punkte", ["Durchschnittspunkte gibt es nur, wenn genau ein Spiel mit Punkten gewählt ist, weil sich Punkte verschiedener Spiele nicht vergleichen lassen. Gewinnen bei einem Spiel die wenigsten Punkte, ist der kleinere Wert besser. Bei Catan sind es die Siegpunkte."]], ["Rangliste und Podest", ["Oben wählst du, wonach sortiert wird: Siege, Ø Platz, Ø Punkte oder längste Serie. Bei Gleichstand entscheiden der Reihe nach die Siege, die Unentschieden, der Ø Platz und die Ø Punkte. Wer in allem gleich ist, teilt sich den Rang und steht auf dem Podest mit auf derselben Stufe. Wer bei Siegen oder der längsten Serie 0 hat, steht nicht auf dem Podest."]], ["Paradespiel", ["Das Spiel, in dem eine Person ihre höchste Siegquote hat. Es zählt erst ab fünf Partien in diesem Spiel und braucht mindestens einen Sieg. Haben zwei Spiele die gleiche Siegquote bei gleich vielen Partien, stehen beide da. Du siehst es nur, wenn alle Spiele gewählt sind."]], ["Rekorde", ["„Ewige Serie“ und „Längste Durststrecke“ sind die längsten Folgen über alle Personen im Filter, gezählt ab zwei Partien. Sind mehrere gleich lang, stehen alle in der Karte, auch zwei derselben Person. Steht dort „seit“, läuft sie noch.", "Längste und kürzeste Partie gibt es nur bei Catan, weil nur dort die Zeit gemessen wird, und nur wenn das Spiel gewählt ist. Die kürzeste erscheint erst ab zwei Partien mit Dauer, ebenso gilt die durchschnittliche Dauer oben nur für Catan.", "Der Bestwert ist die beste einzelne Punktzahl in einem eigenen Spiel mit Punkten. Auch hier stehen bei Gleichstand alle Partien und Personen in der Karte. Antippen eines Rekords zeigt seine Partien: Eine einzelne Partie öffnet sich direkt, bei einer Serie oder Durststrecke erscheinen alle ihre Partien."]], ["Zeitraum", ["„Letzte 3 Monate“ und „Letzte 12 Monate“ reichen bis einschließlich heute. Als Schnellwahl stehen das laufende und die zwei vorigen Jahre bereit, ältere Jahre wählst du über „Eigener Zeitraum“."]]];
+      // How the statistics count: the same texts and order as the app (src/i18n/de.ts, statistik.info; K-28).
+      const SX_INFO = [["Podest",["Sortiert nach dem Wert, den du darüber wählst. Der Spitzenreiter auf der Tischkarte zählt immer nach Siegen.",{"lead":"Bei Gleichstand entscheiden der Reihe nach:","items":["Siege","Unentschieden","Ø Platz","Ø Punkte"]},"Wer in allem gleich ist, teilt sich die Stufe. Wie im Sport üblich entfällt dann die nächste: zweimal Platz\u00a01, dann Platz\u00a03. Bei Siegen und Serie steht nur darauf, wer mindestens einmal gewonnen hat."]],["Rangliste",["Gleiche Reihenfolge wie das Podest, nur mit allen Personen."]],["Sieg und Unentschieden",["Ein Sieg zählt nur, wenn eine Person allein gewinnt. Gewinnen mehrere zusammen, ist es für jede ein Unentschieden. Bei Siegquote, Serie und Durststrecke zählt es als Partie ohne Sieg."]],["Letzte fünf",["Die fünf Punkte sind die letzten fünf Partien, die neueste rechts. Gefüllt: Sieg, umrandet: Unentschieden, blass: kein Sieg."]],["Siegquote",["Siege geteilt durch alle Partien, Unentschieden eingeschlossen."]],["Serie",["Siege direkt hintereinander. Die Karte „Aktuelle Serie“ erscheint ab zwei Siegen in Folge, wenn der Zeitraum bis zur neuesten Partie reicht."]],["Durststrecke",["Partien seit dem letzten eigenen Sieg. Klein darunter die längste Durststrecke der Person."]],["Plätze und Ø\u00a0Platz",["Plätze gibt es nur bei Partien mit Punkten oder Rangfolge. Gleiche Punkte, gleicher Platz.","Im Balken unter „Plätze“ zählt der letzte Platz als „Letzter“ (dunkelrot), nicht zusätzlich als Platzzahl."]],["Ø\u00a0Punkte",["Gibt es nur, wenn genau ein Spiel mit Punkten gewählt ist. Gewinnen dort die wenigsten Punkte, ist weniger besser."]],["Paradespiel",["Das Spiel mit der höchsten Siegquote einer Person, ab fünf Partien und einem Sieg darin. Zu sehen, wenn alle Spiele gewählt sind."]],["Rekorde",["„Ewige Serie“ und „Längste Durststrecke“ zählen ab zwei Partien. Steht dort „seit“, läuft sie noch.","Längste und kürzeste Partie gibt es nur, wenn Catan gewählt ist, die kürzeste ab zwei Partien mit Dauer.","Der Bestwert ist die beste einzelne Punktzahl in einem eigenen Spiel. Bei Gleichstand stehen alle da. Antippen eines Rekords zeigt seine Partien."]],["Welche Partien zählen",["Alle Zahlen gelten nur für die Partien im Filter oben."]],["Zeitraum",["„Letzte 3 Monate“ und „Letzte 12 Monate“ reichen bis heute. Ältere Jahre wählst du über „Eigener Zeitraum“."]]];
       function sxSheetView() {
         if (!st.sheet || app.screen !== 'mgTable' || i3c.tab !== 'stats') return null;
         const t = i3Table(res3.tableId || 't1');
@@ -21687,7 +21704,7 @@
         const close = () => { st.sheet = null; st.draft = null; render(); };
         const isInfo = st.sheet === 'info';
         const title = isInfo ? 'So rechnet die Statistik' : 'Zeitraum';
-        const body = isInfo ? SX_INFO.map(([head, texts]) => h('section', { class: 'sxInfoTopic' }, h('h3', {}, head), texts.map((text) => h('p', {}, text)))) : sxPeriodBody(F, close);
+        const body = isInfo ? SX_INFO.map(([head, texts]) => h('section', { class: 'sxInfoTopic' }, h('h3', {}, head), texts.map((text) => (typeof text === 'string' ? h('p', {}, text) : [h('p', {}, text.lead), h('ol', { class: 'sxInfoOrder' }, text.items.map((item) => h('li', {}, item)))])))) : sxPeriodBody(F, close);
         return h('div', { class: 'sxSheetBack', onclick: (e) => { if (e.target === e.currentTarget) close(); } },
           h('div', { class: 'sxSheet', 'data-key': st.sheet, role: 'dialog', 'aria-label': title }, h('button', { class: 'sxGrab', 'aria-label': 'Schließen', onclick: close }, h('span', {})), h('h2', {}, title), body));
       }
@@ -22002,7 +22019,7 @@
         } else {
           const isInfo = st.sheet === 'info';
           title = isInfo ? 'So rechnet die Statistik' : 'Zeitraum';
-          body = isInfo ? SX_INFO.map(([head, texts]) => h('section', { class: 'sxInfoTopic' }, h('h3', {}, head), texts.map((text) => h('p', {}, text)))) : sxPeriodBody(F, close);
+          body = isInfo ? SX_INFO.map(([head, texts]) => h('section', { class: 'sxInfoTopic' }, h('h3', {}, head), texts.map((text) => (typeof text === 'string' ? h('p', {}, text) : [h('p', {}, text.lead), h('ol', { class: 'sxInfoOrder' }, text.items.map((item) => h('li', {}, item)))])))) : sxPeriodBody(F, close);
         }
         return h('div', { class: 'sxSheetBack', onclick: (e) => { if (e.target === e.currentTarget) close(); } },
           h('div', { class: 'sxSheet', 'data-key': st.sheet, role: 'dialog', 'aria-label': title }, h('button', { class: 'sxGrab', 'aria-label': 'Schließen', onclick: close }, h('span', {})), h('h2', {}, title), body));
