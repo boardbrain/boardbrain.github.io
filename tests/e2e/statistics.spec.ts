@@ -95,6 +95,9 @@ test.describe('US-ST-01 to US-ST-05 statistics of a table (design I3-D)', () => 
 
     // AK-5, AK-6: a coin highlights its person, a second tap shows all again.
     const ben = progression.getByRole('button', { name: 'Ben, 3 Siege' });
+    // The coins pop up only after the lines are drawn; before, a coin is invisible and small,
+    // and a tap on it may land while the page still settles (lost on webkit-phone, 1 in 30).
+    await expect.poll(async () => (await ben.boundingBox())?.width).toBe(20);
     await ben.click();
     await expect(ben).toHaveAttribute('aria-pressed', 'true');
     await expect(progression.getByText('· 3 Siege in 5 Partien')).toBeVisible();
