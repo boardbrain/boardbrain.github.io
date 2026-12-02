@@ -6,6 +6,7 @@ import { CATAN_GAME_ID } from '@/games/catan';
 import {
   averageText,
   criterionText,
+  editionOrder,
   matchCountText,
   percentText,
   periodLabel,
@@ -166,5 +167,23 @@ describe('US-ST-06 the place bar (K-21, E-62)', () => {
       { tone: 3, count: 1 },
     ]);
     expect(label).toBe('1. Platz 40, 3. Platz 1, Letzter 0');
+  });
+});
+
+describe('K-33 the editions in the order of the game', () => {
+  it('shows the base game first, also when Cities & Knights was played first', () => {
+    expect(editionOrder(CATAN_GAME_ID, ['cities-and-knights', 'base'])).toEqual([
+      'base',
+      'cities-and-knights',
+    ]);
+  });
+
+  it('puts an unknown edition last and keeps the order without a game', () => {
+    expect(editionOrder(CATAN_GAME_ID, ['other', 'cities-and-knights', 'base'])).toEqual([
+      'base',
+      'cities-and-knights',
+      'other',
+    ]);
+    expect(editionOrder(null, ['b', 'a'])).toEqual(['b', 'a']);
   });
 });

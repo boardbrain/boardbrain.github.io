@@ -132,7 +132,7 @@ test.describe('US-SP-01 game list and US-ER-01 entering a result (design I3-B)',
     await expect(saved(page)).toContainText('Catan · Freitagsrunde');
   });
 
-  test('K-22: "Weiter" on the keyboard follows the seats and never leaves its section', async ({
+  test('K-22, K-32: "Weiter" fills the empty points from the top, never leaves its section', async ({
     page,
   }) => {
     await seedDatabase(page, [TABLE]);
@@ -141,21 +141,29 @@ test.describe('US-SP-01 game list and US-ER-01 entering a result (design I3-B)',
     const points = (name: string): ReturnType<Page['getByRole']> =>
       page.getByRole('textbox', { name: `Punkte ${name}` });
     await expect(points('Anna')).toHaveAttribute('enterkeyhint', 'next');
-    await expect(points('David')).toHaveAttribute('enterkeyhint', 'done');
-    await points('Anna').fill('5');
-    await points('Anna').press('Enter');
-    await expect(points('Ben')).toBeFocused();
+    await expect(points('David')).toHaveAttribute('enterkeyhint', 'next');
+    // Clara first: "Weiter" goes to the topmost empty field, Anna, above her.
+    await points('Clara').fill('5');
+    await points('Clara').press('Enter');
+    await expect(points('Anna')).toBeFocused();
     await page.keyboard.type('10');
     await page.keyboard.press('Enter');
-    // Ben moves to the top with his points; "Weiter" still goes to the next seat.
-    await expect(points('Clara')).toBeFocused();
+    // Anna and Clara move to the top with their points; Ben is now the topmost empty field.
+    await expect(points('Ben')).toBeFocused();
     await page.keyboard.type('7');
     await page.keyboard.press('Enter');
     await expect(points('David')).toBeFocused();
+    await expect(points('David')).toHaveAttribute('enterkeyhint', 'done');
     await page.keyboard.type('3');
-    // The last person: the key only closes the keyboard, it neither stores nor moves on.
+    // The last empty field: the key only closes the keyboard, it neither stores nor moves on.
     await page.keyboard.press('Enter');
     await expect(points('David')).not.toBeFocused();
+    await expect(page.getByText('Catan · Freitagsrunde')).toBeVisible();
+    // Correcting a filled field never leads into the other filled ones.
+    await expect(points('Ben')).toHaveAttribute('enterkeyhint', 'done');
+    await points('Ben').fill('8');
+    await points('Ben').press('Enter');
+    await expect(points('Ben')).not.toBeFocused();
     await expect(page.getByText('Catan · Freitagsrunde')).toBeVisible();
 
     // Hours lead to minutes, minutes close the keyboard and never lead to the notes.

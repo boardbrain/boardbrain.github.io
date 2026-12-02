@@ -6,7 +6,7 @@ import { t } from '@/i18n/t';
 import { TrophyIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
-import { fieldChain } from '@/ui/components/fieldChain';
+import { emptyFieldChain } from '@/ui/components/fieldChain';
 import { Coin } from '@/ui/views/match/Coin';
 import {
   isPlaceSkipped,
@@ -106,8 +106,6 @@ export function PersonMark({ person }: { readonly person: ResultPerson }): React
 type PointsRowsProps = {
   /** In the order of their points (rowOrder). */
   readonly persons: readonly ResultPerson[];
-  /** The seat order of the table: "Weiter" on the keyboard follows it (K-22). */
-  readonly seats: readonly PersonId[];
   readonly entries: WayEntries;
   /** Derived from the points as they were when a field was last left. */
   readonly derived: DerivedEntry;
@@ -136,7 +134,6 @@ type PointsRowsProps = {
  */
 export function PointsRows({
   persons,
-  seats,
   entries,
   derived,
   badPoints,
@@ -233,7 +230,15 @@ export function PointsRows({
               className={cx(styles.num, isBad && styles.bad)}
               // US-ER-02 AK-3: negative points must be typeable, also where the keypad has no minus.
               inputMode={rules.allowsNegativeScores && hasNoMinusOnKeypad() ? 'text' : 'numeric'}
-              {...fieldChain('points', seats.indexOf(person.id), seats.length)}
+              // K-32: "Weiter" fills the gaps from the top, filled fields are skipped.
+              {...emptyFieldChain(
+                'points',
+                !isReadOnly &&
+                  persons.some(
+                    (other) =>
+                      other.id !== person.id && (entries.points[other.id] ?? '').trim() === '',
+                  ),
+              )}
               autoComplete="off"
               placeholder={t('ergebnis.punkte')}
               aria-label={t('ergebnis.punkteVon', { name: person.name })}

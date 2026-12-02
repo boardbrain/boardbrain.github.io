@@ -293,6 +293,25 @@ describe('US-ST-03 Filter of the statistics (design I3-D ZE2)', () => {
     expect(screen.getByRole('button', { name: 'Rang 1, Ben, 1 Sieg' })).toBeInTheDocument();
   });
 
+  it('K-33: the editions stand in the order of the game, the base game left', async () => {
+    // Cities & Knights was played first.
+    const knights = match(16, {
+      gameId: CATAN_GAME_ID,
+      date: day('2026-10-20'),
+      edition: 'cities-and-knights',
+      mode: 'standard',
+      winnerIds: [ANNA],
+    });
+    await renderStatistics(`${PAGE}?spiel=${CATAN_GAME_ID}`, [knights, CATAN]);
+
+    const editions = await screen.findByRole('radiogroup', { name: 'Spielversion' });
+    expect(
+      within(editions)
+        .getAllByRole('radio')
+        .map((tab) => tab.textContent),
+    ).toEqual(['Gesamt', 'Basisspiel', 'Städte & Ritter']);
+  });
+
   it('AK-1: with only one game played the bar names it instead of a choice', async () => {
     await renderStatistics(PAGE, MATCHES.slice(0, 2));
 

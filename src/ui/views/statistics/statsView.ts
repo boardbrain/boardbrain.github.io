@@ -236,6 +236,19 @@ export function winsText(count: number): string {
 }
 
 /**
+ * K-33: the editions to choose from in the order of the game, the base game first, as in the
+ * design I3-D; not in the order they were first played. Unknown editions come last.
+ */
+export function editionOrder(gameId: GameId | null, played: readonly string[]): string[] {
+  const known = gameId === null ? [] : gameCapabilities(gameId).editions;
+  const rank = (edition: string): number => {
+    const index = known.indexOf(edition);
+    return index === -1 ? known.length : index;
+  };
+  return played.toSorted((a, b) => rank(a) - rank(b));
+}
+
+/**
  * The name of an edition of Catan.
  */
 export function editionText(edition: string): string {
