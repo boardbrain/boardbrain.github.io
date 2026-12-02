@@ -6,6 +6,19 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 
 ## [Unveröffentlicht]
 
+## [0.3.1] – 2026-12-02
+
+Kleine Verbesserungen zu 0.3.0. Gespeicherte Daten bleiben erhalten. Eine neue Version wird aktiv, sobald die App ganz geschlossen und wieder geöffnet wird.
+
+### Geändert
+
+- Die Erklärung „So rechnet die Statistik“ beginnt mit Podest und Rangliste, folgt danach dem Aufbau der Seite und ist kürzer gefasst.
+
+### Behoben
+
+- Ein Tipp auf die Meldung nach dem Speichern eines Ergebnisses öffnet immer die Ergebnisse des Tisches, auch kurz bevor die Meldung verschwindet.
+- Ein Tipp auf einen Knopf, dessen Beschriftung gerade wechselt (etwa von „Losen“ zu „Weiter“ in der Partie), geht nicht mehr verloren.
+
 ## [0.3.0] – 2026-11-30
 
 Zweite Testversion: Ergebnisse eintragen und auswerten, für Catan und eigene Spiele. Jeder Tisch hat jetzt seine Ergebnisse und seine Statistik. Eine neue Version wird aktiv, sobald die App ganz geschlossen und wieder geöffnet wird. Weil es eine Testversion ist, gibt es für gespeicherte Daten noch keine Zusage.
@@ -71,7 +84,8 @@ Erste Veröffentlichung: ein technischer Platzhalter, der zeigt, dass Aufbau, Pr
 
 - Die App lädt Inhalte nur von ihrer eigenen Adresse (Content Security Policy).
 
-[Unveröffentlicht]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.3.0...HEAD
+[Unveröffentlicht]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/boardbrain/boardbrain.github.io/releases/tag/v0.1.0

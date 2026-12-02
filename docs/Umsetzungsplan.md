@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Reihenfolge, Zuschnitt der Story-Bündel und Ablauf der Sitzungen mit Claude Code |
-| Version | 0.64 |
+| Version | 0.65 |
 | Stand | 02.12.2026 |
 | Grundlage | BoardBrain_Spezifikation.md v0.17 (2.2, 2.3, 2.5), Entwicklungsrichtlinien.md v0.13 (2, 14), BoardBrain_Anforderungsdokumentation.md v0.21 (13, E-32, E-38, E-39), BoardBrain_Architektur.md v0.32 (13.6, 19) |
 | Sprache | Deutsch |
@@ -77,6 +77,7 @@
 | 0.62 | 01.12.2026 | Neue kleine Aufgabe K-29 „Kein verschluckter Tipp“ (Fund bei der Prüfung der Dependabot-PRs), umgesetzt (#84); Release 0.3.1 enthält zusätzlich K-29 und die Paket-Updates von Dependabot (2, 6) |
 | 0.63 | 02.12.2026 | Neue kleine Aufgabe K-30 „Ende-zu-Ende-Tests überstehen Hänger von WebKit“ (Fund bei #77), umgesetzt mit den Werkzeug-Updates von Dependabot (#78–#81) und dem Diagnose-Test (#85); Release 0.3.1 enthält zusätzlich K-30 (2, 6) |
 | 0.64 | 02.12.2026 | K-2 fortgeschrieben: Sicherheitskorrekturen in Werkzeugen mit `npm audit fix` (#86), vor Release 0.3.1 (2, 6) |
+| 0.65 | 02.12.2026 | Release 0.3.1 vorbereitet (#87): Version, `CHANGELOG.md`; keine neue Datenbank in `tests/fixtures/databases`, weil sich die gespeicherten Daten seit 0.3.0 nicht geändert haben (2) |
 
 ## 1. Zweck
 
@@ -113,7 +114,7 @@ Rangfolge bei Widerspruch bleibt: Anforderungen > Spezifikation > Architektur > 
 | 5i | Kleine Aufgabe K-25: Reste vor dem Release entfernen, mit K-12 (Kapitel 6) *(neu in 0.57)* | vor Release 0.3.0 (Wunsch des Product Owners) | umgesetzt (#73) |
 | 5a | Release 0.3.0 als Vorabversion nach Richtlinien 3.8 | nach I3 *(K-21 seit 0.54, K-10 seit 0.55, K-11 seit 0.56, K-25 seit 0.57 erledigt)*; im Release-PR auch die Regel „keine Daten durch Updates verlieren“ (Hinweise zu Kapitel 9) | veröffentlicht: vorbereitet (#74), Release-PR nach `main` (#75), Tag `v0.3.0` (30.11.2026) |
 | 5j | Kleine Aufgaben K-27 „Meldungskarte führt sicher zu den Ergebnissen“ und K-28 „Erklärung der Statistik nach Wichtigkeit“ (Kapitel 6) *(neu in 0.59)* | nach Release 0.3.0, vor dem Zuschnitt von I4; je eigener PR | umgesetzt (K-28 #82, K-27 #83) |
-| 5k | Release 0.3.1 nach Richtlinien 3.8 mit K-28, K-27, K-29, K-30 und den Paket-Updates von Dependabot (#77–#81) und den Sicherheitskorrekturen in Werkzeugen (#86) *(neu in 0.60, ergänzt in 0.62, 0.63 und 0.64)* | nach 5j, K-29, K-30 und #86, vor dem Zuschnitt von I4 (Wunsch des Product Owners) | offen |
+| 5k | Release 0.3.1 nach Richtlinien 3.8 mit K-28, K-27, K-29, K-30 und den Paket-Updates von Dependabot (#77–#81) und den Sicherheitskorrekturen in Werkzeugen (#86) *(neu in 0.60, ergänzt in 0.62, 0.63 und 0.64)* | nach 5j, K-29, K-30 und #86, vor dem Zuschnitt von I4 (Wunsch des Product Owners) | vorbereitet (#87) |
 | 6 | Inkrement I4 Daten und Updates | nach I3; Zuschnitt in einer eigenen Sitzung (4.3) | offen |
 | 7 | Inkrement I5 Verwaltung und Archiv | nach I4 | offen |
 | 8 | Inkrement I6 Einstellungen und Feinschliff | nach I5 | offen |
