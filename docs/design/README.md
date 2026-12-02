@@ -13,7 +13,7 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 | Uhr-Blatt (Verlauf der Uhr) | `i3b-clock-final-preview.html` |
 | Ergebnis eintragen, Ergebnisliste, Detail, Korrektur, Tischseite | `i3c-result-list-final-preview.html`; mit Notizblock (Knopf im Formular, Runden im Detail und beim Bearbeiten): `i3c2-score-pad-final-preview.html`; „Sieger oder Rangfolge“ bei vielen Personen (Kasten wischt seitlich, Kreis bleibt): `k22-ranking-final-preview.html` |
 | Notizblock (Start-Zeile, Spielwahl, Block, Eingabe, Einstellungen, Ziel erreicht) | `i3c2-score-pad-final-preview.html` |
-| Statistik (Reiter „Statistik“ am Tisch mit Verlauf, Tischwahl der Karte „Statistik“, Zeitraum, Kartenhand mit „Statistik“) | `i3e-charts-final-preview.html` (seit K-21 Platzbalken mit den Plätzen ab 4 in einem Abschnitt, E-62) |
+| Statistik (Reiter „Statistik“ am Tisch mit Verlauf, Tischwahl der Karte „Statistik“, Zeitraum, Kartenhand mit „Statistik“) | `i3e-charts-final-preview.html` (seit K-21 Platzbalken mit den Plätzen ab 4 in einem Abschnitt, E-62; seit K-28 das Blatt „So rechnet die Statistik“ nach Relevanz geordnet und gekürzt) |
 | Verwaltung: Spiele, Personen, Tische (Übersicht) | `i3c-result-list-final-preview.html`; Verwaltung mit der vierten Karte „Letzte Partien“ und höchstens zweizeiligen Zeilen unter dem Titel: `k23-recent-matches-final-preview.html` |
 | Letzte Partien (alle Partien aller Tische, Suche, leere Liste) | `k23-recent-matches-final-preview.html` |
 | Personenseite (Reiter „Tische | Ergebnisse“, Rang je Tisch, Partien der Person mit Suche) | `i3e2-person-page-final-preview.html` (aus Schnappschüssen der fertigen App, I3-E2 ohne Vorschau) |

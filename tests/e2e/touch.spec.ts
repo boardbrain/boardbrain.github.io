@@ -27,6 +27,26 @@ function pressValue(locator: Locator): Promise<number> {
   );
 }
 
+// K-29: presses the control and, while the finger is down, removes what lay under it, as a label
+// that crossfades does at the end. The element is added by the test, so React never misses it.
+async function tapWhileContentLeaves(page: Page, control: Locator): Promise<void> {
+  await control.evaluate((element) => {
+    const label = document.createElement('span');
+    label.id = 'leaving-label';
+    label.style.cssText = 'position: fixed; inset: 0;';
+    element.append(label);
+  });
+  const box = await control.boundingBox();
+  expect(box).not.toBeNull();
+  if (box === null) return;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.evaluate(() => {
+    document.getElementById('leaving-label')?.remove();
+  });
+  await page.mouse.up();
+}
+
 async function openPersonsWithAnna(page: Page): Promise<Locator> {
   await page.goto('/#/verwaltung/personen');
   await page.getByLabel('Name').fill('Anna');
@@ -88,5 +108,17 @@ test.describe('K-4 Touch behaviour in the whole app', () => {
       await page.mouse.up();
       await expect.poll(() => pressValue(control)).toBe(0);
     }
+  });
+
+  test('K-29: a tap counts although the content under the finger disappears meanwhile', async ({
+    page,
+  }) => {
+    const card = await openPersonsWithAnna(page);
+
+    await tapWhileContentLeaves(page, card);
+    await expect(page.getByRole('heading', { name: 'Anna', level: 1 })).toBeVisible();
+
+    await tapWhileContentLeaves(page, page.getByRole('button', { name: 'Zurück' }));
+    await expect(page.getByRole('list', { name: 'Alle Personen' })).toBeVisible();
   });
 });
