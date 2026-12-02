@@ -21,6 +21,13 @@
     color-mix(in srgb, currentcolor calc(var(--press) * var(--press-shimmer)), transparent);
 }
 
+/* K-29: a tap always lands on the control itself, not on its content. A label that crossfades
+   is removed while the finger is down, and WebKit then dropped the click. :where() keeps the
+   rule weaker than any component's own setting. */
+:where(.card, .control) * {
+  pointer-events: none;
+}
+
 /* Reduce motion: cards only get darker, they do not move. */
 @media (prefers-reduced-motion: reduce) {
   .card {

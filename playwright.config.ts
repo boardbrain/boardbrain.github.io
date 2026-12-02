@@ -49,6 +49,11 @@ export default defineConfig({
   projects: Object.entries(DEVICES).map(([name, device]) => ({
     name,
     use: { ...devices[device] },
+    // K-30: Playwright's WebKit on Linux now and then draws nothing for a few seconds, also with
+    // little load and in older versions (measured in the image of GitHub on 02.12.2026: up to
+    // 5.7 s; Chromium never). An expectation waits 10 s there instead of 5, so such a pause only
+    // slows a test down.
+    ...(name.startsWith('webkit') && { expect: { timeout: 10_000 } }),
   })),
   webServer: {
     // On GitHub the e2e job builds beforehand; locally the current state is always built.
