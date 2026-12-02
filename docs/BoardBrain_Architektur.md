@@ -4,10 +4,10 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Architektur und Technologieentscheidungen |
-| Version | 0.61 |
+| Version | 0.62 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
 | Stand | 02.12.2026 |
-| Grundlage | BoardBrain_Anforderungsdokumentation.md v0.8, BoardBrain_Spezifikation.md v0.5 |
+| Grundlage | BoardBrain_Anforderungsdokumentation.md, BoardBrain_Spezifikation.md |
 | Sprache | Deutsch |
 
 ## Änderungshistorie
@@ -75,6 +75,7 @@
 | 0.59 | 01.12.2026 | K-29: Der Inhalt von Knöpfen und Links nimmt keine Zeiger an, ein Tipp trifft immer das Element selbst; verschwindet Inhalt unter dem Finger (Überblendung einer Beschriftung), ging der Klick sonst verloren (13.6) |
 | 0.60 | 02.12.2026 | K-30: In WebKit wartet eine Erwartung der Ende-zu-Ende-Tests 10 statt 5 s, weil der Browser unter Linux gelegentlich einige Sekunden nichts zeichnet (14.5) |
 | 0.61 | 02.12.2026 | K-32: „Weiter“ springt bei den Punkten im Ergebnis zum obersten leeren Feld auf dem Bildschirm statt in Sitzreihenfolge (`emptyFieldChain`, 13.6); K-33: Spielversionen der Statistik in der Reihenfolge des Spielmoduls, Reihenfolge der Spiele beschrieben (4.3) |
+| 0.62 | 02.12.2026 | Zuschnitt von I4 (Anforderungsdokumentation 0.36, E-63): Unter iOS und iPadOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (12.1, 13.1, ADR-016); Versionsanzeige bis I6 in der Diagnose (11.4); K-13: Kopfzeile „Grundlage“ ohne veraltete Versionsnummern, Annahme zur App-Version einer Sitzung gilt erst ab I4 (10.3), einheitlich `MAX_PLAN_ATTEMPTS` (5.4) |
 
 ## Inhaltsverzeichnis
 
@@ -432,7 +433,7 @@ export interface BuildingPlanner {
 
 export class RetryOnDeadEnd implements BuildingPlanner {
   plan({ board, rules, fixed, total }: PlanInput, rng: RandomSource): PlanResult {
-    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    for (let attempt = 1; attempt <= MAX_PLAN_ATTEMPTS; attempt++) {
       const occupied = [...fixed];
       let deadEnd = false;
       while (occupied.length < total) {
@@ -452,7 +453,7 @@ Eigenschaften:
 
 - **Fairness je Ziehung:** Jede einzelne Ziehung ist gleichverteilt über die zu diesem Zeitpunkt gültigen Kreuzungen (AK-3 von US-PL-02).
 - **Unsichtbarkeit:** Weil erst nach einem vollständigen, gültigen Durchlauf angezeigt wird, sieht niemand eine Sackgasse, und kein bestätigtes Gebäude wird zurückgenommen (AK-4).
-- **Terminierung:** Zu Beginn der Platzierung existiert immer eine vollständige Lösung. Bei der Wiederholung von Gebäude k ist die bisherige Fortsetzung ab k eine gültige Lösung; ein Durchlauf gelingt also stets mit positiver Wahrscheinlichkeit. `MAX_ATTEMPTS` (z. B. 10.000) dient nur als Schutz vor Programmierfehlern.
+- **Terminierung:** Zu Beginn der Platzierung existiert immer eine vollständige Lösung. Bei der Wiederholung von Gebäude k ist die bisherige Fortsetzung ab k eine gültige Lösung; ein Durchlauf gelingt also stets mit positiver Wahrscheinlichkeit. `MAX_PLAN_ATTEMPTS` (10.000) dient nur als Schutz vor Programmierfehlern.
 - **Messung:** Die Anzahl der Versuche wird in der statistischen Testsuite für 4 Personen gemessen und dokumentiert (NFA-EW-08).
 - **Persistenz:** Der verdeckte Plan ist Teil der gespeicherten Sitzung (Kapitel 10).
 - **Erweiterung:** Variante A (PP-14) wird als zweite Implementierung von `BuildingPlanner` ergänzt.
@@ -944,7 +945,7 @@ export interface StoredSession {
 | Beenden ohne Ergebnis | Die Sitzung wird gelöscht |
 | Vorbereitung | Liegt nur im Arbeitsspeicher (Zustand der Layout-Route `#/partie/neu`, ADR-029); geht bei einem Neustart verloren |
 
-Weil Updates während einer Partie gesperrt sind (FA-UP-02), wechselt eine Sitzung nie die App-Version. `schemaVersion` dient dennoch als Schutz: Eine unbekannte Version führt zu einer verständlichen Meldung statt zu einem Absturz.
+Weil Updates während einer Partie gesperrt sind (FA-UP-02), wechselt eine Sitzung ab I4 nie die App-Version; bis dahin konnte ein Update eine laufende Partie in eine unbekannte Version bringen (Umsetzungsplan, Hinweise zu Kapitel 9). *(ergänzt in 0.62, K-13)* `schemaVersion` dient dennoch als Schutz: Eine unbekannte Version führt zu einer verständlichen Meldung statt zu einem Absturz.
 
 **Umsetzung (I2-B):** Der `SessionService` bietet `isSessionActive`, `prepare` (Startwerte zu einer Gruppe: alle Mitglieder, Standardoptionen, Catan-Farben der Gruppe), `start`, `drawNextStep`, `confirmStep`, `repeatStep`, `skipPlacement` und `endWithoutResult`. Jede Änderung liest, ändert und speichert die Sitzung in einer Transaktion; erst danach erhält die Oberfläche das Ergebnis. `start` speichert die Sitzung ohne Schritt, den ersten Schritt lost erst `drawNextStep`. Erwartbare Fehler sind `no-session`, `session-unsupported` (unbekannte `schemaVersion`), `session-active`, `group-not-eligible`, `step-pending`, `no-step-revealed`, `generation-complete` und `placement-not-skippable`. Eine Sitzung unbekannter Version zählt für die Sperren als laufend und lässt sich mit `endWithoutResult` beenden. Die Warnung vor dem Wiederholen erhält ihre Liste aus `stepsDiscardedBy`. In `src/main.tsx` wird der Dienst zusammen mit der Oberfläche in I2-C eingebunden. *(neu in 0.21)*
 
@@ -1031,7 +1032,7 @@ Schlägt eine Datenmigration fehl, zeigt die App eine verständliche Meldung und
 
 ### 11.4 Weitere Festlegungen
 
-- **Versionsanzeige:** App-Version und Build-Kennung stehen in den Einstellungen (US-UP-01 AK-5).
+- **Versionsanzeige:** App-Version und Build-Kennung stehen in den Einstellungen (US-UP-01 AK-5). Die Einstellungen kommen mit I6; bis dahin zeigt die Diagnose beide (K-9), und AK-5 wird in I6 nachgewiesen (Entscheidung des Product Owners beim Zuschnitt von I4). *(ergänzt in 0.62)*
 - **Entwicklung:** Im Entwicklungsserver ist der Service Worker abgeschaltet. Update-Abläufe werden mit `npm run preview` (Produktions-Build über HTTPS) und in Playwright mit zwei aufeinanderfolgenden Builds getestet.
 - **Umsetzung:** `vite-plugin-pwa` im Modus `injectManifest` erzeugt die Liste der Dateien mit Prüfsummen; der Service Worker selbst ist eigener Code in `src/sw/` (rund 150 Zeilen).
 - **Stand I1 (I1-D):** Der Service Worker speichert jeden Build in einem eigenen Cache (`boardbrain-build-‹Prüfsumme›`), beantwortet Navigationen mit `index.html` und Dateien der eigenen Herkunft aus dem Cache und löscht ältere Caches. Ein neuer Build wird wie im Standardverfahren erst aktiv, wenn alle Fenster der App geschlossen waren; Zeiger, Benachrichtigung und Umschaltung auf Befehl (11.2, ADR-015) ersetzen das in I4. Bis dahin ist das unbedenklich, weil vor 1.0 nichts nach `main` geht (EP-02). `infra/update/serviceWorker.ts` registriert `/sw.js` nur im Produktions-Build. `vite-plugin-pwa` nennt Manifest und Symbole doppelt in der Dateiliste; der Service Worker entfernt Dubletten, weil `cache.addAll` sonst die Installation abbricht. Der Service Worker hat eine eigene Typprüfung mit den Typen für Worker (`tsconfig.sw.json`). *(neu in 0.15)*
@@ -1055,7 +1056,7 @@ export const isAppleMobile = () =>
 
 | Plattform | Nicht installiert | Installiert |
 |---|---|---|
-| iOS, iPadOS | Nur Installationsanleitung (US-IS-01); in Nicht-Safari-Browsern der Hinweis auf Safari | Volle Nutzung |
+| iOS, iPadOS | Nur Installationsanleitung (US-IS-01); in Nicht-Safari-Browsern der Hinweis auf Safari; sind im Tab schon Daten gespeichert, zusätzlich „Daten sichern“ (US-IS-01 AK-4, E-63, *ergänzt in 0.62*) | Volle Nutzung |
 | Android, Windows | Volle Nutzung, wegklickbarer Installationshinweis (US-IS-02) | Volle Nutzung |
 
 Die Erkennung anderer Browser unter iOS ist nur näherungsweise möglich, weil manche die Kennung von Safari verwenden. Die Anleitung ist deshalb so formuliert, dass sie in jedem Fall zum Ziel führt („Öffne diese Seite in Safari und tippe auf ‚Teilen‘ …“).
@@ -1129,7 +1130,7 @@ Ein Rahmen (`AppLayout`) füllt den Bildschirm: die Ansicht (nur sie scrollt) un
 | Verwaltung | Personen, Gruppen, Spiele, Letzte Partien (K-23), Archiv |
 | Daten | Export, Import mit Entscheidungsdialogen, Sicherung mit Sicherungspunkten und Importliste |
 | Einstellungen | Ton, „Ich hasse Catan!“ mit Bestätigung, Design, Akzentfarbe, Version |
-| Installation | Anleitung (iOS ausschließlich diese Ansicht im Browser) |
+| Installation | Anleitung (iOS ausschließlich diese Ansicht im Browser, mit „Daten sichern“, wenn im Tab schon Daten liegen; *ergänzt in 0.62*) |
 | Diagnose | Technische Werte für die Abnahme und für Berichte von Testenden (K-9, *geändert in 0.34*): oben eine Zusammenfassung mit Hinweisen (fehlende Voraussetzung, aufgezeichnete Fehler, Partie aus anderer Version, nicht installiert, Speicher nicht geschützt, nicht offline bereit; „offline“ nicht auf dem Entwicklungsserver) und „Bericht teilen“ (Web Share, wo vorhanden) und „Bericht kopieren“; darunter App (Version, Build-Kennung aus Commit und Bauzeit, installiert, „Offline bereit“), Gerät (Browser und System aus dem User-Agent, Bildschirm, Ausrichtung, sichere Zonen, Schriftgröße, „Bewegung reduzieren“, Bedienung, Sprache, User-Agent), Daten (Speicherschutz nur gelesen, `navigator.storage.estimate()`, Schemaversion, Anzahlen ohne Namen, laufende Partie, letzte Änderung), Würfeltest (60.000 Würfe mit der `RandomSource` der App, Chi-Quadrat gegen α = 0,1 % wie die statistische Suite), Voraussetzungen (HTTPS, `crypto.getRandomValues`, `crypto.randomUUID`, IndexedDB, Service Worker, persistenter Speicher) und die letzten Fehler mit „Liste leeren“. Die Werte des Geräts liest `infra/platform/diagnostics.ts` bei jedem Öffnen neu; Seite und Bericht entstehen aus demselben Modell (`diagnosticsModel.ts`). Ziehungen erscheinen nicht (E-02). Über die direkte Adresse `#/diagnose` erreichbar, nicht in der Kartenhand; weil installierte Apps keine Adressleiste haben, führt seit I1-D ein unauffälliger Verweis „Diagnose“ unten rechts in der Verwaltung dorthin, der nichts verschiebt. Ab I6 öffnet zehnmaliges schnelles Tippen auf die Versionsnummer in den Einstellungen die Diagnose; dann entfällt der Verweis *(geändert in 0.15)*; entstand im Setup und war im Platzhalter-Release die Startansicht, seit I1-B ist `#/` die Startansicht |
 
 ### 13.2 Zustand in der Oberfläche
@@ -1817,7 +1818,7 @@ Alle ADRs haben, sofern nicht anders angegeben, den Status **Angenommen**, das D
 
 **Kontext:** Unter iOS und iPadOS haben installierte Web-App und Safari-Tab getrennte Speicher. Daten aus dem Tab fehlen in der App. Browser können Daten bei Speicherknappheit löschen, wenn kein persistenter Speicher gewährt ist.
 
-**Entscheidung:** Unter iOS und iPadOS zeigt die App im Browser ausschließlich eine Installationsanleitung. Auf allen Plattformen fordert sie persistenten Speicher an, zeigt seinen Status und warnt, wenn er fehlt.
+**Entscheidung:** Unter iOS und iPadOS zeigt die App im Browser ausschließlich eine Installationsanleitung. Sind im Tab schon Daten gespeichert, bietet sie zusätzlich eine Vollsicherung an, damit sie sich in die installierte App übernehmen lassen (E-63, *ergänzt in 0.62*). Auf allen Plattformen fordert sie persistenten Speicher an, zeigt seinen Status und warnt, wenn er fehlt.
 
 **Betrachtete Optionen:** Nutzung im Tab mit Dauerwarnung; einmaliger Hinweis. Beide würden Datenverlust oder fehlende Daten in Kauf nehmen.
 
