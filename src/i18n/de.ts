@@ -938,7 +938,7 @@ export const de = {
     wuerfeltestNochmal: 'Noch einmal würfeln',
     wuerfeltestInfo: '{wuerfe} Würfe mit dem Zufall dieses Geräts',
     wuerfeltestErgebnis: 'χ² {wert} · Grenze {grenze}',
-    wuerfeltestHinweis: 'Schlägt bei 1 von 1000 Tests auch ohne Fehler an',
+    wuerfeltestHinweis: 'Auch fairer Zufall ist in 1 von 1000 Tests auffällig',
     wuerfeltestHaeufigkeiten: 'Häufigkeit je Augenzahl',
     augenzahl: '{augen}: {anzahl}-mal',
     unauffaellig: 'unauffällig',

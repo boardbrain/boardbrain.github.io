@@ -373,7 +373,6 @@ export function ResultForm({
             {way === 'points' ? (
               <PointsRows
                 persons={rows}
-                seats={participants}
                 entries={entries}
                 derived={settled}
                 badPoints={derived.badPoints}
