@@ -58,6 +58,7 @@ import {
   averageText,
   criterionText,
   GROUPED_PLACE,
+  editionOrder,
   editionText,
   fullDate,
   initialOf,
@@ -530,7 +531,10 @@ function FilterBar({
           label={t('statistik.spielversion')}
           options={[
             { key: 'all', label: t('statistik.gesamt') },
-            ...selection.editions.map((edition) => ({ key: edition, label: editionText(edition) })),
+            ...editionOrder(selection.gameId, selection.editions).map((edition) => ({
+              key: edition,
+              label: editionText(edition),
+            })),
           ]}
           selected={selection.edition ?? 'all'}
           onSelect={(key) => {
