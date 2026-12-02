@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Architektur und Technologieentscheidungen |
-| Version | 0.59 |
+| Version | 0.60 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
 | Stand | 01.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md v0.8, BoardBrain_Spezifikation.md v0.5 |
@@ -73,6 +73,7 @@
 | 0.57 | 30.11.2026 | Release 0.3.0: Ab 0.3.0 verliert kein Update gespeicherte Daten; jedes Release legt seine Datenbank in `tests/fixtures/databases` ab, ein Test öffnet sie mit der aktuellen App (7.3; Anforderungsdokumentation E-40) |
 | 0.58 | 01.12.2026 | K-28: Das Blatt „So rechnet die Statistik“ ordnet seine Abschnitte nach Relevanz und Aufbau der Seite, Podest zuerst, erklärt knapp nur, was man nicht sieht, und zeigt den Gleichstand als nummerierte Liste (13) |
 | 0.59 | 01.12.2026 | K-29: Der Inhalt von Knöpfen und Links nimmt keine Zeiger an, ein Tipp trifft immer das Element selbst; verschwindet Inhalt unter dem Finger (Überblendung einer Beschriftung), ging der Klick sonst verloren (13.6) |
+| 0.60 | 02.12.2026 | K-30: In WebKit wartet eine Erwartung der Ende-zu-Ende-Tests 10 statt 5 s, weil der Browser unter Linux gelegentlich einige Sekunden nichts zeichnet (14.5) |
 
 ## Inhaltsverzeichnis
 
@@ -1316,7 +1317,7 @@ Playwright-Szenarien (Auswahl):
 
 Die Ende-zu-Ende-Tests laufen gegen `npm run preview`; lokal baut `npm run test:e2e` vorher den aktuellen Stand. Lokal laufen sie mit dem mkcert-Zertifikat über HTTPS; weil Playwrights WebKit unter Windows dem Zertifikatsspeicher von Windows nicht vertraut, ignorieren die Tests Zertifikatsfehler (die Seite bleibt ein sicherer Kontext). Auf GitHub laufen sie über `http://localhost`, das Browser ebenfalls als sicheren Kontext behandeln. Eine Fixture lässt jeden Test zusätzlich bei Fehlern in der Browser-Konsole fehlschlagen, darunter Verstöße gegen die Content-Security-Policy.
 
-WebKit unter Windows nähert Safari an, ersetzt aber nicht den Test auf echten Apple-Geräten. Es zeichnet ohne Grafikkarte; mit sechs gleichzeitigen Läufen fror bei den langen Partie-Tests gelegentlich eine Seite ganz ein. Lokal liefen deshalb höchstens vier Tests gleichzeitig (`workers` in `playwright.config.ts`). *(neu in 0.23)* Seit die meisten Partie-Tests mit einer Partie aus `seedMatch` beginnen, laufen lokal wieder sechs gleichzeitig: drei volle Läufe damit waren fehlerfrei und etwa 15 % schneller als mit vier. Friert eine Seite wieder ein, geht es zurück auf vier. *(geändert in 0.28)* Am 12.11.2026 fror mit sechs wieder eine WebKit-Seite ein (I2-E); lokal laufen deshalb wieder vier. *(geändert in 0.32)* Auf GitHub vier: Der Rechner hat vier Kerne, die Voreinstellung nutzte nur zwei. Die Tests verteilen sich dort auf drei gleichzeitige Läufe, je einen pro Geräteart (16.3). *(geändert in 0.30)*
+WebKit unter Windows nähert Safari an, ersetzt aber nicht den Test auf echten Apple-Geräten. Es zeichnet ohne Grafikkarte; mit sechs gleichzeitigen Läufen fror bei den langen Partie-Tests gelegentlich eine Seite ganz ein. Lokal liefen deshalb höchstens vier Tests gleichzeitig (`workers` in `playwright.config.ts`). *(neu in 0.23)* Seit die meisten Partie-Tests mit einer Partie aus `seedMatch` beginnen, laufen lokal wieder sechs gleichzeitig: drei volle Läufe damit waren fehlerfrei und etwa 15 % schneller als mit vier. Friert eine Seite wieder ein, geht es zurück auf vier. *(geändert in 0.28)* Am 12.11.2026 fror mit sechs wieder eine WebKit-Seite ein (I2-E); lokal laufen deshalb wieder vier. *(geändert in 0.32)* Auf GitHub vier: Der Rechner hat vier Kerne, die Voreinstellung nutzte nur zwei. Die Tests verteilen sich dort auf drei gleichzeitige Läufe, je einen pro Geräteart (16.3). *(geändert in 0.30)* WebKit unter Linux zeichnet gelegentlich einige Sekunden lang nichts, auch bei wenig Last und in älteren Versionen; gemessen im Container von GitHub bis 5,7 s, Chromium nie. In den WebKit-Projekten wartet eine Erwartung deshalb 10 statt 5 s (`expect.timeout`), ein solcher Hänger verlangsamt einen Test nur. *(neu in 0.60)*
 
 ### 14.6 Manuelle Abnahme vor jedem Release
 

@@ -1,4 +1,37 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+
+// The number of errors stored in the database (K-9: `meta` under the key `errors`).
+function storedErrors(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        const request = indexedDB.open('boardbrain');
+        request.onerror = () => {
+          reject(new Error(String(request.error)));
+        };
+        request.onsuccess = () => {
+          const db = request.result;
+          const read = db.transaction('meta').objectStore('meta').get('errors');
+          read.onerror = () => {
+            reject(new Error(String(read.error)));
+          };
+          read.onsuccess = () => {
+            const entry: unknown = read.result;
+            db.close();
+            resolve(
+              typeof entry === 'object' &&
+                entry !== null &&
+                'value' in entry &&
+                Array.isArray(entry.value)
+                ? entry.value.length
+                : 0,
+            );
+          };
+        };
+      }),
+  );
+}
 
 test.describe('Architecture 13.1, K-9 diagnostics view', () => {
   test('is reachable via #/diagnose but not part of the navigation', async ({ page }) => {
@@ -57,6 +90,8 @@ test.describe('K-9 recorded errors in the diagnostics', () => {
     await page.goto('/#/partie/neu');
     await expect(page.getByRole('heading', { name: 'Etwas ist schiefgelaufen' })).toBeVisible();
     await page.unroute('**/*matchViews*');
+    // The error screen stores the error after it is drawn; the test leaves only once it is kept.
+    await expect.poll(() => storedErrors(page)).toBe(1);
 
     await page.goto('/#/diagnose');
     await page.reload();
