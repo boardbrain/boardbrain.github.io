@@ -92,10 +92,11 @@ function forwardName(): string {
 }
 
 // The filled part of each phase's bar, as set by the page.
-function barWidths(): string[] {
+// The widths in percent. The browser shortens the decimals of a style (jsdom 31: six digits).
+function barWidths(): number[] {
   return within(screen.getByRole('list', { name: 'Fortschritt' }))
     .getAllByRole('listitem')
-    .map((item) => item.querySelector('span')?.style.width ?? '');
+    .map((item) => Number.parseFloat(item.querySelector('span')?.style.width ?? ''));
 }
 
 function progress(): string[] {
@@ -114,7 +115,7 @@ describe('US-AB-02 Go through the generation', () => {
     expect(screen.getByText('Freitagsrunde · Basisspiel')).toBeInTheDocument();
     // PO 12.11.2026: the label counts the step at hand.
     expect(progress()).toEqual(['Losen 1/3', 'Reihenfolge', 'Platzierung', 'Rohstoffe']);
-    expect(barWidths()[0]).toBe(`${String(100 / 3)}%`);
+    expect(barWidths()[0]).toBeCloseTo(100 / 3, 3);
     // PO 09.11.2026: the button stays in its place, but there is nothing to repeat yet.
     expect(screen.getByRole('button', { name: 'Wiederholen' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Zurück' })).toBeDisabled();

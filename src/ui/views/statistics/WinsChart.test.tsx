@@ -58,12 +58,14 @@ describe('US-ST-04 progression of the wins (design I3-E)', () => {
   it('AK-3: every line has the colour of its person', () => {
     renderChart();
 
+    // The colour as set on the line: jsdom 31 does not resolve a custom property in the computed
+    // style, so toHaveStyle would only see "none".
+    const strokeOf = (personId: PersonId): string =>
+      screen.getByTestId(`line-${personId}`).style.stroke;
     for (const personId of TABLE) {
-      expect(screen.getByTestId(`line-${personId}`)).toHaveStyle({
-        stroke: COLORS.get(personId),
-      });
+      expect(strokeOf(personId)).toBe(COLORS.get(personId));
     }
-    expect(screen.getByTestId(`line-${BEN}`)).not.toHaveStyle({ stroke: COLORS.get(ANNA) });
+    expect(strokeOf(BEN)).not.toBe(COLORS.get(ANNA));
   });
 
   it('AK-5: a coin with the initial stands at the end of every line', () => {
