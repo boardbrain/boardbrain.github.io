@@ -4,10 +4,10 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Manuelle Abnahme auf echten Geräten vor jedem Release |
-| Version | 0.7 |
+| Version | 0.8 |
 | Status | Angelegt mit Bündel I1-D; die Punkte späterer Inkremente gelten ab dem genannten Inkrement |
-| Stand | 12.11.2026 |
-| Grundlage | BoardBrain_Architektur.md v0.19 (12.1, 13.1, 13.6, 14.6), BoardBrain_Spezifikation.md v0.12 (2.5, Kapitel 5), Entwicklungsrichtlinien.md v0.6 (3.8) |
+| Stand | 02.12.2026 |
+| Grundlage | BoardBrain_Architektur.md (12.1, 13.1, 13.6, 14.6), BoardBrain_Spezifikation.md (2.5, Kapitel 5), Entwicklungsrichtlinien.md (3.8) |
 | Sprache | Deutsch |
 
 ## Änderungshistorie
@@ -21,6 +21,7 @@
 | 0.5 | 09.11.2026 | I2-D: `#/brett` entfällt, K-4 und K-5 prüfen das Brett in der Platzierung; K-8 mit aufgedeckten Startrohstoffen |
 | 0.6 | 11.11.2026 | D-2: K-13 (Ton) zurückgestellt, Klänge nach Version 1 (Anforderungsdokumentation E-38) |
 | 0.7 | 12.11.2026 | OP-13: lokale Abnahme-App auf Port 4174 mit `npm run build:acceptance` und `npm run preview:acceptance` als „BoardBrain Dev“ mit lila Symbol (V-1, Anforderungsdokumentation E-40) |
+| 0.8 | 02.12.2026 | Zuschnitt von I4 (Anforderungsdokumentation E-63): im Safari-Tab mit gespeicherten Daten zusätzlich „Daten sichern“ (K-12); K-13: Kopfzeile „Grundlage“ ohne veraltete Versionsnummern |
 
 ## 1. Zweck
 
@@ -60,7 +61,7 @@ Ein Punkt gilt erst ab dem Inkrement in der Spalte „ab“. Ein Punkt, der sche
 | K-9 | I4 | Vollsicherung über das Teilen-Menü (US-EI-01) und Import auf einem zweiten Gerät (US-EI-03) | Datei lässt sich teilen; nach dem Import sind die Daten auf dem zweiten Gerät vollständig | ☐ | ☐ | ☐ | ☐ |
 | K-10 | I4 | Update mit Sicherungsdialog (US-UP-01, US-UP-02) | Hinweis erscheint nicht während einer Partie; neue Version erst nach Bestätigung aktiv, auch nach Neustart; Sicherungspunkt „Vor Update“ vorhanden | ☐ | ☐ | ☐ | ☐ |
 | K-11 | I4 | Persistenter Speicher (US-IS-03) | Im Bereich „Sicherung“ als geschützt angezeigt; sonst die Warnung mit Ursachen | ☐ | ☐ | ☐ | ☐ |
-| K-12 | I4 | iOS: Seite im Safari-Tab öffnen (US-IS-01) | Ausschließlich die bebilderte Installationsanleitung | – | ☐ | ☐ | – |
+| K-12 | I4 | iOS: Seite im Safari-Tab öffnen (US-IS-01) | Ausschließlich die bebilderte Installationsanleitung; liegen im Tab schon Daten, zusätzlich „Daten sichern“ (US-IS-01 AK-4) | – | ☐ | ☐ | – |
 | K-13 | nach Version 1 | Ton mit und ohne Stummschaltung, während Musik läuft (US-IN-03, FA-IN-07); zurückgestellt in 0.6, E-38 | Stummschalter wird respektiert; laufende Musik wird nicht unterbrochen | – | – | – | – |
 | K-14 | I4 | Installationshinweis im Browser-Tab (US-IS-02) | Erscheint unter Android und Windows, lässt sich wegklicken und kommt nicht wieder | ☐ | – | – | ☐ |
 | K-15 | I1 | Smartphone: auf einer Unterseite (z. B. Personen) kurz auf das kleine „Start“ tippen; zurück, dann lange auf eine kleine Karte drücken und daneben tippen. Tablet und PC: eine Unterseite öffnen (Architektur 13.1, K-3) | Smartphone: Tippen führt sofort zum Start, dort ist die Hand aufgefächert; langes Drücken fächert die Hand mit Namen über abgedunkeltem Inhalt auf, ohne Browsermenü, ohne blaue Markierung und ohne Seitenwechsel; Tipp daneben fährt sie wieder ein; wie in `docs/design/k3-card-hand-final-preview.html`. Tablet und PC: Die Hand bleibt aufgefächert wie in D-3 | ☐ | ☐ | ☐ | ☐ |

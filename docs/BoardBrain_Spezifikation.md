@@ -4,10 +4,10 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.29 |
+| Version | 0.30 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 30.11.2026 |
-| Grundlage | BoardBrain_Anforderungsdokumentation.md, Version 0.8; technische Umsetzung in BoardBrain_Architektur.md, Version 0.2; Arbeitsregeln in Entwicklungsrichtlinien.md |
+| Stand | 02.12.2026 |
+| Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
 ## Änderungshistorie
@@ -43,6 +43,7 @@
 | 0.27 | 30.11.2026 | Bündel I3-E2 (Anforderungsdokumentation 0.33, E-61): neu US-VW-09 „Partien einer Person“ (Should, I3) zu FA-VW-08, Personenseite mit den Reitern „Tische“ und „Ergebnisse“, Rang nach Siegen je Tisch, Partien aller Tische mit ihrem Ergebnis und Suche; keine Statistik über mehrere Tische (US-ST-01 AK-5 bleibt) (2.3, 2.5, 4.3, 6) |
 | 0.28 | 30.11.2026 | K-21 (Anforderungsdokumentation 0.34, E-62): Im Platzbalken bilden die Plätze ab 4 einen gemeinsamen grauen Abschnitt; jede Zahl steht im Abschnitt, der Balken ist dafür nicht ganz maßstabsgetreu (3.8, US-ST-06 AK-1) |
 | 0.29 | 30.11.2026 | K-10 (Entscheidung des Product Owners): Die Startperson ist nur beim Losen der Reihenfolge gekennzeichnet, die Karte von Platz 1 zeigt „Start“; in der Übersicht und bei einer selbst festgelegten Reihenfolge genügt die Platznummer 1 (US-LS-03 AK-3, US-AB-04 AK-1, US-PL-05 AK-2) |
+| 0.30 | 02.12.2026 | Zuschnitt von I4 (Anforderungsdokumentation 0.36, E-63): Unter iOS und iPadOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (3.13, US-IS-01 AK-1, AK-2, neu AK-4); Kopfzeile „Grundlage“ ohne veraltete Versionsnummern (K-13) |
 
 ## Inhaltsverzeichnis
 
@@ -433,7 +434,7 @@ Eine neue Version wird nie ohne diese Bestätigung aktiv, auch nicht nach einem 
 
 | Plattform | Nutzung im Browser-Tab | Installierte App |
 |---|---|---|
-| iOS und iPadOS | Nicht möglich. In Safari erscheint ausschließlich eine bebilderte Installationsanleitung („Teilen“ → „Zum Home-Bildschirm“), in anderen Browsern der Hinweis, die Seite in Safari zu öffnen. | Volle Nutzung |
+| iOS und iPadOS | Nicht möglich. In Safari erscheint ausschließlich eine bebilderte Installationsanleitung („Teilen“ → „Zum Home-Bildschirm“), in anderen Browsern der Hinweis, die Seite in Safari zu öffnen. Sind im Tab schon Daten gespeichert, bieten beide zusätzlich „Daten sichern“ an, damit sie sich in die installierte App übernehmen lassen *(ergänzt in 0.30)*. | Volle Nutzung |
 | Android, Windows | Volle Nutzung mit wegklickbarem Installationshinweis; Browser-Tab und installierte App teilen dieselben Daten. | Volle Nutzung |
 
 Die App fordert beim Start persistenten Speicher an. Der Status erscheint im Bereich „Sicherung“. Ist er nicht gewährt, erscheint eine deutliche Warnung mit möglichen Ursachen, etwa einer Browsereinstellung, die Websitedaten beim Schließen löscht.
@@ -1073,9 +1074,10 @@ Bezug: FA-UP-03, FA-DS-04 → 3.12
 Als Nutzer möchte ich unter iOS sicher zur installierten App geführt werden, damit meine Daten nicht unbemerkt in einem getrennten Browserspeicher landen.
 Bezug: FA-IS-01 → 3.13
 
-- **AK-1:** Gegeben iOS oder iPadOS und die App läuft in einem Safari-Tab, dann zeigt sie ausschließlich eine bebilderte Installationsanleitung und keine weiteren Funktionen.
-- **AK-2:** Gegeben iOS oder iPadOS und ein anderer Browser als Safari, dann zeigt die App ausschließlich den Hinweis, die Seite in Safari zu öffnen und dort zu installieren.
+- **AK-1:** Gegeben iOS oder iPadOS und die App läuft in einem Safari-Tab, dann zeigt sie ausschließlich eine bebilderte Installationsanleitung und keine weiteren Funktionen, abgesehen von „Daten sichern“ nach AK-4.
+- **AK-2:** Gegeben iOS oder iPadOS und ein anderer Browser als Safari, dann zeigt die App ausschließlich den Hinweis, die Seite in Safari zu öffnen und dort zu installieren, abgesehen von „Daten sichern“ nach AK-4.
 - **AK-3:** Gegeben die App wurde zum Home-Bildschirm hinzugefügt und von dort gestartet, dann sind alle Funktionen verfügbar.
+- **AK-4:** Gegeben iOS oder iPadOS, die App läuft in einem Browser-Tab, und dort sind schon Personen, Tische, eigene Spiele oder Ergebnisse gespeichert, dann bieten Anleitung bzw. Hinweis aus AK-1 und AK-2 zusätzlich „Daten sichern“ an; es erstellt eine Vollsicherung (US-EI-01), die sich in der installierten App importieren lässt (US-EI-03). Ohne gespeicherte Daten erscheint „Daten sichern“ nicht. *(neu in 0.30, E-63)*
 
 #### US-IS-02 Installationshinweis unter Android und Windows · S
 Als Nutzer möchte ich erfahren, dass ich die App installieren kann, damit ich sie wie eine normale App starten kann.

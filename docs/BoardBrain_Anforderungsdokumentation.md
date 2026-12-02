@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Anforderungsdokumentation (Ergebnis der Anforderungserhebung) |
-| Version | 0.35 |
+| Version | 0.36 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung (zusammen mit Spezifikation v0.5 und Architektur v0.2) |
-| Stand | 30.11.2026 |
+| Stand | 02.12.2026 |
 | Sprache | Deutsch |
 | Ablage | Ab Abschluss des Setups ausschließlich im Repository unter `docs/` (EP-09) |
 
@@ -49,6 +49,7 @@
 | 0.33 | 30.11.2026 | Bündel I3-E2 (Entscheidung des Product Owners): Personenseite mit den Reitern „Tische“ und „Ergebnisse“, Rang nach Siegen je Tisch, alle Partien einer Person an allen Tischen mit ihrem Ergebnis (neu FA-VW-08); bewusst keine Statistik über mehrere Tische (E-61, PP-07 ergänzt) |
 | 0.34 | 30.11.2026 | K-21 (Entscheidung des Product Owners): Platzbalken mit der Zahl in jedem Abschnitt und möglichst wenig Platz dafür, die Plätze ab 4 als ein gemeinsamer grauer Abschnitt (E-62) |
 | 0.35 | 30.11.2026 | Release 0.3.0 (Entscheidung des Product Owners): Ab 0.3.0 verliert kein Update gespeicherte Personen, Tische, Spiele oder Ergebnisse, als Arbeitsregel; verbindlich zugesagt erst ab 1.0 (E-40) |
+| 0.36 | 02.12.2026 | Zuschnitt von I4 (Entscheidung des Product Owners): Unter iOS und iPadOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (FA-IS-01, E-63) |
 
 ## Inhaltsverzeichnis
 
@@ -337,7 +338,7 @@ Die Losschritte werden in der Reihenfolge LS-01, LS-03, LS-04, LS-02 ausgeführt
 
 | ID | Anforderung |
 |---|---|
-| FA-IS-01 | Unter iOS und iPadOS ist die App nur als installierte App nutzbar, weil installierte App und Browser-Tab dort getrennte Speicher haben. Im Safari-Tab zeigt die App ausschließlich eine bebilderte Installationsanleitung, in anderen Browsern den Hinweis, die Seite in Safari zu öffnen. |
+| FA-IS-01 | Unter iOS und iPadOS ist die App nur als installierte App nutzbar, weil installierte App und Browser-Tab dort getrennte Speicher haben. Im Safari-Tab zeigt die App ausschließlich eine bebilderte Installationsanleitung, in anderen Browsern den Hinweis, die Seite in Safari zu öffnen. Sind im Browser-Tab schon Daten gespeichert, bieten beide zusätzlich eine Vollsicherung an (FA-EI-09), damit sich die Daten in die installierte App übernehmen lassen (E-63). *(ergänzt in 0.36)* |
 | FA-IS-02 | Unter Android und Windows zeigt die App im Browser-Tab einen wegklickbaren Hinweis zur Installation. |
 | FA-IS-03 | Die App fordert beim Start persistenten Speicher an und zeigt dessen Status im Bereich „Sicherung“. Ist er nicht gewährt, warnt sie deutlich und erklärt mögliche Ursachen, etwa eine Browsereinstellung, die Websitedaten beim Schließen löscht. |
 
@@ -562,6 +563,7 @@ Das Projekt folgt einem strukturierten, sequenziellen Vorgehen:
 | E-60 | Die Statistik zeigt nur ein Diagramm: den Verlauf der kumulierten Siege je Person über die Partien. Die Verteilung der Siege als eigenes Diagramm entfällt (bisher FA-ST-04) *(neu in 0.32)* | Siegquote je Person und Platzverteilung zeigen die Verteilung schon; ein Ring oder Balken hätte dieselben Zahlen ein drittes Mal gezeigt. Entscheidung des Product Owners in der Designrunde von I3-E (30.11.2026) |
 | E-61 | Die Personenseite zeigt die Partien einer Person an allen Tischen und je Tisch ihren Rang, aber keine Statistik über mehrere Tische hinweg; FA-ST-01 bleibt *(neu in 0.33)* | Siegquote und Durchschnittsplatz hängen von der Tischgröße ab: am 3er-Tisch gewinnt man im Schnitt jede dritte, am 6er-Tisch jede sechste Partie. Zusammengerechnet wären sie nicht vergleichbar, ein fairer Ausgleich bräuchte eine erklärungsbedürftige Rechnung (PP-07). Weil sich Gesamtwerte jederzeit aus den gespeicherten Partien rechnen lassen, geht durch das Weglassen nichts verloren. Entscheidung des Product Owners in der Klärung von I3-E2 (30.11.2026) |
 | E-62 | Im Platzbalken der Statistik haben die Plätze 1 bis 3 je einen Abschnitt, die Plätze ab 4 einen gemeinsamen grauen. Jeder Abschnitt zeigt seine Zahl und ist mindestens so breit wie sie, mit möglichst wenig Rand; der Balken ist dadurch nicht ganz maßstabsgetreu. Die Rechnung der Platzverteilung (FA-ST-09) bleibt *(neu in 0.34)* | Die Plätze ab 4 waren schon gleich grau und in der Legende als „4.+“ zusammengefasst, ihre Abschnitte ließen sich nicht unterscheiden. Am 12er-Tisch mit vielen Partien liefen auf 320 px fast alle Balken über, Zahlen wurden abgeschnitten. Die Vorschau mit Grenzfällen zeigte: Erst das Zusammenfassen beseitigt den Überlauf, der knappe Rand halbiert die Abweichung vom Maßstab etwa. Eine eigene Zahlenreihe unter dem Balken oder Fähnchen hätten mehr Platz gebraucht. Entscheidung des Product Owners zu K-21 (30.11.2026) |
+| E-63 | Unter iOS und iPadOS bietet die Installationsanleitung im Browser-Tab zusätzlich „Daten sichern“ an, wenn dort schon Daten gespeichert sind; sonst bleibt es bei der Anleitung allein (FA-IS-01) *(neu in 0.36)* | Bis einschließlich Release 0.3.1 ließ sich BoardBrain unter iOS auch im Browser-Tab nutzen. Weil installierte App und Tab dort getrennte Speicher haben, wären Daten aus dem Tab mit der Sperre nicht gelöscht, aber nicht mehr erreichbar. Über die Vollsicherung lassen sie sich in der installierten App importieren. Verworfen: die Anleitung ohne Ausweg. Entscheidung des Product Owners beim Zuschnitt von I4 (02.12.2026) |
 
 ---
 
