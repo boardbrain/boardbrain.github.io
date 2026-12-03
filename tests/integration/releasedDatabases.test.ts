@@ -1,7 +1,14 @@
+import { TEST_APP_VERSION } from '@tests/support/backupFakes';
+import { fixedClock, sequentialIds } from '@tests/support/masterDataFakes';
 import { createTestDb, createTestIndexedDb } from '@tests/support/testDatabase';
 import { Dexie } from 'dexie';
 import { IDBKeyRange } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
+import { createBackupService } from '@/app/services/backupService';
+import { createExportService } from '@/app/services/exportService';
+import { readExportFile } from '@/core/exchange';
+import { SUPPORTED_GAME_IDS } from '@/games/registry';
+import { createDexieBackupStore } from '@/infra/db/backupStore';
 import type { BoardBrainDb } from '@/infra/db/database';
 import { readErrorLog } from '@/infra/db/errorLogStore';
 import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
@@ -100,6 +107,41 @@ describe('Development Guidelines 8.2 no data lost by updates', () => {
       }
       expect(matchesByGroup).toBe(matches.length);
       expect((await readErrorLog(db)).length).toBeGreaterThan(0);
+      db.close();
+    });
+
+    it('I4-A: exports every record as a full backup and a snapshot that read back completely', async () => {
+      const db = await openReleased(fixture);
+      const store = createDexieBackupStore(db);
+      const clock = fixedClock('2026-12-03T20:00:00.000Z');
+      const exports = createExportService({ store, clock, appVersion: TEST_APP_VERSION });
+      const backups = createBackupService({
+        store,
+        clock,
+        ids: sequentialIds(),
+        appVersion: TEST_APP_VERSION,
+      });
+
+      const file = await exports.fullBackup();
+      const read = readExportFile(JSON.parse(JSON.stringify(file)), {
+        builtInGameIds: SUPPORTED_GAME_IDS,
+      });
+      const { id } = await backups.createManual();
+
+      expect(read).toEqual({ ok: true, value: file });
+      for (const store of ['persons', 'groups', 'games', 'matches'] as const) {
+        expect(file.data[store]).toHaveLength(recordsOf(fixture, store).length);
+      }
+      // The release stored a running match; a restore is locked until it ends (US-DS-02 AK-4).
+      expect(await backups.restore(id)).toEqual(
+        (await db.session.count()) + (await db.scorePad.count()) > 0
+          ? { ok: false, error: 'session-active' }
+          : { ok: true, value: undefined },
+      );
+      await db.session.clear();
+      await db.scorePad.clear();
+      expect(await backups.restore(id)).toEqual({ ok: true, value: undefined });
+      expect(await db.matches.count()).toBe(recordsOf(fixture, 'matches').length);
       db.close();
     });
   });
