@@ -5,10 +5,7 @@ import { assert } from '@/core/shared';
 import type { BoardBrainDb } from './database';
 import { recordUserDataChange } from './userDataChange';
 
-// The writes chain Dexie's own promises instead of native async functions: awaiting a native
-// promise that itself awaited Dexie lets the transaction commit early, so ending the session after
-// storing the result would fail (PrematureCommitError). A result is the first case with more work
-// after a write in the same transaction.
+// C-W-3: every repository returns Dexie's own promises (see `userDataChange.ts`).
 function repositories(db: BoardBrainDb): ResultRepositories {
   return {
     matches: {
