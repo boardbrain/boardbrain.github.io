@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Anforderungsdokumentation (Ergebnis der Anforderungserhebung) |
-| Version | 0.36 |
+| Version | 0.37 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung (zusammen mit Spezifikation v0.5 und Architektur v0.2) |
-| Stand | 02.12.2026 |
+| Stand | 03.12.2026 |
 | Sprache | Deutsch |
 | Ablage | Ab Abschluss des Setups ausschließlich im Repository unter `docs/` (EP-09) |
 
@@ -50,6 +50,7 @@
 | 0.34 | 30.11.2026 | K-21 (Entscheidung des Product Owners): Platzbalken mit der Zahl in jedem Abschnitt und möglichst wenig Platz dafür, die Plätze ab 4 als ein gemeinsamer grauer Abschnitt (E-62) |
 | 0.35 | 30.11.2026 | Release 0.3.0 (Entscheidung des Product Owners): Ab 0.3.0 verliert kein Update gespeicherte Personen, Tische, Spiele oder Ergebnisse, als Arbeitsregel; verbindlich zugesagt erst ab 1.0 (E-40) |
 | 0.36 | 02.12.2026 | Zuschnitt von I4 (Entscheidung des Product Owners): Unter iOS und iPadOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (FA-IS-01, E-63) |
+| 0.37 | 03.12.2026 | Designrunde von I4-B (Entscheidungen des Product Owners): Die Oberfläche nennt die Vollsicherung „Backup“ (Glossar, E-64); Exportdateien lassen sich auf Geräten mit Teilen-Menü wahlweise teilen oder speichern, am PC nur speichern (FA-EI-12, E-65) |
 
 ## Inhaltsverzeichnis
 
@@ -134,7 +135,7 @@ BoardBrain ist eine plattformunabhängige, vollständig offline nutzbare App, di
 | Schlangenreihenfolge | Platzierungsreihenfolge, die einmal vorwärts und anschließend rückwärts durchlaufen wird (z. B. P1, P2, P3, P3, P2, P1). |
 | Startrohstoffe | Rohstoffe, die jede Person zu Spielbeginn erhält. |
 | Sicherungspunkt | Von der App intern angelegter Stand aller Nutzerdaten (ohne Einstellungen), der wiederhergestellt werden kann. |
-| Vollsicherung | Export aller Nutzerdaten einschließlich Einstellungen und Hinweisstand in eine Datei, z. B. zum Schutz vor Datenverlust oder für einen Gerätewechsel. Ersetzt den früheren Exportumfang „Alle Daten“. |
+| Vollsicherung | Export aller Nutzerdaten einschließlich Einstellungen und Hinweisstand in eine Datei, z. B. zum Schutz vor Datenverlust oder für einen Gerätewechsel. Ersetzt den früheren Exportumfang „Alle Daten“. In der Oberfläche heißt sie „Backup“ (E-64). *(ergänzt in 0.37)* |
 | Installierte App | Die auf dem Home-Bildschirm bzw. als App im Betriebssystem installierte PWA, im Unterschied zur Nutzung in einem Browser-Tab. |
 | Persistenter Speicher | Vom Browser gewährter Schutz, der die Daten der App bei Speicherknappheit von der automatischen Löschung ausnimmt. |
 | Kennung | Zufällig erzeugte, weltweit eindeutige ID eines Datensatzes. |
@@ -299,7 +300,7 @@ Die Losschritte werden in der Reihenfolge LS-01, LS-03, LS-04, LS-02 ausgeführt
 | FA-EI-09 | Die Vollsicherung enthält alle Personen, Gruppen, eigenen Spiele, Partien und Ergebnisse sowie die Einstellungen und den Stand von Hinweisen und Erinnerungen. Nicht enthalten sind Sicherungspunkte und eine laufende Partie. Teilexporte enthalten keine Einstellungen. *(neu in 0.7)* |
 | FA-EI-10 | Enthält eine importierte Datei Einstellungen, fragt die App einmal, ob diese übernommen werden sollen. Beim Einspielen in einen leeren Datenbestand werden alle Datensätze ohne Rückfrage und mit ihren Kennungen übernommen. *(neu in 0.7)* |
 | FA-EI-11 | Würde eine Importoption eine Regel verletzen (z. B. doppelte Personennamen in einer Gruppe oder eine Spielbindung, die nicht zu den Partien passt), wird sie deaktiviert und mit Begründung angezeigt; mindestens eine zulässige Option bleibt stets verfügbar. *(neu in 0.7)* |
-| FA-EI-12 | Exportdateien werden über das Teilen-Menü des Systems weitergegeben oder, wo dieses fehlt, heruntergeladen. Importiert wird über die Dateiauswahl. Ein Austausch per QR-Code ist nicht vorgesehen. *(neu in 0.7)* |
+| FA-EI-12 | Exportdateien werden über das Teilen-Menü des Systems weitergegeben oder auf dem Gerät gespeichert (Download); wo das Teilen-Menü fehlt und am PC nur gespeichert (E-65). Importiert wird über die Dateiauswahl. Ein Austausch per QR-Code ist nicht vorgesehen. *(neu in 0.7, präzisiert in 0.37)* |
 
 ### 5.11 Datensicherung
 
@@ -564,6 +565,8 @@ Das Projekt folgt einem strukturierten, sequenziellen Vorgehen:
 | E-61 | Die Personenseite zeigt die Partien einer Person an allen Tischen und je Tisch ihren Rang, aber keine Statistik über mehrere Tische hinweg; FA-ST-01 bleibt *(neu in 0.33)* | Siegquote und Durchschnittsplatz hängen von der Tischgröße ab: am 3er-Tisch gewinnt man im Schnitt jede dritte, am 6er-Tisch jede sechste Partie. Zusammengerechnet wären sie nicht vergleichbar, ein fairer Ausgleich bräuchte eine erklärungsbedürftige Rechnung (PP-07). Weil sich Gesamtwerte jederzeit aus den gespeicherten Partien rechnen lassen, geht durch das Weglassen nichts verloren. Entscheidung des Product Owners in der Klärung von I3-E2 (30.11.2026) |
 | E-62 | Im Platzbalken der Statistik haben die Plätze 1 bis 3 je einen Abschnitt, die Plätze ab 4 einen gemeinsamen grauen. Jeder Abschnitt zeigt seine Zahl und ist mindestens so breit wie sie, mit möglichst wenig Rand; der Balken ist dadurch nicht ganz maßstabsgetreu. Die Rechnung der Platzverteilung (FA-ST-09) bleibt *(neu in 0.34)* | Die Plätze ab 4 waren schon gleich grau und in der Legende als „4.+“ zusammengefasst, ihre Abschnitte ließen sich nicht unterscheiden. Am 12er-Tisch mit vielen Partien liefen auf 320 px fast alle Balken über, Zahlen wurden abgeschnitten. Die Vorschau mit Grenzfällen zeigte: Erst das Zusammenfassen beseitigt den Überlauf, der knappe Rand halbiert die Abweichung vom Maßstab etwa. Eine eigene Zahlenreihe unter dem Balken oder Fähnchen hätten mehr Platz gebraucht. Entscheidung des Product Owners zu K-21 (30.11.2026) |
 | E-63 | Unter iOS und iPadOS bietet die Installationsanleitung im Browser-Tab zusätzlich „Daten sichern“ an, wenn dort schon Daten gespeichert sind; sonst bleibt es bei der Anleitung allein (FA-IS-01) *(neu in 0.36)* | Bis einschließlich Release 0.3.1 ließ sich BoardBrain unter iOS auch im Browser-Tab nutzen. Weil installierte App und Tab dort getrennte Speicher haben, wären Daten aus dem Tab mit der Sperre nicht gelöscht, aber nicht mehr erreichbar. Über die Vollsicherung lassen sie sich in der installierten App importieren. Verworfen: die Anleitung ohne Ausweg. Entscheidung des Product Owners beim Zuschnitt von I4 (02.12.2026) |
+| E-64 | Die Oberfläche nennt die Vollsicherung „Backup“; Dokumente und Code bleiben bei „Vollsicherung“ bzw. `full` *(neu in 0.37)* | „Backup“ ist im Alltag geläufiger und kürzer, „Vollsicherung“ ließ sich leicht mit den Sicherungspunkten im Reiter „Sicherung“ verwechseln. Entscheidung des Product Owners in der Designrunde von I4-B (03.12.2026, B2) |
+| E-65 | Auf Geräten mit Teilen-Menü bieten Backup und Teilexport Teilen und Speichern nebeneinander an, das Naheliegende groß: beim Backup „Speichern“, beim Teilexport „Teilen“. Am PC und ohne Teilen-Menü gibt es nur „Speichern“ *(neu in 0.37)* | Ein Backup bleibt meist auf dem eigenen Gerät oder in der eigenen Cloud, ein Teilexport geht an andere. Am PC ist das Teilen-Menü umständlich und kann je nach Browser keine Dateien weitergeben. Entscheidung des Product Owners in der Designrunde von I4-B (03.12.2026, S5) |
 
 ---
 

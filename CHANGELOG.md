@@ -8,6 +8,8 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 
 ### Neu
 
+- Neuer Bereich „Daten“ in der Kartenhand. Unter „Export“ ein Backup aller Daten als Datei, zum Speichern auf dem Gerät oder zum Teilen, mit Zeitpunkt des letzten Backups und den Änderungen seitdem.
+- Teilexport für Freunde: die zuletzt eingetragenen Partien eines Tisches mit einem Tipp, einzelne Partien eines Tisches mit Filter nach Spiel, ganze Tische oder Spiele. Die Datei nennt Datum, Uhrzeit und Umfang.
 - Die Diagnose nennt das Exportformat, die Sicherungspunkte und die letzte Vollsicherung.
 
 ## [0.3.1] – 2026-12-02

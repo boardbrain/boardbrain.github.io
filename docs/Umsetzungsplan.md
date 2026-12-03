@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Reihenfolge, Zuschnitt der Story-Bündel und Ablauf der Sitzungen mit Claude Code |
-| Version | 0.70 |
+| Version | 0.71 |
 | Stand | 03.12.2026 |
 | Grundlage | BoardBrain_Spezifikation.md (2.2, 2.3, 2.5), Entwicklungsrichtlinien.md (2, 14), BoardBrain_Anforderungsdokumentation.md (13, E-32, E-38, E-39), BoardBrain_Architektur.md (13.6) |
 | Sprache | Deutsch |
@@ -83,6 +83,7 @@
 | 0.68 | 02.12.2026 | Zuschnitt von I4 (neu Kapitel 10, Entscheidungen des Product Owners): Bündel I4-A bis I4-G, Updates vor dem Import; unter iOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (Anforderungsdokumentation E-63, Spezifikation US-IS-01 AK-4); US-UP-01 AK-5 (Versionsnummer in den Einstellungen) erst mit I6; K-26 und die Punkte der Codeanalyse für I4 den Bündeln zugeordnet; neuer Schritt 6a Release 0.4.0; K-13 umgesetzt (#91) (2, 6, 7, 10) |
 | 0.69 | 03.12.2026 | I4-A umgesetzt (#92): Exportformat, Sicherungspunkte und „Vor Löschen“ (US-ER-05 AK-2 nachgewiesen), C-W-3 erledigt; Sicherungspunkte und Exportformat in der Diagnose; „Täglich“ auch nach einem Sicherungspunkt „Vor …“ im selben Moment (Entscheidung des Product Owners 03.12.2026, Architektur 9.2); eine Bündel-Sitzung beginnt nach ausdrücklicher Freigabe, das Wort ist frei (4.1) (2, 4, 6, 9, 10) |
 | 0.70 | 03.12.2026 | K-34 neu: Spielkarten auf dem Tablet quer kleiner, vor Release 0.4.0 (Meldung des Product Owners) (2, 6) |
+| 0.71 | 03.12.2026 | I4-B umgesetzt: Bereich „Daten“ mit Backup und Teilexport, Regel „Zuletzt eingetragen“ (US-EI-02 AK-5), Weitergabe über den Port `FileDelivery`, englische Dateinamen mit Ortszeit; Design-Referenz `docs/design/i4b-data-export-final-preview.html` (2, 10) |
 
 ## 1. Zweck
 
@@ -121,7 +122,7 @@ Rangfolge bei Widerspruch bleibt: Anforderungen > Spezifikation > Architektur > 
 | 5j | Kleine Aufgaben K-27 „Meldungskarte führt sicher zu den Ergebnissen“ und K-28 „Erklärung der Statistik nach Wichtigkeit“ (Kapitel 6) *(neu in 0.59)* | nach Release 0.3.0, vor dem Zuschnitt von I4; je eigener PR | umgesetzt (K-28 #82, K-27 #83) |
 | 5k | Release 0.3.1 nach Richtlinien 3.8 mit K-28, K-27, K-29, K-30 und den Paket-Updates von Dependabot (#77–#81) und den Sicherheitskorrekturen in Werkzeugen (#86) *(neu in 0.60, ergänzt in 0.62, 0.63 und 0.64)* | nach 5j, K-29, K-30 und #86, vor dem Zuschnitt von I4 (Wunsch des Product Owners) | veröffentlicht: vorbereitet (#87), Release-PR nach `main` (#88), Tag `v0.3.1` (02.12.2026) |
 | 5l | Kleine Aufgaben K-31 „Verständlicher Hinweis zum Würfeltest“, K-32 „„Weiter“ nur zu leeren Punktefeldern“ und K-33 „Basisspiel vor Städte & Ritter in der Statistik“ (Kapitel 6) *(neu in 0.67)* | nach Release 0.3.1, vor dem Zuschnitt von I4; ein gemeinsamer PR (Wunsch des Product Owners) | umgesetzt (#90) |
-| 6 | Inkrement I4 Daten und Updates: Bündel I4-A, I4-B, I4-C, I4-D, I4-E, I4-F, I4-G (Kapitel 10) | nach I3, in dieser Reihenfolge | zugeschnitten (#91); I4-A umgesetzt (#92) |
+| 6 | Inkrement I4 Daten und Updates: Bündel I4-A, I4-B, I4-C, I4-D, I4-E, I4-F, I4-G (Kapitel 10) | nach I3, in dieser Reihenfolge | zugeschnitten (#91); I4-A umgesetzt (#92); I4-B umgesetzt |
 | 6a | Release 0.4.0 als Vorabversion nach Richtlinien 3.8 *(neu in 0.68)*; davor K-34 *(ergänzt in 0.70)* | nach I4 | offen |
 | 7 | Inkrement I5 Verwaltung und Archiv | nach I4 | offen |
 | 8 | Inkrement I6 Einstellungen und Feinschliff | nach I5 | offen |
@@ -621,7 +622,7 @@ Ergebnis: Daten sicher und teilbar (Spezifikation 2.3). Als ganzer Block nach E-
 | Bündel | Stories | Branch | Status |
 |---|---|---|---|
 | I4-A Exportformat und Sicherungspunkte: Fachlogik und Dienste | US-EI-01, US-EI-02 (Inhalt der Datei, Dienst), US-DS-01, US-DS-02, US-DS-03 (Dienst), US-EI-07 (Regel), US-ER-05 AK-2 | `feat/us-ds-01-export-format-and-snapshots` | umgesetzt (#92) |
-| I4-B Bereich „Daten“: Export | US-EI-01, US-EI-02 | `feat/us-ei-01-export` | offen |
+| I4-B Bereich „Daten“: Export | US-EI-01, US-EI-02 | `feat/us-ei-01-export` | umgesetzt |
 | I4-C Sicherung und Speicherschutz | US-DS-01 bis US-DS-04, US-IS-03 | `feat/us-ds-02-backup-area` | offen |
 | I4-D Kontrollierte Updates | US-UP-01 (ohne AK-5), US-UP-02; K-26 | `feat/us-up-01-controlled-updates` | offen |
 | I4-E Import: Fachlogik und Dienst | US-EI-03, US-EI-04, US-EI-05 (Fachlogik und Dienst) | `feat/us-ei-03-import-service` | offen |
@@ -641,6 +642,14 @@ Ergebnis: Daten sicher und teilbar (Spezifikation 2.3). Als ganzer Block nach E-
 
 - **Inhalt:** Karte „Daten“ in der Kartenhand (D-3, Kapitel 7); Seite „Daten“ mit Export als Vollsicherung oder Teilumfang: Tische, Spiele oder ausgewählte Partien eines Tischs mit Filter nach Spiel und Anzahl der markierten (US-EI-02 AK-3). Weitergabe über das Teilen-Menü oder als Download (`infra/platform/share.ts`, Architektur 8.3); erst eine weitergegebene Vollsicherung setzt `lastFullBackupAt`.
 - **Design:** Eine Designrunde für die ganze Seite „Daten“ mit Export, Sicherung und Import, damit sie nicht in drei Stücken entsteht; B baut den Export, C und F bauen ihre Teile nach derselben Referenz.
+- **Ergebnis:** *(neu in 0.71)* Nach Designrunde 11 (Entscheidungen des Product Owners 03.12.2026) mit der Referenz `docs/design/i4b-data-export-final-preview.html`:
+  - **Karte „Daten“** mit Kistensymbol in der Kartenhand, Seite `#/daten` mit den Reitern „Export | Sicherung | Import“ (A2); „Sicherung“ und „Import“ blass mit „Kommt bald“ bis I4-C und I4-F (H2); eine Spalte auf allen Größen (W1).
+  - **„Backup“ statt „Vollsicherung“** in der Oberfläche (B2, Anforderungsdokumentation E-64); Kasten „Letztes Backup | Seitdem“ (V2); nach dem Weitergeben 2 s „✓ Gespeichert“ oder „✓ Geteilt“ und ein kurzes Aufleuchten (R1); zwei Infoblätter (I1).
+  - **Knöpfe (S5):** Backup groß „Speichern“ mit Teilen-Symbol daneben, Teilexport groß „N Partien teilen“ mit Speichern-Symbol daneben; am PC nur „Speichern“. Teilen nur, wenn das Gerät Dateien teilen kann und keine Maus hat; sonst und bei einem Fehler des Teilen-Menüs speichert die App (Architektur 8.3). Ein abgebrochenes Teilen-Menü zählt nicht als Backup.
+  - **Teilexport:** erste Zeile „Zuletzt eingetragen“ (L1, neu US-EI-02 AK-5: die zuletzt eingetragenen Partien eines Tischs mit Abständen bis 6 h, vorab markiert), dann „Partien einzeln wählen“ (Tischwahl, Filter nach Spiel P1, Markierung bleibt beim Filtern), „Tische“ und „Spiele“ (Kreise M1, Archiviertes am Ende H3, Catan nur mit Partien).
+  - **Dateinamen** englisch mit Ortszeit, z. B. `boardbrain_2026-12-03_1830_backup.json`, `_table-freitagsrunde`, `_2-games`, `_matches-freitagsrunde` (Architektur 8.1).
+  - **Offen für I4-F:** Importierte Partien zählen nicht für „Zuletzt eingetragen“; die Regel braucht dafür die Herkunft einer Partie.
+  - K-34 liegt als Plan-Eintrag (0.70) mit in diesem PR.
 
 ### I4-C Sicherung und Speicherschutz
 
