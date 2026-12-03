@@ -3,6 +3,7 @@
   CATAN_TEST_PERSONS,
   runCatanGeneration,
 } from '@tests/support/catanGeneration';
+import { TEST_APP_VERSION } from '@tests/support/backupFakes';
 import { defined } from '@tests/support/defined';
 import {
   aCustomGame,
@@ -55,6 +56,7 @@ beforeEach(async () => {
     store: createDexieResultStore(db),
     ids: sequentialIds(),
     clock: fixedClock(),
+    appVersion: TEST_APP_VERSION,
   });
 });
 

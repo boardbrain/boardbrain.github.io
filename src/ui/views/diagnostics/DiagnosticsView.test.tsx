@@ -1,8 +1,9 @@
 import { aPerson } from '@tests/support/masterDataFakes';
 import { renderWithApp } from '@tests/support/renderWithApp';
 import { aMatch } from '@tests/support/resultFakes';
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Snapshot, SnapshotReason } from '@/core/backup';
 import { toPersonId } from '@/core/model';
 import { createDexieErrorLogStore } from '@/infra/db/errorLogStore';
 import type { Diagnostics } from '@/infra/platform/diagnostics';
@@ -55,6 +56,19 @@ async function renderView(
   );
   await screen.findByRole('region', { name: 'Zusammenfassung' });
   return view;
+}
+
+function aStoredSnapshot(id: string, createdAt: string, reason: SnapshotReason): Snapshot {
+  // The diagnostics reads the indexes only, never the content.
+  return { id, createdAt, reason, sizeBytes: 2, payload: {} };
+}
+
+// The value beside a label in the list of a section.
+function valueOf(section: HTMLElement, label: string): HTMLElement | undefined {
+  const index = within(section)
+    .getAllByRole('term')
+    .findIndex((term) => term.textContent === label);
+  return within(section).getAllByRole('definition')[index];
 }
 
 function stubClipboard(writeText: (text: string) => Promise<void>): void {
@@ -142,6 +156,35 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
     expect(within(data).getByText('2,1 MB von 9,3 GB')).toBeInTheDocument();
     expect(within(data).getByText('keine')).toBeInTheDocument();
     expect(screen.queryByText('Anna')).not.toBeInTheDocument();
+  });
+
+  it('I4-A: names the export format, the snapshots and the last full backup', async () => {
+    const { db } = await renderView();
+
+    const app = screen.getByRole('region', { name: 'App' });
+    expect(within(app).getByText('Version 1')).toBeInTheDocument();
+    const data = screen.getByRole('region', { name: 'Daten' });
+    await waitFor(() => {
+      expect(valueOf(data, 'Sicherungspunkte')).toHaveTextContent(/^0$/);
+    });
+    expect(valueOf(data, 'Letzter Sicherungspunkt')).toHaveTextContent('–');
+    expect(valueOf(data, 'Anlass')).toHaveTextContent('–');
+    expect(valueOf(data, 'Letzte Vollsicherung')).toHaveTextContent('–');
+
+    await act(async () => {
+      await db.snapshots.bulkAdd([
+        aStoredSnapshot('s1', '2026-12-03T19:00:00.000Z', 'daily'),
+        aStoredSnapshot('s2', '2026-12-03T20:15:00.000Z', 'before-delete'),
+      ]);
+      await db.meta.put({ key: 'state', value: { lastFullBackupAt: '2026-12-01T18:30:00.000Z' } });
+    });
+
+    await waitFor(() => {
+      expect(valueOf(data, 'Sicherungspunkte')).toHaveTextContent(/^2$/);
+    });
+    expect(valueOf(data, 'Letzter Sicherungspunkt')).toHaveTextContent(/^03\.12\.2026, \d{2}:15$/);
+    expect(valueOf(data, 'Anlass')).toHaveTextContent('Vor Löschen');
+    expect(valueOf(data, 'Letzte Vollsicherung')).toHaveTextContent(/^01\.12\.2026, \d{2}:30$/);
   });
 
   it('K-9 dice test: rolls 60,000 times and shows the frequency of every side', async () => {

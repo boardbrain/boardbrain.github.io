@@ -1,0 +1,125 @@
+import { InMemoryBackupStore, TEST_APP_VERSION } from '@tests/support/backupFakes';
+import { BUILT_IN_GAME_ID, DUO, DUO_CATAN, sampleUserData } from '@tests/support/exchangeFakes';
+import { fixedClock } from '@tests/support/masterDataFakes';
+import { aStoredSession } from '@tests/support/sessionFakes';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createSnapshot } from '@/core/backup';
+import { buildSnapshotContent, readExportFile } from '@/core/exchange';
+import { toGroupId } from '@/core/model';
+import { SUPPORTED_GAME_IDS } from '@/games/registry';
+import { createExportService, type ExportService } from './exportService';
+
+const NOW = '2026-12-03T20:15:00.000Z';
+let store: InMemoryBackupStore;
+
+beforeEach(() => {
+  store = new InMemoryBackupStore();
+  store.data = sampleUserData();
+});
+
+function launch(now = NOW): ExportService {
+  return createExportService({ store, clock: fixedClock(now), appVersion: TEST_APP_VERSION });
+}
+
+describe('US-EI-01 full backup (service)', () => {
+  it('AK-1: holds all user data, the settings, the state of reminders and the format version', async () => {
+    store.appState = {
+      lastFullBackupAt: '2026-11-01T10:00:00.000Z',
+      reminderSnoozedUntil: '2026-12-08T10:00:00.000Z',
+      lastUserDataChangeAt: '2026-12-02T21:00:00.000Z',
+    };
+
+    const file = await launch().fullBackup();
+
+    expect(file).toMatchObject({
+      format: 'boardbrain-export',
+      formatVersion: 1,
+      appVersion: TEST_APP_VERSION,
+      exportedAt: NOW,
+      scope: { type: 'full' },
+      settings: {},
+      appState: {
+        lastFullBackupAt: '2026-11-01T10:00:00.000Z',
+        reminderSnoozedUntil: '2026-12-08T10:00:00.000Z',
+      },
+    });
+    expect(file.appState).not.toHaveProperty('lastUserDataChangeAt');
+    expect(file.data.matches).toHaveLength(sampleUserData().matches.length);
+    expect(
+      readExportFile(JSON.parse(JSON.stringify(file)), { builtInGameIds: SUPPORTED_GAME_IDS }).ok,
+    ).toBe(true);
+  });
+
+  it('AK-1: holds an empty state of reminders before the first backup', async () => {
+    expect((await launch().fullBackup()).appState).toEqual({});
+  });
+
+  it('AK-2: holds neither snapshots nor a running match', async () => {
+    store.session = aStoredSession();
+    store.snapshots = [
+      createSnapshot({
+        id: 's1',
+        createdAt: NOW,
+        reason: 'manual',
+        content: buildSnapshotContent(sampleUserData(), { appVersion: '0.4.0', exportedAt: NOW }),
+      }),
+    ];
+
+    const text = JSON.stringify(await launch().fullBackup());
+
+    expect(text).not.toContain('"s1"');
+    expect(text).not.toContain('"snapshot"');
+    expect(text).not.toContain('"generation"');
+    expect(text).not.toContain('"schemaVersion"');
+  });
+
+  it('AK-5: a backup passed on becomes the last full backup at the time of the export', async () => {
+    const file = await launch().fullBackup();
+
+    await launch('2026-12-03T20:16:00.000Z').recordFullBackup(file);
+
+    expect(store.appState.lastFullBackupAt).toBe(NOW);
+  });
+
+  it('AK-5: an older file never moves the last full backup back', async () => {
+    const older = await launch('2026-11-01T10:00:00.000Z').fullBackup();
+    await launch().recordFullBackup(await launch().fullBackup());
+
+    await launch().recordFullBackup(older);
+
+    expect(store.appState.lastFullBackupAt).toBe(NOW);
+  });
+});
+
+describe('US-EI-02 partial export (service)', () => {
+  it('AK-1, AK-2: exports selected matches with what they need', async () => {
+    const file = await launch().partialExport({ type: 'matches', groupId: DUO, ids: [DUO_CATAN] });
+
+    expect(file.ok && file.value.data.matches.map((match) => match.id)).toEqual([DUO_CATAN]);
+    expect(file.ok && file.value.data.groups.map((group) => group.id)).toEqual([DUO]);
+  });
+
+  it('AK-1: exports the matches of a supported game', async () => {
+    const file = await launch().partialExport({ type: 'games', ids: [BUILT_IN_GAME_ID] });
+
+    expect(file.ok && file.value.data.matches.map((match) => match.id)).toEqual([DUO_CATAN]);
+  });
+
+  it('AK-4: has no settings and leaves the reminder as it is', async () => {
+    store.appState = { lastFullBackupAt: '2026-11-01T10:00:00.000Z' };
+
+    const file = await launch().partialExport({ type: 'groups', ids: [DUO] });
+
+    expect(file.ok && file.value).not.toHaveProperty('settings');
+    expect(store.appState).toEqual({ lastFullBackupAt: '2026-11-01T10:00:00.000Z' });
+  });
+
+  it('rejects a table that no longer exists', async () => {
+    const gone = toGroupId('00000000-0000-4000-8000-0000000000cf');
+
+    expect(await launch().partialExport({ type: 'groups', ids: [gone] })).toEqual({
+      ok: false,
+      error: 'scope-not-found',
+    });
+  });
+});

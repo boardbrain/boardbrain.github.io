@@ -4,8 +4,8 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Reihenfolge, Zuschnitt der Story-Bündel und Ablauf der Sitzungen mit Claude Code |
-| Version | 0.68 |
-| Stand | 02.12.2026 |
+| Version | 0.69 |
+| Stand | 03.12.2026 |
 | Grundlage | BoardBrain_Spezifikation.md (2.2, 2.3, 2.5), Entwicklungsrichtlinien.md (2, 14), BoardBrain_Anforderungsdokumentation.md (13, E-32, E-38, E-39), BoardBrain_Architektur.md (13.6) |
 | Sprache | Deutsch |
 
@@ -81,6 +81,7 @@
 | 0.66 | 02.12.2026 | Release 0.3.1 veröffentlicht (#88, Tag `v0.3.1`) (2) |
 | 0.67 | 02.12.2026 | Neue kleine Aufgaben K-31 „Verständlicher Hinweis zum Würfeltest“, K-32 „„Weiter“ nur zu leeren Punktefeldern“ und K-33 „Basisspiel vor Städte & Ritter in der Statistik“ (Meldungen des Product Owners), umgesetzt (#90) (2, 6) |
 | 0.68 | 02.12.2026 | Zuschnitt von I4 (neu Kapitel 10, Entscheidungen des Product Owners): Bündel I4-A bis I4-G, Updates vor dem Import; unter iOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (Anforderungsdokumentation E-63, Spezifikation US-IS-01 AK-4); US-UP-01 AK-5 (Versionsnummer in den Einstellungen) erst mit I6; K-26 und die Punkte der Codeanalyse für I4 den Bündeln zugeordnet; neuer Schritt 6a Release 0.4.0; K-13 umgesetzt (#91) (2, 6, 7, 10) |
+| 0.69 | 03.12.2026 | I4-A umgesetzt (#92): Exportformat, Sicherungspunkte und „Vor Löschen“ (US-ER-05 AK-2 nachgewiesen), C-W-3 erledigt; Sicherungspunkte und Exportformat in der Diagnose; „Täglich“ auch nach einem Sicherungspunkt „Vor …“ im selben Moment (Entscheidung des Product Owners 03.12.2026, Architektur 9.2); eine Bündel-Sitzung beginnt nach ausdrücklicher Freigabe, das Wort ist frei (4.1) (2, 4, 6, 9, 10) |
 
 ## 1. Zweck
 
@@ -119,7 +120,7 @@ Rangfolge bei Widerspruch bleibt: Anforderungen > Spezifikation > Architektur > 
 | 5j | Kleine Aufgaben K-27 „Meldungskarte führt sicher zu den Ergebnissen“ und K-28 „Erklärung der Statistik nach Wichtigkeit“ (Kapitel 6) *(neu in 0.59)* | nach Release 0.3.0, vor dem Zuschnitt von I4; je eigener PR | umgesetzt (K-28 #82, K-27 #83) |
 | 5k | Release 0.3.1 nach Richtlinien 3.8 mit K-28, K-27, K-29, K-30 und den Paket-Updates von Dependabot (#77–#81) und den Sicherheitskorrekturen in Werkzeugen (#86) *(neu in 0.60, ergänzt in 0.62, 0.63 und 0.64)* | nach 5j, K-29, K-30 und #86, vor dem Zuschnitt von I4 (Wunsch des Product Owners) | veröffentlicht: vorbereitet (#87), Release-PR nach `main` (#88), Tag `v0.3.1` (02.12.2026) |
 | 5l | Kleine Aufgaben K-31 „Verständlicher Hinweis zum Würfeltest“, K-32 „„Weiter“ nur zu leeren Punktefeldern“ und K-33 „Basisspiel vor Städte & Ritter in der Statistik“ (Kapitel 6) *(neu in 0.67)* | nach Release 0.3.1, vor dem Zuschnitt von I4; ein gemeinsamer PR (Wunsch des Product Owners) | umgesetzt (#90) |
-| 6 | Inkrement I4 Daten und Updates: Bündel I4-A, I4-B, I4-C, I4-D, I4-E, I4-F, I4-G (Kapitel 10) | nach I3, in dieser Reihenfolge | zugeschnitten (#91) |
+| 6 | Inkrement I4 Daten und Updates: Bündel I4-A, I4-B, I4-C, I4-D, I4-E, I4-F, I4-G (Kapitel 10) | nach I3, in dieser Reihenfolge | zugeschnitten (#91); I4-A umgesetzt (#92) |
 | 6a | Release 0.4.0 als Vorabversion nach Richtlinien 3.8 *(neu in 0.68)* | nach I4 | offen |
 | 7 | Inkrement I5 Verwaltung und Archiv | nach I4 | offen |
 | 8 | Inkrement I6 Einstellungen und Feinschliff | nach I5 | offen |
@@ -141,7 +142,7 @@ Bis 0.47 standen hier Empfehlungen zu Modell und Aufwand je Arbeit. Die Nummer b
 
 1. **Product Owner:** neue Sitzung in VS Code beginnen (bzw. `/clear`), Auftrag senden:
    > Setze Bündel ‹ID› aus docs/Umsetzungsplan.md um.
-2. **Claude Code:** liest diesen Plan, die genannten Stories und Kapitel. Antwortet mit einem **kurzen Umsetzungsplan**: Schritte, Tests je Abnahmekriterium, neue Pakete mit Version, Fragen zu Haltepunkten. Beginnt erst nach „los“.
+2. **Claude Code:** liest diesen Plan, die genannten Stories und Kapitel. Antwortet mit einem **kurzen Umsetzungsplan**: Schritte, Tests je Abnahmekriterium, neue Pakete mit Version, Fragen zu Haltepunkten. Beginnt erst nach ausdrücklicher Freigabe, z. B. „los“ oder „umsetzen“ *(geändert in 0.69)*.
    **Bei neuen oder geänderten Oberflächen** zeigt Claude Code danach zuerst Designvorschläge als lokale, klickbare HTML-Datei (Richtlinien 2.5) und baut erst nach der Wahl des Product Owners. *(neu in 0.8)*
 3. **Claude Code:** Branch von aktuellem `develop` mit dem Namen aus dem Kapitel des Inkrements; umsetzen, testen, in Schritten committen; `npm run check`, `npm run test:e2e`, bei Zufall zusätzlich `npm run test:stat` (bei reinen Doku-Änderungen entfallen sie, Entwicklungsrichtlinien 3.6); Status in Kapitel 2 und im Kapitel des Inkrements auf „umgesetzt (#PR)“ setzen; Pull Request nach `develop` nach Vorlage.
 4. **Claude Code:** startet den Entwicklungsserver frisch und nennt die Adressen (PC `https://localhost:5173/`, Mobilgeräte `https://192.168.178.20:5173/`) und die Testschritte je Gerät.
@@ -311,7 +312,7 @@ Ergebnis: Stammdaten anlegbar, Brett sichtbar (Spezifikation 2.3). Neue Pakete s
 **Erweiterte Codeanalyse durch Fable (16.11.2026):** *(neu in 0.40)* Auf Wunsch des Product Owners hat Claude Fable 5.2 in zwei Sitzungen den ganzen Code und alles zu Zufall und Fairness geprüft. Die Berichte liegen in `docs/test-reports/analyse/`: `2026-11-16-code-pruefung.md` (Fundnummern hier mit „C-“) und `2026-11-16-zufall-und-fairness.md` (hier mit „Z-“). Ergebnis: kein kritischer Fund, kein Datenverlust, jeder Losbaustein fair oder fair mit Einschränkungen im Bereich von Hundertstelprozent. Nichts musste vor I3-B geändert werden. Daraus folgen:
 - **vor Release 0.3.0:** K-10 und K-11; die Punkte für I3-B und I3-C in Kapitel 9; der Hinweis zum Update in den Hinweisen zu Kapitel 9 (C-M-3).
 - **nach I3:** K-12 bis K-16.
-- **in I4:** Der Service Worker lädt Dateien ohne Hash im Namen mit `cache: 'reload'` (C-G-2, in I4-D); die Repositories in `infra/db` bekommen eine einheitliche Bauweise, bevor Sicherungspunkte und Import mehrere Schritte in einer Transaktion brauchen (C-W-3, in I4-A); der Lesehook der Partie liefert auch bei unbekannter Version den Tisch (C-W-5, in I4-D).
+- **in I4:** Der Service Worker lädt Dateien ohne Hash im Namen mit `cache: 'reload'` (C-G-2, in I4-D); die Repositories in `infra/db` bekommen eine einheitliche Bauweise, bevor Sicherungspunkte und Import mehrere Schritte in einer Transaktion brauchen (C-W-3, umgesetzt in I4-A, #92); der Lesehook der Partie liefert auch bei unbekannter Version den Tisch (C-W-5, in I4-D).
 - **offene Entscheidung des Product Owners:** Den verdeckten Plan der Platzierung nicht mehr speichern, sondern je Gebäude neu planen (Z-G-6), oder ihn durch eine vorausschauende Gültigkeit ganz ersetzen (Z-G-2 Weg B, PP-14). Beides ändert ADR-010 und bräuchte eine neue ADR. Nicht eilig.
 - **Grafiken:** *(neu in 0.41)* Eine dritte Sitzung hat die Rohstoffkarten und das Catan-Vorschaubild neu gezeichnet (Bericht `2026-11-16-grafiken.md`). Der Product Owner baut sie vorerst nicht ein; der Entwurf liegt in `docs/design/art-draft/`, der Einbau ist K-17.
 - Die übrigen „weiteren Auffälligkeiten“ der Berichte (C-W, Z-W) haben keine eigene Aufgabe; sie werden mitgenommen, wenn die betroffenen Dateien ohnehin geändert werden.
@@ -603,7 +604,7 @@ Ergebnis: Die Langzeitstatistik ist nutzbar (Spezifikation 2.3). Als ganzer Bloc
 
 ### Hinweise
 
-- **Sicherungspunkt vor dem Löschen (US-ER-05 AK-2):** Sicherungspunkte kommen mit I4 (US-DS-01, Architektur 9). In I3 löscht „Löschen“ nach Warnung und Bestätigung ohne Sicherungspunkt; der Sicherungspunkt „Vor Löschen“ kommt mit I4 dazu, und AK-2 wird dort nachgewiesen (Entscheidung des Product Owners 15.11.2026, Variante A). In 0.3.0 ist ein gelöschtes Ergebnis damit endgültig weg; das passt zu den Vorabversionen ohne Versprechen für ihre Daten (E-40). Verworfen: ein vereinfachter Sicherungspunkt schon in I3 (zöge Exportformat und Aufbewahrung aus I4 vor) und Löschen erst mit I4 (der Block „Ergebnisse“ bliebe offen).
+- **Sicherungspunkt vor dem Löschen (US-ER-05 AK-2):** Sicherungspunkte kommen mit I4 (US-DS-01, Architektur 9). In I3 löscht „Löschen“ nach Warnung und Bestätigung ohne Sicherungspunkt; der Sicherungspunkt „Vor Löschen“ kommt mit I4 dazu, und AK-2 wird dort nachgewiesen (Entscheidung des Product Owners 15.11.2026, Variante A). In 0.3.0 ist ein gelöschtes Ergebnis damit endgültig weg; das passt zu den Vorabversionen ohne Versprechen für ihre Daten (E-40). Seit I4-A (#92) legt das Löschen „Vor Löschen“ in derselben Transaktion an; AK-2 ist im Dienst, auf der Datenbank und im Ende-zu-Ende-Test nachgewiesen *(ergänzt in 0.69)*. Verworfen: ein vereinfachter Sicherungspunkt schon in I3 (zöge Exportformat und Aufbewahrung aus I4 vor) und Löschen erst mit I4 (der Block „Ergebnisse“ bliebe offen).
 - **US-AB-06 AK-1 und AK-2** aus I2 werden hier nachgewiesen: im Dienst mit I3-A, in der Oberfläche mit I3-B.
 - **Release 0.3.0** folgt nach I3 wie 0.2.0 (Kapitel 2, Zeile 5a); das Release legt der Product Owner selbst an. Vorbereitet in #74 mit Version, `CHANGELOG.md` und der Regel gegen Datenverlust. *(ergänzt in 0.58)* Veröffentlicht am 30.11.2026 über #75 und den Tag `v0.3.0`; Inkrement I3 ist damit abgeschlossen. *(ergänzt in 0.59)*
 - **Keine Daten mehr durch Updates verlieren (Entscheidung des Product Owners 30.11.2026):** *(neu in 0.57)* Ab 0.3.0 sollen unsere Updates keine gespeicherten Daten mehr verlieren (Personen, Tische, Spiele, Ergebnisse). Das ist eine Arbeitsregel; verbindlich zugesagt wird es erst ab 1.0, README und `CHANGELOG.md` versprechen nichts. Der Wechsel von 0.2.0 auf 0.3.0 darf noch Daten verlieren. Der Release-PR `chore/release-0.3.0` trägt die Regel ein: Ergänzung von E-40 in der Anforderungsdokumentation (Zustimmung des Product Owners liegt vor), Entwicklungsrichtlinien 8.2 und 12.2 (jede Änderung an gespeicherten Daten mit Umbau-Schritt und Test von einer Datenbank im Stand des letzten Releases), Architektur 7.3 und eine Zeile in `CLAUDE.md`; dazu ein Test, der eine Datenbank im Stand von 0.3.0 öffnet und prüft, dass alles erhalten bleibt. Die laufende Partie über ein Update zu retten, folgt erst mit der Sperre von Updates in I4 (FA-UP-02).
@@ -617,7 +618,7 @@ Ergebnis: Daten sicher und teilbar (Spezifikation 2.3). Als ganzer Block nach E-
 
 | Bündel | Stories | Branch | Status |
 |---|---|---|---|
-| I4-A Exportformat und Sicherungspunkte: Fachlogik und Dienste | US-EI-01, US-EI-02 (Inhalt der Datei, Dienst), US-DS-01, US-DS-02, US-DS-03 (Dienst), US-EI-07 (Regel), US-ER-05 AK-2 | `feat/us-ds-01-export-format-and-snapshots` | offen |
+| I4-A Exportformat und Sicherungspunkte: Fachlogik und Dienste | US-EI-01, US-EI-02 (Inhalt der Datei, Dienst), US-DS-01, US-DS-02, US-DS-03 (Dienst), US-EI-07 (Regel), US-ER-05 AK-2 | `feat/us-ds-01-export-format-and-snapshots` | umgesetzt (#92) |
 | I4-B Bereich „Daten“: Export | US-EI-01, US-EI-02 | `feat/us-ei-01-export` | offen |
 | I4-C Sicherung und Speicherschutz | US-DS-01 bis US-DS-04, US-IS-03 | `feat/us-ds-02-backup-area` | offen |
 | I4-D Kontrollierte Updates | US-UP-01 (ohne AK-5), US-UP-02; K-26 | `feat/us-up-01-controlled-updates` | offen |
@@ -632,6 +633,7 @@ Ergebnis: Daten sicher und teilbar (Spezifikation 2.3). Als ganzer Block nach E-
 - **Inhalt:** In `core/exchange` das Dateiformat Version 1 (Architektur 8.1) mit Valibot-Schema, die Umbau-Kette für ältere Formate (8.2) und das Zusammenstellen jedes Umfangs (`full`, `groups`, `games`, `matches`, `snapshot`) mit allen benötigten Personen, Tischen und Spielen (FA-EI-08); Catan wird nie exportiert. Einstellungen gibt es erst mit I6: Das Format sieht `settings` vor, I6 ergänzt seine Felder ohne Bruch. Beispieldatei in `tests/fixtures/exports/` und ein Test, der alle importiert (NFA-DH-04). In `core/backup` als reine Funktionen: Aufbewahrung (15, die drei jüngsten „Vor Import“ geschützt; Architektur 9.3), Regel „Täglich“ (9.2) und Regel der Export-Erinnerung (Spezifikation 3.11). `BackupService` mit Anlegen, Wiederherstellen (Architektur 9.4, Sperre FA-AB-09), „Täglich“ und „Manuell“; der `ResultService` legt beim Löschen eines Ergebnisses in derselben Transaktion „Vor Löschen“ an (US-ER-05 AK-2, Hinweise zu Kapitel 9). Zustandsdaten in `meta.state` nach Architektur 7.4.
 - **Vorher:** einheitliche Bauweise der Repositories in `infra/db` (C-W-3), weil Sicherungspunkt und Änderung in einer Transaktion laufen.
 - **Ohne Oberfläche:** Die Abnahme stützt sich auf die Tests je Abnahmekriterium, wie bei I3-A.
+- **Ergebnis (#92):** Wie geplant, mit diesen Entscheidungen: Datensätze im Format streng, Einstellungen und Erinnerungsstand tolerant (Architektur 8.2); „Täglich“ mit „≥“ (Architektur 9.2, Entscheidung des Product Owners 03.12.2026); der Dateiname kommt mit I4-B; `BackupService` und `ExportService` stehen schon in `AppDependencies`; die Regel der Export-Erinnerung steht bis I4-G in `KEEP_EXPORTS`. Valibot 1.5.0. Keine neue Datenbankversion: Den Store `snapshots` gibt es seit Version 1, die neuen Zustandsdaten sind optional. Dazu auf Wunsch des Product Owners (03.12.2026): Die Diagnose nennt das Exportformat, die Zahl der Sicherungspunkte, Zeitpunkt und Anlass des letzten und die letzte Vollsicherung; so lässt sich „Vor Löschen“ schon vor der Liste in I4-C auf dem Gerät prüfen. *(neu in 0.69)*
 
 ### I4-B Bereich „Daten“: Export
 

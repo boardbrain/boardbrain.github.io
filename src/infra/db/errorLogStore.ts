@@ -4,9 +4,8 @@ import type { BoardBrainDb } from './database';
 /**
  * Reads the stored errors inside or outside a transaction; none if nothing was recorded yet.
  */
-export async function readErrorLog(db: BoardBrainDb): Promise<readonly ErrorLogEntry[]> {
-  const entry = await db.meta.get('errors');
-  return entry?.key === 'errors' ? entry.value : [];
+export function readErrorLog(db: BoardBrainDb): Promise<readonly ErrorLogEntry[]> {
+  return db.meta.get('errors').then((entry) => (entry?.key === 'errors' ? entry.value : []));
 }
 
 /**
@@ -16,9 +15,10 @@ export async function readErrorLog(db: BoardBrainDb): Promise<readonly ErrorLogE
 export function createDexieErrorLogStore(db: BoardBrainDb): ErrorLogStore {
   return {
     update: (change) =>
-      db.transaction('rw', db.meta, async () => {
-        const entries = change(await readErrorLog(db));
-        await db.meta.put({ key: 'errors', value: entries });
-      }),
+      db.transaction('rw', db.meta, () =>
+        readErrorLog(db)
+          .then((entries) => db.meta.put({ key: 'errors', value: change(entries) }))
+          .then(() => undefined),
+      ),
   };
 }

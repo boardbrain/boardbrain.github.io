@@ -1,12 +1,12 @@
 import { Dexie, type DexieOptions, type Table, type Transaction } from 'dexie';
 import type { ErrorLogEntry, StoredSession } from '@/app/ports';
+import type { AppState, Snapshot } from '@/core/backup';
 import type { ScorePad } from '@/core/scorepad';
 import type {
   CustomGame,
   GameId,
   Group,
   GroupId,
-  IsoTimestamp,
   Match,
   MatchId,
   Person,
@@ -14,21 +14,12 @@ import type {
 } from '@/core/model';
 
 /**
- * State data in `meta` (Architecture 7.4). Further fields follow with their increments.
- */
-export type MetaState = {
-  /** Last change to persons, groups, games or matches (snapshot "daily"). */
-  readonly lastUserDataChangeAt?: IsoTimestamp;
-  /** First creation of data (export reminder without a previous full backup). */
-  readonly firstDataAt?: IsoTimestamp;
-};
-
-/**
- * Entry of the `meta` store: the state data and, since K-9, the recent unexpected errors for
- * the diagnostics. Settings follow with their increment.
+ * Entry of the `meta` store: the state data (Architecture 7.4) and, since K-9, the recent
+ * unexpected errors for the diagnostics. Settings follow with their increment. The fields of the
+ * state data are all optional, so new ones need no new version of the database.
  */
 export type MetaEntry =
-  | { readonly key: 'state'; readonly value: MetaState }
+  | { readonly key: 'state'; readonly value: AppState }
   | { readonly key: 'errors'; readonly value: readonly ErrorLogEntry[] };
 
 /**
@@ -80,7 +71,8 @@ export const DATABASE_NAME = 'boardbrain';
 
 /**
  * The IndexedDB database of BoardBrain (Architecture 7.3, ADR-007). Only `infra/db` uses it;
- * writes go through the repositories. The table of snapshots gets its type with its increment.
+ * writes go through the repositories. The store of snapshots exists since version 1 and is
+ * filled since I4-A.
  */
 export class BoardBrainDb extends Dexie {
   readonly persons: Table<Person, PersonId>;
@@ -90,6 +82,7 @@ export class BoardBrainDb extends Dexie {
   readonly meta: Table<MetaEntry, MetaEntry['key']>;
   readonly session: Table<StoredSession, StoredSession['id']>;
   readonly scorePad: Table<ScorePad, ScorePad['id']>;
+  readonly snapshots: Table<Snapshot, Snapshot['id']>;
 
   /**
    * @param name Database name; tests use a separate name or factory per test.
@@ -115,5 +108,6 @@ export class BoardBrainDb extends Dexie {
     this.meta = this.table('meta');
     this.session = this.table('session');
     this.scorePad = this.table('scorePad');
+    this.snapshots = this.table('snapshots');
   }
 }

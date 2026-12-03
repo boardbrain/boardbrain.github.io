@@ -22,6 +22,64 @@ async function gameNames(page: Page): Promise<string[]> {
     );
 }
 
+// US-ER-05 AK-2: the snapshots in the browser's database, with the winners of each match in
+// them, read directly because the list of snapshots follows with I4-C.
+function storedSnapshots(
+  page: Page,
+): Promise<{ readonly reason: string; readonly winnerCounts: readonly number[] }[]> {
+  return page.evaluate(
+    () =>
+      new Promise<{ reason: string; winnerCounts: number[] }[]>((resolve, reject) => {
+        const request = indexedDB.open('boardbrain');
+        request.onerror = () => {
+          reject(new Error(String(request.error)));
+        };
+        request.onsuccess = () => {
+          const db = request.result;
+          const read = db.transaction('snapshots').objectStore('snapshots').getAll();
+          read.onerror = () => {
+            reject(new Error(String(read.error)));
+          };
+          read.onsuccess = () => {
+            const rows: unknown[] = Array.isArray(read.result) ? read.result : [];
+            db.close();
+            resolve(
+              rows.map((row) => {
+                const snapshot = typeof row === 'object' && row !== null ? row : {};
+                const payload =
+                  'payload' in snapshot && typeof snapshot.payload === 'object'
+                    ? snapshot.payload
+                    : null;
+                const data =
+                  payload !== null && 'data' in payload && typeof payload.data === 'object'
+                    ? payload.data
+                    : null;
+                const matches: unknown[] =
+                  data !== null && 'matches' in data && Array.isArray(data.matches)
+                    ? data.matches
+                    : [];
+                return {
+                  reason:
+                    'reason' in snapshot && typeof snapshot.reason === 'string'
+                      ? snapshot.reason
+                      : '',
+                  winnerCounts: matches.map((match) =>
+                    typeof match === 'object' &&
+                    match !== null &&
+                    'winnerIds' in match &&
+                    Array.isArray(match.winnerIds)
+                      ? match.winnerIds.length
+                      : 0,
+                  ),
+                };
+              }),
+            );
+          };
+        };
+      }),
+  );
+}
+
 function saved(page: Page): ReturnType<Page['getByRole']> {
   return page.getByRole('status');
 }
@@ -345,6 +403,14 @@ test.describe('US-ER-04 and US-ER-05 the results of a table (design I3-C)', () =
     await expect(page.getByRole('tab', { name: 'Ergebnisse', selected: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Uno, Anna gewinnt' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Uno, David gewinnt' })).toHaveCount(0);
+    // I4-A: the snapshot "Vor Löschen" still holds both results (real browsers, C-W-3).
+    expect(await storedSnapshots(page)).toEqual([
+      { reason: 'before-delete', winnerCounts: [1, 1] },
+    ]);
+    // The diagnostics names it until the list of snapshots follows with I4-C.
+    await page.goto('/#/diagnose');
+    const data = page.getByRole('region', { name: 'Daten' });
+    await expect(data.getByRole('definition').filter({ hasText: 'Vor Löschen' })).toBeVisible();
   });
 });
 

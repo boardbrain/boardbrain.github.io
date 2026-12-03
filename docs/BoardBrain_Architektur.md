@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Architektur und Technologieentscheidungen |
-| Version | 0.62 |
+| Version | 0.63 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 02.12.2026 |
+| Stand | 03.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, BoardBrain_Spezifikation.md |
 | Sprache | Deutsch |
 
@@ -76,6 +76,7 @@
 | 0.60 | 02.12.2026 | K-30: In WebKit wartet eine Erwartung der Ende-zu-Ende-Tests 10 statt 5 s, weil der Browser unter Linux gelegentlich einige Sekunden nichts zeichnet (14.5) |
 | 0.61 | 02.12.2026 | K-32: „Weiter“ springt bei den Punkten im Ergebnis zum obersten leeren Feld auf dem Bildschirm statt in Sitzreihenfolge (`emptyFieldChain`, 13.6); K-33: Spielversionen der Statistik in der Reihenfolge des Spielmoduls, Reihenfolge der Spiele beschrieben (4.3) |
 | 0.62 | 02.12.2026 | Zuschnitt von I4 (Anforderungsdokumentation 0.36, E-63): Unter iOS und iPadOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (12.1, 13.1, ADR-016); Versionsanzeige bis I6 in der Diagnose (11.4); K-13: Kopfzeile „Grundlage“ ohne veraltete Versionsnummern, Annahme zur App-Version einer Sitzung gilt erst ab I4 (10.3), einheitlich `MAX_PLAN_ATTEMPTS` (5.4) |
+| 0.63 | 03.12.2026 | I4-A Exportformat und Sicherungspunkte: Valibot 1.5.0 installiert (3.1); Repositories einheitlich mit Dexies eigenen Promises, abgesichert durch ESLint (C-W-3, 7.3); Zustandsdaten als `AppState` (7.4); Umsetzung von Dateiformat, Prüfung und Umfängen (8.1, 8.2): Datensätze streng, Einstellungen und Erinnerungsstand tolerant, Bezüge geprüft, Fehler als `Result`; „Täglich“ auch bei einer Änderung im Moment des letzten Sicherungspunkts, weil „Vor …“ den Stand davor hält (9.2, Entscheidung des Product Owners 03.12.2026); Umsetzung der Sicherungspunkte und „Vor Löschen“ beim Ergebnis (9.5); die Diagnose nennt Exportformat, Sicherungspunkte und letzte Vollsicherung (13.1) |
 
 ## Inhaltsverzeichnis
 
@@ -190,7 +191,7 @@ Es gibt genau zwei Wege, auf denen Daten das Gerät berühren: App-Dateien komme
 | Build-Werkzeug | Vite mit `@vitejs/plugin-react`; React Compiler über `@rolldown/plugin-babel` mit `babel-plugin-react-compiler` | Entwicklungsserver, Bündeln, Plugins | ADR-005 |
 | PWA | `vite-plugin-pwa` mit eigenem Service Worker (`injectManifest`) | Manifest, Precache-Liste, kontrollierte Updates | ADR-015 |
 | Speicher | IndexedDB mit Dexie, `dexie-react-hooks` | Lokale Datenbank mit Transaktionen und Migrationen | ADR-007 |
-| Schemaprüfung | Valibot | Prüfung importierter Dateien und Sicherungspunkte | ADR-012 |
+| Schemaprüfung | Valibot, Version 1, installiert seit I4-A | Prüfung importierter Dateien und Sicherungspunkte | ADR-012 |
 | Navigation | React Router mit Hash-Routing | Ansichten, Zurück-Taste unter Android | ADR-019 |
 | Sitzungszustand | Kein eigenes Paket: laufende Partie über einen Lesehook, Vorbereitung im Zustand einer Layout-Route *(geändert in 0.22)* | Laufende Partie und Vorbereitung in der Oberfläche | ADR-019, ADR-029 |
 | Texte | Eigene typisierte Lösung, `Intl` für Datum und Zahlen | Ausgelagerte Texte (NFA-I18N) | ADR-018 |
@@ -707,6 +708,8 @@ Version 1 enthält bereits alle Stores der Version 1 der App, damit spätere Bü
 
 **Schnittstellen:** `app/ports.ts` definiert `MasterDataStore` mit `transaction(work)` und den Repositories, dazu `IdGenerator` und `Clock`. `infra/db` implementiert den Speicher (`createDexieMasterDataStore`), `infra/random/uuidGenerator.ts` die Kennungen und `infra/platform/systemClock.ts` die Uhr.
 
+**Eine Bauweise der Repositories (C-W-3, I4-A):** Alle Repositories in `infra/db` geben Dexies eigene Promises zurück und verketten sie mit `then`, nie über native `async`-Funktionen. Dexie hält seine Transaktion nur über eine Ebene nativer `async`-Funktionen; wartet ein Dienst auf ein natives Promise, das selbst auf Dexie gewartet hat, kann die Transaktion vorzeitig enden, und ein weiteres Schreiben scheitert (`PrematureCommitError`). Sicherungspunkt und Änderung in einer Transaktion brauchen deshalb diese Bauweise; eine ESLint-Regel für `infra/db/*Store.ts`, `*Repositories.ts` und `userDataChange.ts` sichert sie ab (Entwicklungsrichtlinien 13). Auch der gemeinsame Baustein `takeSnapshot` in `app/services/snapshots.ts` verkettet nur die Promises der Repositories. *(neu in 0.63)*
+
 Wahrheitswerte wie `archived` sind in IndexedDB nicht indizierbar. Gefiltert wird im Speicher; bei der erwarteten Datenmenge ist das unkritisch.
 
 ### 7.4 Zustandsdaten (`meta.state`)
@@ -722,6 +725,8 @@ Wahrheitswerte wie `archived` sind in IndexedDB nicht indizierbar. Gefiltert wir
 | `hints` | Einmalige Hinweise: Datenschutzhinweis gesehen, Installationshinweis weggeklickt |
 
 Alle schreibenden Zugriffe auf Nutzerdaten laufen über Repository-Funktionen in `infra/db`, die `lastUserDataChangeAt` in derselben Transaktion setzen. So kann keine Änderung „vergessen“ werden. „Änderungen seit der letzten Vollsicherung“ bedeutet: `max(lastUserDataChangeAt, lastSettingsChangeAt) > lastFullBackupAt`.
+
+**Umsetzung (I4-A):** Der Typ der Zustandsdaten heißt `AppState` und liegt in `core/backup`; alle Felder sind optional, deshalb braucht ein neues Feld keine neue Datenbankversion. Gelesen und geschrieben werden sie über `AppStateRepository`; `lastUserDataChangeAt` und `firstDataAt` setzen weiter nur die Repositories beim Schreiben von Nutzerdaten. `lastFullBackupAt` ist der Zeitpunkt des Exports der zuletzt weitergegebenen Vollsicherung: Was danach geändert wurde, zählt als Änderung seither. `hints` folgt mit dem ersten Hinweis (I4-C). *(neu in 0.63)*
 
 ### 7.5 Drei Versionsnummern
 
@@ -773,6 +778,8 @@ JSON in UTF-8, eingerückt und damit lesbar. Dateiname: `boardbrain_‹Datum›_
 
 Die Vollsicherung enthält weder Sicherungspunkte noch eine laufende Partie (FA-EI-09). Catan wird nie exportiert, weil es im Code steht; Partien verweisen über die feste Kennung darauf.
 
+**Umsetzung (I4-A):** `core/exchange` stellt die Dateien zusammen: `buildFullBackup`, `buildSnapshotContent` und `buildPartialExport`. Ein Teilumfang nimmt die Personen seiner Tische mit, die eigenen Spiele seiner Partien und das Spiel, an das ein Tisch gebunden ist, auch ohne Partie; ein gewähltes Spiel kommt auch ohne Partien mit. Gibt es einen gewählten Datensatz nicht mehr oder gehört eine gewählte Partie zu einem anderen Tisch, lautet das Ergebnis `scope-not-found`. Personen, Tische und Spiele stehen nach Namen, Partien in der Reihenfolge, in der sie gespielt wurden. `settings` ist bis I6 leer, `appState` enthält `lastFullBackupAt` und `reminderSnoozedUntil`, wenn sie gesetzt sind. Der Dateiname enthält deutsche Wörter und entsteht deshalb mit der Oberfläche in I4-B. Die Beispieldatei des Formats 1 liegt in `tests/fixtures/exports/format-1.json`. *(neu in 0.63)*
+
 ### 8.2 Versionierung und Migration
 
 ```ts
@@ -797,6 +804,14 @@ export function readExportFile(raw: unknown): ExportFile {
 - Eine Datei, die die Schemaprüfung nicht besteht, wird vollständig abgelehnt (3.9, Regel 6).
 - Für jede Formatversion bleibt eine Beispieldatei dauerhaft unter `tests/fixtures/exports/`; ein Test importiert alle (NFA-DH-04).
 - Sicherungspunkte nutzen dasselbe Format und dieselbe Kette (Kapitel 9). Ein vor einem Update angelegter Sicherungspunkt bleibt damit auch nach Formatänderungen wiederherstellbar.
+
+**Umsetzung (I4-A):** `readExportFile(raw, { builtInGameIds })` gibt nach ADR-025 ein `Result` zurück statt zu werfen: `not-an-export` (kein Kennzeichen `boardbrain-export`), `format-newer` (Hinweis, die App zu aktualisieren) und `file-invalid` (vollständig abgelehnt). Geprüft werden:
+
+- **Datensätze streng:** Ein unbekanntes Feld bei Person, Tisch, Spiel, Partie oder in der Hülle lehnt die Datei ab, damit nie still Daten verloren gehen. Jede Änderung an den Datensätzen bekommt deshalb eine neue Formatversion mit Umbau-Schritt.
+- **Einstellungen und Erinnerungsstand tolerant:** Unbekannte Felder werden dort ignoriert, damit I6 Einstellungen ergänzen kann, ohne dass ältere Apps die Datei ablehnen.
+- **Bezüge:** Kennungen sind je Art eindeutig, jedes Mitglied hat seine Person, jede Spielbindung und jede Partie ihr Spiel (eigenes in der Datei oder eingebautes), jede Partie ihren Tisch, und Sieger, Punkte, Plätze, Runden und Spielfarben nennen nur Mitglieder. Die Regeln eines Ergebnisses (`core/results`) prüft der Import in I4-E, weil sie die Spielmodule brauchen.
+
+Jedes Schema erfüllt per `satisfies` den Typ seines Datensatzes, und ein Typtest prüft gleiche Felder; Kennungen und lokale Datumswerte laufen über die Prüffunktionen aus `core/model`, ohne `as`. Die Kette ist ein Parameter (`FORMAT_CHAIN`), damit Tests sie mit einer gedachten Version 2 prüfen; ein fehlender Schritt oder ein Schritt, der die Formatversion nicht setzt, ist ein Programmierfehler. Das Größenlimit für Importdateien (Entwicklungsrichtlinien 9) kommt mit dem Lesen der Datei in I4-E. *(neu in 0.63)*
 
 ### 8.3 Weitergabe
 
@@ -875,7 +890,7 @@ Sicherungspunkte liegen in derselben Datenbank wie die Nutzerdaten (ADR-013). Da
 | Vor Wiederherstellung | `BackupService` | In der Wiederherstellungs-Transaktion |
 | Vor Löschen | `MasterDataService`, `ResultService` | In der Lösch-Transaktion |
 | Vor Update | `UpdateService` | Vor der Umschaltung, noch in der alten Version (Kapitel 11) |
-| Täglich | `BackupService.checkDaily()` | Beim Start und bei `visibilitychange` → sichtbar, wenn sich der Kalendertag seit `lastDailyCheckDate` geändert hat und `lastUserDataChangeAt > lastSnapshotAt` |
+| Täglich | `BackupService.checkDaily()` | Beim Start und bei `visibilitychange` → sichtbar, wenn sich der Kalendertag seit `lastDailyCheckDate` geändert hat und `lastUserDataChangeAt ≥ lastSnapshotAt` *(geändert in 0.63)* |
 | Manuell | Nutzer | Sofort |
 
 ### 9.3 Aufbewahrung
@@ -890,6 +905,15 @@ Nach jedem neuen Sicherungspunkt gilt: Gibt es mehr als 15, werden die ältesten
 4. Einstellungen bleiben unverändert (FA-DS-07).
 
 „Import rückgängig machen“ ist dieselbe Wiederherstellung mit dem Sicherungspunkt „Vor Import“ (US-EI-06).
+
+### 9.5 Umsetzung (I4-A) *(neu in 0.63)*
+
+- **„Täglich“ mit „≥“:** Ein Sicherungspunkt „Vor …“ hält den Stand vor seiner Änderung und trägt denselben Zeitpunkt wie sie. Mit „>“ entstünde nach einer Löschung am nächsten Tag kein „Täglich“, und der Stand nach der Löschung wäre erst nach einer weiteren Änderung gesichert. Deshalb zählt eine Änderung im Moment des letzten Sicherungspunkts als noch nicht gesichert (Entscheidung des Product Owners 03.12.2026). `checkDaily` prüft und notiert den Tag in einer Transaktion; zwei Fenster legen deshalb nie zwei Sicherungspunkte an.
+- **Anlegen:** `takeSnapshot` in `app/services/snapshots.ts` liest alle Nutzerdaten, baut den Inhalt mit `buildSnapshotContent`, speichert ihn, wendet die Aufbewahrung an und setzt `lastSnapshotAt`, alles in der Transaktion des aufrufenden Dienstes. Der Inhalt wird als reine JSON-Daten gespeichert, genau wie eine Exportdatei; `Snapshot.payload` ist deshalb `unknown` und wird beim Wiederherstellen mit `readExportFile` gelesen. `sizeBytes` ist die Größe als JSON in UTF-8.
+- **Aufbewahrung ohne Inhalte:** `SnapshotRepository.keys()` liest Zeitpunkt und Anlass über die Indizes `createdAt` und `reason`, ohne die Inhalte von bis zu 15 Sicherungspunkten zu laden (7.6).
+- **Vor Löschen:** Der `ResultService` legt ihn beim Löschen eines Ergebnisses in derselben Transaktion an (US-ER-05 AK-2); deshalb umfasst die Ergebnis-Transaktion seit I4-A auch Personen und Sicherungspunkte. Personen, Tische und Spiele löscht erst I5.
+- **Wiederherstellen:** `BackupService.restore` prüft die Sperre über Sitzung und Notizblock (`session-active`), liest den Inhalt (`snapshot-not-found`, `snapshot-unreadable`), legt „Vor Wiederherstellung“ an und ersetzt dann alle Nutzerdaten (`UserDataRepository.replaceAll`). Ist der wiederhergestellte Sicherungspunkt der älteste von 15, entfernt ihn die Aufbewahrung danach; sein Stand ist dann der aktuelle, und „Vor Wiederherstellung“ führt zurück.
+- **Speicher:** `BackupStore` (`createDexieBackupStore`) dient `BackupService` und `ExportService`; eine Transaktion umfasst alle Nutzerdaten, Sicherungspunkte, `meta`, Sitzung und Notizblock. Die Dienste stehen seit I4-A in `AppDependencies`; ihre Oberflächen folgen mit I4-B und I4-C.
 
 ---
 
@@ -1131,7 +1155,7 @@ Ein Rahmen (`AppLayout`) füllt den Bildschirm: die Ansicht (nur sie scrollt) un
 | Daten | Export, Import mit Entscheidungsdialogen, Sicherung mit Sicherungspunkten und Importliste |
 | Einstellungen | Ton, „Ich hasse Catan!“ mit Bestätigung, Design, Akzentfarbe, Version |
 | Installation | Anleitung (iOS ausschließlich diese Ansicht im Browser, mit „Daten sichern“, wenn im Tab schon Daten liegen; *ergänzt in 0.62*) |
-| Diagnose | Technische Werte für die Abnahme und für Berichte von Testenden (K-9, *geändert in 0.34*): oben eine Zusammenfassung mit Hinweisen (fehlende Voraussetzung, aufgezeichnete Fehler, Partie aus anderer Version, nicht installiert, Speicher nicht geschützt, nicht offline bereit; „offline“ nicht auf dem Entwicklungsserver) und „Bericht teilen“ (Web Share, wo vorhanden) und „Bericht kopieren“; darunter App (Version, Build-Kennung aus Commit und Bauzeit, installiert, „Offline bereit“), Gerät (Browser und System aus dem User-Agent, Bildschirm, Ausrichtung, sichere Zonen, Schriftgröße, „Bewegung reduzieren“, Bedienung, Sprache, User-Agent), Daten (Speicherschutz nur gelesen, `navigator.storage.estimate()`, Schemaversion, Anzahlen ohne Namen, laufende Partie, letzte Änderung), Würfeltest (60.000 Würfe mit der `RandomSource` der App, Chi-Quadrat gegen α = 0,1 % wie die statistische Suite), Voraussetzungen (HTTPS, `crypto.getRandomValues`, `crypto.randomUUID`, IndexedDB, Service Worker, persistenter Speicher) und die letzten Fehler mit „Liste leeren“. Die Werte des Geräts liest `infra/platform/diagnostics.ts` bei jedem Öffnen neu; Seite und Bericht entstehen aus demselben Modell (`diagnosticsModel.ts`). Ziehungen erscheinen nicht (E-02). Über die direkte Adresse `#/diagnose` erreichbar, nicht in der Kartenhand; weil installierte Apps keine Adressleiste haben, führt seit I1-D ein unauffälliger Verweis „Diagnose“ unten rechts in der Verwaltung dorthin, der nichts verschiebt. Ab I6 öffnet zehnmaliges schnelles Tippen auf die Versionsnummer in den Einstellungen die Diagnose; dann entfällt der Verweis *(geändert in 0.15)*; entstand im Setup und war im Platzhalter-Release die Startansicht, seit I1-B ist `#/` die Startansicht |
+| Diagnose | Technische Werte für die Abnahme und für Berichte von Testenden (K-9, *geändert in 0.34*): oben eine Zusammenfassung mit Hinweisen (fehlende Voraussetzung, aufgezeichnete Fehler, Partie aus anderer Version, nicht installiert, Speicher nicht geschützt, nicht offline bereit; „offline“ nicht auf dem Entwicklungsserver) und „Bericht teilen“ (Web Share, wo vorhanden) und „Bericht kopieren“; darunter App (Version, Build-Kennung aus Commit und Bauzeit, installiert, „Offline bereit“, Exportformat), Gerät (Browser und System aus dem User-Agent, Bildschirm, Ausrichtung, sichere Zonen, Schriftgröße, „Bewegung reduzieren“, Bedienung, Sprache, User-Agent), Daten (Speicherschutz nur gelesen, `navigator.storage.estimate()`, Schemaversion, Anzahlen ohne Namen, laufende Partie, letzte Änderung, Zahl der Sicherungspunkte, Zeitpunkt und Anlass des letzten, nur aus den Indizes gelesen, letzte Vollsicherung; *ergänzt in 0.63*), Würfeltest (60.000 Würfe mit der `RandomSource` der App, Chi-Quadrat gegen α = 0,1 % wie die statistische Suite), Voraussetzungen (HTTPS, `crypto.getRandomValues`, `crypto.randomUUID`, IndexedDB, Service Worker, persistenter Speicher) und die letzten Fehler mit „Liste leeren“. Die Werte des Geräts liest `infra/platform/diagnostics.ts` bei jedem Öffnen neu; Seite und Bericht entstehen aus demselben Modell (`diagnosticsModel.ts`). Ziehungen erscheinen nicht (E-02). Über die direkte Adresse `#/diagnose` erreichbar, nicht in der Kartenhand; weil installierte Apps keine Adressleiste haben, führt seit I1-D ein unauffälliger Verweis „Diagnose“ unten rechts in der Verwaltung dorthin, der nichts verschiebt. Ab I6 öffnet zehnmaliges schnelles Tippen auf die Versionsnummer in den Einstellungen die Diagnose; dann entfällt der Verweis *(geändert in 0.15)*; entstand im Setup und war im Platzhalter-Release die Startansicht, seit I1-B ist `#/` die Startansicht |
 
 ### 13.2 Zustand in der Oberfläche
 

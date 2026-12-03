@@ -873,6 +873,17 @@ export const de = {
   brett: {
     beschreibung: 'Spielbrett mit 19 Feldern',
   },
+  sicherungspunkte: {
+    // Specification 3.10: the occasion of a snapshot as the list of snapshots names it.
+    anlass: {
+      vorImport: 'Vor Import',
+      vorWiederherstellung: 'Vor Wiederherstellung',
+      vorLoeschen: 'Vor Löschen',
+      vorUpdate: 'Vor Update',
+      taeglich: 'Täglich',
+      manuell: 'Manuell',
+    },
+  },
   diagnose: {
     titel: 'Diagnose',
     einleitung: 'Technische Werte dieses Geräts',
@@ -897,6 +908,8 @@ export const de = {
     buildEntwicklung: 'Entwicklungsserver',
     installiert: 'Als App installiert',
     offlineBereit: 'Offline bereit',
+    exportformat: 'Exportformat',
+    exportformatWert: 'Version {version}',
     geraet: 'Gerät',
     browser: 'Browser',
     system: 'System',
@@ -932,6 +945,10 @@ export const de = {
     partieLaeuft: 'läuft · {schritte} Schritte',
     partieAndereVersion: 'andere Version',
     letzteAenderung: 'Letzte Änderung',
+    sicherungspunkte: 'Sicherungspunkte',
+    letzterSicherungspunkt: 'Letzter Sicherungspunkt',
+    anlass: 'Anlass',
+    letzteVollsicherung: 'Letzte Vollsicherung',
     zufall: 'Zufall',
     wuerfeltest: 'Würfeltest',
     wuerfeltestStarten: 'Würfeltest starten',

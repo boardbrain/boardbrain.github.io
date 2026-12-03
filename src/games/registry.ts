@@ -9,6 +9,14 @@ import type { GameModule } from '@/games/types';
 export const SUPPORTED_GAMES = [CATAN_MODULE] as const satisfies readonly GameModule[];
 
 /**
+ * Ids of the supported games: matches refer to them without a record in an export file, because
+ * the games live in the code (Architecture 8.1).
+ */
+export const SUPPORTED_GAME_IDS: ReadonlySet<GameId> = new Set(
+  SUPPORTED_GAMES.map((game) => game.id),
+);
+
+/**
  * One of the supported games, with the literal type of its text key.
  */
 export type SupportedGame = (typeof SUPPORTED_GAMES)[number];

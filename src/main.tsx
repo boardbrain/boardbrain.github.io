@@ -2,13 +2,16 @@ import { StrictMode, Suspense, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createHashRouter, Navigate } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
+import { createBackupService } from '@/app/services/backupService';
 import { createErrorLogService } from '@/app/services/errorLogService';
+import { createExportService } from '@/app/services/exportService';
 import { createMasterDataService } from '@/app/services/masterDataService';
 import { createResultService } from '@/app/services/resultService';
 import { createScorePadService } from '@/app/services/scorePadService';
 import { createSessionService } from '@/app/services/sessionService';
 import { SUPPORTED_GAMES } from '@/games/registry';
 import { t } from '@/i18n/t';
+import { createDexieBackupStore } from '@/infra/db/backupStore';
 import { BoardBrainDb } from '@/infra/db/database';
 import { createDexieErrorLogStore } from '@/infra/db/errorLogStore';
 import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
@@ -82,6 +85,7 @@ if (import.meta.env.PROD) {
   void registerServiceWorker();
 }
 
+const backupStore = createDexieBackupStore(db);
 // NFA-ZF-03: one source of randomness for drawing and for the decorative chance of the views.
 const rng = new CryptoRandomSource();
 const dependencies: AppDependencies = {
@@ -101,6 +105,19 @@ const dependencies: AppDependencies = {
     store: createDexieResultStore(db),
     ids: uuidGenerator,
     clock: systemClock,
+    appVersion: __APP_VERSION__,
+  }),
+  // I4-A: the views of exports and snapshots follow with I4-B and I4-C.
+  backups: createBackupService({
+    store: backupStore,
+    ids: uuidGenerator,
+    clock: systemClock,
+    appVersion: __APP_VERSION__,
+  }),
+  exports: createExportService({
+    store: backupStore,
+    clock: systemClock,
+    appVersion: __APP_VERSION__,
   }),
   scorePad: createScorePadService({ store: createDexieScorePadStore(db), clock: systemClock }),
   rng,

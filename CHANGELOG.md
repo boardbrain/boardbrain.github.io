@@ -6,6 +6,10 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Die Diagnose nennt das Exportformat, die Sicherungspunkte und die letzte Vollsicherung.
+
 ## [0.3.1] – 2026-12-02
 
 Kleine Verbesserungen zu 0.3.0. Gespeicherte Daten bleiben erhalten. Eine neue Version wird aktiv, sobald die App ganz geschlossen und wieder geöffnet wird.

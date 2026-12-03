@@ -8,11 +8,14 @@ import {
 } from 'react-router';
 import { onTestFinished } from 'vitest';
 import type { Clock } from '@/app/ports';
+import { createBackupService } from '@/app/services/backupService';
 import { createErrorLogService } from '@/app/services/errorLogService';
+import { createExportService } from '@/app/services/exportService';
 import { createMasterDataService, type MasterDataService } from '@/app/services/masterDataService';
 import { createResultService } from '@/app/services/resultService';
 import { createScorePadService, type ScorePadService } from '@/app/services/scorePadService';
 import { createSessionService, type SessionService } from '@/app/services/sessionService';
+import { createDexieBackupStore } from '@/infra/db/backupStore';
 import type { BoardBrainDb } from '@/infra/db/database';
 import { createDexieErrorLogStore } from '@/infra/db/errorLogStore';
 import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
@@ -69,6 +72,8 @@ export function renderWithApp(
       supportedGameNames: ['Catan'],
     }),
   );
+  // Results and snapshots share the store of snapshots, so they share one source of ids.
+  const resultIds = sequentialIds();
   const session = createSessionService({
     store: createDexieSessionStore(db),
     clock: sessionClock,
@@ -89,10 +94,22 @@ export function renderWithApp(
         session,
         results: createResultService({
           store: createDexieResultStore(db),
-          ids: sequentialIds(),
+          ids: resultIds,
           clock: fixedClock(),
+          appVersion: '0.1.0',
         }),
         scorePad,
+        backups: createBackupService({
+          store: createDexieBackupStore(db),
+          ids: resultIds,
+          clock: fixedClock(),
+          appVersion: '0.1.0',
+        }),
+        exports: createExportService({
+          store: createDexieBackupStore(db),
+          clock: fixedClock(),
+          appVersion: '0.1.0',
+        }),
         rng: new SeededRandomSource(seed + 1),
         errorLog: createErrorLogService({
           store: createDexieErrorLogStore(db),

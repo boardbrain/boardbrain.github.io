@@ -3,13 +3,12 @@ import { CURRENT_SESSION_ID } from '@/core/generation';
 import { SCORE_PAD_ID } from '@/core/scorepad';
 import type { BoardBrainDb } from './database';
 
+// C-W-3: every repository returns Dexie's own promises (see `userDataChange.ts`).
 function repositories(db: BoardBrainDb): ScorePadRepositories {
   return {
     scorePad: {
       get: () => db.scorePad.get(SCORE_PAD_ID),
-      put: async (pad) => {
-        await db.scorePad.put(pad);
-      },
+      put: (pad) => db.scorePad.put(pad).then(() => undefined),
       delete: () => db.scorePad.delete(SCORE_PAD_ID),
     },
     session: {
