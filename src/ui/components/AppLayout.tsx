@@ -4,7 +4,7 @@ import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { t } from '@/i18n/t';
 import { HandNavigation, type HandArea } from './HandNavigation';
 import { isHandFolded } from './cardHand';
-import { ChartIcon, FolderIcon, HomeIcon, RotateIcon } from './Icons';
+import { BoxIcon, ChartIcon, FolderIcon, HomeIcon, RotateIcon } from './Icons';
 import { useIsPhone } from './mediaQueries';
 import { suppressTouchContextMenu } from './touchMenu';
 import { usePageScroll } from './usePageScroll';
@@ -25,6 +25,8 @@ const AREAS: readonly HandArea[] = [
   },
   { to: '/verwaltung', label: 'navigation.verwaltung', icon: FolderIcon },
   { to: '/statistik', label: 'navigation.statistik', icon: ChartIcon },
+  // I4-B: export now, snapshots and import follow (design I4-B A2).
+  { to: '/daten', label: 'navigation.daten', icon: BoxIcon },
 ];
 
 /**

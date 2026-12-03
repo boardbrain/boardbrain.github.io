@@ -238,34 +238,50 @@ function ResultRow({
         <strong className={overview.rowTitle}>{gameName}</strong>
         {note !== null && <span className={overview.rowNote}>{note}</span>}
       </span>
-      {/* EM3: the coins of the winners in their table colour, a trophy at the last. */}
-      <span className={styles.winners} aria-hidden="true">
-        {winners.slice(0, MAX_COINS).map((personId) => {
-          const color = group.members.find((member) => member.personId === personId)?.groupColor;
-          return (
-            <span
-              key={personId}
-              className={styles.coin}
-              style={
-                color === undefined ? undefined : { background: `var(--color-group-${color})` }
-              }
-            >
-              {nameOf(personId).charAt(0)}
-            </span>
-          );
-        })}
-        {winners.length > MAX_COINS && (
-          <span className={styles.more}>
-            {t('ergebnisse.mehr', { anzahl: winners.length - MAX_COINS })}
-          </span>
-        )}
-        <span className={styles.badge}>
-          <TrophyIcon size={BADGE_SIZE} />
-        </span>
-      </span>
+      <WinnerCoins match={match} group={group} nameOf={nameOf} />
       <span className={overview.chevron}>
         <ChevronIcon size={CHEVRON_SIZE} />
       </span>
     </PressableLink>
+  );
+}
+
+/**
+ * The coins of the winners of a match in their table colour, a trophy at the last (design I3-C
+ * EM3). Decorative: the row names the winners.
+ */
+export function WinnerCoins({
+  match,
+  group,
+  nameOf,
+}: {
+  readonly match: Match;
+  readonly group: Group;
+  readonly nameOf: (id: string) => string;
+}): React.JSX.Element {
+  const winners = match.winnerIds;
+  return (
+    <span className={styles.winners} aria-hidden="true">
+      {winners.slice(0, MAX_COINS).map((personId) => {
+        const color = group.members.find((member) => member.personId === personId)?.groupColor;
+        return (
+          <span
+            key={personId}
+            className={styles.coin}
+            style={color === undefined ? undefined : { background: `var(--color-group-${color})` }}
+          >
+            {nameOf(personId).charAt(0)}
+          </span>
+        );
+      })}
+      {winners.length > MAX_COINS && (
+        <span className={styles.more}>
+          {t('ergebnisse.mehr', { anzahl: winners.length - MAX_COINS })}
+        </span>
+      )}
+      <span className={styles.badge}>
+        <TrophyIcon size={BADGE_SIZE} />
+      </span>
+    </span>
   );
 }

@@ -29,6 +29,8 @@ import { AppLayout } from '@/ui/components/AppLayout';
 import { ErrorScreen } from '@/ui/components/ErrorScreen';
 import { RouteErrorScreen } from '@/ui/components/RouteErrorScreen';
 import { installGlobalErrorHandlers } from '@/ui/globalErrorHandlers';
+import { MarkListView, MatchMarkView, TableChoiceView } from '@/ui/views/data/DataSelectionViews';
+import { DataView } from '@/ui/views/data/DataView';
 import { DiagnosticsView } from '@/ui/views/diagnostics/DiagnosticsView';
 import { GamesView } from '@/ui/views/management/GamesView';
 import { GameView } from '@/ui/views/management/GameView';
@@ -108,7 +110,7 @@ const dependencies: AppDependencies = {
     clock: systemClock,
     appVersion: __APP_VERSION__,
   }),
-  // I4-A: the views of exports and snapshots follow with I4-B and I4-C.
+  // I4-A: the views of snapshots follow with I4-C.
   backups: createBackupService({
     store: backupStore,
     ids: uuidGenerator,
@@ -164,6 +166,12 @@ const router = createHashRouter([
       // I3-D: the card "Statistik" leads to the tables, a table opens on its statistics (US-ST-01 AK-7).
       { path: '/statistik', element: view(<StatsTablesView />) },
       { path: '/statistik/:groupId', element: view(<GroupView isStatistics />) },
+      // I4-B: the area "Daten" with the export (US-EI-01, US-EI-02, Architecture 13.1).
+      { path: '/daten', element: view(<DataView />) },
+      { path: '/daten/tische', element: view(<MarkListView kind="tische" />) },
+      { path: '/daten/spiele', element: view(<MarkListView kind="spiele" />) },
+      { path: '/daten/partien', element: view(<TableChoiceView />) },
+      { path: '/daten/partien/:groupId', element: view(<MatchMarkView />) },
       { path: '/verwaltung/spiele', element: view(<GamesView />) },
       { path: '/verwaltung/spiele/neu', element: view(<GamesView isCreating />) },
       { path: '/verwaltung/spiele/:gameId', element: view(<GameView />) },

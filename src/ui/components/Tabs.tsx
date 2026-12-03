@@ -7,7 +7,12 @@ import styles from './Tabs.module.css';
 /**
  * One tab: its key and its label from the language file.
  */
-export type TabItem<K extends string> = { readonly key: K; readonly label: string };
+export type TabItem<K extends string> = {
+  readonly key: K;
+  readonly label: string;
+  /** Dimmed, e.g. an area that comes with a later increment (design I4-B H2); still selectable. */
+  readonly isDimmed?: boolean;
+};
 
 type TabsProps<K extends string> = {
   /** Name of the tab list for screen readers. */
@@ -81,6 +86,7 @@ export function Tabs<K extends string>({
           aria-selected={tab.key === selected}
           aria-controls={panelId(idPrefix, tab.key)}
           tabIndex={tab.key === selected ? 0 : -1}
+          className={tab.isDimmed === true ? styles.dimmed : undefined}
           onClick={() => {
             onSelect(tab.key);
           }}

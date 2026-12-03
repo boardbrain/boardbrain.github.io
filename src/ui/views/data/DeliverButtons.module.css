@@ -1,0 +1,57 @@
+/* Design I4-B S5: a big button for the usual way and a small icon button for the other one; on
+   a PC only the big button "… speichern". Like the buttons of a match (Match.module.css). */
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.primary {
+  padding: 8px 20px;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+.secondary {
+  padding: 8px 16px;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+}
+
+.icon {
+  width: 56px;
+  padding: 0;
+}
+
+.primary:disabled,
+.secondary:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* A long count such as "12 Partien teilen" stays on one line and shortens at 320 px. */
+.text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.primary > svg,
+.secondary > svg {
+  flex: none;
+}
