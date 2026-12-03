@@ -979,7 +979,7 @@ export const de = {
         'Zählt nach Speichern oder Teilen. Ein abgebrochenes Teilen zählt nicht, ein Teilexport auch nicht.',
       dateiTitel: 'Datei',
       datei:
-        'Der Name nennt Datum, Uhrzeit und Umfang, z. B. boardbrain_2026-12-03_1830_backup.json.',
+        'Der Name nennt Datum, Uhrzeit und Umfang, z. B. boardbrain_2026-12-03_1830_backup.json.txt. Die Endung .txt, damit jedes Gerät die Datei teilen kann; der Inhalt ist JSON.',
       wozuTeil:
         'Um Freunden nur das zu schicken, was sie betrifft. Sie lesen die Datei in ihre eigene App ein.',
       zuletztTitel: 'Zuletzt eingetragen',

@@ -77,7 +77,7 @@
 | 0.61 | 02.12.2026 | K-32: „Weiter“ springt bei den Punkten im Ergebnis zum obersten leeren Feld auf dem Bildschirm statt in Sitzreihenfolge (`emptyFieldChain`, 13.6); K-33: Spielversionen der Statistik in der Reihenfolge des Spielmoduls, Reihenfolge der Spiele beschrieben (4.3) |
 | 0.62 | 02.12.2026 | Zuschnitt von I4 (Anforderungsdokumentation 0.36, E-63): Unter iOS und iPadOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (12.1, 13.1, ADR-016); Versionsanzeige bis I6 in der Diagnose (11.4); K-13: Kopfzeile „Grundlage“ ohne veraltete Versionsnummern, Annahme zur App-Version einer Sitzung gilt erst ab I4 (10.3), einheitlich `MAX_PLAN_ATTEMPTS` (5.4) |
 | 0.63 | 03.12.2026 | I4-A Exportformat und Sicherungspunkte: Valibot 1.5.0 installiert (3.1); Repositories einheitlich mit Dexies eigenen Promises, abgesichert durch ESLint (C-W-3, 7.3); Zustandsdaten als `AppState` (7.4); Umsetzung von Dateiformat, Prüfung und Umfängen (8.1, 8.2): Datensätze streng, Einstellungen und Erinnerungsstand tolerant, Bezüge geprüft, Fehler als `Result`; „Täglich“ auch bei einer Änderung im Moment des letzten Sicherungspunkts, weil „Vor …“ den Stand davor hält (9.2, Entscheidung des Product Owners 03.12.2026); Umsetzung der Sicherungspunkte und „Vor Löschen“ beim Ergebnis (9.5); die Diagnose nennt Exportformat, Sicherungspunkte und letzte Vollsicherung (13.1) |
-| 0.64 | 03.12.2026 | I4-B Bereich „Daten“: Dateiname englisch mit Ortszeit (8.1, ADR-027); Weitergabe über den Port `FileDelivery` mit Teilen oder Speichern, am PC nur Speichern, Ersatz durch Speichern bei einem Fehler des Teilen-Menüs (8.3, Anforderungsdokumentation E-65); Seite „Daten“ mit Reitern, Teilexport und Regel „Zuletzt eingetragen“ in `core/results` (13.1) |
+| 0.64 | 03.12.2026 | I4-B Bereich „Daten“: Dateiname englisch mit Ortszeit (8.1, ADR-027); Weitergabe über den Port `FileDelivery` mit Teilen oder Speichern, am PC nur Speichern, Ersatz durch Speichern bei einem Fehler des Teilen-Menüs (8.3, Anforderungsdokumentation E-65); Seite „Daten“ mit Reitern, Teilexport und Regel „Zuletzt eingetragen“ in `core/results` (13.1); Exportdateien enden auf `.json.txt` und werden als `text/plain` weitergegeben, weil Chromium `.json` nicht teilen lässt; der Import nimmt `.json.txt`, `.txt` und `.json` (neu ADR-033, 8.1, 8.3) |
 
 ## Inhaltsverzeichnis
 
@@ -749,7 +749,7 @@ Eine Partie belegt als JSON etwa 0,3 bis 0,5 KB. Selbst 2.000 Partien ergeben un
 
 ### 8.1 Dateiformat
 
-JSON in UTF-8, eingerückt und damit lesbar. Dateiname: `boardbrain_‹Datum›_‹Uhrzeit›_‹Umfang›.json` mit Datum und Uhrzeit des Exports am Ort des Geräts, englisch wie das Format (ADR-027), z. B. `boardbrain_2026-12-03_1830_backup.json`. Der Umfang: `backup`; ein Tisch `table-‹name›`, mehrere `‹n›-tables`; ein Spiel `game-‹name›`, mehrere `‹n›-games`; ausgewählte Partien `matches-‹tisch›`. Namen werden klein geschrieben, Umlaute umschrieben (`ä` → `ae`, `ß` → `ss`), andere Akzente weggelassen, alles andere außer Buchstaben und Ziffern wird zu `-`, gekürzt auf 40 Zeichen; bleibt nichts übrig, steht nur die Art (`table`, `game`, `matches`). Umsetzung: `exportFileName` in `core/exchange`, der Name kommt aus den Daten der Datei selbst. *(geändert in 0.64)*
+JSON in UTF-8, eingerückt und damit lesbar. Dateiname: `boardbrain_‹Datum›_‹Uhrzeit›_‹Umfang›.json` mit Datum und Uhrzeit des Exports am Ort des Geräts, englisch wie das Format (ADR-027), z. B. `boardbrain_2026-12-03_1830_backup.json.txt`. Die Endung ist `.json.txt` (ADR-033): Der Inhalt ist JSON, aber Chromium (Chrome, Brave, Edge) teilt nur Dateien mit bestimmten Endungen wie `.txt`, nie `.json`. Der Umfang: `backup`; ein Tisch `table-‹name›`, mehrere `‹n›-tables`; ein Spiel `game-‹name›`, mehrere `‹n›-games`; ausgewählte Partien `matches-‹tisch›`. Namen werden klein geschrieben, Umlaute umschrieben (`ä` → `ae`, `ß` → `ss`), andere Akzente weggelassen, alles andere außer Buchstaben und Ziffern wird zu `-`, gekürzt auf 40 Zeichen; bleibt nichts übrig, steht nur die Art (`table`, `game`, `matches`). Umsetzung: `exportFileName` in `core/exchange`, der Name kommt aus den Daten der Datei selbst. *(geändert in 0.64)*
 
 ```json
 {
@@ -826,12 +826,13 @@ export type FileDelivery = {
 
 `infra/platform/fileDelivery.ts` setzt den Port um *(geändert in 0.64)*:
 
+- **Dateiart:** Jede Datei geht als `text/plain` mit der Endung `.json.txt` hinaus (ADR-033). Chromium lehnt `application/json` und die Endung `.json` beim Teilen mit `NotAllowedError: Permission denied` ab, obwohl `navigator.canShare` vorher zustimmt; die App hätte dann still gespeichert statt geteilt. *(neu in 0.64)*
 - **Teilen anbieten** nur, wenn `navigator.canShare({ files })` eine JSON-Datei annimmt und das Gerät keine Maus hat (`(pointer: fine)` trifft nicht zu). Am PC ist das Teilen-Menü umständlich und gibt je nach Browser keine Dateien weiter; dort gibt es nur „Speichern“ (Anforderungsdokumentation E-65).
 - **Teilen:** `navigator.share({ files })`. Ein Abbruch (`AbortError`) ergibt `cancelled`; jeder andere Fehler wird in der Konsole vermerkt, und die Datei wird stattdessen gespeichert.
 - **Speichern:** Blob-URL und `<a download>`; die URL wird nach 60 s freigegeben, damit langsame Browser die Datei noch lesen.
 - **Dienst:** `ExportService.deliverFullBackup(mode)` und `deliverPartialExport(scope, mode)` stellen die Datei zusammen, benennen sie (8.1) und geben sie weiter; Tests nutzen `RecordingDelivery` aus `tests/support/deliveryFakes.ts`, der Ende-zu-Ende-Test ersetzt das Teilen-Menü durch eine Attrappe.
 
-Importiert wird über `<input type="file" accept="application/json,.json">`. Einen QR-Code gibt es nicht (FA-EI-12).
+Importiert wird über `<input type="file" accept=".json,.txt,application/json,text/plain">`: Die Dateiauswahl nimmt `.json.txt`, `.txt` und `.json` an, auch wenn jemand die Endung `.txt` entfernt hat; ob eine Datei taugt, entscheidet allein die Prüfung des Inhalts (8.2, ADR-033). Einen QR-Code gibt es nicht (FA-EI-12). *(geändert in 0.64)*
 
 Eine Vollsicherung gilt als erstellt, sobald die Datei geteilt oder gespeichert wurde; bricht der Nutzer das Teilen-Menü ab, ändert sich `lastFullBackupAt` nicht. Ob ein gespeicherter Download wirklich ankam, kann der Browser nicht melden; er gilt als erstellt.
 
@@ -1630,6 +1631,7 @@ Alle ADRs haben, sofern nicht anders angegeben, den Status **Angenommen**, das D
 | ADR-030 | Große Illustrationen als erzeugte Bilder | Angenommen |
 | ADR-031 | Pausen der Uhr als Liste | Angenommen |
 | ADR-032 | Mitgelieferte Handschrift für den Notizblock | Angenommen |
+| ADR-033 | Exportdateien enden auf `.json.txt` | Angenommen |
 
 ---
 
@@ -1793,7 +1795,7 @@ Alle ADRs haben, sofern nicht anders angegeben, den Status **Angenommen**, das D
 
 **Kontext:** Exporte dienen der Sicherung und dem Austausch und müssen mit späteren Versionen lesbar bleiben (NFA-DH-04). Ein QR-Code wurde ausdrücklich nicht gewünscht.
 
-**Entscheidung:** JSON mit Hülle (`format`, `formatVersion`, `appVersion`, `exportedAt`, `scope`, `data`, bei Vollsicherung `settings` und `appState`); Migrationskette; Schemaprüfung mit Valibot; Weitergabe über das Teilen-Menü bzw. Download; Endung `.json`.
+**Entscheidung:** JSON mit Hülle (`format`, `formatVersion`, `appVersion`, `exportedAt`, `scope`, `data`, bei Vollsicherung `settings` und `appState`); Migrationskette; Schemaprüfung mit Valibot; Weitergabe über das Teilen-Menü bzw. Download; Endung `.json`, seit 0.64 `.json.txt` (ADR-033).
 
 **Betrachtete Optionen:** Eigene Endung `.boardbrain` (auf iOS unzuverlässig in der Dateiauswahl); komprimiertes Format (unlesbar, unnötig); Prüfsumme (verhindert bewusste Handkorrektur, Schemaprüfung genügt); QR-Code (zu geringe Kapazität, nicht gewünscht).
 
@@ -2113,6 +2115,20 @@ In `core` liegt, was auch Personen, Gruppen, Ergebnisse oder andere Spiele betri
 **Betrachtete Optionen:** Kalam, Caveat, Architects Daughter, Gochi Hand und Nanum Pen Script (Vorschau FT1 bis FT5; schlechter lesbar oder zu verspielt); Systemschrift (wirkt nicht wie ein Block); eine selbst gezeichnete Schrift (Aufwand ohne Nutzen).
 
 **Konsequenzen:** Eine kleine Datei mehr im ersten Laden; keine neue Abhängigkeit im Sinne von `package.json`. Die Schrift hat nur einen Schnitt; fette Zahlen erzeugt der Browser. Die Lizenz verlangt, den Lizenztext mitzuliefern und die Schrift nicht unter ihrem Namen verändert weiterzugeben.
+
+---
+
+### ADR-033: Exportdateien enden auf `.json.txt`
+
+**Status:** Angenommen (Bündel I4-B, 03.12.2026; Entscheidung des Product Owners nach der Abnahme auf dem Galaxy)
+
+**Kontext:** Auf dem Galaxy (Brave) landete „Teilen“ immer im Download. Chromium lässt über `navigator.share` nur Dateien mit bestimmten Endungen und Dateiarten teilen (Bilder, Audio, Video, PDF, `.txt`, `.csv`, `.html`). `.json` gehört nicht dazu, unabhängig von der angegebenen Dateiart; `navigator.canShare` stimmt trotzdem zu, erst `share` lehnt mit `NotAllowedError: Permission denied` ab. Ein zweiter Versuch mit anderer Endung ist nicht möglich, weil die Ablehnung die Nutzeraktion verbraucht („Must be handling a user gesture“). Geprüft in Chrome am PC und mit einer Testseite auf den Geräten.
+
+**Entscheidung:** Alle Exportdateien heißen `‹…›.json.txt` und haben die Dateiart `text/plain`, beim Teilen und beim Speichern, auf allen Geräten. Der Inhalt bleibt das JSON-Format aus 8.1. Der Import nimmt `.json.txt`, `.txt` und `.json` an, damit auch eine Datei geht, deren Endung `.txt` jemand entfernt hat.
+
+**Betrachtete Optionen:** Teilen als `.json.txt`, Speichern als `.json` (zwei Namen für dieselbe Datei); nur `.txt` (kein Hinweis auf den Inhalt); `.json` und auf Android kein Teilen (Umweg über die Dateien-App); `.json` mit anderer Dateiart oder ohne (von Chromium ebenso abgelehnt); Inhalt als Text statt als Datei teilen (Empfänger müsste ihn erst wieder als Datei speichern); „Speichern unter …“ mit Ortswahl (`showSaveFilePicker`, nur Chromium, in Brave nicht sicher verfügbar, teilt nicht an andere Apps).
+
+**Konsequenzen:** Eine Regel für alle Geräte, ohne den Browser zu erkennen. Dateien lassen sich überall teilen und in jedem Editor ansehen. Der Name ist länger und hat eine doppelte Endung; unter Windows wird `.txt` oft ausgeblendet. Die Attrappen in Unit- und Ende-zu-Ende-Tests lehnen wie Chromium alles außer `.txt` mit `text/plain` ab, sodass ein Rückfall auf `.json` auffällt. Lässt Chromium eines Tages JSON zu, kann die Endung zurück auf `.json`; der Import nimmt beide.
 
 ---
 

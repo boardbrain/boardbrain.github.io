@@ -150,7 +150,7 @@ describe('US-EI-01 passing a backup on (service)', () => {
 
     const [sent] = delivery.delivered;
     expect(sent?.mode).toBe('share');
-    expect(sent?.document.name).toBe('boardbrain_2026-12-03_2015_backup.json');
+    expect(sent?.document.name).toBe('boardbrain_2026-12-03_2015_backup.json.txt');
     expect(sent?.document.text).toContain('\n  "format": "boardbrain-export"');
     expect(
       readExportFile(JSON.parse(sent?.document.text ?? ''), { builtInGameIds: SUPPORTED_GAME_IDS })
@@ -195,10 +195,10 @@ describe('US-EI-02 passing a partial export on (service)', () => {
     );
 
     expect(deliveredNames()).toEqual([
-      'boardbrain_2026-12-03_2015_table-skyjo-runde.json',
-      'boardbrain_2026-12-03_2015_game-skyjo.json',
-      'boardbrain_2026-12-03_2015_game-catan.json',
-      'boardbrain_2026-12-03_2015_matches-anna-ben.json',
+      'boardbrain_2026-12-03_2015_table-skyjo-runde.json.txt',
+      'boardbrain_2026-12-03_2015_game-skyjo.json.txt',
+      'boardbrain_2026-12-03_2015_game-catan.json.txt',
+      'boardbrain_2026-12-03_2015_matches-anna-ben.json.txt',
     ]);
   });
 
@@ -207,8 +207,8 @@ describe('US-EI-02 passing a partial export on (service)', () => {
     await launch().deliverPartialExport({ type: 'games', ids: [SKYJO, BUILT_IN_GAME_ID] }, 'save');
 
     expect(deliveredNames()).toEqual([
-      'boardbrain_2026-12-03_2015_2-tables.json',
-      'boardbrain_2026-12-03_2015_2-games.json',
+      'boardbrain_2026-12-03_2015_2-tables.json.txt',
+      'boardbrain_2026-12-03_2015_2-games.json.txt',
     ]);
   });
 

@@ -83,7 +83,7 @@
 | 0.68 | 02.12.2026 | Zuschnitt von I4 (neu Kapitel 10, Entscheidungen des Product Owners): Bündel I4-A bis I4-G, Updates vor dem Import; unter iOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (Anforderungsdokumentation E-63, Spezifikation US-IS-01 AK-4); US-UP-01 AK-5 (Versionsnummer in den Einstellungen) erst mit I6; K-26 und die Punkte der Codeanalyse für I4 den Bündeln zugeordnet; neuer Schritt 6a Release 0.4.0; K-13 umgesetzt (#91) (2, 6, 7, 10) |
 | 0.69 | 03.12.2026 | I4-A umgesetzt (#92): Exportformat, Sicherungspunkte und „Vor Löschen“ (US-ER-05 AK-2 nachgewiesen), C-W-3 erledigt; Sicherungspunkte und Exportformat in der Diagnose; „Täglich“ auch nach einem Sicherungspunkt „Vor …“ im selben Moment (Entscheidung des Product Owners 03.12.2026, Architektur 9.2); eine Bündel-Sitzung beginnt nach ausdrücklicher Freigabe, das Wort ist frei (4.1) (2, 4, 6, 9, 10) |
 | 0.70 | 03.12.2026 | K-34 neu: Spielkarten auf dem Tablet quer kleiner, vor Release 0.4.0 (Meldung des Product Owners) (2, 6) |
-| 0.71 | 03.12.2026 | I4-B umgesetzt: Bereich „Daten“ mit Backup und Teilexport, Regel „Zuletzt eingetragen“ (US-EI-02 AK-5), Weitergabe über den Port `FileDelivery`, englische Dateinamen mit Ortszeit; Design-Referenz `docs/design/i4b-data-export-final-preview.html` (2, 10) |
+| 0.71 | 03.12.2026 | I4-B umgesetzt: Bereich „Daten“ mit Backup und Teilexport, Regel „Zuletzt eingetragen“ (US-EI-02 AK-5), Weitergabe über den Port `FileDelivery`, englische Dateinamen mit Ortszeit und der Endung `.json.txt` (ADR-033); Design-Referenz `docs/design/i4b-data-export-final-preview.html` (2, 10) |
 
 ## 1. Zweck
 
@@ -647,8 +647,9 @@ Ergebnis: Daten sicher und teilbar (Spezifikation 2.3). Als ganzer Block nach E-
   - **„Backup“ statt „Vollsicherung“** in der Oberfläche (B2, Anforderungsdokumentation E-64); Kasten „Letztes Backup | Seitdem“ (V2); nach dem Weitergeben 2 s „✓ Gespeichert“ oder „✓ Geteilt“ und ein kurzes Aufleuchten (R1); zwei Infoblätter (I1).
   - **Knöpfe (S5):** Backup groß „Speichern“ mit Teilen-Symbol daneben, Teilexport groß „N Partien teilen“ mit Speichern-Symbol daneben; am PC nur „Speichern“. Teilen nur, wenn das Gerät Dateien teilen kann und keine Maus hat; sonst und bei einem Fehler des Teilen-Menüs speichert die App (Architektur 8.3). Ein abgebrochenes Teilen-Menü zählt nicht als Backup.
   - **Teilexport:** erste Zeile „Zuletzt eingetragen“ (L1, neu US-EI-02 AK-5: die zuletzt eingetragenen Partien eines Tischs mit Abständen bis 6 h, vorab markiert), dann „Partien einzeln wählen“ (Tischwahl, Filter nach Spiel P1, Markierung bleibt beim Filtern), „Tische“ und „Spiele“ (Kreise M1, Archiviertes am Ende H3, Catan nur mit Partien).
-  - **Dateinamen** englisch mit Ortszeit, z. B. `boardbrain_2026-12-03_1830_backup.json`, `_table-freitagsrunde`, `_2-games`, `_matches-freitagsrunde` (Architektur 8.1).
-  - **Offen für I4-F:** Importierte Partien zählen nicht für „Zuletzt eingetragen“; die Regel braucht dafür die Herkunft einer Partie.
+  - **Dateinamen** englisch mit Ortszeit, z. B. `boardbrain_2026-12-03_1830_backup.json.txt`, `_table-freitagsrunde`, `_2-games`, `_matches-freitagsrunde` (Architektur 8.1).
+  - **Endung `.json.txt` (ADR-033, Anforderungsdokumentation E-66):** Bei der Abnahme auf dem Galaxy landete „Teilen“ immer im Download, weil Chrome und Brave Dateien mit `.json` nicht teilen lassen. Entscheidung des Product Owners: `.json.txt` beim Teilen und Speichern auf allen Geräten. Dazu behoben: „Illegal invocation“ beim Öffnen der Seite in Brave (`canShare` losgelöst aufgerufen); ESLint meldet so etwas jetzt selbst (`unbound-method`).
+  - **Offen für I4-F:** Importierte Partien zählen nicht für „Zuletzt eingetragen“; die Regel braucht dafür die Herkunft einer Partie. Die Dateiauswahl nimmt `.json.txt`, `.txt` und `.json` an (ADR-033).
   - K-34 liegt als Plan-Eintrag (0.70) mit in diesem PR.
 
 ### I4-C Sicherung und Speicherschutz

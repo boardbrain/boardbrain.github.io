@@ -13,9 +13,10 @@ function day(back: number): string {
   return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-// The share menu of the system cannot be operated in a test: a stand-in accepts every file and
-// keeps its name and text on the page (Architecture 8.3). Like the browser, it only works when
-// called on the navigator itself ("Illegal invocation" otherwise).
+// The share menu of the system cannot be operated in a test: a stand-in keeps the name and text of
+// every shared file on the page (Architecture 8.3). Like Chromium, it only works when called on
+// the navigator itself ("Illegal invocation" otherwise) and refuses files other than `.txt` with
+// `text/plain`, although `canShare` says yes (ADR-033).
 async function standInForSharing(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const shared: { name: string; text: string }[] = [];
@@ -28,6 +29,9 @@ async function standInForSharing(page: Page): Promise<void> {
     async function share(this: unknown, { files }: { files: File[] }): Promise<void> {
       if (this !== navigator) {
         throw new TypeError('Illegal invocation');
+      }
+      if (files.some((file) => !file.name.endsWith('.txt') || file.type !== 'text/plain')) {
+        throw new DOMException('Permission denied', 'NotAllowedError');
       }
       for (const file of files) {
         shared.push({ name: file.name, text: await file.text() });
@@ -82,7 +86,9 @@ test.describe('US-EI-01 backup (design I4-B)', () => {
     await page.getByRole('button', { name: 'Backup speichern' }).click();
     const download = await downloading;
 
-    expect(download.suggestedFilename()).toMatch(new RegExp(`^boardbrain_${STAMP}_backup\\.json$`));
+    expect(download.suggestedFilename()).toMatch(
+      new RegExp(`^boardbrain_${STAMP}_backup\\.json\\.txt$`),
+    );
     const file: unknown = JSON.parse(await textOf(download));
     expect(file).toMatchObject({ format: 'boardbrain-export', scope: { type: 'full' } });
     await expect(page.getByRole('button', { name: 'Gespeichert' })).toBeVisible();
@@ -133,7 +139,9 @@ test.describe('US-EI-02 partial export (design I4-B)', () => {
 
     await expect(page.getByRole('button', { name: 'Geteilt' })).toBeVisible();
     const [matches] = await sharedFiles(page);
-    expect(matches?.name).toMatch(new RegExp(`^boardbrain_${STAMP}_matches-freitagsrunde\\.json$`));
+    expect(matches?.name).toMatch(
+      new RegExp(`^boardbrain_${STAMP}_matches-freitagsrunde\\.json\\.txt$`),
+    );
     expect(JSON.parse(matches?.text ?? '{}')).toMatchObject({
       scope: { type: 'matches' },
       data: { matches: [{ date: day(1) }, { date: day(0) }] },
@@ -146,7 +154,7 @@ test.describe('US-EI-02 partial export (design I4-B)', () => {
     await page.getByRole('checkbox', { name: 'Freitagsrunde' }).click();
     await page.getByRole('button', { name: '1 Tisch teilen' }).click();
     await expect(page.getByRole('button', { name: 'Geteilt' })).toBeVisible();
-    expect((await sharedFiles(page)).at(-1)?.name).toMatch(/_table-freitagsrunde\.json$/u);
+    expect((await sharedFiles(page)).at(-1)?.name).toMatch(/_table-freitagsrunde\.json\.txt$/u);
 
     // AK-1: whole games, saved instead of shared.
     await page.goto('/#/daten');
@@ -155,7 +163,7 @@ test.describe('US-EI-02 partial export (design I4-B)', () => {
     await page.getByRole('checkbox', { name: 'Skyjo' }).click();
     const downloading = page.waitForEvent('download');
     await page.getByRole('button', { name: '2 Spiele speichern' }).click();
-    expect((await downloading).suggestedFilename()).toMatch(/_2-games\.json$/u);
+    expect((await downloading).suggestedFilename()).toMatch(/_2-games\.json\.txt$/u);
   });
 
   test('AK-1: chooses the table of single matches', async ({ page }) => {

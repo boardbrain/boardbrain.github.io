@@ -53,10 +53,17 @@ function scopePart(scope: FileNameScope): string {
 }
 
 /**
+ * The ending of every export file (ADR-033): the content is JSON, but Chromium shares only files
+ * with certain endings such as `.txt`, never `.json`. The import also takes plain `.json`.
+ */
+const EXPORT_FILE_ENDING = '.json.txt';
+
+/**
  * The name of an export file (US-EI-01 AK-4, Architecture 8.1): generic and English like the
  * format, with the date and time of the export at the place of the device and the scope, e.g.
- * `boardbrain_2026-12-03_1830_backup.json` or `boardbrain_2026-12-03_1830_table-spieleabend.json`.
+ * `boardbrain_2026-12-03_1830_backup.json.txt` or
+ * `boardbrain_2026-12-03_1830_table-spieleabend.json.txt`.
  */
 export function exportFileName(scope: FileNameScope, at: LocalDateTime): string {
-  return `boardbrain_${at.date}_${at.time.replace(':', '')}_${scopePart(scope)}.json`;
+  return `boardbrain_${at.date}_${at.time.replace(':', '')}_${scopePart(scope)}${EXPORT_FILE_ENDING}`;
 }

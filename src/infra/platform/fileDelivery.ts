@@ -29,8 +29,11 @@ const REVOKE_AFTER_MS = 60_000;
 // Decision of the Product Owner 03.12.2026: with a mouse or trackpad the app only saves.
 const FINE_POINTER_QUERY = '(pointer: fine)';
 
+// ADR-033: shared and saved as text; Chromium refuses to share `application/json` files.
+const FILE_TYPE = 'text/plain';
+
 function fileOf(document: ExportDocument): File {
-  return new File([document.text], document.name, { type: 'application/json' });
+  return new File([document.text], document.name, { type: FILE_TYPE });
 }
 
 function isCancel(error: unknown): boolean {
@@ -70,7 +73,7 @@ export function createFileDelivery(scope: DeliveryScope): FileDelivery {
 
   return {
     canShareFiles() {
-      return canShare(fileOf({ name: 'boardbrain.json', text: '{}' }));
+      return canShare(fileOf({ name: 'boardbrain.json.txt', text: '{}' }));
     },
 
     async deliver(document: ExportDocument, mode: DeliveryMode) {

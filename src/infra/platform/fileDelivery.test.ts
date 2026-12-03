@@ -10,7 +10,13 @@ type FakeBrowser = {
   readonly timers: (() => void)[];
 };
 
-const BACKUP = { name: 'boardbrain_2026-12-03_1830_backup.json', text: '{\n  "a": 1\n}' };
+const BACKUP = { name: 'boardbrain_2026-12-03_1830_backup.json.txt', text: '{\n  "a": 1\n}' };
+
+// Chromium shares only files with certain endings and types (e.g. `.txt`, `text/plain`), never
+// `.json`; `canShare` still says yes, only `share` refuses (ADR-033).
+function chromiumRefuses(files: readonly File[]): boolean {
+  return files.some((file) => !file.name.endsWith('.txt') || file.type !== 'text/plain');
+}
 
 type Options = {
   readonly hasMouse?: boolean;
@@ -34,6 +40,9 @@ function browser({
     share(this: unknown, { files }: { readonly files: File[] }): Promise<void> {
       if (this !== navigator) {
         throw new TypeError('Illegal invocation');
+      }
+      if (chromiumRefuses(files)) {
+        return Promise.reject(new DOMException('Permission denied', 'NotAllowedError'));
       }
       shared.push(...files);
       return shareError === undefined ? Promise.resolve() : Promise.reject(shareError);
@@ -63,14 +72,12 @@ function browser({
 }
 
 describe('US-EI-01 AK-4 passing a file on (Architecture 8.3)', () => {
-  it('shares a JSON file with its name on a touch device', async () => {
+  it('ADR-033: shares the JSON content as a text file that Chromium accepts', async () => {
     const { delivery, shared, link } = browser({});
 
     expect(delivery.canShareFiles()).toBe(true);
     expect(await delivery.deliver(BACKUP, 'share')).toBe('shared');
-    expect(shared.map((file) => [file.name, file.type])).toEqual([
-      [BACKUP.name, 'application/json'],
-    ]);
+    expect(shared.map((file) => [file.name, file.type])).toEqual([[BACKUP.name, 'text/plain']]);
     expect(await shared[0]?.text()).toBe(BACKUP.text);
     expect(link.click).not.toHaveBeenCalled();
   });
