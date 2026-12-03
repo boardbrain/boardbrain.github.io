@@ -1,4 +1,6 @@
 import type { ErrorLogEntry } from '@/app/ports';
+import type { SnapshotReason } from '@/core/backup';
+import { CURRENT_FORMAT_VERSION } from '@/core/exchange';
 import { DICE_TEST_CRITICAL_VALUE, type DiceTestResult } from '@/core/random';
 import { formatBytes, formatDateTime, formatNumber } from '@/i18n/format';
 import { t, type TextKey } from '@/i18n/t';
@@ -89,6 +91,10 @@ function appSection({ diagnostics, build }: DiagnosticsInput): DiagnosticsSectio
       row('diagnose.build', buildText(build)),
       row('diagnose.installiert', yesNo(diagnostics.installed), 'info'),
       row('diagnose.offlineBereit', yesNo(diagnostics.offlineReady), 'info'),
+      row(
+        'diagnose.exportformat',
+        t('diagnose.exportformatWert', { version: CURRENT_FORMAT_VERSION }),
+      ),
     ],
   };
 }
@@ -161,6 +167,30 @@ function sessionText(session: DataSummary['session']): string {
   }
 }
 
+const REASON_TEXT: Readonly<Record<SnapshotReason, TextKey>> = {
+  'before-import': 'sicherungspunkte.anlass.vorImport',
+  'before-restore': 'sicherungspunkte.anlass.vorWiederherstellung',
+  'before-delete': 'sicherungspunkte.anlass.vorLoeschen',
+  'before-update': 'sicherungspunkte.anlass.vorUpdate',
+  daily: 'sicherungspunkte.anlass.taeglich',
+  manual: 'sicherungspunkte.anlass.manuell',
+};
+
+function snapshotsText(snapshots: DataSummary['snapshots']): string {
+  const { count, newest } = snapshots;
+  return newest === undefined
+    ? String(count)
+    : t('diagnose.sicherungspunkteWert', {
+        anzahl: count,
+        anlass: t(REASON_TEXT[newest.reason]),
+        zeitpunkt: formatDateTime(newest.createdAt),
+      });
+}
+
+function momentText(at: string | undefined): string {
+  return at === undefined ? '–' : formatDateTime(at);
+}
+
 function dataSection({ diagnostics, data }: DiagnosticsInput): DiagnosticsSection {
   const storage = diagnostics.storage;
   const storageRows = [
@@ -189,10 +219,10 @@ function dataSection({ diagnostics, data }: DiagnosticsInput): DiagnosticsSectio
       row('diagnose.eigeneSpiele', countText(data.customGames)),
       row('diagnose.ergebnisse', String(data.matches)),
       row('diagnose.laufendePartie', sessionText(data.session)),
-      row(
-        'diagnose.letzteAenderung',
-        data.lastUserDataChangeAt === undefined ? '–' : formatDateTime(data.lastUserDataChangeAt),
-      ),
+      row('diagnose.letzteAenderung', momentText(data.lastUserDataChangeAt)),
+      // The occasion "Vor Wiederherstellung" does not fit beside the label on 320 px.
+      { ...row('diagnose.sicherungspunkte', snapshotsText(data.snapshots)), isLong: true },
+      row('diagnose.letzteVollsicherung', momentText(data.lastFullBackupAt)),
     ],
   };
 }

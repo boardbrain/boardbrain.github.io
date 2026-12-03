@@ -407,6 +407,11 @@ test.describe('US-ER-04 and US-ER-05 the results of a table (design I3-C)', () =
     expect(await storedSnapshots(page)).toEqual([
       { reason: 'before-delete', winnerCounts: [1, 1] },
     ]);
+    // The diagnostics names it until the list of snapshots follows with I4-C.
+    await page.goto('/#/diagnose');
+    await expect(
+      page.getByRole('region', { name: 'Daten' }).getByText(/^1 · jüngster Vor Löschen, /u),
+    ).toBeVisible();
   });
 });
 

@@ -17,6 +17,8 @@ import {
   type Person,
   type PersonId,
 } from '@/core/model';
+import type { SnapshotKey } from '@/core/backup';
+import { snapshotRepository } from './backupRepositories';
 import type { BoardBrainDb } from './database';
 import { readErrorLog } from './errorLogStore';
 import type { PlayedGame } from '@/core/results';
@@ -163,7 +165,23 @@ export type DataSummary = {
       };
   /** Last change of user data (Architecture 7.4); missing as long as nothing was stored. */
   readonly lastUserDataChangeAt?: IsoTimestamp;
+  /** Number of snapshots and the newest one, read from the indexes only (Architecture 9.5). */
+  readonly snapshots: { readonly count: number; readonly newest?: SnapshotKey };
+  /** Moment of the last full backup passed on (Architecture 7.4); missing before the first. */
+  readonly lastFullBackupAt?: IsoTimestamp;
 };
+
+function newestOf(keys: readonly SnapshotKey[]): SnapshotKey | undefined {
+  return keys.reduce<SnapshotKey | undefined>(
+    (newest, key) =>
+      newest === undefined ||
+      key.createdAt > newest.createdAt ||
+      (key.createdAt === newest.createdAt && key.id > newest.id)
+        ? key
+        : newest,
+    undefined,
+  );
+}
 
 function countOf(records: readonly { readonly archived: boolean }[]): RecordCount {
   return {
@@ -177,15 +195,18 @@ function countOf(records: readonly { readonly archived: boolean }[]): RecordCoun
  */
 export function useDataSummary(db: BoardBrainDb): DataSummary | undefined {
   return useLiveQuery(async (): Promise<DataSummary> => {
-    const [persons, groups, customGames, matches, session, meta] = await Promise.all([
+    const [persons, groups, customGames, matches, session, meta, snapshots] = await Promise.all([
       db.persons.toArray(),
       db.groups.toArray(),
       db.games.toArray(),
       db.matches.count(),
       db.session.get(CURRENT_SESSION_ID),
       db.meta.get('state'),
+      snapshotRepository(db).keys(),
     ]);
-    const lastChange = meta?.key === 'state' ? meta.value.lastUserDataChangeAt : undefined;
+    const state = meta?.key === 'state' ? meta.value : {};
+    const lastChange = state.lastUserDataChangeAt;
+    const newest = newestOf(snapshots);
     let sessionSummary: DataSummary['session'] = { status: 'none' };
     if (session !== undefined) {
       sessionSummary =
@@ -206,6 +227,8 @@ export function useDataSummary(db: BoardBrainDb): DataSummary | undefined {
       matches,
       session: sessionSummary,
       ...(lastChange === undefined ? {} : { lastUserDataChangeAt: lastChange }),
+      snapshots: { count: snapshots.length, ...(newest === undefined ? {} : { newest }) },
+      ...(state.lastFullBackupAt === undefined ? {} : { lastFullBackupAt: state.lastFullBackupAt }),
     };
   }, [db]);
 }
