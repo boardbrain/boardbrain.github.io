@@ -892,7 +892,6 @@ export const de = {
     export: 'Export',
     sicherung: 'Sicherung',
     import: 'Import',
-    bald: 'bald',
     kommtBald: 'Kommt bald',
     speicherGeschuetzt: 'Speicher geschützt',
     sicherungspunkte: 'Sicherungspunkte',
