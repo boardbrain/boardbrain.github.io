@@ -176,17 +176,6 @@ const REASON_TEXT: Readonly<Record<SnapshotReason, TextKey>> = {
   manual: 'sicherungspunkte.anlass.manuell',
 };
 
-function snapshotsText(snapshots: DataSummary['snapshots']): string {
-  const { count, newest } = snapshots;
-  return newest === undefined
-    ? String(count)
-    : t('diagnose.sicherungspunkteWert', {
-        anzahl: count,
-        anlass: t(REASON_TEXT[newest.reason]),
-        zeitpunkt: formatDateTime(newest.createdAt),
-      });
-}
-
 function momentText(at: string | undefined): string {
   return at === undefined ? '–' : formatDateTime(at);
 }
@@ -208,6 +197,7 @@ function dataSection({ diagnostics, data }: DiagnosticsInput): DiagnosticsSectio
   if (data === undefined) {
     return { id: 'data', title: t('diagnose.daten'), rows: storageRows };
   }
+  const { newest } = data.snapshots;
   return {
     id: 'data',
     title: t('diagnose.daten'),
@@ -220,8 +210,9 @@ function dataSection({ diagnostics, data }: DiagnosticsInput): DiagnosticsSectio
       row('diagnose.ergebnisse', String(data.matches)),
       row('diagnose.laufendePartie', sessionText(data.session)),
       row('diagnose.letzteAenderung', momentText(data.lastUserDataChangeAt)),
-      // The occasion "Vor Wiederherstellung" does not fit beside the label on 320 px.
-      { ...row('diagnose.sicherungspunkte', snapshotsText(data.snapshots)), isLong: true },
+      row('diagnose.sicherungspunkte', String(data.snapshots.count)),
+      row('diagnose.letzterSicherungspunkt', momentText(newest?.createdAt)),
+      row('diagnose.anlass', newest === undefined ? '–' : t(REASON_TEXT[newest.reason])),
       row('diagnose.letzteVollsicherung', momentText(data.lastFullBackupAt)),
     ],
   };

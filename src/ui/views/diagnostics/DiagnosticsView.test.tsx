@@ -167,6 +167,8 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
     await waitFor(() => {
       expect(valueOf(data, 'Sicherungspunkte')).toHaveTextContent(/^0$/);
     });
+    expect(valueOf(data, 'Letzter Sicherungspunkt')).toHaveTextContent('–');
+    expect(valueOf(data, 'Anlass')).toHaveTextContent('–');
     expect(valueOf(data, 'Letzte Vollsicherung')).toHaveTextContent('–');
 
     await act(async () => {
@@ -178,10 +180,10 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
     });
 
     await waitFor(() => {
-      expect(valueOf(data, 'Sicherungspunkte')).toHaveTextContent(
-        /^2 · jüngster Vor Löschen, 03\.12\.2026, \d{2}:15$/,
-      );
+      expect(valueOf(data, 'Sicherungspunkte')).toHaveTextContent(/^2$/);
     });
+    expect(valueOf(data, 'Letzter Sicherungspunkt')).toHaveTextContent(/^03\.12\.2026, \d{2}:15$/);
+    expect(valueOf(data, 'Anlass')).toHaveTextContent('Vor Löschen');
     expect(valueOf(data, 'Letzte Vollsicherung')).toHaveTextContent(/^01\.12\.2026, \d{2}:30$/);
   });
 
