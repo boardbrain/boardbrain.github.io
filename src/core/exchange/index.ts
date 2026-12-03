@@ -10,6 +10,7 @@ export {
   type ExportContext,
   type ScopeNotFoundError,
 } from './build';
+export { exportFileName, fileNamePart, type FileNameScope } from './fileName';
 export {
   CURRENT_FORMAT_VERSION,
   type DataOnlyFile,
