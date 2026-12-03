@@ -19,6 +19,7 @@ import { createDexieResultStore } from '@/infra/db/resultStore';
 import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
 import { readDiagnostics } from '@/infra/platform/diagnostics';
+import { createBrowserFileDelivery } from '@/infra/platform/fileDelivery';
 import { systemClock } from '@/infra/platform/systemClock';
 import { CryptoRandomSource } from '@/infra/random/cryptoRandomSource';
 import { uuidGenerator } from '@/infra/random/uuidGenerator';
@@ -118,6 +119,8 @@ const dependencies: AppDependencies = {
     store: backupStore,
     clock: systemClock,
     appVersion: __APP_VERSION__,
+    delivery: createBrowserFileDelivery(),
+    supportedGameNames: new Map(SUPPORTED_GAMES.map((game) => [game.id, t(game.nameKey)])),
   }),
   scorePad: createScorePadService({ store: createDexieScorePadStore(db), clock: systemClock }),
   rng,

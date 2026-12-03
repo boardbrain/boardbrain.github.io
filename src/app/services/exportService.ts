@@ -1,13 +1,24 @@
-import type { BackupStore, Clock } from '@/app/ports';
+import type {
+  BackupStore,
+  Clock,
+  DeliveryMode,
+  DeliveryOutcome,
+  ExportDocument,
+  FileDelivery,
+} from '@/app/ports';
 import {
   buildFullBackup,
   buildPartialExport,
+  exportFileName,
   type DataOnlyFile,
+  type ExportFile,
+  type FileNameScope,
   type FullBackupFile,
   type PartialScope,
   type ScopeNotFoundError,
 } from '@/core/exchange';
-import type { Result } from '@/core/shared';
+import type { GameId } from '@/core/model';
+import { ok, type Result } from '@/core/shared';
 import { SUPPORTED_GAME_IDS } from '@/games/registry';
 
 /**
@@ -32,6 +43,21 @@ export type ExportService = {
    * export: changes made after it count as changes since the backup (Specification 3.11).
    */
   recordFullBackup(file: FullBackupFile): Promise<void>;
+  /** Whether the device can share files; otherwise the view offers only saving (US-EI-01 AK-4). */
+  canShareFiles(): boolean;
+  /**
+   * Creates a full backup and shares or saves it (US-EI-01 AK-4). Once delivered it becomes the
+   * last full backup (AK-5); a cancelled share menu changes nothing.
+   */
+  deliverFullBackup(mode: DeliveryMode): Promise<DeliveryOutcome>;
+  /**
+   * Creates a partial export and shares or saves it (US-EI-02 AK-3). A partial export never
+   * counts as a full backup (AK-4).
+   */
+  deliverPartialExport(
+    scope: PartialScope,
+    mode: DeliveryMode,
+  ): Promise<Result<DeliveryOutcome, ScopeNotFoundError>>;
 };
 
 /**
@@ -42,14 +68,55 @@ export type ExportServiceDependencies = {
   readonly clock: Clock;
   /** Version of the app, written into the file (Architecture 7.5, 8.1). */
   readonly appVersion: string;
+  readonly delivery: FileDelivery;
+  /** Names of the supported games for the file name, e.g. Catan (Architecture 8.1). */
+  readonly supportedGameNames: ReadonlyMap<GameId, string>;
 };
+
+function nameScopeOf(
+  file: ExportFile,
+  supportedGameNames: ReadonlyMap<GameId, string>,
+): FileNameScope {
+  const { scope, data } = file;
+  const groupName = (id: string): string =>
+    data.groups.find((group) => group.id === id)?.name ?? '';
+  switch (scope.type) {
+    case 'full':
+    case 'snapshot':
+      return { type: 'full' };
+    case 'groups':
+      return { type: 'groups', names: scope.ids.map(groupName) };
+    case 'games':
+      return {
+        type: 'games',
+        names: scope.ids.map(
+          (id) =>
+            data.games.find((game) => game.id === id)?.name ?? supportedGameNames.get(id) ?? '',
+        ),
+      };
+    case 'matches':
+      return { type: 'matches', groupName: groupName(scope.groupId) };
+  }
+}
 
 /**
  * Creates the export service.
  */
 export function createExportService(deps: ExportServiceDependencies): ExportService {
-  const { store, clock, appVersion } = deps;
-  return {
+  const { store, clock, appVersion, delivery, supportedGameNames } = deps;
+
+  // Architecture 8.1: indented and so readable, named with the local moment of the export.
+  function documentOf(file: ExportFile): ExportDocument {
+    return {
+      name: exportFileName(
+        nameScopeOf(file, supportedGameNames),
+        clock.localDateTime(file.exportedAt),
+      ),
+      text: JSON.stringify(file, null, 2),
+    };
+  }
+
+  const service: ExportService = {
     fullBackup() {
       return store.transaction(async (repositories) => {
         const data = await repositories.userData.readAll();
@@ -91,5 +158,27 @@ export function createExportService(deps: ExportServiceDependencies): ExportServ
         }
       });
     },
+
+    canShareFiles() {
+      return delivery.canShareFiles();
+    },
+
+    async deliverFullBackup(mode) {
+      const file = await service.fullBackup();
+      const outcome = await delivery.deliver(documentOf(file), mode);
+      if (outcome !== 'cancelled') {
+        await service.recordFullBackup(file);
+      }
+      return outcome;
+    },
+
+    async deliverPartialExport(scope, mode) {
+      const file = await service.partialExport(scope);
+      if (!file.ok) {
+        return file;
+      }
+      return ok(await delivery.deliver(documentOf(file.value), mode));
+    },
   };
+  return service;
 }

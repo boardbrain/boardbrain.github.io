@@ -1,4 +1,5 @@
 import { TEST_APP_VERSION } from '@tests/support/backupFakes';
+import { RecordingDelivery, SUPPORTED_GAME_NAMES } from '@tests/support/deliveryFakes';
 import { fixedClock, sequentialIds } from '@tests/support/masterDataFakes';
 import { createTestDb, createTestIndexedDb } from '@tests/support/testDatabase';
 import { Dexie } from 'dexie';
@@ -114,7 +115,13 @@ describe('Development Guidelines 8.2 no data lost by updates', () => {
       const db = await openReleased(fixture);
       const store = createDexieBackupStore(db);
       const clock = fixedClock('2026-12-03T20:00:00.000Z');
-      const exports = createExportService({ store, clock, appVersion: TEST_APP_VERSION });
+      const exports = createExportService({
+        store,
+        clock,
+        appVersion: TEST_APP_VERSION,
+        delivery: new RecordingDelivery(),
+        supportedGameNames: SUPPORTED_GAME_NAMES,
+      });
       const backups = createBackupService({
         store,
         clock,

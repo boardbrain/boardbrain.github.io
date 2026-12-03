@@ -1,5 +1,13 @@
 import { InMemoryBackupStore, TEST_APP_VERSION } from '@tests/support/backupFakes';
-import { BUILT_IN_GAME_ID, DUO, DUO_CATAN, sampleUserData } from '@tests/support/exchangeFakes';
+import { RecordingDelivery, SUPPORTED_GAME_NAMES } from '@tests/support/deliveryFakes';
+import {
+  BUILT_IN_GAME_ID,
+  DUO,
+  DUO_CATAN,
+  sampleUserData,
+  SKYJO,
+  SKYJO_TABLE,
+} from '@tests/support/exchangeFakes';
 import { fixedClock } from '@tests/support/masterDataFakes';
 import { aStoredSession } from '@tests/support/sessionFakes';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -11,14 +19,26 @@ import { createExportService, type ExportService } from './exportService';
 
 const NOW = '2026-12-03T20:15:00.000Z';
 let store: InMemoryBackupStore;
+let delivery: RecordingDelivery;
 
 beforeEach(() => {
   store = new InMemoryBackupStore();
   store.data = sampleUserData();
+  delivery = new RecordingDelivery();
 });
 
 function launch(now = NOW): ExportService {
-  return createExportService({ store, clock: fixedClock(now), appVersion: TEST_APP_VERSION });
+  return createExportService({
+    store,
+    clock: fixedClock(now),
+    appVersion: TEST_APP_VERSION,
+    delivery,
+    supportedGameNames: SUPPORTED_GAME_NAMES,
+  });
+}
+
+function deliveredNames(): string[] {
+  return delivery.delivered.map(({ document }) => document.name);
 }
 
 describe('US-EI-01 full backup (service)', () => {
@@ -121,5 +141,93 @@ describe('US-EI-02 partial export (service)', () => {
       ok: false,
       error: 'scope-not-found',
     });
+  });
+});
+
+describe('US-EI-01 passing a backup on (service)', () => {
+  it('AK-4: shares a readable, indented file named with date, time and scope', async () => {
+    expect(await launch().deliverFullBackup('share')).toBe('shared');
+
+    const [sent] = delivery.delivered;
+    expect(sent?.mode).toBe('share');
+    expect(sent?.document.name).toBe('boardbrain_2026-12-03_2015_backup.json');
+    expect(sent?.document.text).toContain('\n  "format": "boardbrain-export"');
+    expect(
+      readExportFile(JSON.parse(sent?.document.text ?? ''), { builtInGameIds: SUPPORTED_GAME_IDS })
+        .ok,
+    ).toBe(true);
+  });
+
+  it('AK-4: saves the file on the device on request', async () => {
+    expect(await launch().deliverFullBackup('save')).toBe('saved');
+
+    expect(delivery.delivered.map(({ mode }) => mode)).toEqual(['save']);
+  });
+
+  it('AK-4: tells whether the device can share files', () => {
+    expect(launch().canShareFiles()).toBe(true);
+    delivery.canShare = false;
+    expect(launch().canShareFiles()).toBe(false);
+  });
+
+  it('AK-5: a shared or saved backup becomes the last full backup', async () => {
+    await launch().deliverFullBackup('save');
+
+    expect(store.appState.lastFullBackupAt).toBe(NOW);
+  });
+
+  it('AK-5: a cancelled share menu changes nothing', async () => {
+    delivery.outcome = 'cancelled';
+
+    expect(await launch().deliverFullBackup('share')).toBe('cancelled');
+    expect(store.appState.lastFullBackupAt).toBeUndefined();
+  });
+});
+
+describe('US-EI-02 passing a partial export on (service)', () => {
+  it('AK-3: names one table, one game or the table of chosen matches', async () => {
+    await launch().deliverPartialExport({ type: 'groups', ids: [SKYJO_TABLE] }, 'share');
+    await launch().deliverPartialExport({ type: 'games', ids: [SKYJO] }, 'share');
+    await launch().deliverPartialExport({ type: 'games', ids: [BUILT_IN_GAME_ID] }, 'share');
+    await launch().deliverPartialExport(
+      { type: 'matches', groupId: DUO, ids: [DUO_CATAN] },
+      'save',
+    );
+
+    expect(deliveredNames()).toEqual([
+      'boardbrain_2026-12-03_2015_table-skyjo-runde.json',
+      'boardbrain_2026-12-03_2015_game-skyjo.json',
+      'boardbrain_2026-12-03_2015_game-catan.json',
+      'boardbrain_2026-12-03_2015_matches-anna-ben.json',
+    ]);
+  });
+
+  it('AK-3: counts several tables or games in the name', async () => {
+    await launch().deliverPartialExport({ type: 'groups', ids: [DUO, SKYJO_TABLE] }, 'share');
+    await launch().deliverPartialExport({ type: 'games', ids: [SKYJO, BUILT_IN_GAME_ID] }, 'save');
+
+    expect(deliveredNames()).toEqual([
+      'boardbrain_2026-12-03_2015_2-tables.json',
+      'boardbrain_2026-12-03_2015_2-games.json',
+    ]);
+  });
+
+  it('AK-4: never counts as a full backup', async () => {
+    expect(await launch().deliverPartialExport({ type: 'groups', ids: [DUO] }, 'share')).toEqual({
+      ok: true,
+      value: 'shared',
+    });
+
+    expect(store.appState.lastFullBackupAt).toBeUndefined();
+  });
+
+  it('passes nothing on for a table that no longer exists', async () => {
+    const gone = toGroupId('00000000-0000-4000-8000-0000000000cf');
+
+    expect(await launch().deliverPartialExport({ type: 'groups', ids: [gone] }, 'share')).toEqual({
+      ok: false,
+      error: 'scope-not-found',
+    });
+    expect(delivery.delivered).toEqual([]);
   });
 });

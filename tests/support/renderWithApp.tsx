@@ -7,7 +7,7 @@ import {
   type RouteObject,
 } from 'react-router';
 import { onTestFinished } from 'vitest';
-import type { Clock } from '@/app/ports';
+import type { Clock, FileDelivery } from '@/app/ports';
 import { createBackupService } from '@/app/services/backupService';
 import { createErrorLogService } from '@/app/services/errorLogService';
 import { createExportService } from '@/app/services/exportService';
@@ -23,6 +23,7 @@ import { createDexieResultStore } from '@/infra/db/resultStore';
 import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
 import { AppDependenciesProvider } from '@/ui/AppDependencies';
+import { RecordingDelivery, SUPPORTED_GAME_NAMES } from './deliveryFakes';
 import { fixedClock, sequentialIds } from './masterDataFakes';
 import { SeededRandomSource } from './seededRandomSource';
 import { createTestDb } from './testDatabase';
@@ -38,6 +39,8 @@ type RenderOptions = {
   readonly wrapMasterData?: (service: MasterDataService) => MasterDataService;
   /** Clock of the session service; the timer tests use the real time, like the views. */
   readonly sessionClock?: Clock;
+  /** Passing files on; keeps the delivered files for the test. */
+  readonly delivery?: FileDelivery;
 };
 
 /**
@@ -53,6 +56,7 @@ export function renderWithApp(
     seed = 1,
     wrapMasterData = (service) => service,
     sessionClock = fixedClock(),
+    delivery = new RecordingDelivery(),
   }: RenderOptions = {},
 ): {
   db: BoardBrainDb;
@@ -109,6 +113,8 @@ export function renderWithApp(
           store: createDexieBackupStore(db),
           clock: fixedClock(),
           appVersion: '0.1.0',
+          delivery,
+          supportedGameNames: SUPPORTED_GAME_NAMES,
         }),
         rng: new SeededRandomSource(seed + 1),
         errorLog: createErrorLogService({

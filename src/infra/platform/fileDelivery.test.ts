@@ -1,0 +1,117 @@
+import { describe, expect, it, vi, type Mock } from 'vitest';
+import type { FileDelivery } from '@/app/ports';
+import { createFileDelivery, type DeliveryScope } from './fileDelivery';
+
+type FakeBrowser = {
+  readonly delivery: FileDelivery;
+  readonly shared: File[];
+  readonly link: { href: string; download: string; click: Mock<() => void> };
+  readonly revoked: string[];
+  readonly timers: (() => void)[];
+};
+
+const BACKUP = { name: 'boardbrain_2026-12-03_1830_backup.json', text: '{\n  "a": 1\n}' };
+
+type Options = {
+  readonly hasMouse?: boolean;
+  readonly canShareFiles?: boolean;
+  readonly shareError?: Error;
+  readonly hasShare?: boolean;
+};
+
+function browser({
+  hasMouse = false,
+  canShareFiles = true,
+  shareError,
+  hasShare = true,
+}: Options): FakeBrowser {
+  const shared: File[] = [];
+  const link = { href: '', download: '', click: vi.fn() };
+  const revoked: string[] = [];
+  const timers: (() => void)[] = [];
+  const scope: DeliveryScope = {
+    navigator: hasShare
+      ? {
+          share: ({ files }) => {
+            shared.push(...files);
+            return shareError === undefined ? Promise.resolve() : Promise.reject(shareError);
+          },
+          canShare: () => canShareFiles,
+        }
+      : {},
+    matchMedia: (query) => ({ matches: hasMouse && query === '(pointer: fine)' }),
+    document: { createElement: () => link },
+    urls: {
+      createObjectURL: () => 'blob:file',
+      revokeObjectURL: (url) => {
+        revoked.push(url);
+      },
+    },
+    setTimeout: (run) => {
+      timers.push(run);
+    },
+  };
+  return { delivery: createFileDelivery(scope), shared, link, revoked, timers };
+}
+
+describe('US-EI-01 AK-4 passing a file on (Architecture 8.3)', () => {
+  it('shares a JSON file with its name on a touch device', async () => {
+    const { delivery, shared, link } = browser({});
+
+    expect(delivery.canShareFiles()).toBe(true);
+    expect(await delivery.deliver(BACKUP, 'share')).toBe('shared');
+    expect(shared.map((file) => [file.name, file.type])).toEqual([
+      [BACKUP.name, 'application/json'],
+    ]);
+    expect(await shared[0]?.text()).toBe(BACKUP.text);
+    expect(link.click).not.toHaveBeenCalled();
+  });
+
+  it('saves through a download link and frees it later', async () => {
+    const { delivery, shared, link, revoked, timers } = browser({});
+
+    expect(await delivery.deliver(BACKUP, 'save')).toBe('saved');
+
+    expect(shared).toEqual([]);
+    expect(link).toMatchObject({ href: 'blob:file', download: BACKUP.name });
+    expect(link.click).toHaveBeenCalledOnce();
+    expect(revoked).toEqual([]);
+    timers.forEach((run) => {
+      run();
+    });
+    expect(revoked).toEqual(['blob:file']);
+  });
+
+  it('only saves with a mouse or trackpad, decision of the Product Owner', async () => {
+    const { delivery, shared } = browser({ hasMouse: true });
+
+    expect(delivery.canShareFiles()).toBe(false);
+    expect(await delivery.deliver(BACKUP, 'share')).toBe('saved');
+    expect(shared).toEqual([]);
+  });
+
+  it('saves where the browser cannot share files', async () => {
+    expect(browser({ canShareFiles: false }).delivery.canShareFiles()).toBe(false);
+    expect(browser({ hasShare: false }).delivery.canShareFiles()).toBe(false);
+    expect(await browser({ hasShare: false }).delivery.deliver(BACKUP, 'share')).toBe('saved');
+  });
+
+  it('a closed share menu is cancelled and saves nothing', async () => {
+    const { delivery, link } = browser({ shareError: new DOMException('closed', 'AbortError') });
+
+    expect(await delivery.deliver(BACKUP, 'share')).toBe('cancelled');
+    expect(link.click).not.toHaveBeenCalled();
+  });
+
+  it('saves instead if sharing fails otherwise', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { delivery, link } = browser({
+      shareError: new DOMException('no gesture', 'NotAllowedError'),
+    });
+
+    expect(await delivery.deliver(BACKUP, 'share')).toBe('saved');
+    expect(link.click).toHaveBeenCalledOnce();
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+});
