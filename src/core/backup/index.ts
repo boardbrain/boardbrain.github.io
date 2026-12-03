@@ -5,7 +5,7 @@
  */
 export { type AppState } from './appState';
 export { isDailySnapshotDue } from './daily';
-export { isExportReminderDue, reminderSnoozedUntil } from './reminder';
+export { isExportReminderDue, snoozeExportReminder } from './reminder';
 export { snapshotsToRemove } from './retention';
 export {
   createSnapshot,

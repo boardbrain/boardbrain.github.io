@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppState } from './index';
-import { isExportReminderDue, reminderSnoozedUntil } from './index';
+import { isExportReminderDue, snoozeExportReminder } from './index';
 
 const NOW = '2026-12-08T18:00:00.000Z';
 const RECENT = '2026-12-01T18:00:00.000Z';
@@ -70,7 +70,7 @@ describe('US-EI-07 export reminder (FA-EI-05, Specification 3.11)', () => {
   });
 
   it('AK-2: "Später" hides it for 7 days', () => {
-    const snoozedUntil = reminderSnoozedUntil(NOW);
+    const snoozedUntil = snoozeExportReminder(NOW);
     const state: AppState = {
       lastFullBackupAt: LONG_AGO,
       lastUserDataChangeAt: RECENT,

@@ -15,7 +15,6 @@ export {
   type DataOnlyFile,
   type ExportAppState,
   type ExportFile,
-  type ExportScope,
   type ExportSettings,
   type FullBackupFile,
   type PartialScope,

@@ -42,12 +42,6 @@ export type PartialScope =
   | { readonly type: 'matches'; readonly groupId: GroupId; readonly ids: readonly MatchId[] };
 
 /**
- * Scope of an export file (Architecture 8.1). `snapshot` is only used inside the app for
- * snapshots (Architecture 9.1).
- */
-export type ExportScope = { readonly type: 'full' } | { readonly type: 'snapshot' } | PartialScope;
-
-/**
  * Settings in a full backup (FA-EI-09). The settings come with I6; until then there are none, and
  * I6 adds its fields without a new format version: a reader ignores fields it does not know.
  */

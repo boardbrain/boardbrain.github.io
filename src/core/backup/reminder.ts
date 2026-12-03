@@ -59,6 +59,6 @@ export function isExportReminderDue(
 /**
  * Until when "Später" hides the reminder (US-EI-07 AK-2).
  */
-export function reminderSnoozedUntil(now: IsoTimestamp): IsoTimestamp {
+export function snoozeExportReminder(now: IsoTimestamp): IsoTimestamp {
   return new Date(millisecondsOf(now) + REMINDER_SNOOZE_DAYS * DAY).toISOString();
 }
