@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Verbindliche Arbeitsregeln für Code, Tests, Git, Abhängigkeiten und Dokumentation (EP-12) |
-| Version | 0.24 |
+| Version | 0.25 |
 | Status | Verbindlich ab der Setup-Phase |
-| Stand | 02.12.2026 |
+| Stand | 03.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, BoardBrain_Spezifikation.md, BoardBrain_Architektur.md |
 | Kurzfassung | `CLAUDE.md` im Wurzelordner des Repositorys |
 | Sprache | Deutsch |
@@ -39,6 +39,7 @@
 | 0.22 | 30.11.2026 | Kleine Aufgabe K-25: vor jedem Release Reste aus der Entwicklung entfernen (3.8); `scripts/check-unused.mjs` meldet ungenutzte Texte, Farbwerte, CSS-Klassen und Exporte (13); Mindestabdeckung auch für `src/app` (8.2, 13; K-12) |
 | 0.23 | 30.11.2026 | Release 0.3.0: Keine Daten durch Updates verlieren, mit Umbau-Schritt und Test von den abgelegten Datenbanken der Releases (8.2, 12.2, 13); im Release-PR die Datenbank des Releases ablegen (3.8); `CHANGELOG.md` zeigt nur Änderungen von Release zu Release, keine Zwischenschritte (3.8) |
 | 0.24 | 02.12.2026 | K-13: Kopfzeile „Grundlage“ ohne veraltete Versionsnummern |
+| 0.25 | 03.12.2026 | I4-A: Repositories in `infra/db` nur mit Dexies eigenen Promises (C-W-3), Typtests mit `expectTypeOf` und Beispieldateien jeder Formatversion als automatisch geprüfte Regeln (13) |
 
 ## Inhaltsverzeichnis
 
@@ -601,7 +602,10 @@ Markdown, deutsch, Tabellen für Festlegungen, Codebeispiele nur als Skizzen. Pr
 | Formatierung | Prettier | `.prettierrc.json`, `.prettierignore` | `check` |
 | Schichten, Modulschnittstellen, erlaubte Bibliotheken je Schicht, keine Zyklen | dependency-cruiser | `.dependency-cruiser.cjs` | `check` |
 | Mindestabdeckung `core`, `games` und `app` | Vitest | `vitest.config.ts` | `check` |
-| Datenbanken der Releases öffnen sich mit allen Daten *(neu in 0.23)* | Vitest | `tests/integration/releasedDatabases.test.ts`, `tests/fixtures/databases` | `check` |
+| Datenbanken der Releases öffnen sich mit allen Daten *(neu in 0.23)*, lassen sich vollständig exportieren und wiederherstellen *(ergänzt in 0.25)* | Vitest | `tests/integration/releasedDatabases.test.ts`, `tests/fixtures/databases` | `check` |
+| Beispieldateien jeder Formatversion des Exports werden gelesen (NFA-DH-04) *(neu in 0.25)* | Vitest | `tests/integration/exportFiles.test.ts`, `tests/fixtures/exports` | `check` |
+| Repositories in `infra/db` ohne native `async`-Funktionen, nur mit Dexies eigenen Promises (C-W-3, Architektur 7.3) *(neu in 0.25)* | ESLint `no-restricted-syntax` | `eslint.config.js` | `check` |
+| Schema des Exportformats passt zum Datenmodell; Typtests mit `expectTypeOf` zählen als Prüfung *(neu in 0.25)* | TypeScript, `@vitest/eslint-plugin` | `src/core/exchange/read.test.ts`, `eslint.config.js` | `check` |
 | Nichts Ungenutztes: Texte in `de.ts`, Farbwerte und andere CSS-Variablen, Klassen in CSS-Modulen, Exporte, die nur Tests oder niemand verwenden *(neu in 0.22)* | eigenes Skript, ohne Paket | `scripts/check-unused.mjs` | `check` |
 | Kein `.only` in Ende-zu-Ende-Tests; Netzwerkwächter; Content-Security-Policy | Playwright | `playwright.config.ts`, `tests/e2e` | `e2e` |
 | Gleichverteilung des Zufalls | Vitest | `tests/statistical` | `stat` |
