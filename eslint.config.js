@@ -451,7 +451,7 @@ export default defineConfig([
     rules: {
       'vitest/no-focused-tests': 'error',
       'vitest/no-disabled-tests': 'error',
-      'vitest/expect-expect': ['error', { assertFunctionNames: ['expect', 'fc.assert'] }],
+      'vitest/expect-expect': ['error', { assertFunctionNames: ['expect', 'expectTypeOf', 'fc.assert'] }],
       // vitest/no-focused-tests only detects Vitest; this rule also catches test.only in Playwright.
       'no-restricted-syntax': [
         'error',
