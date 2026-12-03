@@ -2,6 +2,7 @@ import type { ResultRepositories, ResultStore } from '@/app/ports';
 import { CURRENT_SESSION_ID } from '@/core/generation';
 import { SCORE_PAD_ID } from '@/core/scorepad';
 import { assert } from '@/core/shared';
+import { appStateRepository, snapshotRepository, userDataRepository } from './backupRepositories';
 import type { BoardBrainDb } from './database';
 import { recordUserDataChange } from './userDataChange';
 
@@ -28,6 +29,10 @@ function repositories(db: BoardBrainDb): ResultRepositories {
           })
           .then(() => recordUserDataChange(db, at)),
     },
+    // US-ER-05 AK-2: the snapshot "Vor Löschen" in the transaction of the deletion.
+    userData: userDataRepository(db),
+    snapshots: snapshotRepository(db),
+    appState: appStateRepository(db),
     groups: {
       listAll: () => db.groups.toArray(),
     },
@@ -48,7 +53,8 @@ function repositories(db: BoardBrainDb): ResultRepositories {
 /**
  * Result storage on IndexedDB (Architecture 7.3). A transaction spans matches, `meta`, the
  * groups and custom games it reads and the session, so storing the result of a running match
- * and ending it are written together or not at all (FA-AB-08, Architecture 10.3).
+ * and ending it are written together or not at all (FA-AB-08, Architecture 10.3); since I4-A
+ * also the persons and the snapshots, for the snapshot "Vor Löschen" (US-ER-05 AK-2).
  */
 export function createDexieResultStore(db: BoardBrainDb): ResultStore {
   const repos = repositories(db);
@@ -56,7 +62,16 @@ export function createDexieResultStore(db: BoardBrainDb): ResultStore {
     transaction: (work) =>
       db.transaction(
         'rw',
-        [db.matches, db.meta, db.groups, db.games, db.session, db.scorePad],
+        [
+          db.matches,
+          db.meta,
+          db.groups,
+          db.games,
+          db.session,
+          db.scorePad,
+          db.persons,
+          db.snapshots,
+        ],
         () => work(repos),
       ),
   };

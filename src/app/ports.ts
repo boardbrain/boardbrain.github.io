@@ -1,3 +1,5 @@
+import type { AppState, Snapshot, SnapshotKey } from '@/core/backup';
+import type { UserData } from '@/core/exchange';
 import type { Session } from '@/core/generation';
 import type {
   CustomGame,
@@ -179,9 +181,64 @@ export type MatchRepository = {
 };
 
 /**
+ * Reading and replacing all user data at once: the content of a snapshot and of a full backup
+ * (Architecture 8.1, 9.1, 9.4).
+ */
+export type UserDataRepository = {
+  /** All persons, groups, custom games and matches, archived ones included. */
+  readAll(): Promise<UserData>;
+  /**
+   * Replaces all persons, groups, custom games and matches with `data` and records the change of
+   * user data at `at` (restore, Architecture 9.4). The settings stay as they are (FA-DS-07).
+   */
+  replaceAll(data: UserData, at: IsoTimestamp): Promise<void>;
+};
+
+/**
+ * Write and read access to the snapshots inside a transaction (Architecture 7.3, 9).
+ */
+export type SnapshotRepository = {
+  /** The snapshot with this id, or `undefined`. */
+  get(id: string): Promise<Snapshot | undefined>;
+  /** When and why each stored snapshot was taken, without reading the contents (retention). */
+  keys(): Promise<readonly SnapshotKey[]>;
+  add(snapshot: Snapshot): Promise<void>;
+  delete(ids: readonly string[]): Promise<void>;
+};
+
+/**
+ * Fields of the state data the services set; the time of a change of user data is recorded by
+ * the repositories themselves (Architecture 7.4).
+ */
+export type AppStateChanges = Pick<
+  AppState,
+  'lastSnapshotAt' | 'lastDailyCheckDate' | 'lastFullBackupAt' | 'reminderSnoozedUntil'
+>;
+
+/**
+ * Read and write access to the state data in `meta.state` (Architecture 7.4). They are no user
+ * data, so writing them records no change.
+ */
+export type AppStateRepository = {
+  get(): Promise<AppState>;
+  /** Sets the given fields and keeps the others. */
+  update(changes: AppStateChanges): Promise<void>;
+};
+
+/**
+ * What taking a snapshot needs inside a transaction (Architecture 9.1, 9.3): all user data, the
+ * snapshots for the retention and the state data for the moment of the newest snapshot.
+ */
+export type SnapshotRepositories = {
+  readonly userData: Pick<UserDataRepository, 'readAll'>;
+  readonly snapshots: SnapshotRepository;
+  readonly appState: AppStateRepository;
+};
+
+/**
  * Repositories available inside a result transaction.
  */
-export type ResultRepositories = {
+export type ResultRepositories = SnapshotRepositories & {
   readonly matches: MatchRepository;
   /** Groups are only read: the participants and whether the group is active (Specification 3.6). */
   readonly groups: Pick<GroupRepository, 'listAll'>;
@@ -203,6 +260,30 @@ export type ResultStore = {
    * back and the error is passed on. Inside `work`, only the repositories may be awaited.
    */
   transaction<T>(work: (repositories: ResultRepositories) => Promise<T>): Promise<T>;
+};
+
+/**
+ * Repositories available inside a transaction of snapshots and exports (Architecture 8, 9).
+ */
+export type BackupRepositories = SnapshotRepositories & {
+  readonly userData: UserDataRepository;
+  /** The session is only read, to check the lock during a match (FA-AB-09, Architecture 10.4). */
+  readonly session: Pick<SessionRepository, 'get'>;
+  /** The score pad is only read: it locks like a match (FA-NB-02, Architecture 10.4). */
+  readonly scorePad: Pick<ScorePadRepository, 'get'>;
+};
+
+/**
+ * Storage of snapshots and the source of exports. The backup and export services set the
+ * transaction boundary: a restore and its snapshot "Vor Wiederherstellung" are written together
+ * or not at all (Architecture 9.4).
+ */
+export type BackupStore = {
+  /**
+   * Runs `work` in one read-write transaction. If `work` throws, the transaction is rolled
+   * back and the error is passed on. Inside `work`, only the repositories may be awaited.
+   */
+  transaction<T>(work: (repositories: BackupRepositories) => Promise<T>): Promise<T>;
 };
 
 /**

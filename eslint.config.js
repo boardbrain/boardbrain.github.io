@@ -329,7 +329,11 @@ export default defineConfig([
   // native promise that itself awaited Dexie can let the transaction commit early, so a further
   // write in the same transaction fails (src/infra/db/userDataChange.ts).
   {
-    files: ['src/infra/db/*Store.ts', 'src/infra/db/userDataChange.ts'],
+    files: [
+      'src/infra/db/*Store.ts',
+      'src/infra/db/*Repositories.ts',
+      'src/infra/db/userDataChange.ts',
+    ],
     rules: {
       'no-restricted-syntax': [
         'error',
@@ -451,7 +455,10 @@ export default defineConfig([
     rules: {
       'vitest/no-focused-tests': 'error',
       'vitest/no-disabled-tests': 'error',
-      'vitest/expect-expect': ['error', { assertFunctionNames: ['expect', 'expectTypeOf', 'fc.assert'] }],
+      'vitest/expect-expect': [
+        'error',
+        { assertFunctionNames: ['expect', 'expectTypeOf', 'fc.assert'] },
+      ],
       // vitest/no-focused-tests only detects Vitest; this rule also catches test.only in Playwright.
       'no-restricted-syntax': [
         'error',
