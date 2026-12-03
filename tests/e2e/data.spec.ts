@@ -14,20 +14,28 @@ function day(back: number): string {
 }
 
 // The share menu of the system cannot be operated in a test: a stand-in accepts every file and
-// keeps its name and text on the page (Architecture 8.3).
+// keeps its name and text on the page (Architecture 8.3). Like the browser, it only works when
+// called on the navigator itself ("Illegal invocation" otherwise).
 async function standInForSharing(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const shared: { name: string; text: string }[] = [];
+    function canShare(this: unknown): boolean {
+      if (this !== navigator) {
+        throw new TypeError('Illegal invocation');
+      }
+      return true;
+    }
+    async function share(this: unknown, { files }: { files: File[] }): Promise<void> {
+      if (this !== navigator) {
+        throw new TypeError('Illegal invocation');
+      }
+      for (const file of files) {
+        shared.push({ name: file.name, text: await file.text() });
+      }
+    }
     Object.defineProperty(window, 'sharedFiles', { value: shared });
-    Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
-    Object.defineProperty(navigator, 'share', {
-      configurable: true,
-      value: async ({ files }: { files: File[] }) => {
-        for (const file of files) {
-          shared.push({ name: file.name, text: await file.text() });
-        }
-      },
-    });
+    Object.defineProperty(navigator, 'canShare', { value: canShare, configurable: true });
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
   });
 }
 

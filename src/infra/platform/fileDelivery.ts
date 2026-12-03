@@ -4,14 +4,15 @@ type ShareFiles = { readonly files: File[] };
 
 /**
  * Part of the browser that passing files on uses. Passed as a parameter so it can be tested
- * without a browser.
+ * without a browser. Browser functions are methods, so ESLint (`unbound-method`) reports a call
+ * detached from its object, which Chromium rejects with "Illegal invocation".
  */
 export type DeliveryScope = {
   readonly navigator: {
-    readonly share?: (data: ShareFiles) => Promise<void>;
-    readonly canShare?: (data: ShareFiles) => boolean;
+    share?(data: ShareFiles): Promise<void>;
+    canShare?(data: ShareFiles): boolean;
   };
-  readonly matchMedia: (query: string) => { readonly matches: boolean };
+  matchMedia(query: string): { readonly matches: boolean };
   readonly document: {
     createElement(tag: 'a'): { href: string; download: string; click(): void };
   };
@@ -57,12 +58,13 @@ export function createFileDelivery(scope: DeliveryScope): FileDelivery {
   }
 
   function canShare(file: File): boolean {
-    const { share, canShare: canShareData } = scope.navigator;
+    // Called as a method: Chromium throws "Illegal invocation" for a detached `canShare`.
+    const { navigator } = scope;
     return (
-      share !== undefined &&
-      canShareData !== undefined &&
+      navigator.share !== undefined &&
+      navigator.canShare !== undefined &&
       !scope.matchMedia(FINE_POINTER_QUERY).matches &&
-      canShareData({ files: [file] })
+      navigator.canShare({ files: [file] })
     );
   }
 
@@ -73,12 +75,12 @@ export function createFileDelivery(scope: DeliveryScope): FileDelivery {
 
     async deliver(document: ExportDocument, mode: DeliveryMode) {
       const file = fileOf(document);
-      const { share } = scope.navigator;
-      if (mode === 'save' || share === undefined || !canShare(file)) {
+      const { navigator } = scope;
+      if (mode === 'save' || navigator.share === undefined || !canShare(file)) {
         return save(file);
       }
       try {
-        await share.call(scope.navigator, { files: [file] });
+        await navigator.share({ files: [file] });
         return 'shared';
       } catch (error: unknown) {
         if (isCancel(error)) {

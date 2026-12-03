@@ -29,16 +29,24 @@ function browser({
   const link = { href: '', download: '', click: vi.fn() };
   const revoked: string[] = [];
   const timers: (() => void)[] = [];
+  // Like the browser, both methods only work when called on the navigator itself.
+  const navigator = {
+    share(this: unknown, { files }: { readonly files: File[] }): Promise<void> {
+      if (this !== navigator) {
+        throw new TypeError('Illegal invocation');
+      }
+      shared.push(...files);
+      return shareError === undefined ? Promise.resolve() : Promise.reject(shareError);
+    },
+    canShare(this: unknown): boolean {
+      if (this !== navigator) {
+        throw new TypeError('Illegal invocation');
+      }
+      return canShareFiles;
+    },
+  };
   const scope: DeliveryScope = {
-    navigator: hasShare
-      ? {
-          share: ({ files }) => {
-            shared.push(...files);
-            return shareError === undefined ? Promise.resolve() : Promise.reject(shareError);
-          },
-          canShare: () => canShareFiles,
-        }
-      : {},
+    navigator: hasShare ? navigator : {},
     matchMedia: (query) => ({ matches: hasMouse && query === '(pointer: fine)' }),
     document: { createElement: () => link },
     urls: {

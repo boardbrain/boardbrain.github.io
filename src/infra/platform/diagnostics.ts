@@ -17,8 +17,8 @@ export type DiagnosticsScope = {
     readonly serviceWorker?: { readonly controller?: unknown } | undefined;
     readonly storage?:
       | {
-          readonly persisted?: () => Promise<boolean>;
-          readonly estimate?: () => Promise<{ readonly usage?: number; readonly quota?: number }>;
+          persisted?(): Promise<boolean>;
+          estimate?(): Promise<{ readonly usage?: number; readonly quota?: number }>;
         }
       | undefined;
     readonly standalone?: boolean;
@@ -28,7 +28,7 @@ export type DiagnosticsScope = {
     /** Only Brave has it (K-9). */
     readonly brave?: unknown;
   };
-  readonly matchMedia: (query: string) => { readonly matches: boolean };
+  matchMedia(query: string): { readonly matches: boolean };
 };
 
 /** Distances to the edges that the device keeps free, e.g. for the status bar, in CSS pixels. */
