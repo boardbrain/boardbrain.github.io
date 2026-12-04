@@ -9,6 +9,7 @@ import {
 } from '@/core/model';
 import {
   ALL_TIME,
+  AVERAGE_DECIMALS,
   computeStatistics,
   criterionValue,
   selectMatches,
@@ -203,22 +204,23 @@ export function runText(run: MatchRun): string {
 }
 
 const DECIMAL = new Intl.NumberFormat('de-DE', {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
+  minimumFractionDigits: AVERAGE_DECIMALS,
+  maximumFractionDigits: AVERAGE_DECIMALS,
 });
 
 /**
- * An average with one decimal, e.g. "2,0" or "8,4"; "–" without a value (US-ST-01 AK-3).
+ * An average with two decimals, e.g. "2,00" or "8,45" (K-36: always both, so values line up and
+ * read the same everywhere); "–" without a value (US-ST-01 AK-3).
  */
 export function averageText(value: number | null): string {
   return value === null ? t('statistik.keinWert') : DECIMAL.format(value);
 }
 
 /**
- * A rate from 0 to 1 as whole percent, e.g. "32 %".
+ * A rate already in whole percent (K-36), e.g. "32 %".
  */
-export function percentText(rate: number): string {
-  return t('statistik.prozent', { wert: Math.round(rate * 100) });
+export function percentText(percent: number): string {
+  return t('statistik.prozent', { wert: percent });
 }
 
 /**

@@ -264,6 +264,13 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     for (const hash of ['/statistik', `/statistik/${LARGE}`, `/statistik/${CATAN_TABLE}`]) {
       await visit(page, hash);
     }
+    // K-36: average points with two decimals far below zero, e.g. "-158,50", on podium and list.
+    await visit(page, `/statistik/${LARGE}?spiel=${WIZARD}`);
+    await page.getByRole('radio', { name: 'Ø Punkte' }).click();
+    await expect(
+      page.getByRole('button', { name: /^Rang 1, .+, -\d{3},\d\d Ø Punkte$/ }),
+    ).toBeVisible();
+    await expectNoProblems(page, 'statistics, average points below zero');
   });
 
   test('entering a result: points, ranking, without points and Catan', async ({ page }) => {

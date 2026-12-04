@@ -230,7 +230,8 @@ export const de = {
       podestTitel: 'Podest',
       podest:
         'Sortiert nach dem Wert, den du darüber wählst. Der Spitzenreiter auf der Tischkarte zählt immer nach Siegen.',
-      gleichstand: 'Bei Gleichstand entscheiden der Reihe nach:',
+      // K-36: what is shown decides, so values shown equal are a tie.
+      gleichstand: 'Bei Gleichstand, also gleich angezeigtem Wert, entscheiden der Reihe nach:',
       podestGleich:
         'Wer in allem gleich ist, teilt sich die Stufe. Wie im Sport üblich entfällt dann die nächste: zweimal Platz\u00a01, dann Platz\u00a03. Bei Siegen und Serie steht nur darauf, wer mindestens einmal gewonnen hat.',
       ranglisteTitel: 'Rangliste',

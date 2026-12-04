@@ -44,7 +44,7 @@ describe('US-ST-01 key figures per person', () => {
     expect(stats.matchCount).toBe(6);
     expect(stats.firstDate).toBe('2026-01-01');
     expect(anna.wins).toBe(3);
-    expect(anna.winRate).toBeCloseTo(0.5);
+    expect(anna.winPercent).toBe(50);
     expect(anna.longestStreak).toEqual({
       length: 2,
       firstDate: '2026-01-01',
@@ -102,8 +102,9 @@ describe('US-ST-01 key figures per person', () => {
     );
     const anna = personOf(catan.persons, ANNA);
 
-    expect(anna.averageScore).toBeCloseTo(11);
-    expect(anna.averagePlace).toBeCloseTo((1 + 1 + 2) / 3);
+    expect(anna.averageScore).toBe(11);
+    // K-36: rounded to hundredths as shown, (1 + 1 + 2) / 3 = 1.333…
+    expect(anna.averagePlace).toBe(1.33);
     expect(anna.placedMatches).toBe(3);
     expect(catan.averageDuration).toBeCloseTo(105);
     expect(catan.tracksDuration).toBe(true);
@@ -123,7 +124,7 @@ describe('US-ST-01 key figures per person', () => {
 
     expect(empty.matchCount).toBe(0);
     expect(empty.firstDate).toBeNull();
-    expect(personOf(empty.persons, ANNA).winRate).toBe(0);
+    expect(personOf(empty.persons, ANNA).winPercent).toBe(0);
     expect(empty.currentStreak).toBeNull();
   });
 
@@ -161,7 +162,7 @@ describe('US-ST-03 AK-4 several games in the filter', () => {
   });
 
   it('keeps the average place over all games (E-45)', () => {
-    expect(personOf(stats.persons, BEN).averagePlace).toBeCloseTo(1.5);
+    expect(personOf(stats.persons, BEN).averagePlace).toBe(1.5);
   });
 });
 
@@ -392,7 +393,7 @@ describe('US-ST-06 places and games', () => {
     const stats = computeStatistics(many, TABLE, null, gameOf);
 
     expect(personOf(stats.persons, ANNA).favoriteGames).toEqual([
-      { gameId: SKYJO, matchCount: 5, wins: 5, winRate: 1 },
+      { gameId: SKYJO, matchCount: 5, wins: 5, winPercent: 100 },
     ]);
     expect(personOf(stats.persons, BEN).favoriteGames.map((game) => game.gameId)).toEqual([UNO]);
     expect(personOf(stats.persons, CLARA).favoriteGames).toEqual([]);
@@ -433,6 +434,55 @@ describe('US-ST-06 places and games', () => {
       { gameId: CATAN, matchCount: 2 },
       { gameId: UNO, matchCount: 1 },
       { gameId: SKYJO, matchCount: 1 },
+    ]);
+  });
+});
+
+describe('K-36 the statistics compare what they show', () => {
+  it('rounds the averages to hundredths from the sums, also below zero', () => {
+    const halves = series(
+      Array.from({ length: 200 }, (_, i) => ({
+        winners: [BEN] as PersonId[],
+        places: [i < 9 ? 3 : 2, 1, 3, 4],
+      })),
+    );
+    // 9 · 3 + 191 · 2 = 409 → 2.045 → 2.05; 409 / 200 as a decimal is a little less than 2.045.
+    expect(personOf(computeStatistics(halves, TABLE, UNO, gameOf).persons, ANNA).averagePlace).toBe(
+      2.05,
+    );
+    const skyjo = series([
+      { game: SKYJO, winners: [ANNA], scores: [-1, 5, 6, 7] },
+      { game: SKYJO, winners: [ANNA], scores: [-1, 5, 6, 7] },
+      { game: SKYJO, winners: [ANNA], scores: [0, 5, 6, 7] },
+    ]);
+    expect(
+      personOf(computeStatistics(skyjo, TABLE, SKYJO, gameOf).persons, ANNA).averageScore,
+    ).toBe(-0.67);
+  });
+
+  it('gives the win rate in whole percent from the counts', () => {
+    const matches = series(
+      Array.from({ length: 200 }, (_, i) => ({ winners: [i < 29 ? ANNA : BEN] as PersonId[] })),
+    );
+
+    // 29 / 200 = 14.5 % → 15 %; as a decimal 0.145 · 100 would give 14.
+    expect(personOf(computeStatistics(matches, TABLE, null, gameOf).persons, ANNA).winPercent).toBe(
+      15,
+    );
+  });
+
+  it('counts favourite games with the same shown rate and count as a tie', () => {
+    const games = series([
+      ...Array.from({ length: 200 }, (_, i) => ({ game: UNO, winners: [i < 29 ? ANNA : BEN] })),
+      ...Array.from({ length: 200 }, (_, i) => ({ game: SKYJO, winners: [i < 30 ? ANNA : BEN] })),
+    ]);
+
+    // 29 and 30 of 200 both show 15 %.
+    expect(
+      personOf(computeStatistics(games, TABLE, null, gameOf).persons, ANNA).favoriteGames,
+    ).toEqual([
+      { gameId: UNO, matchCount: 200, wins: 29, winPercent: 15 },
+      { gameId: SKYJO, matchCount: 200, wins: 30, winPercent: 15 },
     ]);
   });
 });
