@@ -8,7 +8,7 @@ import {
 } from 'react-router';
 import { onTestFinished } from 'vitest';
 import type { Clock, FileDelivery } from '@/app/ports';
-import { createBackupService } from '@/app/services/backupService';
+import { createBackupService, type BackupService } from '@/app/services/backupService';
 import { createErrorLogService } from '@/app/services/errorLogService';
 import { createExportService } from '@/app/services/exportService';
 import { createMasterDataService, type MasterDataService } from '@/app/services/masterDataService';
@@ -22,6 +22,7 @@ import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
 import { createDexieResultStore } from '@/infra/db/resultStore';
 import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
+import type { PlatformInfo } from '@/infra/platform/platform';
 import { createStorageProtection, type StorageManagerLike } from '@/infra/platform/storage';
 import { AppDependenciesProvider } from '@/ui/AppDependencies';
 import { RecordingDelivery, SUPPORTED_GAME_NAMES } from './deliveryFakes';
@@ -44,7 +45,11 @@ type RenderOptions = {
   readonly delivery?: FileDelivery;
   /** `navigator.storage` of the test; by default persistent with 1.2 MB used. */
   readonly storage?: StorageManagerLike;
+  /** Browser, system and installation; by default the installed app with Chrome on Android. */
+  readonly platform?: PlatformInfo;
 };
+
+const INSTALLED_CHROME: PlatformInfo = { browser: 'Chrome', system: 'android', isInstalled: true };
 
 const PERSISTENT_STORAGE: StorageManagerLike = {
   persisted: () => Promise.resolve(true),
@@ -66,12 +71,14 @@ export function renderWithApp(
     sessionClock = fixedClock(),
     delivery = new RecordingDelivery(),
     storage = PERSISTENT_STORAGE,
+    platform = INSTALLED_CHROME,
   }: RenderOptions = {},
 ): {
   db: BoardBrainDb;
   session: SessionService;
   scorePad: ScorePadService;
   router: DataRouter;
+  backups: BackupService;
 } {
   const db = createTestDb();
   onTestFinished(() => {
@@ -96,6 +103,12 @@ export function renderWithApp(
     store: createDexieScorePadStore(db),
     clock: sessionClock,
   });
+  const backups = createBackupService({
+    store: createDexieBackupStore(db),
+    ids: resultIds,
+    clock: fixedClock(),
+    appVersion: '0.1.0',
+  });
   const router = createMemoryRouter(routes ?? [{ path: '*', element }], {
     initialEntries: [path],
   });
@@ -112,12 +125,7 @@ export function renderWithApp(
           appVersion: '0.1.0',
         }),
         scorePad,
-        backups: createBackupService({
-          store: createDexieBackupStore(db),
-          ids: resultIds,
-          clock: fixedClock(),
-          appVersion: '0.1.0',
-        }),
+        backups,
         exports: createExportService({
           store: createDexieBackupStore(db),
           clock: fixedClock(),
@@ -132,10 +140,11 @@ export function renderWithApp(
           version: '0.1.0',
         }),
         storage: createStorageProtection(storage),
+        platform,
       }}
     >
       <RouterProvider router={router} />
     </AppDependenciesProvider>,
   );
-  return { db, session, scorePad, router };
+  return { db, session, scorePad, router, backups };
 }

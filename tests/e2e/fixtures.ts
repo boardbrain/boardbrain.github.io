@@ -1,4 +1,5 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
+import { markDataLossNoticeSeen } from './seedDatabase';
 
 /**
  * Test function with network guard (Development Guidelines 8.3, NFA-DH-01): every request to a
@@ -11,8 +12,26 @@ export const test = base.extend<{
   networkGuard: undefined;
   consoleGuard: undefined;
   expectedConsoleErrors: RegExp | undefined;
+  dataLossNoticeGuard: undefined;
+  isDataLossNoticeShown: boolean;
 }>({
   expectedConsoleErrors: [undefined, { option: true }],
+  isDataLossNoticeShown: [false, { option: true }],
+  // US-DS-04: the hint on data loss covers the start once there are data and waits 15 s. Tests
+  // that create data in the user interface note it as seen when it shows; seeded data count as
+  // seen already. Its own tests show it with `test.use({ isDataLossNoticeShown: true })`.
+  dataLossNoticeGuard: [
+    async ({ page, isDataLossNoticeShown }, run) => {
+      if (!isDataLossNoticeShown) {
+        await page.addLocatorHandler(
+          page.getByRole('dialog', { name: 'Deine Daten liegen nur auf diesem Gerät' }),
+          () => markDataLossNoticeSeen(page),
+        );
+      }
+      await run(undefined);
+    },
+    { auto: true },
+  ],
   networkGuard: [
     async ({ page, baseURL }, run) => {
       const ownOrigin = new URL(baseURL ?? 'http://localhost').origin;
@@ -55,3 +74,18 @@ export const test = base.extend<{
 });
 
 export { expect };
+
+/**
+ * The browser of the test does not protect the storage of the app (US-IS-03 AK-3); call before
+ * the first page is opened.
+ */
+export async function storageNotProtected(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    Object.defineProperty(StorageManager.prototype, 'persisted', {
+      value: () => Promise.resolve(false),
+    });
+    Object.defineProperty(StorageManager.prototype, 'persist', {
+      value: () => Promise.resolve(false),
+    });
+  });
+}

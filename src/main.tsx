@@ -22,6 +22,7 @@ import { readDiagnostics } from '@/infra/platform/diagnostics';
 import { createBrowserFileDelivery } from '@/infra/platform/fileDelivery';
 import { onReturnToForeground } from '@/infra/platform/foreground';
 import { markIosHomeScreenApp } from '@/infra/platform/iosHomeScreenApp';
+import { readPlatform } from '@/infra/platform/platform';
 import { createStorageProtection } from '@/infra/platform/storage';
 import { systemClock } from '@/infra/platform/systemClock';
 import { CryptoRandomSource } from '@/infra/random/cryptoRandomSource';
@@ -133,6 +134,7 @@ const dependencies: AppDependencies = {
   rng,
   errorLog,
   storage: createStorageProtection(),
+  platform: readPlatform(),
 };
 
 // US-DS-01 AK-3, Architecture 9.2: the snapshot "Täglich" is checked at the start and on every

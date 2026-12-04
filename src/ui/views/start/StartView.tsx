@@ -20,6 +20,7 @@ import { useAreaCards } from '@/ui/views/areaCards';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import { MiniPaper } from '@/ui/views/scorepad/MiniPaper';
 import { FROM_START } from '@/ui/views/scorepad/padNavigation';
+import { DataLossNotice } from './DataLossNotice';
 import styles from './StartView.module.css';
 
 const FAN_POSITIONS = [styles.left, styles.middle, styles.right];
@@ -72,7 +73,8 @@ function savedNoteOf(state: unknown): SavedNote | null {
  * the banner of a running match leads back to it with one tap (US-AB-04 AK-2, design I2-D);
  * the banners of I4 follow there. Above "Partie" the row "Notizblock" starts the score pad or, in
  * the accent colour, leads back to the running one (US-NB-01, design I3-C2 SL4); there is at most
- * one running match, so the other one asks first (E-51).
+ * one running match, so the other one asks first (E-51). Over everything, once, the hint on data
+ * loss (US-DS-04, design I4-C H2).
  */
 export function StartView(): React.JSX.Element {
   const { db } = useAppDependencies();
@@ -288,6 +290,7 @@ export function StartView(): React.JSX.Element {
           }}
         />
       )}
+      <DataLossNotice />
       {asking === 'match' && (
         <MatchDialog
           title={t('notizblock.partieLaeuft')}

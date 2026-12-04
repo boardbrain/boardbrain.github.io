@@ -8,6 +8,7 @@ import type { ScorePadService } from '@/app/services/scorePadService';
 import type { SessionService } from '@/app/services/sessionService';
 import type { RandomSource } from '@/core/random';
 import type { BoardBrainDb } from '@/infra/db/database';
+import type { PlatformInfo } from '@/infra/platform/platform';
 import type { StorageProtection } from '@/infra/platform/storage';
 
 /**
@@ -35,6 +36,8 @@ export type AppDependencies = {
   readonly errorLog: ErrorLogService;
   /** Persistent storage of the browser and its state (US-IS-03, Architecture 12.2). */
   readonly storage: StorageProtection;
+  /** Browser, system and installation, read once for advice (US-DS-04, Architecture 12.1). */
+  readonly platform: PlatformInfo;
 };
 
 const AppDependenciesContext = createContext<AppDependencies | null>(null);

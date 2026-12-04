@@ -1,5 +1,6 @@
 import { m } from 'motion/react';
 import { useId, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { backupDue } from '@/core/backup';
 import { t } from '@/i18n/t';
 import {
@@ -13,7 +14,6 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import {
   CardsFanIcon,
   ChevronIcon,
-  ClockIcon,
   DiceIcon,
   FileIcon,
   InfoIcon,
@@ -30,13 +30,18 @@ import { backupWhen, countText, gameChoices, lastEnteredRow, sinceBackup } from 
 import { DeliverButtons } from './DeliverButtons';
 import { ExportInfoSheet, exportInfoTitle, type ExportInfoTopic } from './ExportInfoSheet';
 import { IconBox } from './MarkRow';
+import { SnapshotsPanel } from './SnapshotsPanel';
 import styles from './DataView.module.css';
 
 type DataTab = 'export' | 'sicherung' | 'import';
 
+// The tab from the address `?reiter=`; without it "Export".
+function tabOf(value: string | null): DataTab {
+  return value === 'sicherung' || value === 'import' ? value : 'export';
+}
+
 const ROW_ICON_SIZE = 22;
 const CHEVRON_SIZE = 18;
-const PILL_ICON_SIZE = 16;
 const BUTTON_ICON_SIZE = 20;
 // How often the moment of the last backup is written anew.
 const CLOCK_TICK_MS = 15_000;
@@ -48,11 +53,16 @@ export type MarkedMatchesState = { readonly marked: readonly string[] };
 
 /**
  * The area "Daten" `#/daten` (US-EI-01, US-EI-02, design I4-B): the tabs "Export", "Sicherung"
- * and "Import"; snapshots and import follow with I4-C and I4-F and stay dimmed until then (H2).
+ * (US-DS-02, design I4-C) and "Import"; the import follows with I4-F and stays dimmed until then
+ * (H2). The tab stays in the address, e.g. `#/daten?reiter=sicherung`.
  */
 export function DataView(): React.JSX.Element {
   const tabsId = useId();
-  const [tab, setTab] = useState<DataTab>('export');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = tabOf(searchParams.get('reiter'));
+  function setTab(key: DataTab): void {
+    setSearchParams(key === 'export' ? {} : { reiter: key }, { replace: true });
+  }
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>{t('daten.titel')}</h1>
@@ -61,7 +71,7 @@ export function DataView(): React.JSX.Element {
         idPrefix={tabsId}
         tabs={[
           { key: 'export', label: t('daten.export') },
-          { key: 'sicherung', label: t('daten.sicherung'), isDimmed: true },
+          { key: 'sicherung', label: t('daten.sicherung') },
           { key: 'import', label: t('daten.import'), isDimmed: true },
         ]}
         selected={tab}
@@ -69,7 +79,13 @@ export function DataView(): React.JSX.Element {
       />
       <TabPanel idPrefix={tabsId} tabKey={tab} className={styles.panel}>
         {tab === 'export' && <ExportPanel />}
-        {tab === 'sicherung' && <SnapshotsSoon />}
+        {tab === 'sicherung' && (
+          <SnapshotsPanel
+            onBackup={() => {
+              setTab('export');
+            }}
+          />
+        )}
         {tab === 'import' && <ImportSoon />}
       </TabPanel>
     </main>
@@ -290,31 +306,6 @@ function KindRow({
         </PressableLink>
       )}
     </li>
-  );
-}
-
-// H2: the place of the snapshots (I4-C), dimmed until then.
-function SnapshotsSoon(): React.JSX.Element {
-  return (
-    <>
-      <p className={styles.status}>{t('daten.kommtBald')}</p>
-      <div className={styles.soon}>
-        <dl className={styles.list}>
-          <div className={styles.row}>
-            <dt>{t('daten.speicherGeschuetzt')}</dt>
-            <dd>{t('daten.strich')}</dd>
-          </div>
-          <div className={styles.row}>
-            <dt>{t('daten.sicherungspunkte')}</dt>
-            <dd>{t('daten.strich')}</dd>
-          </div>
-        </dl>
-        <PressableButton type="button" className={styles.pill} disabled>
-          <ClockIcon size={PILL_ICON_SIZE} />
-          {t('daten.jetztSichern')}
-        </PressableButton>
-      </div>
-    </>
   );
 }
 

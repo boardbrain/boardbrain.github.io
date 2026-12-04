@@ -1,0 +1,23 @@
+/* Design I4-C K3: the look of optional actions, as high as the other buttons of a view. */
+.optional {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 16px;
+  font-weight: 600;
+  color: var(--color-accent-text);
+  background: transparent;
+  border: 1.5px solid var(--color-accent-text);
+  border-radius: 10px;
+}
+
+.optional:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.optional > svg {
+  flex: none;
+}

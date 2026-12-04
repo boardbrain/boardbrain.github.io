@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import type { PlatformInfo } from '@/infra/platform/platform';
+import { deviceAdvice } from './dataLossModel';
+
+function on(fields: Partial<PlatformInfo>): PlatformInfo {
+  return { browser: 'Chrome', system: 'android', isInstalled: false, ...fields };
+}
+
+describe('US-DS-04, US-IS-03 AK-3 advice for this device (design I4-C S1)', () => {
+  it('the installed app on Android: protected, but stored in the browser', () => {
+    const advice = deviceAdvice(on({ isInstalled: true }), true);
+
+    expect(advice).toMatchObject({ isGood: true, head: 'Hier geschützt' });
+    expect(advice.text).toContain('deinstallierst Chrome');
+  });
+
+  it('the installed app on iPhone and iPad: removing the symbol deletes everything', () => {
+    const advice = deviceAdvice(
+      on({ browser: 'Safari', system: 'apple-mobile', isInstalled: true }),
+      undefined,
+    );
+
+    expect(advice.isGood).toBe(true);
+    expect(advice.text).toContain('Home-Bildschirm');
+  });
+
+  it('a tab of Brave on Android: not protected, install with Chrome, Brave setting', () => {
+    const advice = deviceAdvice(on({ browser: 'Brave' }), false);
+
+    expect(advice).toMatchObject({ isGood: false, head: 'Hier nicht geschützt' });
+    expect(advice.text).toBe(
+      'Du nutzt BoardBrain in Brave im Browser-Tab. Installiere die App, am besten mit Chrome. Bleibst du bei Brave, schalte dort „Websitedaten beim Schließen löschen“ aus oder trage BoardBrain als Ausnahme ein.',
+    );
+  });
+
+  it('a tab on a PC: install through the address bar', () => {
+    expect(deviceAdvice(on({ system: 'desktop' }), false).text).toContain('Adressleiste');
+  });
+
+  it('the installed app without protection warns, an unknown browser is not named', () => {
+    expect(deviceAdvice(on({ isInstalled: true }), false).isGood).toBe(false);
+    expect(deviceAdvice(on({ browser: undefined, system: undefined }), undefined)).toMatchObject({
+      isGood: false,
+      text: 'Du nutzt BoardBrain im Browser-Tab. Installiere die App, wenn dein Browser das anbietet.',
+    });
+    expect(deviceAdvice(on({ browser: undefined, isInstalled: true }), true).text).toContain(
+      'der Browser löscht',
+    );
+  });
+
+  it('a tab the browser protects still advises to install', () => {
+    const advice = deviceAdvice(on({ browser: 'Firefox', system: 'desktop' }), true);
+
+    expect(advice.isGood).toBe(true);
+    expect(advice.text).toContain('Installiere');
+  });
+});

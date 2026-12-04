@@ -884,6 +884,122 @@ export const de = {
       taeglich: 'Täglich',
       manuell: 'Manuell',
     },
+    // I4-C: the tab "Sicherung" (design docs/design/i4c-backup-area-final-preview.html).
+    ueberschrift: 'Sicherungspunkte',
+    anlegen: 'Sicherungspunkt anlegen',
+    angelegt: 'Angelegt',
+    keine: 'Noch keine · entstehen von selbst, z. B. vor dem Löschen und einmal am Tag',
+    abschnitt: {
+      heute: 'Heute',
+      zweiWochen: 'Letzte 2 Wochen',
+      aelter: 'Älter',
+    },
+    geradeEben: 'gerade eben',
+    zeitpunkt: '{tag}, {zeit}',
+    standVon: 'Stand von {zeitpunkt}',
+    partieLaeuft: 'Partie läuft · Wiederherstellen erst danach',
+    notizblockLaeuft: 'Notizblock läuft · Wiederherstellen erst danach',
+    beenden: 'Beenden',
+    // T1: what restoring changes, kind by kind.
+    folgen: {
+      verloren: 'Geht verloren',
+      zurueck: 'Kommt zurück',
+      zurueckgesetzt: 'Wird zurückgesetzt',
+      gleich: 'Gleicher Stand wie jetzt · nichts zu tun',
+      vorher: 'Jetziger Stand wird vorher gesichert',
+      person: 'Person: {name}',
+      tisch: 'Tisch: {name}',
+      spiel: 'Spiel: {name}',
+      partie: '{spiel} · {tag} · {tisch}',
+      partieOhneTisch: '{spiel} · {tag}',
+      laden: 'Folgen werden ermittelt',
+    },
+    wiederherstellen: 'Wiederherstellen',
+    abbrechen: 'Abbrechen',
+    schliessen: 'Schließen',
+    wiederhergestellt: 'Stand von {zeitpunkt} wiederhergestellt',
+    rueckgaengig: 'Rückgängig',
+    rueckgaengigGemacht: 'Rückgängig gemacht',
+    nichtDa: 'Sicherungspunkt nicht mehr da',
+    unlesbar: 'Sicherungspunkt nicht lesbar · aus einer neueren Version',
+    // V1: storage not protected (US-IS-03 AK-3); shown only then.
+    speicher: {
+      warnTitel: 'Speicher nicht geschützt',
+      warnText: 'Browser darf die Daten bei Platzmangel löschen',
+      installieren: 'App installieren: geschützt wird meist erst die installierte App',
+      privat: 'Kein privates Fenster',
+      ausnahme: 'Löscht der Browser Websitedaten beim Schließen: Ausnahme für BoardBrain eintragen',
+      zumBackup: 'Zum Backup',
+      geschuetzt: 'Geschützt',
+      nichtGeschuetzt: 'Nicht geschützt',
+      unbekannt: 'Unbekannt',
+      belegt: '{status} · {groesse} belegt',
+      ohneGroesse: '{status}',
+      megabyte: '{anzahl} MB',
+      kilobyte: '{anzahl} KB',
+    },
+    info: {
+      titel: 'So funktionieren Sicherungspunkte',
+      wasTitel: 'Was sie sind',
+      was: 'Stände aller Daten auf diesem Gerät, von selbst angelegt: vor dem Löschen, vor einem Import oder Update und einmal am Tag. Ein Tipp zeigt, was sich beim Wiederherstellen ändert; der jetzige Stand wird vorher gesichert.',
+      schutzTitel: 'Wovor sie schützen',
+      schutz:
+        'Vor Fehlern in der App, etwa einem versehentlich gelöschten Ergebnis oder einem falsch eingelesenen Import.',
+      nichtTitel: 'Wovor nicht',
+      nicht:
+        'Vor dem Löschen der App, einem Gerätewechsel, einem Defekt oder dem Löschen der Browserdaten. Auch wer das App-Symbol entfernt, löscht die App samt Sicherungspunkten. Dagegen hilft nur das Backup.',
+      dauerTitel: 'Wie lange',
+      dauer:
+        'Die 10 neuesten, dazu für 2 Wochen je Tag einer und für 4 Wochen je Woche einer. Die der letzten 3 Importe bleiben immer.',
+      einstellungenTitel: 'Einstellungen',
+      einstellungen: 'Bleiben beim Wiederherstellen, wie sie sind.',
+      speicherTitel: 'Speicher',
+      speicher:
+        'Geschützt heißt: Der Browser löscht die Daten nicht von selbst, wenn der Speicher knapp wird. Ist er nicht geschützt, steht oben eine Warnung.',
+    },
+  },
+  // I4-C: the one-time hint on data loss (US-DS-04, E-70), on its own page over the start.
+  datenverlust: {
+    titel: 'Deine Daten liegen nur auf diesem Gerät',
+    hierGut: 'Hier geschützt',
+    hierSchlecht: 'Hier nicht geschützt',
+    appleApp:
+      'Du nutzt die installierte App. Entfernst du ihr Symbol vom Home-Bildschirm, sind alle Daten weg.',
+    appGut:
+      'Du nutzt die installierte App, {browser} löscht ihre Daten nicht von selbst. Sie liegen aber in {browser}: Löschst du dort die Websitedaten oder deinstallierst {browser}, sind sie weg.',
+    appGutOhneName:
+      'Du nutzt die installierte App, der Browser löscht ihre Daten nicht von selbst. Sie liegen aber im Browser: Löschst du dort die Websitedaten oder deinstallierst ihn, sind sie weg.',
+    appSchlecht:
+      'Du nutzt die installierte App, aber der Browser hat ihren Speicher nicht geschützt.',
+    tab: 'Du nutzt BoardBrain in {browser} im Browser-Tab.',
+    tabOhneName: 'Du nutzt BoardBrain im Browser-Tab.',
+    installierenAndroid: 'Installiere die App, am besten mit Chrome.',
+    installierenPc:
+      'Installiere die App, in Chrome und Edge über das Symbol rechts in der Adressleiste.',
+    installieren: 'Installiere die App, wenn dein Browser das anbietet.',
+    brave:
+      'Bleibst du bei Brave, schalte dort „Websitedaten beim Schließen löschen“ aus oder trage BoardBrain als Ausnahme ein.',
+    cloudTitel: 'Keine Cloud',
+    cloud: 'BoardBrain speichert alles nur hier. Nirgends sonst gibt es eine Kopie.',
+    verlorenTitel: 'Wann Daten verloren gehen',
+    verloren:
+      'Wenn du die App oder ihr Symbol entfernst, die Browserdaten löschst oder das Gerät verlierst oder es kaputtgeht. Die Sicherungspunkte sind dann ebenfalls weg.',
+    appTitel: 'Auch die installierte App',
+    app: 'Sie speichert im Browser, mit dem du sie installiert hast. Löschst du dort die Websitedaten, leerst seinen Speicher in den Einstellungen des Geräts oder deinstallierst ihn, sind auch die Daten der App weg. Aufräum-Apps können das ebenfalls tun.',
+    browserTitel: 'App oder Browser-Tab',
+    browser:
+      'Am sichersten ist trotzdem die installierte App, unter Android am besten mit Chrome installiert. Im Browser-Tab darf der Browser die Daten löschen, wenn der Speicher knapp wird, Safari schon nach 7 Tagen ohne Nutzung. Brave und ähnliche Browser löschen sie beim Schließen, wenn das eingestellt ist.',
+    geschuetztTitel: 'Was „geschützt“ heißt',
+    geschuetzt:
+      'Der Browser löscht die Daten nicht von selbst, wenn der Speicher knapp wird. Vor allem anderen hier schützt es nicht. Ob der Speicher geschützt ist, steht unter „Daten“, „Sicherung“.',
+    hilftTitel: 'Was hilft',
+    hilft:
+      'Nur ein Backup. Speichere es regelmäßig außerhalb des Geräts, zum Beispiel in deiner Cloud. BoardBrain erinnert dich daran.',
+    haftungTitel: 'Keine Haftung',
+    haftung: 'Für verlorene Daten gibt es keine Haftung.',
+    normal: 'Normalerweise gibt es in der installierten App aber keine Probleme.',
+    verstanden: 'Verstanden',
+    zumBackup: 'Zum Backup',
   },
   // I4-B: the area "Daten" (design docs/design/i4b-data-export-final-preview.html).
   daten: {
@@ -893,10 +1009,6 @@ export const de = {
     sicherung: 'Sicherung',
     import: 'Import',
     kommtBald: 'Kommt bald',
-    speicherGeschuetzt: 'Speicher geschützt',
-    sicherungspunkte: 'Sicherungspunkte',
-    strich: '–',
-    jetztSichern: 'Jetzt sichern',
     dateiWaehlen: 'Datei wählen',
     // R1: the pressed button confirms for a moment.
     geteilt: 'Geteilt',

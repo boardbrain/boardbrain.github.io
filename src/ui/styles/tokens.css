@@ -435,6 +435,9 @@
   /* Design I4-B R1: the box of the last backup lights up once after a backup. */
   --color-backup-flash: color-mix(in srgb, var(--color-accent) 40%, transparent);
 
+  /* Design I4-C: the waiting time of the hint on data loss fills its button from the left. */
+  --color-wait-fill: color-mix(in srgb, var(--color-on-accent) 20%, transparent);
+
   /* Home screen icon of the local acceptance app (build mode "acceptance", E-40): violet instead of
      wood and amber, so it can be told apart from the published app; only read by npm run icons */
   --color-acceptance-icon-surface: #211a2e;

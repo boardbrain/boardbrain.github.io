@@ -1,0 +1,51 @@
+import { expect, test } from './fixtures';
+import { markDataLossNoticeSeen, seedDatabase } from './seedDatabase';
+
+const TABLE = { name: 'Freitagsrunde', members: ['Anna', 'Ben'] };
+const TITLE = 'Deine Daten liegen nur auf diesem Gerät';
+
+test.use({ isDataLossNoticeShown: true });
+
+test.describe('US-DS-04 the one-time hint on data loss (design I4-C H2)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.install();
+    await seedDatabase(page, [TABLE]);
+    await page.goto('/#/verwaltung');
+    // Seeded data count as known; as after the first data entered in the app.
+    await markDataLossNoticeSeen(page, false);
+    await page
+      .getByRole('navigation', { name: 'Hauptnavigation' })
+      .getByRole('link', { name: 'Start' })
+      .click();
+  });
+
+  test('AK-1, Z15: shows over the start; the back key does nothing for 15 s', async ({ page }) => {
+    const notice = page.getByRole('dialog', { name: TITLE });
+    await expect(notice).toBeVisible();
+    await expect(notice.getByRole('heading', { name: 'Keine Haftung' })).toBeVisible();
+    const understood = notice.getByRole('button', { name: 'Verstanden' });
+    await expect(understood).toBeDisabled();
+
+    await page.goBack();
+    await expect(notice).toBeVisible();
+    await expect(page).toHaveURL(/#\/$/);
+
+    await page.clock.fastForward(15_000);
+    await understood.click();
+    await expect(notice).toBeHidden();
+    await page.reload();
+    await expect(page.getByRole('navigation', { name: 'Karten' })).toBeVisible();
+    await expect(notice).toBeHidden();
+  });
+
+  test('AK-2: "Zum Backup" leads to the area "Daten"', async ({ page }) => {
+    await page.clock.fastForward(15_000);
+    await page
+      .getByRole('dialog', { name: TITLE })
+      .getByRole('button', { name: 'Zum Backup' })
+      .click();
+
+    await expect(page.getByRole('heading', { name: 'Daten', level: 1 })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: TITLE })).toBeHidden();
+  });
+});
