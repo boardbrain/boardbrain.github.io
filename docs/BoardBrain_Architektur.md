@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Architektur und Technologieentscheidungen |
-| Version | 0.66 |
+| Version | 0.67 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
 | Stand | 04.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, BoardBrain_Spezifikation.md |
@@ -80,6 +80,7 @@
 | 0.64 | 03.12.2026 | I4-B Bereich „Daten“: Dateiname englisch mit Ortszeit (8.1, ADR-027); Weitergabe über den Port `FileDelivery` mit Teilen oder Speichern, am PC nur Speichern, Ersatz durch Speichern bei einem Fehler des Teilen-Menüs (8.3, Anforderungsdokumentation E-65); Seite „Daten“ mit Reitern, Teilexport, Regel „Zuletzt eingetragen“ in `core/results` und Markieren durch Gedrückthalten und Ziehen (13.1); Kartenhand unter 360 px schmal (13.1); Exportdateien enden auf `.json.txt` und werden als `text/plain` weitergegeben, weil Chromium `.json` nicht teilen lässt; der Import nimmt `.json.txt`, `.txt` und `.json` (neu ADR-033, 8.1, 8.3); in der installierten App auf iPhone und iPad speichert das Teilen-Menü (neu ADR-034, 8.3); „heute“ und „gerade eben“ bleiben nach Mitternacht und nach einer Minute nicht stehen (`useToday`, `useNow`; ADR-003); fälliges Backup als Warnung auf der Seite, Regel `backupDue` (13.1) |
 | 0.65 | 04.12.2026 | K-35: Rahmen nur in der installierten App auf iPhone und iPad `100lvh` hoch, erkannt an `navigator.standalone`; in Brave unter Android sank die Kartenhand nach dem Neuladen unter den Bildschirmrand (13.1) |
 | 0.66 | 04.12.2026 | K-36 (E-67): `core/stats/rounding.ts` rundet Durchschnitte auf Hundertstel und Quoten auf ganze Prozent aus den ganzen Zahlen; `computeStatistics` liefert nur noch die angezeigten Werte (`averagePlace`, `averageScore`, `winPercent` statt `winRate`), damit Rangliste, Podest, Balken und Paradespiel vergleichen, was die Seite zeigt (4.3) |
+| 0.67 | 04.12.2026 | I4-C Sicherung und Speicherschutz (Anforderungsdokumentation 0.39, E-68 bis E-70): Aufbewahrung nach Zeitstaffel mit Tagen nach der Ortszeit des Geräts (9.3); Speicherbedarf neu geschätzt (7.6); Folgen vor dem Wiederherstellen mit `compareUserData`, „Rückgängig“ über den zurückgegebenen Sicherungspunkt (9.4, 9.6); Hinweis zum Datenverlust als eigenes Feld statt `hints` (7.4); persistenter Speicher über `infra/platform/storage.ts`, „Täglich“ beim Start und bei Rückkehr in den Vordergrund verdrahtet (9.2, 12.2) |
 
 ## Inhaltsverzeichnis
 
@@ -725,11 +726,11 @@ Wahrheitswerte wie `archived` sind in IndexedDB nicht indizierbar. Gefiltert wir
 | `firstDataAt` | Erste Datenanlage (Erinnerung ohne bisherige Vollsicherung) |
 | `lastSnapshotAt`, `lastDailyCheckDate` | Steuerung des Sicherungspunkts „Täglich“ |
 | `reminderSnoozedUntil` | „Später“ bei der Export-Erinnerung |
-| `hints` | Einmalige Hinweise: Datenschutzhinweis gesehen, Installationshinweis weggeklickt |
+| `dataLossNoticeSeenAt` | Hinweis zum Schutz vor Datenverlust geschlossen (US-DS-04 AK-2) *(geändert in 0.67, vorher `hints`)* |
 
 Alle schreibenden Zugriffe auf Nutzerdaten laufen über Repository-Funktionen in `infra/db`, die `lastUserDataChangeAt` in derselben Transaktion setzen. So kann keine Änderung „vergessen“ werden. „Änderungen seit der letzten Vollsicherung“ bedeutet: `max(lastUserDataChangeAt, lastSettingsChangeAt) > lastFullBackupAt`.
 
-**Umsetzung (I4-A):** Der Typ der Zustandsdaten heißt `AppState` und liegt in `core/backup`; alle Felder sind optional, deshalb braucht ein neues Feld keine neue Datenbankversion. Gelesen und geschrieben werden sie über `AppStateRepository`; `lastUserDataChangeAt` und `firstDataAt` setzen weiter nur die Repositories beim Schreiben von Nutzerdaten. `lastFullBackupAt` ist der Zeitpunkt des Exports der zuletzt weitergegebenen Vollsicherung: Was danach geändert wurde, zählt als Änderung seither. `hints` folgt mit dem ersten Hinweis (I4-C). *(neu in 0.63)*
+**Umsetzung (I4-A):** Der Typ der Zustandsdaten heißt `AppState` und liegt in `core/backup`; alle Felder sind optional, deshalb braucht ein neues Feld keine neue Datenbankversion. Gelesen und geschrieben werden sie über `AppStateRepository`; `lastUserDataChangeAt` und `firstDataAt` setzen weiter nur die Repositories beim Schreiben von Nutzerdaten. `lastFullBackupAt` ist der Zeitpunkt des Exports der zuletzt weitergegebenen Vollsicherung: Was danach geändert wurde, zählt als Änderung seither. `hints` folgt mit dem ersten Hinweis (I4-C). *(neu in 0.63)* Seit I4-C hat jeder einmalige Hinweis ein eigenes optionales Feld statt eines gemeinsamen Objekts `hints`: `update` führt flach zusammen, ein Hinweis kann so nie einen anderen überschreiben. Der Hinweis zum Datenverlust ist fällig, sobald Nutzerdaten gespeichert sind und `dataLossNoticeSeenAt` fehlt (`isDataLossNoticeDue`, E-70); er hängt bewusst nicht an `firstDataAt`, das Versionen vor I4-A nie gesetzt haben. *(ergänzt in 0.67)*
 
 ### 7.5 Drei Versionsnummern
 
@@ -743,7 +744,7 @@ Die Nummern sind unabhängig: Nicht jedes App-Update ändert Schema oder Format.
 
 ### 7.6 Speicherbedarf
 
-Eine Partie belegt als JSON etwa 0,3 bis 0,5 KB. Selbst 2.000 Partien ergeben unter 1 MB, 15 Sicherungspunkte damit höchstens etwa 15 MB. Die Browser gewähren einem Ursprung ein Vielfaches davon. `navigator.storage.estimate()` wird im Bereich „Sicherung“ angezeigt.
+Eine Partie belegt als JSON etwa 0,3 bis 0,5 KB, im Sicherungspunkt mit Personen und Tischen rund 0,6 KB. Bei einem Spieleabend pro Woche mit einigen Partien und typisch etwa 13 Sicherungspunkten sind das nach einem Jahr zusammen rund 2 MB; selbst 2.000 Partien in 29 Sicherungspunkten (9.3) ergeben etwa 35 MB. Die Browser gewähren einem Ursprung ein Vielfaches davon. Der Bereich „Sicherung“ zeigt die Belegung aus `navigator.storage.estimate()`, aber nicht die Quote: Brave meldet eine erfundene (K-9). *(geändert in 0.67)*
 
 ---
 
@@ -904,25 +905,42 @@ Sicherungspunkte liegen in derselben Datenbank wie die Nutzerdaten (ADR-013). Da
 
 ### 9.3 Aufbewahrung
 
-Nach jedem neuen Sicherungspunkt gilt: Gibt es mehr als 15, werden die ältesten entfernt, wobei die drei jüngsten Sicherungspunkte „Vor Import“ geschützt sind. Die Liste „letzte 3 Importe“ (US-EI-06) sind genau diese drei. Die Regel liegt als reine Funktion in `core/backup` und ist vollständig durch Tests abgedeckt.
+Nach jedem neuen Sicherungspunkt bleiben erhalten *(geändert in 0.67, E-68)*: die 10 neuesten, von jedem der letzten 14 Kalendertage und von jeder der letzten 4 Wochen (Montag bis Sonntag) der älteste und die drei jüngsten „Vor Import“; alle übrigen werden entfernt. Die Liste „letzte 3 Importe“ (US-EI-06) sind genau diese drei. Die Regel liegt als reine Funktion `snapshotsToRemove` in `core/backup/retention.ts`:
+
+- **Höchstens 29:** 10 + 14 + 3 und 2 Wochen, denn das Fenster von 14 Tagen deckt die laufende und die vorige Woche immer ganz ab (`SNAPSHOT_LIMIT`).
+- **Tage nach der Ortszeit:** Den Kalendertag eines Zeitpunkts liefert der Dienst über `Clock.localDateTime` (`RetentionContext.dayOf`); `core` bleibt ohne Zeitzone.
+- **Zurückgestellte Uhr:** Ein Sicherungspunkt mit Zeitpunkt nach `now` zählt als jetzt entstanden, aber hinter dem gerade angelegten. Der neue wird so nie entfernt.
+- **Stabil:** Ohne neuen Sicherungspunkt entfernt ein zweiter Aufruf nichts mehr.
+
+Beispieltests und Eigenschaftstests mit fast-check prüfen Obergrenze, die 10 neuesten, die Importe, den ältesten jedes Tages und die Stabilität für beliebige Zeitpunkte.
 
 ### 9.4 Wiederherstellung
 
-1. Sperre prüfen: keine Partie in Generierung oder laufend (FA-AB-09).
+1. Sperre prüfen: keine Partie in Generierung oder laufend und kein laufender Notizblock (FA-AB-09, FA-NB-02).
 2. Payload lesen und über die Migrationskette auf das aktuelle Format bringen.
 3. In einer Transaktion: Sicherungspunkt „Vor Wiederherstellung“ aus dem aktuellen Stand anlegen, die Stores `persons`, `groups`, `games`, `matches` leeren und mit dem Payload füllen, `lastUserDataChangeAt` setzen, Aufbewahrung anwenden.
 4. Einstellungen bleiben unverändert (FA-DS-07).
 
-„Import rückgängig machen“ ist dieselbe Wiederherstellung mit dem Sicherungspunkt „Vor Import“ (US-EI-06).
+„Import rückgängig machen“ ist dieselbe Wiederherstellung mit dem Sicherungspunkt „Vor Import“ (US-EI-06). Ebenso „Rückgängig“ direkt nach einer Wiederherstellung mit dem Sicherungspunkt „Vor Wiederherstellung“ (US-DS-02 AK-6). *(ergänzt in 0.67)*
+
+Vorher zeigt die Oberfläche die Folgen (US-DS-02 AK-2, FA-DS-08): `compareUserData` in `core/backup/compare.ts` ordnet die Datensätze je Art über ihre Kennung zu und liefert `lost` (seitdem neu, fehlen danach), `back` (seitdem gelöscht, wieder da) und `reset` (seitdem geändert, in der Fassung des Sicherungspunkts). Geändert heißt: irgendein Feld weicht ab, unabhängig von der Reihenfolge der Schlüssel. *(neu in 0.67)*
 
 ### 9.5 Umsetzung (I4-A) *(neu in 0.63)*
 
 - **„Täglich“ mit „≥“:** Ein Sicherungspunkt „Vor …“ hält den Stand vor seiner Änderung und trägt denselben Zeitpunkt wie sie. Mit „>“ entstünde nach einer Löschung am nächsten Tag kein „Täglich“, und der Stand nach der Löschung wäre erst nach einer weiteren Änderung gesichert. Deshalb zählt eine Änderung im Moment des letzten Sicherungspunkts als noch nicht gesichert (Entscheidung des Product Owners 03.12.2026). `checkDaily` prüft und notiert den Tag in einer Transaktion; zwei Fenster legen deshalb nie zwei Sicherungspunkte an.
 - **Anlegen:** `takeSnapshot` in `app/services/snapshots.ts` liest alle Nutzerdaten, baut den Inhalt mit `buildSnapshotContent`, speichert ihn, wendet die Aufbewahrung an und setzt `lastSnapshotAt`, alles in der Transaktion des aufrufenden Dienstes. Der Inhalt wird als reine JSON-Daten gespeichert, genau wie eine Exportdatei; `Snapshot.payload` ist deshalb `unknown` und wird beim Wiederherstellen mit `readExportFile` gelesen. `sizeBytes` ist die Größe als JSON in UTF-8.
-- **Aufbewahrung ohne Inhalte:** `SnapshotRepository.keys()` liest Zeitpunkt und Anlass über die Indizes `createdAt` und `reason`, ohne die Inhalte von bis zu 15 Sicherungspunkten zu laden (7.6).
+- **Aufbewahrung ohne Inhalte:** `SnapshotRepository.keys()` liest Zeitpunkt und Anlass über die Indizes `createdAt` und `reason`, ohne die Inhalte der Sicherungspunkte zu laden (7.6; bis I4-B höchstens 15, seit I4-C höchstens 29).
 - **Vor Löschen:** Der `ResultService` legt ihn beim Löschen eines Ergebnisses in derselben Transaktion an (US-ER-05 AK-2); deshalb umfasst die Ergebnis-Transaktion seit I4-A auch Personen und Sicherungspunkte. Personen, Tische und Spiele löscht erst I5.
-- **Wiederherstellen:** `BackupService.restore` prüft die Sperre über Sitzung und Notizblock (`session-active`), liest den Inhalt (`snapshot-not-found`, `snapshot-unreadable`), legt „Vor Wiederherstellung“ an und ersetzt dann alle Nutzerdaten (`UserDataRepository.replaceAll`). Ist der wiederhergestellte Sicherungspunkt der älteste von 15, entfernt ihn die Aufbewahrung danach; sein Stand ist dann der aktuelle, und „Vor Wiederherstellung“ führt zurück.
+- **Wiederherstellen:** `BackupService.restore` prüft die Sperre über Sitzung und Notizblock (`session-active`), liest den Inhalt (`snapshot-not-found`, `snapshot-unreadable`), legt „Vor Wiederherstellung“ an und ersetzt dann alle Nutzerdaten (`UserDataRepository.replaceAll`). Ist der wiederhergestellte Sicherungspunkt nur als einer der 10 neuesten erhalten, kann ihn die Aufbewahrung danach entfernen; sein Stand ist dann der aktuelle, und „Vor Wiederherstellung“ führt zurück.
 - **Speicher:** `BackupStore` (`createDexieBackupStore`) dient `BackupService` und `ExportService`; eine Transaktion umfasst alle Nutzerdaten, Sicherungspunkte, `meta`, Sitzung und Notizblock. Die Dienste stehen seit I4-A in `AppDependencies`; ihre Oberflächen folgen mit I4-B und I4-C.
+
+### 9.6 Umsetzung (I4-C) *(neu in 0.67)*
+
+- **Vorschau:** `BackupService.previewRestore(id)` liest den Sicherungspunkt und die aktuellen Daten und liefert `RestorePreview` mit den Folgen (`UserDataChanges`) und den Tischen und eigenen Spielen beider Seiten, die Fassung des Sicherungspunkts zuerst, damit die Oberfläche auch Partien benennen kann, deren Tisch oder Spiel nur auf einer Seite existiert. Sie schreibt nichts und ist deshalb auch während einer Partie erlaubt; die Sperre prüft erst `restore`.
+- **Rückgängig:** `restore` gibt den Sicherungspunkt „Vor Wiederherstellung“ zurück; „Rückgängig“ ist `restore` mit dessen Kennung. Dabei entsteht wieder ein „Vor Wiederherstellung“, verloren geht in keiner Richtung etwas.
+- **Hinweis:** `dismissDataLossNotice()` setzt `dataLossNoticeSeenAt` (7.4).
+- **Absicherung:** Auf der echten Datenbank (`fake-indexeddb`) prüfen Tests, dass ein Fehler mitten im Ersetzen nichts ändert, auch keine Sicherungspunkte; dass Wiederherstellen und Rückgängig jeden Datensatz feldgenau zurückbringen, auch für beliebige Änderungen (fast-check); und dass die Datenbank von Release 0.3.0 nach Sichern, Leeren und Wiederherstellen feldgenau gleich ist (`tests/integration/releasedDatabases.test.ts`).
+- **„Täglich“:** `src/main.tsx` ruft `checkDaily()` nach dem Öffnen der Datenbank und bei jeder Rückkehr in den Vordergrund (`infra/platform/foreground.ts`, `visibilitychange` → sichtbar); Fehler landen im Fehlerprotokoll (K-9).
 
 ---
 
@@ -1101,6 +1119,8 @@ Die Erkennung anderer Browser unter iOS ist nur näherungsweise möglich, weil m
 ### 12.2 Persistenter Speicher
 
 Beim Start ruft die App `navigator.storage.persisted()` und, falls nötig, `navigator.storage.persist()` auf. Der Status und `navigator.storage.estimate()` erscheinen im Bereich „Sicherung“. Ist der Speicher nicht geschützt, erscheint eine Warnung mit Ursachen und Abhilfen (US-IS-03), etwa die Ausnahme für BoardBrain in Braves Einstellung „Websitedaten beim Schließen löschen“.
+
+**Umsetzung (I4-C):** `infra/platform/storage.ts` mit `createStorageProtection(navigator.storage)` in `AppDependencies.storage`. `request()` fragt höchstens einmal je Start und nur, wenn der Speicher noch nicht geschützt ist; ein Fehler zählt als abgelehnt. `read()` wartet eine laufende Anfrage ab, damit die Seite nicht kurz grundlos warnt, und liefert `isPersisted` und die Belegung ohne Quote (7.6). Chrome und Brave gewähren den Schutz ohne Rückfrage nach eigenen Regeln, im Browser-Tab oft erst für die installierte App; Firefox fragt den Nutzer. Die Warnung nennt deshalb zuerst „App installieren“. Die Diagnose liest dieselben Werte mit denselben Funktionen, fragt aber nie an. *(neu in 0.67)*
 
 ### 12.3 Ton (ADR-017)
 

@@ -51,7 +51,7 @@ function reasonOf(key: unknown): SnapshotKey['reason'] {
 
 /**
  * The snapshots (Architecture 9). `keys` walks the indexes only, so the retention never reads the
- * contents of up to 15 snapshots (Architecture 7.6).
+ * contents of up to 29 snapshots (Architecture 7.6).
  */
 export function snapshotRepository(db: BoardBrainDb): SnapshotRepository {
   return {
