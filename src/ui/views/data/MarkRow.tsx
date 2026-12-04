@@ -9,9 +9,11 @@ const MARK_ICON_SIZE = 16;
 
 /**
  * A table, game or match to mark for a partial export (US-EI-02 AK-1, design I4-B M1): the whole
- * row is a checkbox with the circle at the right.
+ * row is a checkbox with the circle at the right. `markId` lets holding and dragging find the row
+ * (design I4-B Z1).
  */
 export function MarkRow({
+  markId,
   label,
   title,
   note,
@@ -21,6 +23,7 @@ export function MarkRow({
   isDimmed = false,
   onToggle,
 }: {
+  readonly markId: string;
   /** Name for screen readers, e.g. "Uno, 19:30, Anna gewinnt". */
   readonly label: string;
   readonly title: string;
@@ -38,6 +41,7 @@ export function MarkRow({
       role="checkbox"
       aria-checked={isMarked}
       aria-label={label}
+      data-mark-id={markId}
       className={cx(overview.row, styles.row, isDimmed && styles.dimmed)}
       onClick={onToggle}
     >

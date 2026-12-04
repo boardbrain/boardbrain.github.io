@@ -181,3 +181,122 @@ test.describe('US-EI-02 partial export (design I4-B)', () => {
     ).toBeDisabled();
   });
 });
+
+// Real touches through the Chrome DevTools Protocol: Playwright's own touch only taps.
+type TouchType = 'touchStart' | 'touchMove' | 'touchEnd';
+
+async function fingerOn(
+  page: Page,
+): Promise<(type: TouchType, x?: number, y?: number) => Promise<void>> {
+  const cdp = await page.context().newCDPSession(page);
+  return async (type, x = 0, y = 0) => {
+    await cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
+    });
+  };
+}
+
+async function centerOf(page: Page, index: number): Promise<{ x: number; y: number }> {
+  const box = await page.getByRole('checkbox').nth(index).boundingBox();
+  return { x: (box?.x ?? 0) + (box?.width ?? 0) / 2, y: (box?.y ?? 0) + (box?.height ?? 0) / 2 };
+}
+
+test.describe('US-EI-02 marking many by holding and dragging (design I4-B Z1)', () => {
+  test('AK-6: marks and loosens rows by dragging, scrolls at the edge', async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    test.skip(browserName !== 'chromium', 'touches through the Chrome DevTools Protocol');
+    const pad = (value: number): string => String(value).padStart(2, '0');
+    await seedResults(
+      page,
+      TABLE,
+      Array.from({ length: 20 }, (_, index) => ({
+        date: day(Math.floor(index / 5)),
+        time: `19:${pad(index)}`,
+        game: 'Uno',
+        winners: ['Anna'],
+      })),
+    );
+    await page.goto('/#/daten');
+    await page.getByRole('link', { name: /^Partien einzeln wählen/u }).click();
+    await page.getByRole('link', { name: /Freitagsrunde/u }).click();
+    await expect(page.getByText('Gedrückt halten und ziehen: mehrere markieren')).toBeVisible();
+    const marks = page.getByRole('checkbox');
+    const checked = page.getByRole('checkbox', { checked: true });
+    const finger = await fingerOn(page);
+
+    // Hold the first row, then drag over the next two.
+    const first = await centerOf(page, 0);
+    const third = await centerOf(page, 2);
+    await finger('touchStart', first.x, first.y);
+    await page.waitForTimeout(600);
+    for (let step = 1; step <= 6; step += 1) {
+      await finger('touchMove', first.x, first.y + ((third.y - first.y) * step) / 6);
+    }
+    await finger('touchEnd');
+    await expect(checked).toHaveCount(3);
+    await expect(marks.nth(3)).not.toBeChecked();
+
+    // A tap still marks a single row.
+    await marks.nth(3).click();
+    await expect(checked).toHaveCount(4);
+
+    // Starting on a marked row loosens the rows dragged over.
+    const second = await centerOf(page, 1);
+    await finger('touchStart', second.x, second.y);
+    await page.waitForTimeout(600);
+    for (let step = 1; step <= 4; step += 1) {
+      await finger('touchMove', second.x, second.y + ((third.y - second.y) * step) / 4);
+    }
+    await finger('touchEnd');
+    await expect(checked).toHaveCount(2);
+    await expect(marks.nth(0)).toBeChecked();
+    await expect(marks.nth(3)).toBeChecked();
+
+    // A quick swipe scrolls and marks nothing.
+    await finger('touchStart', third.x, third.y);
+    for (let step = 1; step <= 4; step += 1) {
+      await finger('touchMove', third.x, third.y - 40 * step);
+    }
+    await finger('touchEnd');
+    await expect(checked).toHaveCount(2);
+
+    // On a phone the list is longer than the screen: above the buttons it scrolls along.
+    if (testInfo.project.name === 'chromium-phone') {
+      const buttons = await page.getByRole('button', { name: /Partien speichern$/u }).boundingBox();
+      const start = await centerOf(page, 4);
+      const edge = (buttons?.y ?? 0) - 30;
+      await finger('touchStart', start.x, start.y);
+      await page.waitForTimeout(600);
+      await finger('touchMove', start.x, (start.y + edge) / 2);
+      await finger('touchMove', start.x, edge);
+      await expect(marks.last()).toBeChecked();
+      await finger('touchEnd');
+      await expect(page.getByRole('button', { name: '18 Partien speichern' })).toBeVisible();
+    }
+  });
+
+  test('AK-6: marks rows by dragging with the mouse', async ({ page }) => {
+    await seedResults(
+      page,
+      TABLE,
+      ['Uno', 'Skyjo', 'Uno', 'Skyjo'].map((game) => ({ date: day(0), game, winners: ['Ben'] })),
+    );
+    await page.goto('/#/daten');
+    await page.getByRole('link', { name: /^Spiele/u }).click();
+    await expect(page.getByRole('checkbox')).toHaveCount(2);
+    const first = await centerOf(page, 0);
+    const second = await centerOf(page, 1);
+
+    await page.mouse.move(first.x, first.y);
+    await page.mouse.down();
+    await page.waitForTimeout(600);
+    await page.mouse.move(second.x, second.y, { steps: 5 });
+    await page.mouse.up();
+
+    await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(2);
+    await expect(page.getByRole('button', { name: '2 Spiele speichern' })).toBeVisible();
+  });
+});

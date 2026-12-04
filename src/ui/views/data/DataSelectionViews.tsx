@@ -1,8 +1,16 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router';
 import type { DeliveryMode, DeliveryOutcome } from '@/app/ports';
 import type { PartialScope } from '@/core/exchange';
-import { parseGroupId, type GameId, type Group, type GroupId, type Match } from '@/core/model';
+import {
+  parseGroupId,
+  type CustomGame,
+  type GameId,
+  type Group,
+  type GroupId,
+  type Match,
+  type Person,
+} from '@/core/model';
 import { t } from '@/i18n/t';
 import {
   useAllMatches,
@@ -31,11 +39,13 @@ import {
   markedText,
   tableChoices,
   type GameFilterKey,
+  type MarkChoice,
 } from './dataModel';
 import { DeliverButtons } from './DeliverButtons';
 import { IconBox, MarkRow } from './MarkRow';
 import page from './DataView.module.css';
 import styles from './Selection.module.css';
+import { useDragMarking } from './useDragMarking';
 
 const ROW_ICON_SIZE = 22;
 const CHEVRON_SIZE = 18;
@@ -49,6 +59,11 @@ function toggled<T>(marks: ReadonlySet<T>, id: T): ReadonlySet<T> {
     next.add(id);
   }
   return next;
+}
+
+// Design I4-B Z1: the hint on holding and dragging, once there is more than one row.
+function DragHint({ rows }: { readonly rows: number }): ReactNode {
+  return rows > 1 && <p className={styles.dragHint}>{t('daten.ziehenHinweis')}</p>;
 }
 
 // The partial export of the marks; a scope that no longer exists cannot be marked here.
@@ -76,22 +91,49 @@ export function MarkListView({ kind }: { readonly kind: MarkListKind }): React.J
   const groups = useGroups(db);
   const customGames = useCustomGames(db);
   const matches = useAllMatches(db);
-  const deliverPartial = useDeliverPartial();
-  const [marks, setMarks] = useState<ReadonlySet<string>>(new Set());
   const title = kind === 'tische' ? t('daten.teil.tische') : t('daten.teil.spiele');
   if (groups === undefined || customGames === undefined || matches === undefined) {
     return <Page title={title} backFallback="/daten" />;
   }
-  const tables = groupChoices(groups, matches);
-  const games = gameChoices(customGames, matches);
+  return (
+    <MarkList
+      kind={kind}
+      title={title}
+      tables={groupChoices(groups, matches)}
+      games={gameChoices(customGames, matches)}
+    />
+  );
+}
+
+function MarkList({
+  kind,
+  title,
+  tables,
+  games,
+}: {
+  readonly kind: MarkListKind;
+  readonly title: string;
+  readonly tables: readonly MarkChoice<GroupId>[];
+  readonly games: readonly MarkChoice<GameId>[];
+}): React.JSX.Element {
+  const deliverPartial = useDeliverPartial();
+  const [marks, setMarks] = useState<ReadonlySet<string>>(new Set());
+  const rows = kind === 'tische' ? tables : games;
+  const { listRef, footerRef, isClickOfDrag } = useDragMarking({
+    isReady: rows.length > 0,
+    order: rows.map((row) => row.id),
+    marks,
+    onChange: setMarks,
+  });
   const markedGroups = tables.flatMap((row) => (marks.has(row.id) ? [row.id] : []));
   const markedGames = games.flatMap((row) => (marks.has(row.id) ? [row.id] : []));
   const count = kind === 'tische' ? markedGroups.length : markedGames.length;
   const scope: PartialScope =
     kind === 'tische' ? { type: 'groups', ids: markedGroups } : { type: 'games', ids: markedGames };
-  const rows = kind === 'tische' ? tables : games;
   const toggle = (id: string): void => {
-    setMarks(toggled(marks, id));
+    if (!isClickOfDrag()) {
+      setMarks(toggled(marks, id));
+    }
   };
   return (
     <Page title={title} backFallback="/daten" hasFooter>
@@ -100,45 +142,52 @@ export function MarkListView({ kind }: { readonly kind: MarkListKind }): React.J
           {kind === 'tische' ? t('daten.keineTische') : t('daten.keineSpiele')}
         </p>
       ) : (
-        <ul className={overview.rows}>
-          {kind === 'tische'
-            ? tables.map((row) => (
-                <li key={row.id}>
-                  <MarkRow
-                    label={row.name}
-                    title={row.name}
-                    note={row.note}
-                    picture={
-                      <IconBox>
-                        <TableIcon size={ROW_ICON_SIZE} />
-                      </IconBox>
-                    }
-                    isMarked={marks.has(row.id)}
-                    isDimmed={row.isArchived}
-                    onToggle={() => {
-                      toggle(row.id);
-                    }}
-                  />
-                </li>
-              ))
-            : games.map((row) => (
-                <li key={row.id}>
-                  <MarkRow
-                    label={row.name}
-                    title={row.name}
-                    note={row.note}
-                    picture={<GameSymbol gameId={row.id} name={row.name} size={40} />}
-                    isMarked={marks.has(row.id)}
-                    isDimmed={row.isArchived}
-                    onToggle={() => {
-                      toggle(row.id);
-                    }}
-                  />
-                </li>
-              ))}
-        </ul>
+        <>
+          <DragHint rows={rows.length} />
+          <div ref={listRef}>
+            <ul className={overview.rows}>
+              {kind === 'tische'
+                ? tables.map((row) => (
+                    <li key={row.id}>
+                      <MarkRow
+                        markId={row.id}
+                        label={row.name}
+                        title={row.name}
+                        note={row.note}
+                        picture={
+                          <IconBox>
+                            <TableIcon size={ROW_ICON_SIZE} />
+                          </IconBox>
+                        }
+                        isMarked={marks.has(row.id)}
+                        isDimmed={row.isArchived}
+                        onToggle={() => {
+                          toggle(row.id);
+                        }}
+                      />
+                    </li>
+                  ))
+                : games.map((row) => (
+                    <li key={row.id}>
+                      <MarkRow
+                        markId={row.id}
+                        label={row.name}
+                        title={row.name}
+                        note={row.note}
+                        picture={<GameSymbol gameId={row.id} name={row.name} size={40} />}
+                        isMarked={marks.has(row.id)}
+                        isDimmed={row.isArchived}
+                        onToggle={() => {
+                          toggle(row.id);
+                        }}
+                      />
+                    </li>
+                  ))}
+            </ul>
+          </div>
+        </>
       )}
-      <div className={page.footer}>
+      <div ref={footerRef} className={page.footer}>
         <DeliverButtons
           purpose="partial"
           what={markedText(kind, count)}
@@ -235,9 +284,6 @@ function MatchMarks({ groupId }: { readonly groupId: GroupId }): React.JSX.Eleme
   const matches = useMatchesOfGroup(db, groupId);
   const persons = usePersons(db);
   const customGames = useCustomGames(db);
-  const deliverPartial = useDeliverPartial();
-  const [marks, setMarks] = useState<ReadonlySet<string>>(() => marksOf(location.state));
-  const [filter, setFilter] = useState<GameFilterKey>('all');
   if (group === null) {
     return <Navigate to="/daten/partien" replace />;
   }
@@ -249,12 +295,46 @@ function MatchMarks({ groupId }: { readonly groupId: GroupId }): React.JSX.Eleme
   ) {
     return <Page title={t('daten.teil.partien')} backFallback="/daten/partien" />;
   }
+  return (
+    <MatchMarkList
+      group={group}
+      matches={matches}
+      persons={persons}
+      customGames={customGames}
+      initialMarks={marksOf(location.state)}
+    />
+  );
+}
+
+function MatchMarkList({
+  group,
+  matches,
+  persons,
+  customGames,
+  initialMarks,
+}: {
+  readonly group: Group;
+  readonly matches: readonly Match[];
+  readonly persons: readonly Person[];
+  readonly customGames: readonly CustomGame[];
+  readonly initialMarks: ReadonlySet<string>;
+}): React.JSX.Element {
+  const deliverPartial = useDeliverPartial();
+  const [marks, setMarks] = useState(initialMarks);
+  const [filter, setFilter] = useState<GameFilterKey>('all');
   const nameOfGame = (gameId: GameId): string => gameNameOf(gameId, customGames);
   const nameOf = (id: string): string => persons.find((person) => person.id === id)?.name ?? '';
   const options = gameFilterOptions(matches, nameOfGame);
   const chosen = options.some((option) => option.key === filter) ? filter : 'all';
   const shown = chosen === 'all' ? matches : matches.filter((match) => match.gameId === chosen);
   const marked = matches.flatMap((match) => (marks.has(match.id) ? [match.id] : []));
+  const days = daysNewestFirst(shown);
+  const { listRef, footerRef, isClickOfDrag } = useDragMarking({
+    isReady: true,
+    order: days.flatMap((day) => day.matches.map((match) => match.id)),
+    marks,
+    onChange: setMarks,
+  });
   const today = localToday();
   return (
     <Page title={group.name} backFallback="/daten/partien" hasFooter>
@@ -268,8 +348,9 @@ function MatchMarks({ groupId }: { readonly groupId: GroupId }): React.JSX.Eleme
           />
         </div>
       )}
-      <div className={results.days}>
-        {daysNewestFirst(shown).map((day) => {
+      <DragHint rows={shown.length} />
+      <div ref={listRef} className={results.days}>
+        {days.map((day) => {
           const heading = dayHeading(day.date, today);
           return (
             <section key={day.date} className={results.day}>
@@ -284,7 +365,9 @@ function MatchMarks({ groupId }: { readonly groupId: GroupId }): React.JSX.Eleme
                       nameOf={nameOf}
                       isMarked={marks.has(match.id)}
                       onToggle={() => {
-                        setMarks(toggled(marks, match.id));
+                        if (!isClickOfDrag()) {
+                          setMarks(toggled(marks, match.id));
+                        }
                       }}
                     />
                   </li>
@@ -294,7 +377,7 @@ function MatchMarks({ groupId }: { readonly groupId: GroupId }): React.JSX.Eleme
           );
         })}
       </div>
-      <div className={page.footer}>
+      <div ref={footerRef} className={page.footer}>
         <DeliverButtons
           purpose="partial"
           what={markedText('partien', marked.length)}
@@ -330,6 +413,7 @@ function MatchMark({
       : t('ergebnisse.zeile', { spiel: gameName, zeit: match.time, sieger });
   return (
     <MarkRow
+      markId={match.id}
       label={label}
       title={gameName}
       note={match.time ?? null}
