@@ -16,7 +16,7 @@ import { daysBetween, localToday, shortDate } from '@/ui/views/games/dates';
 import { dayWord } from '@/ui/views/management/recentMatches';
 
 /** How long after an export the backup counts as made "gerade eben" (design I4-B R1), in ms. */
-export const JUST_NOW_MS = 60_000;
+const JUST_NOW_MS = 60_000;
 
 /** What is counted in the notes and on the buttons of the area "Daten". */
 export type CountKind = 'partien' | 'tische' | 'spiele' | 'personen';

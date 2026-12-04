@@ -20,18 +20,12 @@ import {
   TableIcon,
 } from '@/ui/components/Icons';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
+import { useNow } from '@/ui/components/useNow';
 import { TabPanel, Tabs } from '@/ui/components/Tabs';
 import { cx } from '@/ui/components/classNames';
 import { localToday } from '@/ui/views/games/dates';
 import overview from '@/ui/views/management/Overview.module.css';
-import {
-  backupWhen,
-  countText,
-  gameChoices,
-  lastEnteredRow,
-  sinceBackup,
-  JUST_NOW_MS,
-} from './dataModel';
+import { backupWhen, countText, gameChoices, lastEnteredRow, sinceBackup } from './dataModel';
 import { DeliverButtons } from './DeliverButtons';
 import { ExportInfoSheet, exportInfoTitle, type ExportInfoTopic } from './ExportInfoSheet';
 import { IconBox } from './MarkRow';
@@ -43,6 +37,8 @@ const ROW_ICON_SIZE = 22;
 const CHEVRON_SIZE = 18;
 const PILL_ICON_SIZE = 16;
 const BUTTON_ICON_SIZE = 20;
+// How often the moment of the last backup is written anew.
+const CLOCK_TICK_MS = 15_000;
 // Design I4-B R1: the box of the last backup lights up once.
 const FLASH = { duration: 1.4, ease: 'easeOut' } as const;
 
@@ -109,7 +105,8 @@ function ExportPanel(): React.JSX.Element | null {
   const persons = usePersons(db);
   const [info, setInfo] = useState<ExportInfoTopic | undefined>();
   const [flashes, setFlashes] = useState(0);
-  const [, setRefresh] = useState(0);
+  // "gerade eben" turns into the time, "heute" into "gestern" (design I4-B V2).
+  const now = useNow(CLOCK_TICK_MS);
   if (
     summary === undefined ||
     matches === undefined ||
@@ -121,7 +118,7 @@ function ExportPanel(): React.JSX.Element | null {
   }
   const hasData =
     summary.persons.total + summary.groups.total + summary.customGames.total + summary.matches > 0;
-  const when = backupWhen(summary.lastFullBackupAt, new Date());
+  const when = backupWhen(summary.lastFullBackupAt, new Date(now));
   const since = sinceBackup(summary, { matches, persons, groups, customGames });
   const today = localToday();
   const last = lastEnteredRow(matches, groups, today);
@@ -130,10 +127,6 @@ function ExportPanel(): React.JSX.Element | null {
 
   function handleBackedUp(): void {
     setFlashes((count) => count + 1);
-    // "gerade eben" turns into the time once the moment has passed.
-    setTimeout(() => {
-      setRefresh((count) => count + 1);
-    }, JUST_NOW_MS);
   }
 
   return (
