@@ -13,8 +13,13 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 - Viele Partien, Tische oder Spiele auf einmal markieren: eine Zeile gedrückt halten und über weitere ziehen.
 - Die Diagnose nennt das Exportformat, die Sicherungspunkte und die letzte Vollsicherung.
 
+### Geändert
+
+- Die Statistik zeigt Ø Platz und Ø Punkte mit zwei Nachkommastellen, etwa „1,96“ statt „2,0“.
+
 ### Behoben
 
+- Die Rangliste der Statistik ordnet nach dem Wert, den sie anzeigt. Zeigen zwei Personen denselben Wert, entscheiden die Siege; vorher konnte eine Person mit weniger Siegen vorn stehen, obwohl beide gleich dastanden. Ebenso beim Paradespiel mit gleicher Siegquote.
 - In der installierten App unter Android (Brave) bleibt die Kartenhand nach dem Neuladen, etwa über „Zum Start“ nach einem Fehler, sichtbar und sitzt am unteren Rand.
 
 ## [0.3.1] – 2026-12-02

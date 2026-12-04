@@ -20640,14 +20640,16 @@
         });
         ms.forEach((p) => {
           const x = P[p];
-          x.quote = n ? x.wins / n : null;
+          // K-36: what is shown decides; averages in hundredths and rates in whole percent,
+          // rounded from the sums, half away from zero.
+          x.quote = n ? stRound(x.wins, n, 100) / 100 : null;
           x.cur = x.run;
-          x.avgPlace = x.placeN ? x.placeSum / x.placeN : null;
-          x.avgPts = x.ptsN ? x.ptsSum / x.ptsN : null;
+          x.avgPlace = x.placeN ? stRound(x.placeSum, x.placeN, 100) / 100 : null;
+          x.avgPts = x.ptsN ? stRound(x.ptsSum, x.ptsN, 100) / 100 : null;
           x.form = x.form.slice(-5);
           x.parade = null;
           if (F.game === 'all') {
-            const cand = Object.entries(x.perGame).filter(([, g]) => g.n >= stMin()).map(([gid, g]) => ({ gid, n: g.n, wins: g.wins, q: g.wins / g.n }));
+            const cand = Object.entries(x.perGame).filter(([, g]) => g.n >= stMin()).map(([gid, g]) => ({ gid, n: g.n, wins: g.wins, q: stRound(g.wins, g.n, 100) / 100 }));
             cand.sort((a, b) => b.q - a.q || b.n - a.n || i3Game(a.gid).name.localeCompare(i3Game(b.gid).name));
             if (cand.length && cand[0].wins > 0) x.parade = cand[0];
           }
@@ -20740,8 +20742,13 @@
         return S.ranking.filter((r) => r.rank === 1).map((r) => r.x.p);
       }
 
+      // K-36: sum · scale / count rounded half away from zero, never -0.
+      function stRound(sum, count, scale) {
+        const r = Math.sign(sum) * Math.round((Math.abs(sum) * scale) / count);
+        return r === 0 ? 0 : r;
+      }
       // ---------- formatting ----------
-      const st1 = (v) => (v === null || v === undefined ? '–' : v.toFixed(1).replace('.', ','));
+      const st1 = (v) => (v === null || v === undefined ? '–' : v.toFixed(2).replace('.', ','));
       const stPct = (v) => (v === null ? '–' : `${Math.round(v * 100)} %`);
       const stSeat = (t, p, size) => {
         const m = t.members.find(([id]) => id === p);
@@ -21112,7 +21119,7 @@
       const SX_SPRING = 'cubic-bezier(.34,1.32,.5,1)';
       function sxFmt(v, fmt) {
         if (v === null || v === undefined || Number.isNaN(v)) return '–';
-        if (fmt === 'dec1') return v.toFixed(1).replace('.', ',');
+        if (fmt === 'dec1') return v.toFixed(2).replace('.', ',');
         if (fmt === 'pct') return `${Math.round(v)} %`;
         if (fmt === 'dur') return stDur(Math.round(v));
         return String(Math.round(v));
@@ -21696,7 +21703,7 @@
           edition);
       }
       // How the statistics count: the same texts and order as the app (src/i18n/de.ts, statistik.info; K-28).
-      const SX_INFO = [["Podest",["Sortiert nach dem Wert, den du darüber wählst. Der Spitzenreiter auf der Tischkarte zählt immer nach Siegen.",{"lead":"Bei Gleichstand entscheiden der Reihe nach:","items":["Siege","Unentschieden","Ø Platz","Ø Punkte"]},"Wer in allem gleich ist, teilt sich die Stufe. Wie im Sport üblich entfällt dann die nächste: zweimal Platz\u00a01, dann Platz\u00a03. Bei Siegen und Serie steht nur darauf, wer mindestens einmal gewonnen hat."]],["Rangliste",["Gleiche Reihenfolge wie das Podest, nur mit allen Personen."]],["Sieg und Unentschieden",["Ein Sieg zählt nur, wenn eine Person allein gewinnt. Gewinnen mehrere zusammen, ist es für jede ein Unentschieden. Bei Siegquote, Serie und Durststrecke zählt es als Partie ohne Sieg."]],["Letzte fünf",["Die fünf Punkte sind die letzten fünf Partien, die neueste rechts. Gefüllt: Sieg, umrandet: Unentschieden, blass: kein Sieg."]],["Siegquote",["Siege geteilt durch alle Partien, Unentschieden eingeschlossen."]],["Serie",["Siege direkt hintereinander. Die Karte „Aktuelle Serie“ erscheint ab zwei Siegen in Folge, wenn der Zeitraum bis zur neuesten Partie reicht."]],["Durststrecke",["Partien seit dem letzten eigenen Sieg. Klein darunter die längste Durststrecke der Person."]],["Plätze und Ø\u00a0Platz",["Plätze gibt es nur bei Partien mit Punkten oder Rangfolge. Gleiche Punkte, gleicher Platz.","Im Balken unter „Plätze“ zählt der letzte Platz als „Letzter“ (dunkelrot), nicht zusätzlich als Platzzahl."]],["Ø\u00a0Punkte",["Gibt es nur, wenn genau ein Spiel mit Punkten gewählt ist. Gewinnen dort die wenigsten Punkte, ist weniger besser."]],["Paradespiel",["Das Spiel mit der höchsten Siegquote einer Person, ab fünf Partien und einem Sieg darin. Zu sehen, wenn alle Spiele gewählt sind."]],["Rekorde",["„Ewige Serie“ und „Längste Durststrecke“ zählen ab zwei Partien. Steht dort „seit“, läuft sie noch.","Längste und kürzeste Partie gibt es nur, wenn Catan gewählt ist, die kürzeste ab zwei Partien mit Dauer.","Der Bestwert ist die beste einzelne Punktzahl in einem eigenen Spiel. Bei Gleichstand stehen alle da. Antippen eines Rekords zeigt seine Partien."]],["Welche Partien zählen",["Alle Zahlen gelten nur für die Partien im Filter oben."]],["Zeitraum",["„Letzte 3 Monate“ und „Letzte 12 Monate“ reichen bis heute. Ältere Jahre wählst du über „Eigener Zeitraum“."]]];
+      const SX_INFO = [["Podest",["Sortiert nach dem Wert, den du darüber wählst. Der Spitzenreiter auf der Tischkarte zählt immer nach Siegen.",{"lead":"Bei Gleichstand, also gleich angezeigtem Wert, entscheiden der Reihe nach:","items":["Siege","Unentschieden","Ø Platz","Ø Punkte"]},"Wer in allem gleich ist, teilt sich die Stufe. Wie im Sport üblich entfällt dann die nächste: zweimal Platz\u00a01, dann Platz\u00a03. Bei Siegen und Serie steht nur darauf, wer mindestens einmal gewonnen hat."]],["Rangliste",["Gleiche Reihenfolge wie das Podest, nur mit allen Personen."]],["Sieg und Unentschieden",["Ein Sieg zählt nur, wenn eine Person allein gewinnt. Gewinnen mehrere zusammen, ist es für jede ein Unentschieden. Bei Siegquote, Serie und Durststrecke zählt es als Partie ohne Sieg."]],["Letzte fünf",["Die fünf Punkte sind die letzten fünf Partien, die neueste rechts. Gefüllt: Sieg, umrandet: Unentschieden, blass: kein Sieg."]],["Siegquote",["Siege geteilt durch alle Partien, Unentschieden eingeschlossen."]],["Serie",["Siege direkt hintereinander. Die Karte „Aktuelle Serie“ erscheint ab zwei Siegen in Folge, wenn der Zeitraum bis zur neuesten Partie reicht."]],["Durststrecke",["Partien seit dem letzten eigenen Sieg. Klein darunter die längste Durststrecke der Person."]],["Plätze und Ø\u00a0Platz",["Plätze gibt es nur bei Partien mit Punkten oder Rangfolge. Gleiche Punkte, gleicher Platz.","Im Balken unter „Plätze“ zählt der letzte Platz als „Letzter“ (dunkelrot), nicht zusätzlich als Platzzahl."]],["Ø\u00a0Punkte",["Gibt es nur, wenn genau ein Spiel mit Punkten gewählt ist. Gewinnen dort die wenigsten Punkte, ist weniger besser."]],["Paradespiel",["Das Spiel mit der höchsten Siegquote einer Person, ab fünf Partien und einem Sieg darin. Zu sehen, wenn alle Spiele gewählt sind."]],["Rekorde",["„Ewige Serie“ und „Längste Durststrecke“ zählen ab zwei Partien. Steht dort „seit“, läuft sie noch.","Längste und kürzeste Partie gibt es nur, wenn Catan gewählt ist, die kürzeste ab zwei Partien mit Dauer.","Der Bestwert ist die beste einzelne Punktzahl in einem eigenen Spiel. Bei Gleichstand stehen alle da. Antippen eines Rekords zeigt seine Partien."]],["Welche Partien zählen",["Alle Zahlen gelten nur für die Partien im Filter oben."]],["Zeitraum",["„Letzte 3 Monate“ und „Letzte 12 Monate“ reichen bis heute. Ältere Jahre wählst du über „Eigener Zeitraum“."]]];
       function sxSheetView() {
         if (!st.sheet || app.screen !== 'mgTable' || i3c.tab !== 'stats') return null;
         const t = i3Table(res3.tableId || 't1');
@@ -22089,7 +22096,7 @@
       }
       // Favourite games: equal rate and equal number of matches all count, the one played first first.
       function sxParade(x) {
-        const cand = Object.entries(x.perGame).filter(([, g]) => g.n >= stMin() && g.wins > 0).map(([gid, g]) => ({ gid, n: g.n, wins: g.wins, q: g.wins / g.n }));
+        const cand = Object.entries(x.perGame).filter(([, g]) => g.n >= stMin() && g.wins > 0).map(([gid, g]) => ({ gid, n: g.n, wins: g.wins, q: stRound(g.wins, g.n, 100) / 100 }));
         if (!cand.length) return null;
         const best = cand.reduce((a, b) => (b.q > a.q || (b.q === a.q && b.n > a.n) ? b : a));
         return cand.filter((g) => g.q === best.q && g.n === best.n).map((g) => h('div', { class: 'sxParade' }, stArt(g.gid, 34),
