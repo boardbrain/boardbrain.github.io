@@ -167,7 +167,10 @@ export function useDragMarking({
         }
         return;
       }
-      event.preventDefault();
+      // Once the browser scrolls, the move can no longer be stopped; trying it only warns.
+      if (event.cancelable) {
+        event.preventDefault();
+      }
       drag.hasMoved ||= distance > SLOP_PX;
       follow();
     }
