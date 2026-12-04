@@ -44,7 +44,7 @@
 | 0.28 | 30.11.2026 | K-21 (Anforderungsdokumentation 0.34, E-62): Im Platzbalken bilden die Plätze ab 4 einen gemeinsamen grauen Abschnitt; jede Zahl steht im Abschnitt, der Balken ist dafür nicht ganz maßstabsgetreu (3.8, US-ST-06 AK-1) |
 | 0.29 | 30.11.2026 | K-10 (Entscheidung des Product Owners): Die Startperson ist nur beim Losen der Reihenfolge gekennzeichnet, die Karte von Platz 1 zeigt „Start“; in der Übersicht und bei einer selbst festgelegten Reihenfolge genügt die Platznummer 1 (US-LS-03 AK-3, US-AB-04 AK-1, US-PL-05 AK-2) |
 | 0.30 | 02.12.2026 | Zuschnitt von I4 (Anforderungsdokumentation 0.36, E-63): Unter iOS und iPadOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (3.13, US-IS-01 AK-1, AK-2, neu AK-4); Kopfzeile „Grundlage“ ohne veraltete Versionsnummern (K-13) |
-| 0.31 | 03.12.2026 | Designrunde von I4-B (Anforderungsdokumentation 0.37, E-64, E-65): Exportdateien wahlweise teilen oder speichern, am PC nur speichern; Dateiname mit Uhrzeit (3.9, US-EI-01 AK-4); ein abgebrochenes Teilen-Menü ist keine Vollsicherung (US-EI-01 AK-5); neu US-EI-02 AK-5 „Zuletzt eingetragen“; Exportdateien enden auf `.json.txt`, der Import nimmt auch `.json` (3.9, US-EI-01 AK-4, E-66) |
+| 0.31 | 03.12.2026 | Designrunde von I4-B (Anforderungsdokumentation 0.37, E-64, E-65): Exportdateien wahlweise teilen oder speichern, am PC nur speichern; Dateiname mit Uhrzeit (3.9, US-EI-01 AK-4); ein abgebrochenes Teilen-Menü ist keine Vollsicherung (US-EI-01 AK-5); neu US-EI-02 AK-5 „Zuletzt eingetragen“ und AK-6 „Gedrückt halten und ziehen“; Exportdateien enden auf `.json.txt`, der Import nimmt auch `.json` (3.9, US-EI-01 AK-4, E-66) |
 
 ## Inhaltsverzeichnis
 
@@ -960,6 +960,7 @@ Bezug: FA-EI-02, FA-EI-08 → 3.9
 - **AK-3:** Gegeben der Umfang „Ausgewählte Partien“ und eine gewählte Gruppe, dann zeigt die App eine nach Spiel filterbare Liste aller Partien dieser Gruppe, in der ich beliebig viele Partien einzeln markieren kann; die Anzahl der markierten Partien wird angezeigt.
 - **AK-4:** Gegeben ein Teilexport, dann enthält er keine Einstellungen und setzt die Export-Erinnerung nicht zurück.
 - **AK-5:** Gegeben es gibt Partien, dann bietet der Export „Zuletzt eingetragen“ an: die Partien des Tischs mit der zuletzt eingetragenen Partie, rückwärts so weit, wie zwischen zwei aufeinanderfolgend eingetragenen Partien höchstens 6 Stunden liegen. Es öffnet die Liste aus AK-3 mit diesen Partien markiert; die Zeile nennt Tisch, Anzahl und Tag. *(neu in 0.31)*
+- **AK-6:** Gegeben eine Liste zum Markieren (Partien, Tische, Spiele) mit mehr als einer Zeile, dann kann ich eine Zeile gedrückt halten und ohne Loslassen über weitere ziehen: Alle Zeilen zwischen der ersten und der aktuellen bekommen den Zustand, den die erste bekommt (markiert oder gelöst), am oberen und unteren Rand scrollt die Liste mit. Ein kurzes Wischen scrollt wie gewohnt; ein Hinweis über der Liste nennt die Geste. *(neu in 0.31)*
 
 #### US-EI-03 Daten importieren · M
 Als Nutzer möchte ich eine Exportdatei importieren, damit ich Daten von einem anderen Gerät übernehmen kann.
