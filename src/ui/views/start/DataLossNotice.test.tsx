@@ -73,6 +73,11 @@ describe('US-DS-04 the one-time hint on data loss (design I4-C H2, S1)', () => {
 
     expect(understood).toBeDisabled();
     expect(within(page).getByRole('button', { name: 'Zum Backup' })).toBeDisabled();
+    // The page appeared after a change of the database, outside act: its effects, among them the
+    // blocker of the router, may still be pending. Flush them first.
+    await act(async () => {
+      await Promise.resolve();
+    });
     await act(() => router.navigate('/verwaltung'));
     expect(router.state.location.pathname).toBe('/');
 
