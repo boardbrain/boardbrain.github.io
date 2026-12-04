@@ -91,11 +91,11 @@ export function backupWhen(
 }
 
 /**
- * What happened since the last backup (design I4-B V2, decision of the Product Owner
- * 04.12.2026): the new results like the reminder (US-EI-07), and the persons, tables, games and
- * results added or changed otherwise, e.g. "2 neue Ergebnisse · 3 Änderungen". Deleted records
- * leave nothing to count: after only deleting it says "Daten geändert". `null` before the first
- * backup.
+ * What happened since the last backup (design I4-B V2, decisions of the Product Owner
+ * 04.12.2026), short enough for one line at 320 px: "2 neu · 3 geändert". New are the results
+ * recorded and the persons, tables and games created since; changed are older ones edited since.
+ * Deleted records leave nothing to count: after only deleting it says "Daten geändert". `null`
+ * before the first backup.
  */
 export function sinceBackup(
   state: {
@@ -115,29 +115,27 @@ export function sinceBackup(
   }
   const backup = Date.parse(lastFullBackupAt);
   const isAfter = (at: IsoTimestamp): boolean => Date.parse(at) > backup;
-  const results = records.matches.filter((match) => isAfter(match.recordedAt)).length;
-  const changes = [
-    ...records.matches.filter((match) => !isAfter(match.recordedAt)),
+  const all = [
+    ...records.matches.map((match) => ({
+      createdAt: match.recordedAt,
+      updatedAt: match.updatedAt,
+    })),
     ...records.persons,
     ...records.groups,
     ...records.customGames,
-  ].filter((record) => isAfter(record.updatedAt)).length;
-  if (results === 0 && changes === 0) {
+  ];
+  const added = all.filter((record) => isAfter(record.createdAt)).length;
+  const changed = all.filter(
+    (record) => !isAfter(record.createdAt) && isAfter(record.updatedAt),
+  ).length;
+  if (added === 0 && changed === 0) {
     return lastUserDataChangeAt !== undefined && isAfter(lastUserDataChangeAt)
       ? t('daten.backup.datenGeaendert')
       : t('daten.backup.keineAenderungen');
   }
   return joined([
-    results === 0
-      ? null
-      : results === 1
-        ? t('daten.backup.neuesErgebnis')
-        : t('daten.backup.neueErgebnisse', { anzahl: results }),
-    changes === 0
-      ? null
-      : changes === 1
-        ? t('daten.backup.aenderung')
-        : t('daten.backup.aenderungen', { anzahl: changes }),
+    added === 0 ? null : t('daten.backup.neu', { anzahl: added }),
+    changed === 0 ? null : t('daten.backup.geaendert', { anzahl: changed }),
   ]);
 }
 

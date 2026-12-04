@@ -101,7 +101,7 @@ describe('US-EI-01 AK-5 the last backup (design I4-B V2)', () => {
     );
   });
 
-  it('counts the results recorded since and the other records added or changed', () => {
+  it('counts what was added and what was changed since, in one short line', () => {
     const backup = '2026-12-01T20:00:00.000Z';
     const after = '2026-12-02T10:00:00.000Z';
     const matches = [
@@ -113,21 +113,24 @@ describe('US-EI-01 AK-5 the last backup (design I4-B V2)', () => {
     const state = { lastFullBackupAt: backup };
 
     expect(sinceBackup({}, { ...none, matches })).toBeNull();
-    expect(sinceBackup(state, { ...none, matches })).toBe('2 neue Ergebnisse');
-    expect(sinceBackup(state, { ...none, matches: matches.slice(0, 2) })).toBe('1 neues Ergebnis');
+    expect(sinceBackup(state, { ...none, matches })).toBe('2 neu');
     expect(sinceBackup(state, { ...none, matches: matches.slice(0, 1) })).toBe('keine Änderungen');
-    // An older result edited, a new person and a renamed table; untouched records do not count.
+    // New: two results and a person. Changed: an older result, an older person, a table.
     expect(
       sinceBackup(state, {
         matches: [...matches, played(EVENING.id, '2026-11-30', '19:00', { updatedAt: after })],
-        persons: [aPerson({ updatedAt: after }), aPerson({ updatedAt: backup })],
-        groups: [{ ...EVENING, updatedAt: after }],
-        customGames: [{ ...UNO, updatedAt: backup }],
+        persons: [
+          aPerson({ createdAt: after, updatedAt: after }),
+          aPerson({ createdAt: backup, updatedAt: after }),
+          aPerson({ createdAt: backup, updatedAt: backup }),
+        ],
+        groups: [{ ...EVENING, createdAt: backup, updatedAt: after }],
+        customGames: [{ ...UNO, createdAt: backup, updatedAt: backup }],
       }),
-    ).toBe('2 neue Ergebnisse · 3 Änderungen');
-    expect(sinceBackup(state, { ...none, persons: [aPerson({ updatedAt: after })] })).toBe(
-      '1 Änderung',
-    );
+    ).toBe('3 neu · 3 geändert');
+    expect(
+      sinceBackup(state, { ...none, persons: [aPerson({ createdAt: backup, updatedAt: after })] }),
+    ).toBe('1 geändert');
   });
 
   it('says that data changed when only something was deleted', () => {
