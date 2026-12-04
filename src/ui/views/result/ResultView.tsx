@@ -23,13 +23,13 @@ import {
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { BackButton } from '@/ui/components/BackButton';
 import { useGoBack } from '@/ui/components/useGoBack';
-import { localToday } from '@/ui/views/games/dates';
 import { gameNameOf, resultHref } from '@/ui/views/management/GroupResults';
 import { groupResultsHref } from '@/ui/views/management/ResultDetailView';
 import shared from '@/ui/views/match/Match.module.css';
 import { ResultForm, type SavedNote } from './ResultForm';
 import type { ResultPerson } from './ResultRows';
 import { useGameName } from './ResultTableView';
+import { useToday } from '@/ui/views/games/useToday';
 
 type Loaded =
   { readonly draft: ResultDraft } | { readonly failed: true } | { readonly error: unknown };
@@ -116,6 +116,7 @@ function FormPage({
   backFallback,
 }: FormPageProps): React.JSX.Element | null {
   const { db } = useAppDependencies();
+  const today = useToday();
   const group = useGroup(db, draft.groupId);
   const persons = usePersons(db);
   if (group === undefined || group === null || persons === undefined) {
@@ -145,7 +146,7 @@ function FormPage({
         persons={personsOf(draft, persons, colors)}
         gameName={gameName}
         tableName={group.name}
-        today={localToday()}
+        today={today}
         save={save}
         onSaved={onSaved}
         onUnchanged={onUnchanged}

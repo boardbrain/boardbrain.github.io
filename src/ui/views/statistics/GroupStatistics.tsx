@@ -39,7 +39,6 @@ import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { Unfold } from '@/ui/components/Unfold';
 import { cx } from '@/ui/components/classNames';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
-import { localToday } from '@/ui/views/games/dates';
 import { gameNameOf, resultHref } from '@/ui/views/management/GroupResults';
 import { durationText } from '@/ui/views/management/resultList';
 import { PeriodSheet } from './PeriodSheet';
@@ -77,6 +76,7 @@ import {
   writeStatsParams,
 } from './statsView';
 import styles from './GroupStatistics.module.css';
+import { useToday } from '@/ui/views/games/useToday';
 
 const RISE = { duration: 0.5, ease: [0.22, 1, 0.36, 1] } as const;
 const RISE_STEP = 0.04;
@@ -108,6 +108,7 @@ export function GroupStatistics({
 }: GroupStatisticsProps): React.JSX.Element | null {
   const { db } = useAppDependencies();
   const matches = useMatchesOfGroup(db, group.id);
+  const today = useToday();
   const [searchParams, setSearchParams] = useSearchParams();
   const [openPerson, setOpenPerson] = useState<PersonId | null>(null);
   const [isPeriodOpen, setPeriodOpen] = useState(false);
@@ -122,7 +123,6 @@ export function GroupStatistics({
   if (matches === undefined) {
     return null;
   }
-  const today = localToday();
   const selection = selectMatches(matches, request, today);
   const participants = group.members.map((member) => member.personId);
   const stats = computeStatistics(

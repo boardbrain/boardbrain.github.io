@@ -8,10 +8,10 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import { ChevronIcon, TrophyIcon } from '@/ui/components/Icons';
 import { PressableLink } from '@/ui/components/Pressable';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
-import { localToday } from '@/ui/views/games/dates';
 import { dayHeading, daysNewestFirst, winnerText } from './resultList';
 import overview from './Overview.module.css';
 import styles from './GroupResults.module.css';
+import { useToday } from '@/ui/views/games/useToday';
 
 const CHEVRON_SIZE = 18;
 const BADGE_SIZE = 12;
@@ -130,7 +130,7 @@ export function ResultDays({
   /** The result of one person in a match, e.g. "Platz 2", put in front of the line. */
   readonly outcomeOf?: ((match: Match, group: Group) => string | null) | undefined;
 }): React.JSX.Element {
-  const today = localToday();
+  const today = useToday();
   const nameOf = (id: string): string => persons.find((person) => person.id === id)?.name ?? '';
   return (
     <div ref={ref} className={styles.days}>

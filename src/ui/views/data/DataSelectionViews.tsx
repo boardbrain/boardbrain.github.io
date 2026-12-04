@@ -26,7 +26,6 @@ import { Page } from '@/ui/components/Page';
 import { PressableLink } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
-import { localToday } from '@/ui/views/games/dates';
 import { gameNameOf, WinnerCoins } from '@/ui/views/management/GroupResults';
 import overview from '@/ui/views/management/Overview.module.css';
 import results from '@/ui/views/management/GroupResults.module.css';
@@ -46,6 +45,7 @@ import { IconBox, MarkRow } from './MarkRow';
 import page from './DataView.module.css';
 import styles from './Selection.module.css';
 import { useDragMarking } from './useDragMarking';
+import { useToday } from '@/ui/views/games/useToday';
 
 const ROW_ICON_SIZE = 22;
 const CHEVRON_SIZE = 18;
@@ -197,6 +197,7 @@ function MarkList({
  */
 export function TableChoiceView(): React.JSX.Element {
   const { db } = useAppDependencies();
+  const today = useToday();
   const groups = useGroups(db);
   const matches = useAllMatches(db);
   if (groups === undefined || matches === undefined) {
@@ -205,7 +206,7 @@ export function TableChoiceView(): React.JSX.Element {
   return (
     <Page title={t('daten.teil.partien')} intro={t('daten.tischWahl')} backFallback="/daten">
       <ul className={overview.rows}>
-        {tableChoices(groups, matches, localToday()).map((row) => {
+        {tableChoices(groups, matches, today).map((row) => {
           const content = (
             <>
               <IconBox>
@@ -327,7 +328,7 @@ function MatchMarkList({
     marks,
     onChange: setMarks,
   });
-  const today = localToday();
+  const today = useToday();
   return (
     <Page title={group.name} backFallback="/daten/partien" hasFooter>
       {options.length > 0 && (

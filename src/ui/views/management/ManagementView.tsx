@@ -4,10 +4,10 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import { SortRecentIcon } from '@/ui/components/Icons';
 import { PlayingCard } from '@/ui/components/PlayingCard';
 import { useAreaCards } from '@/ui/views/areaCards';
-import { localToday } from '@/ui/views/games/dates';
 import { recentCardNote } from './recentMatches';
 import styles from './ManagementView.module.css';
 import { PressableLink } from '@/ui/components/Pressable';
+import { useToday } from '@/ui/views/games/useToday';
 
 /**
  * Overview of the management area `#/verwaltung` (Architecture 13.1, design D-3): persons,
@@ -20,6 +20,7 @@ export function ManagementView(): React.JSX.Element {
   const areaCards = useAreaCards();
   const matches = useAllMatches(db);
   const customGames = useCustomGames(db);
+  const today = useToday();
   // All cards appear together, so none moves when the others have loaded.
   const cards = matches === undefined || customGames === undefined ? undefined : areaCards;
   return (
@@ -45,7 +46,7 @@ export function ManagementView(): React.JSX.Element {
               title={t('partien.titel')}
               count={matches.length}
               icon={SortRecentIcon}
-              note={recentCardNote(matches, customGames, localToday())}
+              note={recentCardNote(matches, customGames, today)}
             />
           )}
         </div>

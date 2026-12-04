@@ -120,7 +120,7 @@ function ExportPanel(): React.JSX.Element | null {
     summary.persons.total + summary.groups.total + summary.customGames.total + summary.matches > 0;
   const when = backupWhen(summary.lastFullBackupAt, new Date(now));
   const since = sinceBackup(summary, { matches, persons, groups, customGames });
-  const today = localToday();
+  const today = localToday(new Date(now));
   const last = lastEnteredRow(matches, groups, today);
   const games = gameChoices(customGames, matches);
   const playedTables = new Set(matches.map((match) => match.groupId)).size;

@@ -9,6 +9,7 @@ import {
   type CustomGame,
   type Group,
   type GroupId,
+  type LocalDate,
   type Match,
   type Person,
   type PersonId,
@@ -32,7 +33,6 @@ import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
 import { TabPanel, Tabs, type TabItem } from '@/ui/components/Tabs';
 import { cx } from '@/ui/components/classNames';
-import { localToday } from '@/ui/views/games/dates';
 import { winsText } from '@/ui/views/statistics/statsView';
 import { ResultDays } from './GroupResults';
 import { bindingLabel } from './groupBinding';
@@ -45,6 +45,7 @@ import styles from './Profile.module.css';
 import own from './PersonView.module.css';
 import tabbed from './TabbedPage.module.css';
 import { useRenameForm } from './RenameForm';
+import { useToday } from '@/ui/views/games/useToday';
 
 // From this many tables the list is collapsed to the first ones (design I1-E, D9).
 const COLLAPSE_FROM = 7;
@@ -239,8 +240,8 @@ function standingsOf(
   matches: readonly Match[],
   personId: PersonId,
   customGames: readonly CustomGame[],
+  today: LocalDate,
 ): Map<GroupId, TableStanding> {
-  const today = localToday();
   const standings = new Map<GroupId, TableStanding>();
   for (const { group } of tables) {
     const ofTable = matches.filter((match) => match.groupId === group.id);
@@ -262,6 +263,7 @@ function standingsOf(
  */
 export function PersonView(): React.JSX.Element | null {
   const { db } = useAppDependencies();
+  const today = useToday();
   const { personId = '' } = useParams();
   const parsed = parsePersonId(personId);
   const person = usePerson(db, parsed.ok ? parsed.value : null);
@@ -295,7 +297,7 @@ export function PersonView(): React.JSX.Element | null {
   const standings =
     matches === undefined
       ? new Map<GroupId, TableStanding>()
-      : standingsOf(tables, matches, person.id, games);
+      : standingsOf(tables, matches, person.id, games, today);
   const hasMatches = matches !== undefined && matches.length > 0;
   const isSearchShown = tab === 'ergebnisse' && hasMatches;
   const toggleSearch = (): void => {

@@ -207,6 +207,20 @@ test.describe('US-EI-02 partial export (design I4-B)', () => {
     expect((await downloading).suggestedFilename()).toMatch(/_2-games\.json\.txt$/u);
   });
 
+  test('the day headings turn "heute" into "gestern" after midnight', async ({ page }) => {
+    const evening = new Date();
+    evening.setHours(23, 58, 0, 0);
+    await page.clock.install({ time: evening });
+    await seedResults(page, TABLE, [{ date: day(0), game: 'Uno', winners: ['Anna'] }]);
+    await page.goto('/#/daten/partien');
+    await page.getByRole('link', { name: /Freitagsrunde/u }).click();
+    await expect(page.getByRole('heading', { name: /^Heute, /u })).toBeVisible();
+
+    await page.clock.runFor(3 * 60_000);
+
+    await expect(page.getByRole('heading', { name: /^Gestern, /u })).toBeVisible();
+  });
+
   test('AK-1: chooses the table of single matches', async ({ page }) => {
     await seedResults(page, TABLE, [{ date: day(0), game: 'Uno', winners: ['Anna'] }]);
     await page.goto('/#/daten');
