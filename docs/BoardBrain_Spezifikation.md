@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.33 |
+| Version | 0.34 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
 | Stand | 04.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
@@ -46,6 +46,7 @@
 | 0.30 | 02.12.2026 | Zuschnitt von I4 (Anforderungsdokumentation 0.36, E-63): Unter iOS und iPadOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (3.13, US-IS-01 AK-1, AK-2, neu AK-4); Kopfzeile „Grundlage“ ohne veraltete Versionsnummern (K-13) |
 | 0.31 | 03.12.2026 | Designrunde von I4-B (Anforderungsdokumentation 0.37, E-64, E-65): Exportdateien wahlweise teilen oder speichern, am PC nur speichern, in der installierten App auf iPhone und iPad ein Knopf über das Teilen-Menü; Dateiname mit Uhrzeit (3.9, US-EI-01 AK-4); ein abgebrochenes Teilen-Menü ist keine Vollsicherung (US-EI-01 AK-5); neu US-EI-02 AK-5 „Zuletzt eingetragen“ und AK-6 „Gedrückt halten und ziehen“; Exportdateien enden auf `.json.txt`, der Import nimmt auch `.json` (3.9, US-EI-01 AK-4, E-66) |
 | 0.32 | 04.12.2026 | K-36 (Anforderungsdokumentation 0.38, E-67): Die Statistik vergleicht, was sie anzeigt; Ø Platz und Ø Punkte mit zwei Nachkommastellen, Siegquote in ganzen Prozent; Rangliste, Folgekriterien, Podest und Paradespiel vergleichen den angezeigten Wert (3.8, neu US-ST-01 AK-8, US-ST-02 AK-3) |
+| 0.34 | 04.12.2026 | Gestaltung von I4-C (Entscheidungen des Product Owners in den Vorschau-Runden): Schaltfläche „Sicherungspunkt anlegen“ (US-DS-03 AK-1); Speicherstatus im Erklärblatt des Bereichs „Sicherung“, oben nur die Warnung, wenn er nicht geschützt ist (US-IS-03 AK-2); Hinweis zum Datenverlust als eigene Seite über dem Start mit Rat für das Gerät und dem Hinweis, dass es für verlorene Daten keine Haftung gibt, erst nach 15 Sekunden zu schließen (US-DS-04 AK-1, neu AK-3, AK-4); „Rückgängig“ in einer Leiste für 10 Sekunden (US-DS-02 AK-6) |
 | 0.33 | 04.12.2026 | Planung von I4-C (Anforderungsdokumentation 0.39, E-68 bis E-70): Sicherungspunkte nach Zeitstaffel, höchstens 29 (3.10, US-DS-01 AK-2); vor dem Wiederherstellen die Folgen je Art, gleicher Stand ohne Wiederherstellen (US-DS-02 AK-2, neu AK-5); „Rückgängig“ direkt danach (neu US-DS-02 AK-6); Sperre auch während eines Notizblocks (US-DS-02 AK-4); Hinweis zum Datenverlust einmalig, sobald Daten da sind (US-DS-04 AK-2); Rückverfolgbarkeit (6) |
 
 ## Inhaltsverzeichnis
@@ -1046,20 +1047,22 @@ Bezug: FA-DS-01, FA-DS-04, FA-DS-07, FA-DS-08, FA-AB-09 → 3.10
 - **AK-3:** Gegeben eine Wiederherstellung, dann bleiben die Einstellungen unverändert.
 - **AK-4:** Gegeben eine Partie in Generierung oder laufend oder ein laufender Notizblock, dann ist die Wiederherstellung gesperrt, und die App bietet an, die Partie bzw. den Notizblock vorher zu beenden. *(ergänzt in 0.33)*
 - **AK-5:** Gegeben der gewählte Sicherungspunkt hat denselben Stand wie jetzt, dann sagt die App das und bietet kein Wiederherstellen an. *(neu in 0.33)*
-- **AK-6:** Gegeben eine Wiederherstellung ist gerade erfolgt, dann bietet die App „Rückgängig“ an; es stellt den Sicherungspunkt „Vor Wiederherstellung“ wieder her, dabei entsteht wie bei jeder Wiederherstellung zuerst ein Sicherungspunkt. *(neu in 0.33)*
+- **AK-6:** Gegeben eine Wiederherstellung ist gerade erfolgt, dann bietet die App 10 Sekunden lang in einer Leiste „Rückgängig“ an; es stellt den Sicherungspunkt „Vor Wiederherstellung“ wieder her, dabei entsteht wie bei jeder Wiederherstellung zuerst ein Sicherungspunkt. Danach bleibt „Vor Wiederherstellung“ in der Liste wählbar. *(neu in 0.33, präzisiert in 0.34)*
 
 #### US-DS-03 Manuellen Sicherungspunkt anlegen · C
 Als Nutzer möchte ich selbst einen Sicherungspunkt anlegen, damit ich vor größeren Änderungen einen definierten Stand habe.
 Bezug: FA-DS-06
 
-- **AK-1:** Gegeben der Bereich „Sicherung“, wenn ich „Jetzt sichern“ wähle, dann entsteht ein Sicherungspunkt mit Anlass „Manuell“.
+- **AK-1:** Gegeben der Bereich „Sicherung“, wenn ich „Sicherungspunkt anlegen“ wähle, dann entsteht ein Sicherungspunkt mit Anlass „Manuell“. *(geändert in 0.34)*
 
 #### US-DS-04 Hinweis zum Schutz vor Datenverlust · S
 Als Nutzer möchte ich verständlich erfahren, wovor Sicherungspunkte schützen und wovor nicht, damit ich rechtzeitig exportiere.
 Bezug: FA-DS-03
 
-- **AK-1:** Gegeben der Bereich „Sicherung“, dann erklärt ein kurzer Text, dass Sicherungspunkte auf dem Gerät liegen und nur eine Vollsicherung vor Deinstallation, Gerätewechsel, Defekt oder dem Löschen von Browserdaten schützt, und dass das Entfernen des App-Symbols einer Deinstallation gleichkommt.
+- **AK-1:** Gegeben der Bereich „Sicherung“, dann erklärt sein Erklärblatt (ⓘ), dass Sicherungspunkte auf dem Gerät liegen und nur eine Vollsicherung vor Deinstallation, Gerätewechsel, Defekt oder dem Löschen von Browserdaten schützt, und dass das Entfernen des App-Symbols einer Deinstallation gleichkommt.
 - **AK-2:** Gegeben es sind erstmals Daten gespeichert, dann erscheint dieser Hinweis einmalig von selbst, auch nach einem Update aus einer Version ohne den Hinweis; die leere App zeigt ihn nicht (E-70). *(geändert in 0.33)*
+- **AK-3:** Gegeben der Hinweis erscheint, dann steht er als eigene Seite über dem Start; oben steht, ob die Daten auf diesem Gerät geschützt sind und was hier hilft (z. B. die App installieren, unter Android am besten mit Chrome), darunter, dass auch die installierte App ihre Daten über den Browser verlieren kann, dass nur ein Backup außerhalb des Geräts schützt und dass es für verlorene Daten keine Haftung gibt. *(neu in 0.34)*
+- **AK-4:** Gegeben der Hinweis erscheint, dann lassen sich „Verstanden“ und „Zum Backup“ erst nach 15 Sekunden wählen, und bis dahin lässt sich die Seite nicht verlassen; „Zum Backup“ öffnet den Bereich „Daten“. *(neu in 0.34)*
 
 ### 4.13 Updates (UP)
 
@@ -1107,7 +1110,7 @@ Als Nutzer möchte ich wissen, ob meine Daten vor automatischer Löschung gesch�
 Bezug: FA-IS-03 → 3.13
 
 - **AK-1:** Gegeben der Start der App, dann fordert sie persistenten Speicher an, sofern er noch nicht gewährt ist.
-- **AK-2:** Gegeben der Bereich „Sicherung“, dann zeigt er, ob der Speicher geschützt ist.
+- **AK-2:** Gegeben der Bereich „Sicherung“, dann zeigt er, ob der Speicher geschützt ist: im Erklärblatt (ⓘ) mit dem belegten Speicher, oben im Bereich nur dann, wenn er nicht geschützt ist (AK-3). *(präzisiert in 0.34)*
 - **AK-3:** Gegeben der Speicher ist nicht geschützt, dann erscheint eine deutliche Warnung mit möglichen Ursachen und Abhilfen, z. B. eine Ausnahme für die App, wenn der Browser Websitedaten beim Schließen löscht, und der Empfehlung einer Vollsicherung.
 
 ### 4.15 Erscheinungsbild (GB)

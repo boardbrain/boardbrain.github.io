@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Reihenfolge, Zuschnitt der Story-Bündel und Ablauf der Sitzungen mit Claude Code |
-| Version | 0.74 |
+| Version | 0.75 |
 | Stand | 04.12.2026 |
 | Grundlage | BoardBrain_Spezifikation.md (2.2, 2.3, 2.5), Entwicklungsrichtlinien.md (2, 14), BoardBrain_Anforderungsdokumentation.md (13, E-32, E-38, E-39), BoardBrain_Architektur.md (13.6) |
 | Sprache | Deutsch |
@@ -86,6 +86,7 @@
 | 0.71 | 03.12.2026 | I4-B umgesetzt: Bereich „Daten“ mit Backup und Teilexport, Regel „Zuletzt eingetragen“ (US-EI-02 AK-5), Markieren durch Gedrückthalten und Ziehen (AK-6), Weitergabe über den Port `FileDelivery`, englische Dateinamen mit Ortszeit und der Endung `.json.txt` (ADR-033); Design-Referenz `docs/design/i4b-data-export-final-preview.html` (2, 10) |
 | 0.72 | 04.12.2026 | K-36 neu: Statistik vergleicht, was sie anzeigt; Durchschnitte mit zwei Nachkommastellen, nach I4-B vor Release 0.4.0 (Meldung des Product Owners) (2, 6) |
 | 0.73 | 04.12.2026 | I4-B umgesetzt (#93); K-35 neu und umgesetzt (#94): Kartenhand bleibt nach dem Neuladen der installierten App in Brave unter Android sichtbar (Meldung des Product Owners bei der Abnahme von I4-B) (2, 6) |
+| 0.75 | 04.12.2026 | I4-C umgesetzt: Reiter „Sicherung“ mit Liste, Folgen vor dem Wiederherstellen, „Rückgängig“ und Sperre; „Sicherungspunkt anlegen“; Speicherwarnung; Hinweis zum Datenverlust als eigene Seite; Design-Referenz `docs/design/i4c-backup-area-final-preview.html`; Status von I4-B mit (#93) nachgetragen (2, 10) |
 | 0.74 | 04.12.2026 | K-36 umgesetzt (#95): Statistik vergleicht, was sie anzeigt; Durchschnitte mit zwei Nachkommastellen, Siegquote und Paradespiel in ganzen Prozent (2, 6) |
 
 ## 1. Zweck
@@ -125,7 +126,7 @@ Rangfolge bei Widerspruch bleibt: Anforderungen > Spezifikation > Architektur > 
 | 5j | Kleine Aufgaben K-27 „Meldungskarte führt sicher zu den Ergebnissen“ und K-28 „Erklärung der Statistik nach Wichtigkeit“ (Kapitel 6) *(neu in 0.59)* | nach Release 0.3.0, vor dem Zuschnitt von I4; je eigener PR | umgesetzt (K-28 #82, K-27 #83) |
 | 5k | Release 0.3.1 nach Richtlinien 3.8 mit K-28, K-27, K-29, K-30 und den Paket-Updates von Dependabot (#77–#81) und den Sicherheitskorrekturen in Werkzeugen (#86) *(neu in 0.60, ergänzt in 0.62, 0.63 und 0.64)* | nach 5j, K-29, K-30 und #86, vor dem Zuschnitt von I4 (Wunsch des Product Owners) | veröffentlicht: vorbereitet (#87), Release-PR nach `main` (#88), Tag `v0.3.1` (02.12.2026) |
 | 5l | Kleine Aufgaben K-31 „Verständlicher Hinweis zum Würfeltest“, K-32 „„Weiter“ nur zu leeren Punktefeldern“ und K-33 „Basisspiel vor Städte & Ritter in der Statistik“ (Kapitel 6) *(neu in 0.67)* | nach Release 0.3.1, vor dem Zuschnitt von I4; ein gemeinsamer PR (Wunsch des Product Owners) | umgesetzt (#90) |
-| 6 | Inkrement I4 Daten und Updates: Bündel I4-A, I4-B, I4-C, I4-D, I4-E, I4-F, I4-G (Kapitel 10) | nach I3, in dieser Reihenfolge | zugeschnitten (#91); I4-A umgesetzt (#92); I4-B umgesetzt (#93) |
+| 6 | Inkrement I4 Daten und Updates: Bündel I4-A, I4-B, I4-C, I4-D, I4-E, I4-F, I4-G (Kapitel 10) | nach I3, in dieser Reihenfolge | zugeschnitten (#91); I4-A umgesetzt (#92); I4-B umgesetzt (#93); I4-C umgesetzt |
 | 6b | Kleine Aufgabe K-35: Kartenhand nach dem Neuladen in Brave (Kapitel 6) *(neu in 0.73)* | direkt nach I4-B, vor I4-C (Wunsch des Product Owners) | umgesetzt (#94) |
 | 6a | Release 0.4.0 als Vorabversion nach Richtlinien 3.8 *(neu in 0.68)*; davor K-34 *(ergänzt in 0.70)* und K-36 *(ergänzt in 0.72, seit 0.74 erledigt)* | nach I4 | offen |
 | 7 | Inkrement I5 Verwaltung und Archiv | nach I4 | offen |
@@ -628,8 +629,8 @@ Ergebnis: Daten sicher und teilbar (Spezifikation 2.3). Als ganzer Block nach E-
 | Bündel | Stories | Branch | Status |
 |---|---|---|---|
 | I4-A Exportformat und Sicherungspunkte: Fachlogik und Dienste | US-EI-01, US-EI-02 (Inhalt der Datei, Dienst), US-DS-01, US-DS-02, US-DS-03 (Dienst), US-EI-07 (Regel), US-ER-05 AK-2 | `feat/us-ds-01-export-format-and-snapshots` | umgesetzt (#92) |
-| I4-B Bereich „Daten“: Export | US-EI-01, US-EI-02 | `feat/us-ei-01-export` | umgesetzt |
-| I4-C Sicherung und Speicherschutz | US-DS-01 bis US-DS-04, US-IS-03 | `feat/us-ds-02-backup-area` | offen |
+| I4-B Bereich „Daten“: Export | US-EI-01, US-EI-02 | `feat/us-ei-01-export` | umgesetzt (#93) |
+| I4-C Sicherung und Speicherschutz | US-DS-01 bis US-DS-04, US-IS-03 | `feat/us-ds-02-backup-area` | umgesetzt |
 | I4-D Kontrollierte Updates | US-UP-01 (ohne AK-5), US-UP-02; K-26 | `feat/us-up-01-controlled-updates` | offen |
 | I4-E Import: Fachlogik und Dienst | US-EI-03, US-EI-04, US-EI-05 (Fachlogik und Dienst) | `feat/us-ei-03-import-service` | offen |
 | I4-F Import: Oberfläche und Rückgängig | US-EI-03 bis US-EI-06 | `feat/us-ei-03-import-ui` | offen |
@@ -661,7 +662,15 @@ Ergebnis: Daten sicher und teilbar (Spezifikation 2.3). Als ganzer Block nach E-
 
 ### I4-C Sicherung und Speicherschutz
 
-- **Inhalt:** Liste der Sicherungspunkte mit Datum, Uhrzeit und Anlass; Wiederherstellen mit Warnung und Sperre während einer Partie oder eines Notizblocks, mit „Partie beenden“ (US-DS-02 AK-4); „Jetzt sichern“ (US-DS-03); Hinweis zum Schutz vor Datenverlust, beim ersten Start einmalig, auch für alle, die die App schon nutzen (US-DS-04); persistenten Speicher beim Start anfordern, Status und Speicherbelegung zeigen, Warnung mit Ursachen und Abhilfen (US-IS-03, Architektur 12.2). „Täglich“ beim Start und bei der Rückkehr in den Vordergrund.
+- **Inhalt:** Liste der Sicherungspunkte mit Datum, Uhrzeit und Anlass; Wiederherstellen mit Warnung und Sperre während einer Partie oder eines Notizblocks, mit „Partie beenden“ (US-DS-02 AK-4); „Sicherungspunkt anlegen“ (US-DS-03); Hinweis zum Schutz vor Datenverlust, beim ersten Start einmalig, auch für alle, die die App schon nutzen (US-DS-04); persistenten Speicher beim Start anfordern, Status und Speicherbelegung zeigen, Warnung mit Ursachen und Abhilfen (US-IS-03, Architektur 12.2). „Täglich“ beim Start und bei der Rückkehr in den Vordergrund.
+- **Ergebnis:** *(neu in 0.75)* Nach vier Designrunden (Entscheidungen des Product Owners 04.12.2026) mit der Referenz `docs/design/i4c-backup-area-final-preview.html`:
+  - **Fachlogik vorab (H1 bis H4):** Aufbewahrung nach Zeitstaffel, höchstens 29 (10 neueste, je Tag für 14 Tage, je Woche für 4 Wochen, die letzten 3 Importe; Anforderungsdokumentation E-68); vor dem Wiederherstellen die Folgen je Art (`compareUserData`, E-69), danach „Rückgängig“ über den zurückgegebenen Sicherungspunkt; Hinweis einmalig, sobald Daten da sind (E-70). Abgesichert auf der echten Datenbank: Ein Fehler mitten im Wiederherstellen ändert nichts, Wiederherstellen und Rückgängig bringen jeden Datensatz feldgenau zurück, auch die Datenbank von Release 0.3.0.
+  - **Reiter „Sicherung“ (A1 ohne Kasten):** Überschrift mit ⓘ; der Speicherstatus steht nur im Erklärblatt, oben im Reiter nur die rosa Warnung, wenn er nicht geschützt ist, mit „Zum Backup“ (V1; Spezifikation US-IS-03 AK-2 präzisiert). Liste nach „Heute“ (nur Uhrzeit), „Letzte 2 Wochen“ und „Älter“ (L2).
+  - **Sicherungspunkt anlegen (K3, J4):** über die ganze Breite unter der Überschrift, orange umrandet; das ist das neue Aussehen aller Nebenaktionen (Architektur 13.4).
+  - **Wiederherstellen (W1, T1):** Blatt mit „Geht verloren“, „Kommt zurück“, „Wird zurückgesetzt“ je Art mit Namen bis drei, ein rotes „Wiederherstellen“; gleicher Stand nur „Schließen“; während Partie oder Notizblock die Sperre mit „Beenden“.
+  - **Danach (U1, X1):** Leiste oben über dem Inhalt, 10 s mit ablaufender Linie und „Rückgängig“, danach 3 s „Rückgängig gemacht“; Wischen nach oben oder zur Seite oder ein Tipp auf den Text schließt. Regel für alle vorübergehenden Meldungen: Sie schweben und verschieben nie den Inhalt (Architektur 13.6).
+  - **Hinweis zum Datenverlust (H2, S1, Z15):** eigene Seite über dem Start, nicht zu verlassen; oben der Rat für dieses Gerät (z. B. Brave im Tab: installieren, am besten mit Chrome, sonst Ausnahme eintragen), dann kurze Abschnitte in ganzen Sätzen bis „Keine Haftung“ und „Normalerweise gibt es in der installierten App aber keine Probleme.“; „Verstanden“ und „Zum Backup“ nach 15 s (Spezifikation US-DS-04 AK-3, AK-4). Der Hinweis gilt als Erklärung, dass es für verlorene Daten keine Haftung gibt.
+  - **Tests:** Ende-zu-Ende `backup.spec.ts` (Hauptweg, Wischen, Sperre, Warnung, „Täglich“ am neuen Tag) und `dataLossNotice.spec.ts`; Grenzdaten für Reiter, Blatt, Leiste und Hinweis bei 320 px. Testdaten der übrigen Ende-zu-Ende-Tests gelten als bekannt; legt ein Test Daten in der Oberfläche an, vermerkt ein Handler der Testumgebung den Hinweis als gesehen.
 
 ### I4-D Kontrollierte Updates
 
