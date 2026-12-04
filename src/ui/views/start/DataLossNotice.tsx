@@ -122,9 +122,19 @@ function NoticePage(): React.JSX.Element {
         <h2 id={titleId} className={styles.title}>
           {t('datenverlust.titel')}
         </h2>
-        <div className={cx(styles.device, !advice.isGood && styles.bad)}>
+        <div
+          className={cx(
+            styles.device,
+            advice.tone === 'caution' && styles.caution,
+            advice.tone === 'bad' && styles.bad,
+          )}
+        >
           <p className={styles.deviceHead}>
-            {advice.isGood ? <ShieldIcon size={ICON_SIZE} /> : <WarningIcon size={ICON_SIZE} />}
+            {advice.tone === 'good' ? (
+              <ShieldIcon size={ICON_SIZE} />
+            ) : (
+              <WarningIcon size={ICON_SIZE} />
+            )}
             {advice.head}
           </p>
           <span className={styles.deviceText}>{advice.text}</span>

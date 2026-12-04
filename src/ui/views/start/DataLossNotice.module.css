@@ -34,6 +34,11 @@
   border-left-color: var(--color-danger-text);
 }
 
+/* Design I4-C G1: protected, but in a browser tab; the installed app is safer. */
+.caution {
+  border-left-color: var(--color-status-warning);
+}
+
 .deviceHead {
   display: flex;
   gap: 8px;
@@ -48,6 +53,10 @@
 
 .bad .deviceHead {
   color: var(--color-danger-text);
+}
+
+.caution .deviceHead {
+  color: var(--color-status-warning);
 }
 
 .deviceText {

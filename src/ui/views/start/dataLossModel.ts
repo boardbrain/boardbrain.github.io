@@ -1,9 +1,15 @@
 import { t } from '@/i18n/t';
 import type { PlatformInfo } from '@/infra/platform/platform';
 
+/**
+ * How safe the data are on this device (design I4-C S1, G1): protected in the installed app,
+ * protected but in a browser tab, or not protected.
+ */
+export type DeviceTone = 'good' | 'caution' | 'bad';
+
 /** What the box on top of the hint says about this device (design I4-C S1). */
 export type DeviceAdvice = {
-  readonly isGood: boolean;
+  readonly tone: DeviceTone;
   readonly head: string;
   readonly text: string;
 };
@@ -23,9 +29,10 @@ function sentences(...parts: readonly (string | null)[]): string {
 }
 
 /**
- * What applies to this device (US-DS-04, US-IS-03 AK-3, design I4-C S1): protected in the
- * installed app, with what can still delete the data; otherwise how to protect them. Brave gets
- * its setting "Websitedaten beim Schließen löschen".
+ * What applies to this device (US-DS-04, US-IS-03 AK-3, design I4-C S1, G1): protected in the
+ * installed app, with what can still delete the data; otherwise how to protect them. A browser
+ * tab is never "good", even if the browser protects its storage: the installed app is safer
+ * there. Brave gets its setting "Websitedaten beim Schließen löschen".
  * @param isPersisted Whether the browser granted persistent storage; `undefined` if unknown.
  */
 export function deviceAdvice(
@@ -34,12 +41,12 @@ export function deviceAdvice(
 ): DeviceAdvice {
   const brave = platform.browser === 'Brave' ? t('datenverlust.brave') : null;
   const good = (text: string): DeviceAdvice => ({
-    isGood: true,
+    tone: 'good',
     head: t('datenverlust.geraetGut'),
     text,
   });
   const bad = (text: string): DeviceAdvice => ({
-    isGood: false,
+    tone: 'bad',
     head: t('datenverlust.geraetSchlecht'),
     text,
   });
@@ -60,6 +67,12 @@ export function deviceAdvice(
     platform.browser === undefined
       ? t('datenverlust.tabOhneName')
       : t('datenverlust.tab', { browser: platform.browser });
-  const text = sentences(where, installAdvice(platform), brave);
-  return isPersisted === true ? good(text) : bad(text);
+  if (isPersisted === true) {
+    return {
+      tone: 'caution',
+      head: t('datenverlust.geraetTab'),
+      text: sentences(where, t('datenverlust.tabGeschuetzt'), installAdvice(platform), brave),
+    };
+  }
+  return bad(sentences(where, installAdvice(platform), brave));
 }

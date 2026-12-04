@@ -80,6 +80,19 @@ describe('US-DS-04 the one-time hint on data loss (design I4-C H2, S1)', () => {
     expect(page).toHaveTextContent('Installiere die App, am besten mit Chrome.');
   });
 
+  it('G1: a protected tab of Brave is a caution, not good, and advises to install', async () => {
+    const { db } = renderStart({
+      platform: { browser: 'Brave', system: 'android', isInstalled: false },
+      storage: { persisted: () => Promise.resolve(true) },
+    });
+    await db.persons.add(aPerson());
+
+    const page = await notice();
+    expect(await within(page).findByText('Im Browser-Tab')).toBeInTheDocument();
+    expect(within(page).queryByText('Speicher geschützt')).not.toBeInTheDocument();
+    expect(page).toHaveTextContent('die installierte App ist aber sicherer');
+  });
+
   it('Z15: the buttons wait 15 s, meanwhile the page cannot be left', async () => {
     const { db, router } = renderStart();
     await db.persons.add(aPerson());

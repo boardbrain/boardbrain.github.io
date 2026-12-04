@@ -967,6 +967,7 @@ export const de = {
     lesen: 'Lesen',
     geraetGut: 'Speicher geschützt',
     geraetSchlecht: 'Speicher nicht geschützt',
+    geraetTab: 'Im Browser-Tab',
     appleApp:
       'Du nutzt die installierte App. Entfernst du ihr Symbol vom Home-Bildschirm, sind alle Daten weg.',
     appGut:
@@ -977,6 +978,7 @@ export const de = {
       'Du nutzt die installierte App, aber der Browser hat ihren Speicher nicht geschützt.',
     tab: 'Du nutzt BoardBrain in {browser} im Browser-Tab.',
     tabOhneName: 'Du nutzt BoardBrain im Browser-Tab.',
+    tabGeschuetzt: 'Der Speicher ist hier zwar geschützt, die installierte App ist aber sicherer.',
     installierenAndroid: 'Installiere die App, am besten mit Chrome.',
     installierenPc:
       'Installiere die App, in Chrome und Edge über das Symbol rechts in der Adressleiste.',
