@@ -24,11 +24,45 @@ function latest(...moments: readonly (IsoTimestamp | undefined)[]): number | und
   return known.length === 0 ? undefined : Math.max(...known);
 }
 
+/** What makes a full backup due (FA-EI-05): its age, the results since, or both. */
+export type BackupDue = {
+  /** Data changed and the last full backup (or the first data) is more than 30 days ago. */
+  readonly isOld: boolean;
+  /** Data changed and at least 10 results were recorded since the last full backup. */
+  readonly hasManyResults: boolean;
+};
+
 /**
- * Whether the reminder of a full backup appears (US-EI-07, FA-EI-05, Specification 3.11): data
- * changed since the last full backup, it was not hidden with "Später", and the last full backup
- * (or the first data) is more than 30 days ago or at least 10 results were recorded since. Only a
- * full backup resets it (AK-5).
+ * Whether a full backup is due (FA-EI-05, Specification 3.11), regardless of "Später": data
+ * changed since the last full backup, and it (or the first data) is more than 30 days ago or at
+ * least 10 results were recorded since. The page "Daten" marks the value that makes it due (design
+ * I4-B, decision of the Product Owner 04.12.2026); the reminder uses the same rule.
+ * @param recordedAt When each stored result was recorded.
+ */
+export function backupDue(
+  state: AppState,
+  now: IsoTimestamp,
+  recordedAt: readonly IsoTimestamp[],
+): BackupDue {
+  const backup = latest(state.lastFullBackupAt);
+  const change = latest(state.lastUserDataChangeAt, state.lastSettingsChangeAt);
+  if (change === undefined || (backup !== undefined && change <= backup)) {
+    return { isOld: false, hasManyResults: false };
+  }
+  const since = backup ?? latest(state.firstDataAt);
+  const newResults = recordedAt.filter(
+    (at) => backup === undefined || millisecondsOf(at) > backup,
+  ).length;
+  return {
+    isOld: since !== undefined && millisecondsOf(now) - since > REMINDER_AFTER_DAYS * DAY,
+    hasManyResults: newResults >= REMINDER_AFTER_RESULTS,
+  };
+}
+
+/**
+ * Whether the reminder of a full backup appears (US-EI-07, FA-EI-05, Specification 3.11): a full
+ * backup is due ({@link backupDue}) and the reminder was not hidden with "Später". Only a full
+ * backup resets it (AK-5).
  * @param recordedAt When each stored result was recorded.
  */
 export function isExportReminderDue(
@@ -36,24 +70,12 @@ export function isExportReminderDue(
   now: IsoTimestamp,
   recordedAt: readonly IsoTimestamp[],
 ): boolean {
-  const backup = latest(state.lastFullBackupAt);
-  const change = latest(state.lastUserDataChangeAt, state.lastSettingsChangeAt);
-  if (change === undefined || (backup !== undefined && change <= backup)) {
-    return false;
-  }
-  const current = millisecondsOf(now);
   const snoozed = latest(state.reminderSnoozedUntil);
-  if (snoozed !== undefined && current < snoozed) {
+  if (snoozed !== undefined && millisecondsOf(now) < snoozed) {
     return false;
   }
-  const since = backup ?? latest(state.firstDataAt);
-  if (since !== undefined && current - since > REMINDER_AFTER_DAYS * DAY) {
-    return true;
-  }
-  const newResults = recordedAt.filter(
-    (at) => backup === undefined || millisecondsOf(at) > backup,
-  ).length;
-  return newResults >= REMINDER_AFTER_RESULTS;
+  const { isOld, hasManyResults } = backupDue(state, now, recordedAt);
+  return isOld || hasManyResults;
 }
 
 /**

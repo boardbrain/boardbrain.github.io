@@ -70,7 +70,7 @@ function localMoment(at: IsoTimestamp): { readonly date: LocalDate; readonly tim
 }
 
 /**
- * When the last backup was made (design I4-B V2): "noch nie" as a warning, "gerade eben" for a
+ * When the last backup was made (design I4-B V2): "noch nie" (always a warning), "gerade eben" for a
  * moment after an export, otherwise day and time, e.g. "heute, 18:30" or "Fr, 27.11., 21:14".
  */
 export function backupWhen(
@@ -94,8 +94,9 @@ export function backupWhen(
  * What happened since the last backup (design I4-B V2, decisions of the Product Owner
  * 04.12.2026), short enough for one line at 320 px: "2 neu · 3 geändert". New are the results
  * recorded and the persons, tables and games created since; changed are older ones edited since.
- * Deleted records leave nothing to count: after only deleting it says "Daten geändert". `null`
- * before the first backup.
+ * Deleted records leave nothing to count: after only deleting it says "Daten geändert". Without
+ * any change "keine Änderungen" is quiet and shown pale (decision 04.12.2026, B1). `null` before
+ * the first backup.
  */
 export function sinceBackup(
   state: {
@@ -108,7 +109,7 @@ export function sinceBackup(
     readonly groups: readonly Group[];
     readonly customGames: readonly CustomGame[];
   },
-): string | null {
+): { readonly text: string; readonly isQuiet: boolean } | null {
   const { lastFullBackupAt, lastUserDataChangeAt } = state;
   if (lastFullBackupAt === undefined) {
     return null;
@@ -130,13 +131,16 @@ export function sinceBackup(
   ).length;
   if (added === 0 && changed === 0) {
     return lastUserDataChangeAt !== undefined && isAfter(lastUserDataChangeAt)
-      ? t('daten.backup.datenGeaendert')
-      : t('daten.backup.keineAenderungen');
+      ? { text: t('daten.backup.datenGeaendert'), isQuiet: false }
+      : { text: t('daten.backup.keineAenderungen'), isQuiet: true };
   }
-  return joined([
-    added === 0 ? null : t('daten.backup.neu', { anzahl: added }),
-    changed === 0 ? null : t('daten.backup.geaendert', { anzahl: changed }),
-  ]);
+  return {
+    text: joined([
+      added === 0 ? null : t('daten.backup.neu', { anzahl: added }),
+      changed === 0 ? null : t('daten.backup.geaendert', { anzahl: changed }),
+    ]),
+    isQuiet: false,
+  };
 }
 
 /**

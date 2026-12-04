@@ -104,8 +104,15 @@
   white-space: nowrap;
 }
 
-.never {
-  color: var(--color-status-warning);
+/* Decision 04.12.2026: "noch nie" and the value that makes a backup due warn in the error colour,
+   apart from the orange accent (F1); "keine Änderungen" stays pale (B1). */
+.due {
+  color: var(--color-danger-text);
+}
+
+.row .quiet {
+  font-weight: 400;
+  color: var(--color-text-muted);
 }
 
 /* R1: the box lights up once after a backup; Motion fades it out. */

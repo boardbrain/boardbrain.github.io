@@ -1,5 +1,6 @@
 import { m } from 'motion/react';
 import { useId, useState } from 'react';
+import { backupDue } from '@/core/backup';
 import { t } from '@/i18n/t';
 import {
   useAllMatches,
@@ -120,6 +121,12 @@ function ExportPanel(): React.JSX.Element | null {
     summary.persons.total + summary.groups.total + summary.customGames.total + summary.matches > 0;
   const when = backupWhen(summary.lastFullBackupAt, new Date(now));
   const since = sinceBackup(summary, { matches, persons, groups, customGames });
+  // N1: a value warns once it makes a backup due, by the rule of the reminder (FA-EI-05).
+  const due = backupDue(
+    summary,
+    new Date(now).toISOString(),
+    matches.map((match) => match.recordedAt),
+  );
   const today = localToday(new Date(now));
   const last = lastEnteredRow(matches, groups, today);
   const games = gameChoices(customGames, matches);
@@ -140,12 +147,14 @@ function ExportPanel(): React.JSX.Element | null {
           <dl className={styles.list}>
             <div className={styles.row}>
               <dt>{t('daten.backup.letztes')}</dt>
-              <dd className={when.isNever ? styles.never : undefined}>{when.text}</dd>
+              <dd className={when.isNever || due.isOld ? styles.due : undefined}>{when.text}</dd>
             </div>
             {since !== null && (
               <div className={styles.row}>
                 <dt>{t('daten.backup.seitdem')}</dt>
-                <dd>{since}</dd>
+                <dd className={cx(due.hasManyResults && styles.due, since.isQuiet && styles.quiet)}>
+                  {since.text}
+                </dd>
               </div>
             )}
             {flashes > 0 && (

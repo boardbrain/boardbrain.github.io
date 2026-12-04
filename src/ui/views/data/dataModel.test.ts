@@ -113,8 +113,11 @@ describe('US-EI-01 AK-5 the last backup (design I4-B V2)', () => {
     const state = { lastFullBackupAt: backup };
 
     expect(sinceBackup({}, { ...none, matches })).toBeNull();
-    expect(sinceBackup(state, { ...none, matches })).toBe('2 neu');
-    expect(sinceBackup(state, { ...none, matches: matches.slice(0, 1) })).toBe('keine Änderungen');
+    expect(sinceBackup(state, { ...none, matches })?.text).toBe('2 neu');
+    expect(sinceBackup(state, { ...none, matches: matches.slice(0, 1) })).toEqual({
+      text: 'keine Änderungen',
+      isQuiet: true,
+    });
     // New: two results and a person. Changed: an older result, an older person, a table.
     expect(
       sinceBackup(state, {
@@ -127,9 +130,10 @@ describe('US-EI-01 AK-5 the last backup (design I4-B V2)', () => {
         groups: [{ ...EVENING, createdAt: backup, updatedAt: after }],
         customGames: [{ ...UNO, createdAt: backup, updatedAt: backup }],
       }),
-    ).toBe('3 neu · 3 geändert');
+    ).toEqual({ text: '3 neu · 3 geändert', isQuiet: false });
     expect(
-      sinceBackup(state, { ...none, persons: [aPerson({ createdAt: backup, updatedAt: after })] }),
+      sinceBackup(state, { ...none, persons: [aPerson({ createdAt: backup, updatedAt: after })] })
+        ?.text,
     ).toBe('1 geändert');
   });
 
@@ -142,7 +146,7 @@ describe('US-EI-01 AK-5 the last backup (design I4-B V2)', () => {
         },
         { matches: [], persons: [], groups: [], customGames: [] },
       ),
-    ).toBe('Daten geändert');
+    ).toEqual({ text: 'Daten geändert', isQuiet: false });
   });
 });
 

@@ -66,6 +66,49 @@ async function sharedFiles(page: Page): Promise<{ name: string; text: string }[]
   );
 }
 
+// Writes the state of backups and changes straight into the database (Architecture 7.4), as if
+// the last backup was long ago; afterwards the page shows it anew.
+async function setBackupState(
+  page: Page,
+  value: { lastFullBackupAt: string; lastUserDataChangeAt: string },
+): Promise<void> {
+  await page.evaluate(async (state) => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('boardbrain');
+      request.onsuccess = () => {
+        resolve(request.result);
+      };
+      request.onerror = () => {
+        reject(new Error(String(request.error)));
+      };
+    });
+    const transaction = db.transaction('meta', 'readwrite');
+    transaction.objectStore('meta').put({ key: 'state', value: state });
+    await new Promise<void>((resolve, reject) => {
+      transaction.oncomplete = () => {
+        resolve();
+      };
+      transaction.onerror = () => {
+        reject(new Error(String(transaction.error)));
+      };
+    });
+    db.close();
+  }, value);
+  await page.reload();
+}
+
+// The colour of a warning as the browser computes it from the token of the app.
+async function warningColour(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--color-danger-text)';
+    document.body.append(probe);
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  });
+}
+
 async function textOf(download: Download): Promise<string> {
   return readFileSync(await download.path(), 'utf8');
 }
@@ -85,6 +128,8 @@ test.describe('US-EI-01 backup (design I4-B)', () => {
     );
     const lastBackup = page.getByRole('definition').first();
     await expect(lastBackup).toHaveText('noch nie');
+    // Decision 04.12.2026 F1: the warning in the error colour, apart from the orange accent.
+    await expect(lastBackup).toHaveCSS('color', await warningColour(page));
 
     const downloading = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Backup speichern' }).click();
@@ -97,7 +142,38 @@ test.describe('US-EI-01 backup (design I4-B)', () => {
     expect(file).toMatchObject({ format: 'boardbrain-export', scope: { type: 'full' } });
     await expect(page.getByRole('button', { name: 'Gespeichert' })).toBeVisible();
     await expect(lastBackup).toHaveText('gerade eben');
-    await expect(page.getByText('keine Änderungen')).toBeVisible();
+    // B1: nothing changed since, so the value stays pale like its label.
+    const label = await page
+      .getByRole('term')
+      .first()
+      .evaluate((element) => getComputedStyle(element).color);
+    await expect(lastBackup).not.toHaveCSS('color', await warningColour(page));
+    await expect(page.getByText('keine Änderungen')).toHaveCSS('color', label);
+  });
+
+  test('FA-EI-05: the values that make a backup due warn (decision 04.12.2026, N1)', async ({
+    page,
+  }) => {
+    // Ten results recorded on 01.11.2026 after a backup long before.
+    await seedResults(
+      page,
+      TABLE,
+      Array.from({ length: 10 }, () => ({ date: '2026-11-01', game: 'Uno', winners: ['Anna'] })),
+    );
+    await page.goto('/#/daten');
+    await setBackupState(page, {
+      lastFullBackupAt: '2026-10-01T18:00:00.000Z',
+      lastUserDataChangeAt: '2026-11-01T10:10:00.000Z',
+    });
+    const [lastBackup, since] = [
+      page.getByRole('definition').first(),
+      page.getByRole('definition').nth(1),
+    ];
+
+    await expect(since).toHaveText(/^\d+ neu$/u);
+    const warning = await warningColour(page);
+    await expect(lastBackup).toHaveCSS('color', warning);
+    await expect(since).toHaveCSS('color', warning);
   });
 
   test('V2: "gerade eben" turns into the time after a minute', async ({ page }) => {
