@@ -20,10 +20,3 @@
     padding-left: 0;
   }
 }
-
-/* Design I4-B Z1: the hint on holding and dragging above the list. */
-.dragHint {
-  margin: 0;
-  font-size: var(--font-size-small);
-  color: var(--color-text-muted);
-}

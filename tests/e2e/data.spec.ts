@@ -222,7 +222,7 @@ test.describe('US-EI-02 marking many by holding and dragging (design I4-B Z1)', 
     await page.goto('/#/daten');
     await page.getByRole('link', { name: /^Partien einzeln wählen/u }).click();
     await page.getByRole('link', { name: /Freitagsrunde/u }).click();
-    await expect(page.getByText('Gedrückt halten und ziehen: mehrere markieren')).toBeVisible();
+    await expect(page.getByRole('checkbox')).toHaveCount(20);
     const marks = page.getByRole('checkbox');
     const checked = page.getByRole('checkbox', { checked: true });
     const finger = await fingerOn(page);

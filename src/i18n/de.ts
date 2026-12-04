@@ -956,7 +956,6 @@ export const de = {
     spiel: 'Spiel',
     alle: 'Alle',
     partienAm: 'Partien am {datum}',
-    ziehenHinweis: 'Gedrückt halten und ziehen: mehrere markieren',
     info: {
       backupTitel: 'So funktioniert das Backup',
       teilTitel: 'So funktioniert der Teilexport',

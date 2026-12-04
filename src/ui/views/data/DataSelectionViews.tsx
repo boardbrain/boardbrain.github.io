@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router';
 import type { DeliveryMode, DeliveryOutcome } from '@/app/ports';
 import type { PartialScope } from '@/core/exchange';
@@ -59,11 +59,6 @@ function toggled<T>(marks: ReadonlySet<T>, id: T): ReadonlySet<T> {
     next.add(id);
   }
   return next;
-}
-
-// Design I4-B Z1: the hint on holding and dragging, once there is more than one row.
-function DragHint({ rows }: { readonly rows: number }): ReactNode {
-  return rows > 1 && <p className={styles.dragHint}>{t('daten.ziehenHinweis')}</p>;
 }
 
 // The partial export of the marks; a scope that no longer exists cannot be marked here.
@@ -142,50 +137,47 @@ function MarkList({
           {kind === 'tische' ? t('daten.keineTische') : t('daten.keineSpiele')}
         </p>
       ) : (
-        <>
-          <DragHint rows={rows.length} />
-          <div ref={listRef}>
-            <ul className={overview.rows}>
-              {kind === 'tische'
-                ? tables.map((row) => (
-                    <li key={row.id}>
-                      <MarkRow
-                        markId={row.id}
-                        label={row.name}
-                        title={row.name}
-                        note={row.note}
-                        picture={
-                          <IconBox>
-                            <TableIcon size={ROW_ICON_SIZE} />
-                          </IconBox>
-                        }
-                        isMarked={marks.has(row.id)}
-                        isDimmed={row.isArchived}
-                        onToggle={() => {
-                          toggle(row.id);
-                        }}
-                      />
-                    </li>
-                  ))
-                : games.map((row) => (
-                    <li key={row.id}>
-                      <MarkRow
-                        markId={row.id}
-                        label={row.name}
-                        title={row.name}
-                        note={row.note}
-                        picture={<GameSymbol gameId={row.id} name={row.name} size={40} />}
-                        isMarked={marks.has(row.id)}
-                        isDimmed={row.isArchived}
-                        onToggle={() => {
-                          toggle(row.id);
-                        }}
-                      />
-                    </li>
-                  ))}
-            </ul>
-          </div>
-        </>
+        <div ref={listRef}>
+          <ul className={overview.rows}>
+            {kind === 'tische'
+              ? tables.map((row) => (
+                  <li key={row.id}>
+                    <MarkRow
+                      markId={row.id}
+                      label={row.name}
+                      title={row.name}
+                      note={row.note}
+                      picture={
+                        <IconBox>
+                          <TableIcon size={ROW_ICON_SIZE} />
+                        </IconBox>
+                      }
+                      isMarked={marks.has(row.id)}
+                      isDimmed={row.isArchived}
+                      onToggle={() => {
+                        toggle(row.id);
+                      }}
+                    />
+                  </li>
+                ))
+              : games.map((row) => (
+                  <li key={row.id}>
+                    <MarkRow
+                      markId={row.id}
+                      label={row.name}
+                      title={row.name}
+                      note={row.note}
+                      picture={<GameSymbol gameId={row.id} name={row.name} size={40} />}
+                      isMarked={marks.has(row.id)}
+                      isDimmed={row.isArchived}
+                      onToggle={() => {
+                        toggle(row.id);
+                      }}
+                    />
+                  </li>
+                ))}
+          </ul>
+        </div>
       )}
       <div ref={footerRef} className={page.footer}>
         <DeliverButtons
@@ -348,7 +340,6 @@ function MatchMarkList({
           />
         </div>
       )}
-      <DragHint rows={shown.length} />
       <div ref={listRef} className={results.days}>
         {days.map((day) => {
           const heading = dayHeading(day.date, today);
