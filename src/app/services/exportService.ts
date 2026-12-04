@@ -45,6 +45,8 @@ export type ExportService = {
   recordFullBackup(file: FullBackupFile): Promise<void>;
   /** Whether the device can share files; otherwise the view offers only saving (US-EI-01 AK-4). */
   canShareFiles(): boolean;
+  /** Whether saving opens the share menu as well, so one button does both (ADR-034). */
+  savesThroughShareMenu(): boolean;
   /**
    * Creates a full backup and shares or saves it (US-EI-01 AK-4). Once delivered it becomes the
    * last full backup (AK-5); a cancelled share menu changes nothing.
@@ -161,6 +163,10 @@ export function createExportService(deps: ExportServiceDependencies): ExportServ
 
     canShareFiles() {
       return delivery.canShareFiles();
+    },
+
+    savesThroughShareMenu() {
+      return delivery.savesThroughShareMenu();
     },
 
     async deliverFullBackup(mode) {

@@ -17,8 +17,8 @@ function day(back: number): string {
 // every shared file on the page (Architecture 8.3). Like Chromium, it only works when called on
 // the navigator itself ("Illegal invocation" otherwise) and refuses files other than `.txt` with
 // `text/plain`, although `canShare` says yes (ADR-033).
-async function standInForSharing(page: Page): Promise<void> {
-  await page.addInitScript(() => {
+async function standInForSharing(page: Page, isHomeScreenApp = false): Promise<void> {
+  await page.addInitScript((isApp) => {
     const shared: { name: string; text: string }[] = [];
     function canShare(this: unknown): boolean {
       if (this !== navigator) {
@@ -40,7 +40,11 @@ async function standInForSharing(page: Page): Promise<void> {
     Object.defineProperty(window, 'sharedFiles', { value: shared });
     Object.defineProperty(navigator, 'canShare', { value: canShare, configurable: true });
     Object.defineProperty(navigator, 'share', { value: share, configurable: true });
-  });
+    // Safari on iPhone and iPad tells whether the app runs from the home screen (ADR-034).
+    if (isApp) {
+      Object.defineProperty(navigator, 'standalone', { value: true, configurable: true });
+    }
+  }, isHomeScreenApp);
 }
 
 async function sharedFiles(page: Page): Promise<{ name: string; text: string }[]> {
@@ -94,6 +98,43 @@ test.describe('US-EI-01 backup (design I4-B)', () => {
     await expect(page.getByRole('button', { name: 'Gespeichert' })).toBeVisible();
     await expect(lastBackup).toHaveText('gerade eben');
     await expect(page.getByText('keine Änderungen')).toBeVisible();
+  });
+
+  test('V2: "gerade eben" turns into the time after a minute', async ({ page }) => {
+    await page.clock.install();
+    await seedResults(page, TABLE, [{ date: day(0), game: 'Uno', winners: ['Anna'] }]);
+    await page.goto('/#/daten');
+    const lastBackup = page.getByRole('definition').first();
+
+    await page.getByRole('button', { name: 'Backup speichern' }).click();
+    await expect(lastBackup).toHaveText('gerade eben');
+    await page.clock.runFor(75_000);
+
+    await expect(lastBackup).toHaveText(/^heute, \d{2}:\d{2}$/u);
+  });
+
+  test('ADR-034: in the app on the home screen of an iPad one button saves through the menu', async ({
+    page,
+  }) => {
+    await standInForSharing(page, true);
+    await seedResults(page, TABLE, [{ date: day(0), game: 'Uno', winners: ['Anna'] }]);
+    await page.goto('/#/daten');
+
+    await expect(page.getByRole('button', { name: /teilen$/u })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Backup speichern' }).click();
+
+    await expect(page.getByRole('button', { name: 'Gespeichert' })).toBeVisible();
+    expect((await sharedFiles(page)).map((file) => file.name)).toEqual([
+      expect.stringMatching(/_backup\.json\.txt$/u),
+    ]);
+    await expect(page.getByRole('definition').first()).toHaveText('gerade eben');
+
+    // The partial export has one button as well.
+    await page.getByRole('link', { name: /^Spiele/u }).click();
+    await page.getByRole('checkbox', { name: 'Uno' }).click();
+    await expect(page.getByRole('button', { name: /speichern$/u })).toHaveCount(0);
+    await page.getByRole('button', { name: '1 Spiel teilen' }).click();
+    await expect(page.getByRole('button', { name: 'Geteilt' })).toBeVisible();
   });
 
   test('explains the backup in a sheet', async ({ page }) => {

@@ -11,6 +11,8 @@ export type DeliveryScope = {
   readonly navigator: {
     share?(data: ShareFiles): Promise<void>;
     canShare?(data: ShareFiles): boolean;
+    /** Only Safari on iPhone and iPad: true in the app installed on the home screen. */
+    readonly standalone?: boolean;
   };
   matchMedia(query: string): { readonly matches: boolean };
   readonly document: {
@@ -60,31 +62,45 @@ export function createFileDelivery(scope: DeliveryScope): FileDelivery {
     return 'saved';
   }
 
-  function canShare(file: File): boolean {
+  function canHandOn(file: File): boolean {
     // Called as a method: Chromium throws "Illegal invocation" for a detached `canShare`.
     const { navigator } = scope;
+    return navigator.share !== undefined && navigator.canShare?.({ files: [file] }) === true;
+  }
+
+  // ADR-034: the app on the home screen of an iPhone or iPad ignores downloads and only shows a
+  // preview; there the share menu with "In Dateien sichern" saves, also with a trackpad.
+  function isMenuForSaving(file: File): boolean {
+    return scope.navigator.standalone === true && canHandOn(file);
+  }
+
+  function canShare(file: File): boolean {
     return (
-      navigator.share !== undefined &&
-      navigator.canShare !== undefined &&
-      !scope.matchMedia(FINE_POINTER_QUERY).matches &&
-      navigator.canShare({ files: [file] })
+      isMenuForSaving(file) || (!scope.matchMedia(FINE_POINTER_QUERY).matches && canHandOn(file))
     );
   }
 
+  const probe = (): File => fileOf({ name: 'boardbrain.json.txt', text: '{}' });
+
   return {
     canShareFiles() {
-      return canShare(fileOf({ name: 'boardbrain.json.txt', text: '{}' }));
+      return canShare(probe());
+    },
+
+    savesThroughShareMenu() {
+      return isMenuForSaving(probe());
     },
 
     async deliver(document: ExportDocument, mode: DeliveryMode) {
       const file = fileOf(document);
       const { navigator } = scope;
-      if (mode === 'save' || navigator.share === undefined || !canShare(file)) {
+      const isMenu = mode === 'share' ? canShare(file) : isMenuForSaving(file);
+      if (navigator.share === undefined || !isMenu) {
         return save(file);
       }
       try {
         await navigator.share({ files: [file] });
-        return 'shared';
+        return mode === 'share' ? 'shared' : 'saved';
       } catch (error: unknown) {
         if (isCancel(error)) {
           return 'cancelled';

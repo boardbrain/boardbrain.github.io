@@ -30,7 +30,8 @@ type DeliverButtonsProps = {
 /**
  * Sharing and saving an export file (US-EI-01 AK-4, design I4-B S5, R1): the usual way as a big
  * button, the other as a small icon button beside it; devices without file sharing, such as a
- * PC, only save. After a delivered file the pressed button shows "Geteilt" or "Gespeichert".
+ * PC, only save; in the app on the home screen of an iPhone or iPad one button opens the share
+ * menu, which also saves (ADR-034). After a delivered file the pressed button shows "Geteilt" or "Gespeichert".
  */
 export function DeliverButtons({
   purpose,
@@ -101,11 +102,17 @@ export function DeliverButtons({
   }
   const main: DeliveryMode = purpose === 'backup' ? 'save' : 'share';
   const side: DeliveryMode = main === 'save' ? 'share' : 'save';
+  const mainOne =
+    main === 'save'
+      ? mainButton('save', t('daten.backup.speichern'), saveLabel)
+      : mainButton('share', shareLabel);
+  // ADR-034: in the app on the home screen of an iPhone or iPad both open the share menu.
+  if (exports.savesThroughShareMenu()) {
+    return mainOne;
+  }
   return (
     <div className={styles.pair}>
-      {main === 'save'
-        ? mainButton('save', t('daten.backup.speichern'), saveLabel)
-        : mainButton('share', shareLabel)}
+      {mainOne}
       <PressableButton
         type="button"
         className={cx(styles.secondary, styles.icon)}

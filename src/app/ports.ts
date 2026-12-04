@@ -333,6 +333,11 @@ export type FileDelivery = {
    */
   canShareFiles(): boolean;
   /**
+   * Whether saving goes through the share menu as well, because downloads do not work: in the
+   * app on the home screen of an iPhone or iPad (ADR-034). Then one button does both.
+   */
+  savesThroughShareMenu(): boolean;
+  /**
    * Shares or saves `document`. If sharing fails for another reason than a cancel, the file is
    * saved instead.
    */

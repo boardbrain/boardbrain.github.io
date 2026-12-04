@@ -25,6 +25,13 @@ export class RecordingDelivery implements FileDelivery {
     return this.canShare;
   }
 
+  /** True to act like the app on the home screen of an iPhone or iPad (ADR-034). */
+  savesThroughMenu = false;
+
+  savesThroughShareMenu(): boolean {
+    return this.savesThroughMenu;
+  }
+
   deliver(document: ExportDocument, mode: DeliveryMode): Promise<DeliveryOutcome> {
     this.delivered.push({ document, mode });
     return Promise.resolve(this.outcome ?? (mode === 'share' ? 'shared' : 'saved'));

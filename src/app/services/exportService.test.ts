@@ -170,6 +170,12 @@ describe('US-EI-01 passing a backup on (service)', () => {
     expect(launch().canShareFiles()).toBe(false);
   });
 
+  it('ADR-034: tells whether saving opens the share menu as well', () => {
+    expect(launch().savesThroughShareMenu()).toBe(false);
+    delivery.savesThroughMenu = true;
+    expect(launch().savesThroughShareMenu()).toBe(true);
+  });
+
   it('AK-5: a shared or saved backup becomes the last full backup', async () => {
     await launch().deliverFullBackup('save');
 

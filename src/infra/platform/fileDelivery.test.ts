@@ -23,6 +23,8 @@ type Options = {
   readonly canShareFiles?: boolean;
   readonly shareError?: Error;
   readonly hasShare?: boolean;
+  /** The app on the home screen of an iPhone or iPad. */
+  readonly isHomeScreenApp?: boolean;
 };
 
 function browser({
@@ -30,6 +32,7 @@ function browser({
   canShareFiles = true,
   shareError,
   hasShare = true,
+  isHomeScreenApp = false,
 }: Options): FakeBrowser {
   const shared: File[] = [];
   const link = { href: '', download: '', click: vi.fn() };
@@ -37,6 +40,7 @@ function browser({
   const timers: (() => void)[] = [];
   // Like the browser, both methods only work when called on the navigator itself.
   const navigator = {
+    standalone: isHomeScreenApp,
     share(this: unknown, { files }: { readonly files: File[] }): Promise<void> {
       if (this !== navigator) {
         throw new TypeError('Illegal invocation');
@@ -128,5 +132,39 @@ describe('US-EI-01 AK-4 passing a file on (Architecture 8.3)', () => {
     expect(link.click).toHaveBeenCalledOnce();
     expect(warn).toHaveBeenCalledOnce();
     warn.mockRestore();
+  });
+});
+
+describe('ADR-034 saving in the app on the home screen of an iPhone or iPad', () => {
+  it('saves through the share menu, because downloads only open a preview there', async () => {
+    const { delivery, shared, link } = browser({ isHomeScreenApp: true });
+
+    expect(delivery.savesThroughShareMenu()).toBe(true);
+    expect(await delivery.deliver(BACKUP, 'save')).toBe('saved');
+    expect(shared.map((file) => file.name)).toEqual([BACKUP.name]);
+    expect(link.click).not.toHaveBeenCalled();
+  });
+
+  it('notes nothing when the menu is closed', async () => {
+    const { delivery } = browser({
+      isHomeScreenApp: true,
+      shareError: new DOMException('closed', 'AbortError'),
+    });
+
+    expect(await delivery.deliver(BACKUP, 'save')).toBe('cancelled');
+  });
+
+  it('also with a trackpad on the iPad', async () => {
+    const { delivery } = browser({ isHomeScreenApp: true, hasMouse: true });
+
+    expect(delivery.canShareFiles()).toBe(true);
+    expect(await delivery.deliver(BACKUP, 'share')).toBe('shared');
+  });
+
+  it('downloads as before in a browser tab', () => {
+    expect(browser({}).delivery.savesThroughShareMenu()).toBe(false);
+    expect(
+      browser({ isHomeScreenApp: true, hasShare: false }).delivery.savesThroughShareMenu(),
+    ).toBe(false);
   });
 });
