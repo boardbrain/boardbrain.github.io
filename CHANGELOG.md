@@ -13,6 +13,10 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 - Viele Partien, Tische oder Spiele auf einmal markieren: eine Zeile gedrückt halten und über weitere ziehen.
 - Die Diagnose nennt das Exportformat, die Sicherungspunkte und die letzte Vollsicherung.
 
+### Behoben
+
+- In der installierten App unter Android (Brave) bleibt die Kartenhand nach dem Neuladen, etwa über „Zum Start“ nach einem Fehler, sichtbar und sitzt am unteren Rand.
+
 ## [0.3.1] – 2026-12-02
 
 Kleine Verbesserungen zu 0.3.0. Gespeicherte Daten bleiben erhalten. Eine neue Version wird aktiv, sobald die App ganz geschlossen und wieder geöffnet wird.

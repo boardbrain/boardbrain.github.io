@@ -20,6 +20,7 @@ import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
 import { readDiagnostics } from '@/infra/platform/diagnostics';
 import { createBrowserFileDelivery } from '@/infra/platform/fileDelivery';
+import { markIosHomeScreenApp } from '@/infra/platform/iosHomeScreenApp';
 import { systemClock } from '@/infra/platform/systemClock';
 import { CryptoRandomSource } from '@/infra/random/cryptoRandomSource';
 import { uuidGenerator } from '@/infra/random/uuidGenerator';
@@ -59,6 +60,9 @@ import '@/ui/styles/tokens.css';
 import '@/ui/styles/global.css';
 
 // Entry point and the only place where implementations are composed (Architecture 4.2).
+
+// K-35: the frame is as high as the large viewport only in the installed app on iPhone and iPad.
+markIosHomeScreenApp();
 
 const container = document.getElementById('root');
 if (container === null) {
