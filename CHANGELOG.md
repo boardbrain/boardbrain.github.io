@@ -12,13 +12,14 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 - Teilexport für Freunde: die zuletzt eingetragenen Partien eines Tisches mit einem Tipp, einzelne Partien eines Tisches mit Filter nach Spiel, ganze Tische oder Spiele. Die Datei nennt Datum, Uhrzeit und Umfang.
 - Viele Partien, Tische oder Spiele auf einmal markieren: eine Zeile gedrückt halten und über weitere ziehen.
 - Die Diagnose nennt das Exportformat, die Sicherungspunkte und die letzte Vollsicherung.
-- Sicherungspunkte: Die App sichert alle Daten von selbst, etwa vor dem Löschen eines Ergebnisses und einmal am Tag. Unter „Daten“, „Sicherung“ lässt sich ein früherer Stand wiederherstellen; vorher zeigt die App, was verloren geht, zurückkommt oder zurückgesetzt wird, danach lässt es sich rückgängig machen. Mit „Sicherungspunkt anlegen“ auch von Hand.
+- Sicherungspunkte: Die App sichert alle Daten von selbst, etwa vor dem Löschen oder Ändern eines Ergebnisses und einmal am Tag. Unter „Daten“, „Sicherung“ lässt sich ein früherer Stand wiederherstellen; vorher zeigt die App, was verloren geht, zurückkommt oder zurückgesetzt wird, danach lässt es sich rückgängig machen. Mit „Sicherungspunkt anlegen“ auch von Hand.
 - Die App bittet den Browser, ihre Daten nicht von selbst zu löschen, und warnt unter „Sicherung“, wenn er das nicht zusagt, mit Abhilfen.
-- Ein einmaliger Hinweis erklärt, wann Daten verloren gehen können, was auf diesem Gerät hilft und dass nur ein Backup außerhalb des Geräts schützt.
+- Ein Hinweis auf dem Start erklärt einmal, wann Daten verloren gehen können, was auf diesem Gerät hilft und dass nur ein Backup schützt.
 
 ### Geändert
 
 - Die Statistik zeigt Ø Platz und Ø Punkte mit zwei Nachkommastellen, etwa „1,96“ statt „2,0“.
+- Die Karte nach dem Speichern eines Ergebnisses lässt sich nach oben oder zur Seite wegwischen.
 
 ### Behoben
 

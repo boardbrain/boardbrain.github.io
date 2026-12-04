@@ -6,7 +6,7 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 
 | Bildschirm / Thema | Gültige Referenz |
 |---|---|
-| Start (Was willst du ansehen?), Navigation | `i3c2-score-pad-final-preview.html` (Start mit der Zeile „Notizblock“, seit K-20 mit Logo aus zwei Karten und tieferem Inhalt); Kartenhand: `k3-card-hand-final-preview.html`, Bewegung beim Ein- und Ausfahren, Logo und Browser-Tab: `k20-start-polish-final-preview.html`; Aufbau Navigation: `d3-start-navigation-final-preview.html`; Kartenhand mit der vierten Karte „Daten“: `i4b-data-export-final-preview.html`; Hinweis zum Datenverlust (eigene Seite über dem Start, Rat je Gerät): `i4c-backup-area-final-preview.html` |
+| Start (Was willst du ansehen?), Navigation | `i3c2-score-pad-final-preview.html` (Start mit der Zeile „Notizblock“, seit K-20 mit Logo aus zwei Karten und tieferem Inhalt); Kartenhand: `k3-card-hand-final-preview.html`, Bewegung beim Ein- und Ausfahren, Logo und Browser-Tab: `k20-start-polish-final-preview.html`; Aufbau Navigation: `d3-start-navigation-final-preview.html`; Kartenhand mit der vierten Karte „Daten“: `i4b-data-export-final-preview.html`; Hinweis zum Datenverlust (Banner auf dem Start, eigene Seite mit Rat je Gerät): `i4c-backup-area-final-preview.html` |
 | Spielliste, Spielwahl, Tisch, Optionen, Farben | `i3c-result-list-final-preview.html` |
 | Losschritte, Reihenfolge, Platzierung, Startrohstoffe | `i3c-result-list-final-preview.html` |
 | Laufende Partie (Übersicht, Brett, Steine antippen, Uhr in der Zeile) | `i3c-result-list-final-preview.html` |
