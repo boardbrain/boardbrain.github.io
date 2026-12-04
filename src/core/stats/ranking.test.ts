@@ -131,6 +131,62 @@ describe('US-ST-02 ranking', () => {
     ]);
   });
 
+  it('K-36: averages shown equal are a tie, the wins decide', () => {
+    // Catan, 200 matches: Ben wins twice, Anna once; Ø victory points Anna 1014 / 200 = 5.07,
+    // Ben 1013 / 200 = 5.065, both shown as 5.07.
+    const catan = computeStatistics(
+      series([
+        { game: CATAN, winners: [BEN], scores: [8, 10, 0, 0] },
+        { game: CATAN, winners: [BEN], scores: [8, 10, 0, 0] },
+        { game: CATAN, winners: [ANNA], scores: [10, 8, 0, 0] },
+        ...Array.from({ length: 3 }, () => ({
+          game: CATAN,
+          winners: [CLARA],
+          scores: [6, 5, 10, 0],
+        })),
+        ...Array.from({ length: 194 }, () => ({
+          game: CATAN,
+          winners: [DAVID],
+          scores: [5, 5, 0, 10],
+        })),
+      ]),
+      TABLE,
+      CATAN,
+      gameOf,
+    );
+
+    const ranked = rankPersons(catan, 'average-score');
+    expect(
+      ranked.slice(1, 3).map((entry) => criterionValue(entry.person, 'average-score')),
+    ).toEqual([5.07, 5.07]);
+    expect(order(ranked).slice(1, 3)).toEqual([
+      [BEN, 2],
+      [ANNA, 3],
+    ]);
+  });
+
+  it('K-36: persons equal in everything shown share the rank', () => {
+    // 200 matches with places: Ø place Anna 399 / 200 = 1.995 and Ben 2, both shown as 2.00;
+    // one win each, no draws. David leads with 1.05.
+    const stats = computeStatistics(
+      series([
+        { winners: [ANNA], places: [1, 2, 3, 4] },
+        { winners: [BEN], places: [2, 1, 3, 4] },
+        { winners: [CLARA], places: [2, 3, 1, 4] },
+        ...Array.from({ length: 197 }, () => ({ winners: [DAVID], places: [2, 2, 3, 1] })),
+      ]),
+      TABLE,
+      UNO,
+      gameOf,
+    );
+
+    expect(order(rankPersons(stats, 'average-place')).slice(0, 3)).toEqual([
+      [DAVID, 1],
+      [ANNA, 2],
+      [BEN, 2],
+    ]);
+  });
+
   it('sorts by the longest winning streak', () => {
     const stats = computeStatistics(
       series([{ winners: [CLARA] }, { winners: [CLARA] }, { winners: [ANNA] }]),

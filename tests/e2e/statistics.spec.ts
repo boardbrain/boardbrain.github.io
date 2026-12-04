@@ -53,7 +53,9 @@ test.describe('US-ST-01 to US-ST-05 statistics of a table (design I3-D)', () => 
       .click();
     await expect(page.getByRole('radio', { name: 'Ø Siegpunkte' })).toBeVisible();
     await page.getByRole('radio', { name: 'Ø Siegpunkte' }).click();
-    await expect(page.getByRole('button', { name: 'Rang 1, Ben, 9,0 Ø Siegpunkte' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Rang 1, Ben, 9,00 Ø Siegpunkte' }),
+    ).toBeVisible();
 
     // US-ST-05: a record opens its match; back returns to the same view.
     await page.getByRole('link', { name: 'Kürzeste Partie: 50 min, Partie ansehen' }).click();

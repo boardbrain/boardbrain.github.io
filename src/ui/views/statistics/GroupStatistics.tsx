@@ -772,7 +772,7 @@ function Ranking({
           const metric = metricOf(person, criterion, gameId);
           const isOpen = openPerson === person.personId;
           const name = nameOf(person.personId);
-          const note = criterion === 'wins' ? percentText(person.winRate) : metric.unit;
+          const note = criterion === 'wins' ? percentText(person.winPercent) : metric.unit;
           return (
             <li
               key={person.personId}
@@ -883,7 +883,9 @@ function PersonDetails({
       </div>
       <dl className={styles.figures}>
         <Figure label={t('statistik.kennzahlen.siege')}>{person.wins}</Figure>
-        <Figure label={t('statistik.kennzahlen.siegquote')}>{percentText(person.winRate)}</Figure>
+        <Figure label={t('statistik.kennzahlen.siegquote')}>
+          {percentText(person.winPercent)}
+        </Figure>
         <Figure label={t('statistik.kennzahlen.durststrecke')}>
           {person.drought}
           {person.longestDrought !== null && (
@@ -933,7 +935,7 @@ function PersonDetails({
             <strong>{gameNameOf(favorite.gameId, customGames)}</strong>
           </span>
           <span className={styles.favoriteRate}>
-            <b>{percentText(favorite.winRate)}</b>
+            <b>{percentText(favorite.winPercent)}</b>
             <small>
               {t('statistik.paradeAnteil', { siege: favorite.wins, partien: favorite.matchCount })}
             </small>

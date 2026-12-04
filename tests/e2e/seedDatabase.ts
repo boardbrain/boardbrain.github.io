@@ -506,6 +506,24 @@ export async function seedBoundary(page: Page): Promise<void> {
         games,
       ),
     ),
+    // K-36: a second Wizard match far below zero, so the average points show the widest values,
+    // e.g. "-158,50".
+    matchOf(
+      withWinners(
+        {
+          date: '2026-10-30',
+          time: '23:10',
+          game: BOUNDARY_GAME,
+          winners: [],
+          scores: BOUNDARY_TABLE.members.map((_, seat) => -(420 + ((seat * 53) % 97))),
+        },
+        BOUNDARY_TABLE,
+      ),
+      largeResults.length + catanResults.length,
+      large,
+      persons,
+      games,
+    ),
   ];
   const [wizard] = games;
   if (wizard === undefined) throw new Error('no boundary game');
