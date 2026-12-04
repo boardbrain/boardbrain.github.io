@@ -8,10 +8,10 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import { ChevronIcon, TrophyIcon } from '@/ui/components/Icons';
 import { PressableLink } from '@/ui/components/Pressable';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
-import { localToday } from '@/ui/views/games/dates';
 import { dayHeading, daysNewestFirst, winnerText } from './resultList';
 import overview from './Overview.module.css';
 import styles from './GroupResults.module.css';
+import { useToday } from '@/ui/views/games/useToday';
 
 const CHEVRON_SIZE = 18;
 const BADGE_SIZE = 12;
@@ -130,7 +130,7 @@ export function ResultDays({
   /** The result of one person in a match, e.g. "Platz 2", put in front of the line. */
   readonly outcomeOf?: ((match: Match, group: Group) => string | null) | undefined;
 }): React.JSX.Element {
-  const today = localToday();
+  const today = useToday();
   const nameOf = (id: string): string => persons.find((person) => person.id === id)?.name ?? '';
   return (
     <div ref={ref} className={styles.days}>
@@ -238,34 +238,50 @@ function ResultRow({
         <strong className={overview.rowTitle}>{gameName}</strong>
         {note !== null && <span className={overview.rowNote}>{note}</span>}
       </span>
-      {/* EM3: the coins of the winners in their table colour, a trophy at the last. */}
-      <span className={styles.winners} aria-hidden="true">
-        {winners.slice(0, MAX_COINS).map((personId) => {
-          const color = group.members.find((member) => member.personId === personId)?.groupColor;
-          return (
-            <span
-              key={personId}
-              className={styles.coin}
-              style={
-                color === undefined ? undefined : { background: `var(--color-group-${color})` }
-              }
-            >
-              {nameOf(personId).charAt(0)}
-            </span>
-          );
-        })}
-        {winners.length > MAX_COINS && (
-          <span className={styles.more}>
-            {t('ergebnisse.mehr', { anzahl: winners.length - MAX_COINS })}
-          </span>
-        )}
-        <span className={styles.badge}>
-          <TrophyIcon size={BADGE_SIZE} />
-        </span>
-      </span>
+      <WinnerCoins match={match} group={group} nameOf={nameOf} />
       <span className={overview.chevron}>
         <ChevronIcon size={CHEVRON_SIZE} />
       </span>
     </PressableLink>
+  );
+}
+
+/**
+ * The coins of the winners of a match in their table colour, a trophy at the last (design I3-C
+ * EM3). Decorative: the row names the winners.
+ */
+export function WinnerCoins({
+  match,
+  group,
+  nameOf,
+}: {
+  readonly match: Match;
+  readonly group: Group;
+  readonly nameOf: (id: string) => string;
+}): React.JSX.Element {
+  const winners = match.winnerIds;
+  return (
+    <span className={styles.winners} aria-hidden="true">
+      {winners.slice(0, MAX_COINS).map((personId) => {
+        const color = group.members.find((member) => member.personId === personId)?.groupColor;
+        return (
+          <span
+            key={personId}
+            className={styles.coin}
+            style={color === undefined ? undefined : { background: `var(--color-group-${color})` }}
+          >
+            {nameOf(personId).charAt(0)}
+          </span>
+        );
+      })}
+      {winners.length > MAX_COINS && (
+        <span className={styles.more}>
+          {t('ergebnisse.mehr', { anzahl: winners.length - MAX_COINS })}
+        </span>
+      )}
+      <span className={styles.badge}>
+        <TrophyIcon size={BADGE_SIZE} />
+      </span>
+    </span>
   );
 }

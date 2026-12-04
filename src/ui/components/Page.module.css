@@ -16,6 +16,21 @@
   height: 100%;
 }
 
+/* A footer as last child stands at the bottom of the visible area, also below a short list. */
+.withFooter {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.withFooter > * {
+  min-width: 0;
+}
+
+.withFooter > :last-child {
+  margin-top: auto;
+}
+
 .header {
   display: flex;
   gap: var(--space-3);

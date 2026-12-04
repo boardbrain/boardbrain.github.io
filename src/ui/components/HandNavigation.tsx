@@ -23,6 +23,7 @@ import {
   type HandState,
 } from './cardHand';
 import { cx } from './classNames';
+import { useIsNarrowScreen } from './mediaQueries';
 import styles from './HandNavigation.module.css';
 
 // A pressed card of the folded hand rises a little (NFA-GB-04).
@@ -79,6 +80,7 @@ function HandCard({
   area,
   index,
   count,
+  isCompact,
   isActive,
   state,
   onPressStart,
@@ -88,6 +90,7 @@ function HandCard({
   readonly area: HandArea;
   readonly index: number;
   readonly count: number;
+  readonly isCompact: boolean;
   readonly isActive: boolean;
   readonly state: HandState;
   readonly onPressStart: () => void;
@@ -102,9 +105,11 @@ function HandCard({
   const lift = useMotionValue(0);
   useGlide(fold, isFolded ? 1 : 0, isReduced);
   useGlide(active, isActive ? 1 : 0, isReduced);
-  const rotate = useTransform(() => cardPoseAt(index, count, fold.get(), active.get()).rotate);
+  const rotate = useTransform(
+    () => cardPoseAt(index, count, fold.get(), active.get(), isCompact).rotate,
+  );
   const y = useTransform(
-    () => cardPoseAt(index, count, fold.get(), active.get()).y - PRESS_LIFT * lift.get(),
+    () => cardPoseAt(index, count, fold.get(), active.get(), isCompact).y - PRESS_LIFT * lift.get(),
   );
   const iconY = useTransform(() => iconPoseAt(index, count, fold.get(), active.get()).top);
   const iconScale = useTransform(() => iconPoseAt(index, count, fold.get(), active.get()).scale);
@@ -184,6 +189,7 @@ export function HandNavigation({
   const state = handState(pathname, isPhone, openAt === pathname);
   const isFolded = state === 'folded';
   const count = areas.length;
+  const isCompact = isCompactHand(count, useIsNarrowScreen());
 
   // External system: Escape on the whole document closes the opened hand.
   useEffect(() => {
@@ -245,7 +251,7 @@ export function HandNavigation({
         aria-label={t('navigation.titel')}
         data-state={state}
       >
-        <ul className={isCompactHand(count) ? styles.compactList : styles.list}>
+        <ul className={isCompact ? styles.compactList : styles.list}>
           {areas.map((area, index) => {
             const isActive =
               matchPath({ path: area.to, end: area.isEnd === true }, pathname) !== null ||
@@ -258,6 +264,7 @@ export function HandNavigation({
                 area={area}
                 index={index}
                 count={count}
+                isCompact={isCompact}
                 isActive={isActive}
                 state={state}
                 onPressStart={startPress}

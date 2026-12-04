@@ -20,11 +20,11 @@ import {
   useGameOrder,
   useSortGlide,
 } from '@/ui/views/games/GameListTools';
-import { localToday } from '@/ui/views/games/dates';
 import gameStyles from '@/ui/views/games/GameCards.module.css';
 import { DevCard } from './DevCard';
 import shared from './Match.module.css';
 import styles from './GameChoiceView.module.css';
+import { useToday } from '@/ui/views/games/useToday';
 
 const PLUS_SIZE = 14;
 const TROPHY_SIZE = 40;
@@ -64,7 +64,7 @@ export function GameChoiceView(): React.JSX.Element | null {
   const [isAsking, setIsAsking] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const today = localToday();
+  const today = useToday();
   const active = (customGames ?? []).filter((game) => !game.archived);
   const fixed = table ?? null;
   const all: ListedGame[] = [

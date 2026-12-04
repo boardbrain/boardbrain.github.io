@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 type IconProps = {
   readonly size?: number | undefined;
@@ -98,6 +98,17 @@ export function HomeIcon({ size }: IconProps): React.JSX.Element {
   return (
     <Outline size={size}>
       <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
+    </Outline>
+  );
+}
+
+/**
+ * Open box for the area "Daten" (design D-3, I4-B). Decorative.
+ */
+export function BoxIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M3 7h18v4H3zM5 11v9h14v-9M10 15h4" />
     </Outline>
   );
 }
@@ -544,6 +555,57 @@ export function ChevronDownIcon({ size }: IconProps): React.JSX.Element {
   return (
     <Outline size={size}>
       <path d="M6 9l6 6 6-6" />
+    </Outline>
+  );
+}
+
+/**
+ * Arrow into a tray for "Speichern" of an export file (design I4-B S5). Decorative.
+ */
+export function DownloadIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M5 19h14" />
+    </Outline>
+  );
+}
+
+/**
+ * Sheet with an arrow up for choosing a file to import (design I4-B). Decorative.
+ */
+export function FileIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9.5 13.5 12 11l2.5 2.5" />
+    </Outline>
+  );
+}
+
+// The card of the fan, 9 × 12.4 like the playing cards; the cards behind turn around a point far
+// below, so only their tops peek out (design I4-B R1).
+const FAN_CARD = { x: 7.5, y: 7.2, width: 9, height: 12.4, rx: 2 } as const;
+// Everything but the front card grown by 2.5 on each side: the cards behind stop short of it.
+const FAN_GAP =
+  'M-4 0h32v24h-32z M9.5 4.7h5a4.5 4.5 0 0 1 4.5 4.5v8.4a4.5 4.5 0 0 1-4.5 4.5h-5a4.5 4.5 0 0 1-4.5-4.5v-8.4a4.5 4.5 0 0 1 4.5-4.5z';
+
+/**
+ * Three cards fanned out for single matches (design I4-B R1). Decorative.
+ */
+export function CardsFanIcon({ size }: IconProps): React.JSX.Element {
+  // One clip per icon on the page; the id of React holds signs an address of SVG cannot.
+  const clipId = `fan${useId().replace(/[^\w-]/g, '')}`;
+  return (
+    <Outline size={size}>
+      <defs>
+        <clipPath id={clipId}>
+          <path clipRule="evenodd" d={FAN_GAP} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${clipId})`}>
+        <rect {...FAN_CARD} transform="rotate(-18 12 30)" />
+        <rect {...FAN_CARD} transform="rotate(18 12 30)" />
+      </g>
+      <rect {...FAN_CARD} />
     </Outline>
   );
 }

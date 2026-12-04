@@ -304,6 +304,47 @@ export type Clock = {
 };
 
 /**
+ * How an export file leaves the device (US-EI-01 AK-4, Architecture 8.3): handed to another app
+ * through the share menu of the system, or saved on the device.
+ */
+export type DeliveryMode = 'share' | 'save';
+
+/**
+ * What became of a delivered file. `cancelled` if the share menu was closed without a target.
+ */
+export type DeliveryOutcome = 'shared' | 'saved' | 'cancelled';
+
+/**
+ * An export file ready to leave the device: its name and its text (Architecture 8.1).
+ */
+export type ExportDocument = {
+  readonly name: string;
+  readonly text: string;
+};
+
+/**
+ * Passing files on (Architecture 8.3), implemented in `infra/platform`. Data leave the device
+ * only through it, always started by the user (NFA-DH-02).
+ */
+export type FileDelivery = {
+  /**
+   * Whether the device can hand a file to another app. Devices with a mouse save only
+   * (decision of the Product Owner 03.12.2026).
+   */
+  canShareFiles(): boolean;
+  /**
+   * Whether saving goes through the share menu as well, because downloads do not work: in the
+   * app on the home screen of an iPhone or iPad (ADR-034). Then one button does both.
+   */
+  savesThroughShareMenu(): boolean;
+  /**
+   * Shares or saves `document`. If sharing fails for another reason than a cancel, the file is
+   * saved instead.
+   */
+  deliver(document: ExportDocument, mode: DeliveryMode): Promise<DeliveryOutcome>;
+};
+
+/**
  * An unexpected error as the diagnostics list it (K-9). Stays on the device (NFA-DH-01) and
  * holds no user data: only the error text, where it happened and the app version.
  */

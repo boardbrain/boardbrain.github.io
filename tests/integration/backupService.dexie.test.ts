@@ -1,4 +1,5 @@
 import { TEST_APP_VERSION } from '@tests/support/backupFakes';
+import { RecordingDelivery, SUPPORTED_GAME_NAMES } from '@tests/support/deliveryFakes';
 import { ANNA, DUO_UNO, sampleUserData } from '@tests/support/exchangeFakes';
 import { fixedClock, sequentialIds, SettableClock } from '@tests/support/masterDataFakes';
 import { aStoredSession } from '@tests/support/sessionFakes';
@@ -130,6 +131,8 @@ describe('I4-A services on the database (US-DS-01 to US-DS-03, US-ER-05 AK-2)', 
       store: createDexieBackupStore(db),
       clock: fixedClock('2026-12-03T20:15:00.000Z'),
       appVersion: TEST_APP_VERSION,
+      delivery: new RecordingDelivery(),
+      supportedGameNames: SUPPORTED_GAME_NAMES,
     });
 
     const file = await exports.fullBackup();

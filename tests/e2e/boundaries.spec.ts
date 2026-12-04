@@ -140,6 +140,36 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     }
   });
 
+  test('I4-B: the area "Daten" with its lists, tabs and sheets', async ({ page }) => {
+    await seedBoundary(page);
+    for (const hash of [
+      '/daten',
+      '/daten/partien',
+      `/daten/partien/${LARGE}`,
+      '/daten/tische',
+      '/daten/spiele',
+    ]) {
+      await visit(page, hash);
+    }
+    await visit(page, '/daten');
+    for (const tab of ['Sicherung', 'Import']) {
+      await page.getByRole('tab', { name: tab }).click();
+      await expectNoProblems(page, `tab ${tab}`);
+    }
+    await page.getByRole('tab', { name: 'Export' }).click();
+    for (const info of ['So funktioniert das Backup', 'So funktioniert der Teilexport']) {
+      await page.getByRole('button', { name: info }).click();
+      await expectNoProblems(page, info);
+      await page.getByRole('button', { name: 'Schließen' }).click();
+      await expect(page.getByRole('dialog')).toBeHidden();
+    }
+    await visit(page, `/daten/partien/${LARGE}`);
+    for (const mark of await page.getByRole('checkbox').all()) {
+      await mark.click();
+    }
+    await expectNoProblems(page, 'all matches marked');
+  });
+
   test('K-21: the place bars of 12 persons after 140 matches show every number', async ({
     page,
   }) => {

@@ -18,9 +18,9 @@ import {
   useGameOrder,
   useSortGlide,
 } from '@/ui/views/games/GameListTools';
-import { localToday } from '@/ui/views/games/dates';
 import shared from '@/ui/views/match/Match.module.css';
 import styles from './ScorePadView.module.css';
+import { useToday } from '@/ui/views/games/useToday';
 
 const PLUS_SIZE = 14;
 
@@ -35,6 +35,7 @@ export function PadGameChoiceView(): React.JSX.Element | null {
   const customGames = useCustomGames(db);
   const played = usePlayedGames(db);
   const current = useCurrentScorePad(db);
+  const today = useToday();
   const { order, orderWord, otherWord, toggle } = useGameOrder();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -51,7 +52,6 @@ export function PadGameChoiceView(): React.JSX.Element | null {
   if (current.status !== 'none') {
     return <Navigate to="/" replace />;
   }
-  const today = localToday();
   const trimmedQuery = query.trim();
   const toggleSearch = (): void => {
     setIsSearchOpen(!isSearchOpen);

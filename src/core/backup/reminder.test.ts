@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppState } from './index';
-import { isExportReminderDue, snoozeExportReminder } from './index';
+import { backupDue, isExportReminderDue, snoozeExportReminder } from './index';
 
 const NOW = '2026-12-08T18:00:00.000Z';
 const RECENT = '2026-12-01T18:00:00.000Z';
@@ -87,5 +87,36 @@ describe('US-EI-07 export reminder (FA-EI-05, Specification 3.11)', () => {
 
     expect(isExportReminderDue(before, NOW, [])).toBe(true);
     expect(isExportReminderDue({ ...before, lastFullBackupAt: NOW }, NOW, [])).toBe(false);
+  });
+});
+
+describe('FA-EI-05 what makes a full backup due (design I4-B, page "Daten")', () => {
+  it('tells the age and the results apart', () => {
+    expect(
+      backupDue({ lastFullBackupAt: LONG_AGO, lastUserDataChangeAt: RECENT }, NOW, []),
+    ).toEqual({ isOld: true, hasManyResults: false });
+    expect(
+      backupDue({ lastFullBackupAt: RECENT, lastUserDataChangeAt: NOW }, NOW, results(10)),
+    ).toEqual({ isOld: false, hasManyResults: true });
+    expect(
+      backupDue({ lastFullBackupAt: LONG_AGO, lastUserDataChangeAt: NOW }, NOW, results(12)),
+    ).toEqual({ isOld: true, hasManyResults: true });
+  });
+
+  it('is nothing without changes since the last full backup', () => {
+    expect(
+      backupDue({ lastFullBackupAt: RECENT, lastUserDataChangeAt: LONG_AGO }, NOW, results(20)),
+    ).toEqual({ isOld: false, hasManyResults: false });
+  });
+
+  it('ignores "Später", which only hides the reminder', () => {
+    const state: AppState = {
+      lastFullBackupAt: LONG_AGO,
+      lastUserDataChangeAt: RECENT,
+      reminderSnoozedUntil: snoozeExportReminder(NOW),
+    };
+
+    expect(isExportReminderDue(state, NOW, [])).toBe(false);
+    expect(backupDue(state, NOW, []).isOld).toBe(true);
   });
 });

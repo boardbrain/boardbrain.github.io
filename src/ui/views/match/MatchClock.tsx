@@ -1,4 +1,4 @@
-import { useEffect, useState, useTransition } from 'react';
+import { useTransition } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { elapsedMilliseconds, isClockPaused, type SessionClock } from '@/core/generation';
 import { t } from '@/i18n/t';
@@ -6,6 +6,7 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import { PauseIcon, PlayIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { Swap } from '@/ui/components/Swap';
+import { useNow } from '@/ui/components/useNow';
 import { ClockSheet, ClockTime } from './ClockSheet';
 import { clockParts } from './clockHistory';
 import styles from './MatchClock.module.css';
@@ -22,20 +23,6 @@ function isSheetOpen(state: unknown): boolean {
   return typeof state === 'object' && state !== null && SHEET_STATE in state;
 }
 
-// External system: the time goes on while the page is open.
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setNow(Date.now());
-    }, TICK_MS);
-    return () => {
-      clearInterval(timer);
-    };
-  }, []);
-  return now;
-}
-
 /**
  * The timer of the running match (US-AB-07, design I3-B): hours and minutes with small seconds,
  * underlined to show it can be tapped, and a round button to pause or resume. Tapping the time
@@ -43,7 +30,7 @@ function useNow(): number {
  */
 export function MatchClock({ clock }: { readonly clock: SessionClock }): React.JSX.Element {
   const { session } = useAppDependencies();
-  const now = useNow();
+  const now = useNow(TICK_MS);
   const location = useLocation();
   const navigate = useNavigate();
   const [, startTransition] = useTransition();

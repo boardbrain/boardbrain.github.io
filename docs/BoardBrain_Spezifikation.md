@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.30 |
+| Version | 0.31 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 02.12.2026 |
+| Stand | 03.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -44,6 +44,7 @@
 | 0.28 | 30.11.2026 | K-21 (Anforderungsdokumentation 0.34, E-62): Im Platzbalken bilden die Plätze ab 4 einen gemeinsamen grauen Abschnitt; jede Zahl steht im Abschnitt, der Balken ist dafür nicht ganz maßstabsgetreu (3.8, US-ST-06 AK-1) |
 | 0.29 | 30.11.2026 | K-10 (Entscheidung des Product Owners): Die Startperson ist nur beim Losen der Reihenfolge gekennzeichnet, die Karte von Platz 1 zeigt „Start“; in der Übersicht und bei einer selbst festgelegten Reihenfolge genügt die Platznummer 1 (US-LS-03 AK-3, US-AB-04 AK-1, US-PL-05 AK-2) |
 | 0.30 | 02.12.2026 | Zuschnitt von I4 (Anforderungsdokumentation 0.36, E-63): Unter iOS und iPadOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (3.13, US-IS-01 AK-1, AK-2, neu AK-4); Kopfzeile „Grundlage“ ohne veraltete Versionsnummern (K-13) |
+| 0.31 | 03.12.2026 | Designrunde von I4-B (Anforderungsdokumentation 0.37, E-64, E-65): Exportdateien wahlweise teilen oder speichern, am PC nur speichern, in der installierten App auf iPhone und iPad ein Knopf über das Teilen-Menü; Dateiname mit Uhrzeit (3.9, US-EI-01 AK-4); ein abgebrochenes Teilen-Menü ist keine Vollsicherung (US-EI-01 AK-5); neu US-EI-02 AK-5 „Zuletzt eingetragen“ und AK-6 „Gedrückt halten und ziehen“; Exportdateien enden auf `.json.txt`, der Import nimmt auch `.json` (3.9, US-EI-01 AK-4, E-66) |
 
 ## Inhaltsverzeichnis
 
@@ -372,7 +373,7 @@ Niederlagen und Unentschieden beenden eine Siegesserie. Mit einem Sieg endet die
 
 **Vollsicherung:** Enthält alle Personen, Gruppen, eigenen Spiele, Partien und Ergebnisse sowie die Einstellungen (Design, Akzentfarbe; Ton erst nach Version 1, E-38) und den Stand von Hinweisen und Erinnerungen. Nicht enthalten sind Sicherungspunkte und eine laufende Partie. Teilexporte enthalten keine Einstellungen.
 
-**Austausch:** Das Format ist JSON. Exportdateien werden über das Teilen-Menü des Systems weitergegeben oder, wo dieses fehlt, heruntergeladen; der Dateiname nennt Datum und Umfang. Importiert wird über die Dateiauswahl. Einen Austausch per QR-Code gibt es nicht.
+**Austausch:** Das Format ist JSON. Exportdateien werden über das Teilen-Menü des Systems weitergegeben oder auf dem Gerät gespeichert; wo das Teilen-Menü fehlt und am PC wird nur gespeichert (E-65). Der Dateiname nennt Datum, Uhrzeit und Umfang und endet auf `.json.txt` (E-66). *(präzisiert in 0.31)* Importiert wird über die Dateiauswahl; sie nimmt Dateien mit `.json.txt`, `.txt` und `.json` an. Einen Austausch per QR-Code gibt es nicht.
 
 **Konfliktfälle beim Import:**
 
@@ -947,8 +948,8 @@ Bezug: FA-EI-01, FA-EI-09, FA-EI-12, NFA-DH-02, NFA-DH-04 → 3.9
 - **AK-1:** Gegeben „Exportieren“ mit Umfang „Vollsicherung“, dann entsteht eine Datei mit allen Personen, Gruppen, eigenen Spielen, Partien, Ergebnissen, den Einstellungen, dem Stand von Hinweisen und Erinnerungen und der Formatversion.
 - **AK-2:** Gegeben eine Vollsicherung, dann enthält sie weder Sicherungspunkte noch eine laufende Partie.
 - **AK-3:** Gegeben die App, dann verlassen Daten das Gerät nur durch eine vom Nutzer ausgelöste Export-Aktion.
-- **AK-4:** Gegeben das Teilen-Menü des Systems ist verfügbar, dann wird die Datei darüber angeboten; andernfalls wird sie heruntergeladen. Der Dateiname nennt Datum und Umfang.
-- **AK-5:** Gegeben eine Vollsicherung ist abgeschlossen, dann gilt ihr Zeitpunkt als letzte Vollsicherung (→ 3.11, 3.12).
+- **AK-4:** Gegeben das Teilen-Menü des Systems kann Dateien weitergeben und das Gerät ist kein PC, dann kann ich die Datei teilen oder auf dem Gerät speichern; andernfalls wird sie gespeichert (Download). In der installierten App auf iPhone und iPad öffnet ein einziger Knopf das Teilen-Menü, das auch „In Dateien sichern“ anbietet; ein geschlossenes Menü ist kein Backup. Der Dateiname nennt Datum, Uhrzeit und Umfang und endet auf `.json.txt`. *(präzisiert in 0.31, E-65, E-66)*
+- **AK-5:** Gegeben eine Vollsicherung ist abgeschlossen, dann gilt ihr Zeitpunkt als letzte Vollsicherung (→ 3.11, 3.12). Bricht der Nutzer das Teilen-Menü ab, ändert sich nichts. *(ergänzt in 0.31)*
 
 #### US-EI-02 Teilumfang exportieren · S
 Als Nutzer möchte ich gezielt einzelne Gruppen, Spiele oder Partien exportieren, damit ich Freunden nur das schicke, was sie betrifft.
@@ -958,6 +959,8 @@ Bezug: FA-EI-02, FA-EI-08 → 3.9
 - **AK-2:** Gegeben ein Teilexport, dann enthält er automatisch alle benötigten Personen, Gruppen und Spiele.
 - **AK-3:** Gegeben der Umfang „Ausgewählte Partien“ und eine gewählte Gruppe, dann zeigt die App eine nach Spiel filterbare Liste aller Partien dieser Gruppe, in der ich beliebig viele Partien einzeln markieren kann; die Anzahl der markierten Partien wird angezeigt.
 - **AK-4:** Gegeben ein Teilexport, dann enthält er keine Einstellungen und setzt die Export-Erinnerung nicht zurück.
+- **AK-5:** Gegeben es gibt Partien, dann bietet der Export „Zuletzt eingetragen“ an: die Partien des Tischs mit der zuletzt eingetragenen Partie, rückwärts so weit, wie zwischen zwei aufeinanderfolgend eingetragenen Partien höchstens 6 Stunden liegen. Es öffnet die Liste aus AK-3 mit diesen Partien markiert; die Zeile nennt Tisch, Anzahl und Tag. *(neu in 0.31)*
+- **AK-6:** Gegeben eine Liste zum Markieren (Partien, Tische, Spiele) mit mehr als einer Zeile, dann kann ich eine Zeile gedrückt halten und ohne Loslassen über weitere ziehen: Alle Zeilen zwischen der ersten und der aktuellen bekommen den Zustand, den die erste bekommt (markiert oder gelöst), am oberen und unteren Rand scrollt die Liste mit. Ein kurzes Wischen scrollt wie gewohnt. *(neu in 0.31)*
 
 #### US-EI-03 Daten importieren · M
 Als Nutzer möchte ich eine Exportdatei importieren, damit ich Daten von einem anderen Gerät übernehmen kann.

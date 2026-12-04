@@ -1,6 +1,6 @@
 import { useState, useTransition } from 'react';
 import { useParams } from 'react-router';
-import { parseGroupId, parseMatchId, type Match } from '@/core/model';
+import { parseGroupId, parseMatchId, type LocalDate, type Match } from '@/core/model';
 import { CATAN_GAME_ID } from '@/games/catan';
 import { gameCapabilities } from '@/games/registry';
 import { formatDateTime } from '@/i18n/format';
@@ -14,7 +14,7 @@ import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import { useGoBack } from '@/ui/components/useGoBack';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
-import { dayLabel, localToday } from '@/ui/views/games/dates';
+import { dayLabel } from '@/ui/views/games/dates';
 import { Coin } from '@/ui/views/match/Coin';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import { podiumClass } from '@/ui/views/result/podium';
@@ -23,6 +23,7 @@ import { gameNameOf, resultHref } from './GroupResults';
 import { detailRows, durationText, scoreNote } from './resultList';
 import overview from './Overview.module.css';
 import styles from './ResultDetailView.module.css';
+import { useToday } from '@/ui/views/games/useToday';
 
 const TROPHY_SIZE = 18;
 const PILL_ICON_SIZE = 15;
@@ -37,8 +38,8 @@ export function groupResultsHref(groupId: string): string {
 /**
  * When a result was played as in the list: "heute, 17.11. · 21:40".
  */
-export function whenText(match: Pick<Match, 'date' | 'time'>): string {
-  const day = dayLabel(match.date, localToday());
+export function whenText(match: Pick<Match, 'date' | 'time'>, today: LocalDate): string {
+  const day = dayLabel(match.date, today);
   return match.time === undefined ? day : `${day} · ${match.time}`;
 }
 
@@ -50,6 +51,7 @@ export function whenText(match: Pick<Match, 'date' | 'time'>): string {
  */
 export function ResultDetailView(): React.JSX.Element | null {
   const { db, results } = useAppDependencies();
+  const today = useToday();
   const { groupId = '', matchId = '' } = useParams();
   const parsedGroup = parseGroupId(groupId);
   const parsedMatch = parseMatchId(matchId);
@@ -90,7 +92,7 @@ export function ResultDetailView(): React.JSX.Element | null {
   return (
     <Page
       title={gameName}
-      subtitle={whenText(match)}
+      subtitle={whenText(match, today)}
       picture={<GameSymbol gameId={match.gameId} name={gameName} size={44} />}
       backFallback={groupResultsHref(group.id)}
     >
@@ -233,7 +235,7 @@ export function ResultDetailView(): React.JSX.Element | null {
           lines={[
             t('ergebnisse.loeschenWas', {
               spiel: gameName,
-              datum: dayLabel(match.date, localToday()),
+              datum: dayLabel(match.date, today),
             }),
             t('ergebnisse.loeschenText'),
           ]}

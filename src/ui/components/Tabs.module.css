@@ -33,6 +33,11 @@
   color: var(--color-accent-text);
 }
 
+/* Design I4-B H2: an area that comes later stays visible, but dimmed. */
+.tabs > .dimmed {
+  opacity: 0.5;
+}
+
 /* The bar glides to the chosen tab (design I3-D, PO 27.11.2026). */
 .bar {
   bottom: -1px;

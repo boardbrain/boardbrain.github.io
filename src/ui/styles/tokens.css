@@ -432,6 +432,9 @@
   --color-clock-played: color-mix(in srgb, var(--color-accent) 75%, transparent);
   --color-clock-now: color-mix(in srgb, var(--color-accent-text) 30%, transparent);
 
+  /* Design I4-B R1: the box of the last backup lights up once after a backup. */
+  --color-backup-flash: color-mix(in srgb, var(--color-accent) 40%, transparent);
+
   /* Home screen icon of the local acceptance app (build mode "acceptance", E-40): violet instead of
      wood and amber, so it can be told apart from the published app; only read by npm run icons */
   --color-acceptance-icon-surface: #211a2e;

@@ -5,8 +5,7 @@
 export type ServiceWorkerScope = {
   readonly navigator: {
     readonly serviceWorker?:
-      | { readonly register: (url: string, options: { scope: string }) => Promise<unknown> }
-      | undefined;
+      { register(url: string, options: { scope: string }): Promise<unknown> } | undefined;
   };
 };
 
