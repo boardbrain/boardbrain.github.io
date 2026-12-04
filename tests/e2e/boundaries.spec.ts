@@ -201,18 +201,19 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await expectNoProblems(page, 'bar after restoring');
   });
 
-  test.describe('I4-C: the hint on data loss', () => {
-    test.use({ isDataLossNoticeShown: true });
-
-    test('on its own page over the start', async ({ page }) => {
-      await storageNotProtected(page);
-      await seedBoundary(page);
-      await page.goto('/#/verwaltung');
-      await markDataLossNoticeSeen(page, false);
-      await page.getByRole('link', { name: 'Start' }).click();
-      await expect(page.getByRole('dialog', { name: /^Deine Daten/ })).toBeVisible();
-      await expectNoProblems(page, 'hint on data loss');
-    });
+  test('I4-C: the hint on data loss, its banner on the start and its own page', async ({
+    page,
+  }) => {
+    await storageNotProtected(page);
+    await seedBoundary(page);
+    await page.goto('/#/verwaltung');
+    await markDataLossNoticeSeen(page, false);
+    await page.getByRole('link', { name: 'Start' }).click();
+    await expect(page.getByText('Wichtig zu deinen Daten')).toBeVisible();
+    await expectNoProblems(page, 'banner of the hint on data loss');
+    await page.getByRole('button', { name: 'Lesen' }).click();
+    await expect(page.getByRole('dialog', { name: /^Deine Daten/ })).toBeVisible();
+    await expectNoProblems(page, 'hint on data loss');
   });
 
   test('K-21: the place bars of 12 persons after 140 matches show every number', async ({

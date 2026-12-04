@@ -148,6 +148,27 @@ describe('K-27 the note after storing a result', () => {
     expect(router.state.location.state).toEqual({ highlight: NOTE.saved.matchId });
   });
 
+  it('X1: a swipe sideways closes it and opens nothing; a short move springs back', async () => {
+    const router = await startWithNote();
+    const card = screen.getByRole('button', { name: NOTE_NAME });
+
+    fireEvent.pointerDown(card, { pointerId: 1, clientX: 100, clientY: 20 });
+    fireEvent.pointerMove(card, { pointerId: 1, clientX: 130, clientY: 22 });
+    fireEvent.pointerUp(card, { pointerId: 1, clientX: 130, clientY: 22 });
+    fireEvent.click(card);
+    await act(() => vi.advanceTimersByTimeAsync(500));
+    expect(screen.getByRole('button', { name: NOTE_NAME })).toBeInTheDocument();
+
+    fireEvent.pointerDown(card, { pointerId: 2, clientX: 100, clientY: 20 });
+    fireEvent.pointerUp(card, { pointerId: 2, clientX: 220, clientY: 20 });
+    fireEvent.click(card);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: NOTE_NAME })).not.toBeInTheDocument();
+    });
+    expect(router.state.location.pathname).toBe('/');
+  });
+
   it('leaves the address as it is when another page is shown as the time passes', async () => {
     const router = await startWithNote();
     const before = router.state.location;

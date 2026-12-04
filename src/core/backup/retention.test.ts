@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseLocalDate, type IsoTimestamp, type LocalDate } from '@/core/model';
 import {
   SNAPSHOT_LIMIT,
+  SNAPSHOT_REASONS,
   snapshotsToRemove,
   type RetentionContext,
   type SnapshotKey,
@@ -150,14 +151,7 @@ const anySnapshots = fc
   .array(
     fc.record({
       minutesAgo: fc.integer({ min: -3 * 24 * 60, max: 365 * 24 * 60 }),
-      reason: fc.constantFrom<SnapshotReason>(
-        'before-import',
-        'before-restore',
-        'before-delete',
-        'before-update',
-        'daily',
-        'manual',
-      ),
+      reason: fc.constantFrom<SnapshotReason>(...SNAPSHOT_REASONS),
     }),
     { maxLength: 120 },
   )

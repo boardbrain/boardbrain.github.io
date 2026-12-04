@@ -546,6 +546,38 @@ describe('US-ER-05 Change and delete a result (service)', () => {
     expect(changed.winnerIds).toEqual([BEN]);
   });
 
+  it('FA-DS-04, E-71: takes the snapshot "Vor Bearbeiten" with the old version first', async () => {
+    const stored = aMatch();
+    store.matches = [stored];
+    store.persons = [aPerson()];
+
+    const changed = await value(
+      launch(fixedClock('2026-10-09T08:00:00.000Z')).edit(stored.id, {
+        date: '2026-10-07',
+        winnerIds: [BEN],
+      }),
+    );
+
+    expect(store.snapshots).toHaveLength(1);
+    expect(store.snapshots[0]).toMatchObject({
+      createdAt: '2026-10-09T08:00:00.000Z',
+      reason: 'before-edit',
+      payload: { data: { matches: [stored] } },
+    });
+    expect(store.matches).toEqual([changed]);
+  });
+
+  it('FA-DS-04, E-71: no snapshot if the result stays as it is or is invalid', async () => {
+    const stored = aMatch();
+    store.matches = [stored];
+    const service = launch(fixedClock('2026-10-09T08:00:00.000Z'));
+
+    await value(service.edit(stored.id, { date: '2026-10-07', winnerIds: stored.winnerIds }));
+    await service.edit(stored.id, { date: '2026-10-07', winnerIds: [] });
+
+    expect(store.snapshots).toEqual([]);
+  });
+
   it('AK-3: deletes a result', async () => {
     const stored = aMatch();
     store.matches = [stored];

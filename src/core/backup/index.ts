@@ -4,7 +4,13 @@
  * Other modules import only through this file (Architecture 4.3).
  */
 export { type AppState } from './appState';
-export { compareUserData, hasChanges, type KindChanges, type UserDataChanges } from './compare';
+export {
+  compareUserData,
+  hasChanges,
+  isSameRecord,
+  type KindChanges,
+  type UserDataChanges,
+} from './compare';
 export { isDailySnapshotDue } from './daily';
 export { isDataLossNoticeDue } from './notice';
 export { backupDue, isExportReminderDue, snoozeExportReminder, type BackupDue } from './reminder';

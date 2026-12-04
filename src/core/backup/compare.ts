@@ -39,7 +39,12 @@ function canonical(value: unknown): unknown {
   return value;
 }
 
-function isSame(a: unknown, b: unknown): boolean {
+/**
+ * Whether two records hold the same data, whatever the order of their keys; a field that is
+ * undefined counts as missing. Used to tell whether a change changes anything (US-DS-02 AK-2,
+ * FA-DS-04).
+ */
+export function isSameRecord(a: unknown, b: unknown): boolean {
   return JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 }
 
@@ -54,7 +59,7 @@ function compareKind<T extends { readonly id: string }>(
     back: restored.filter((record) => !now.has(record.id)),
     reset: restored.filter((record) => {
       const present = now.get(record.id);
-      return present !== undefined && !isSame(present, record);
+      return present !== undefined && !isSameRecord(present, record);
     }),
   };
 }

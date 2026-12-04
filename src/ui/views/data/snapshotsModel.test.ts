@@ -46,6 +46,7 @@ describe('US-DS-02 AK-1 the list of snapshots (design I4-C L2)', () => {
       'Vor Import',
       'Vor Wiederherstellung',
       'Vor Löschen',
+      'Vor Bearbeiten',
       'Vor Update',
       'Täglich',
       'Manuell',

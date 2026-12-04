@@ -4,17 +4,19 @@ import { useBlocker, useNavigate } from 'react-router';
 import { t, type TextKey } from '@/i18n/t';
 import { useDataLossNoticeDue } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
-import { ShieldIcon, WarningIcon } from '@/ui/components/Icons';
+import { ChevronIcon, ShieldIcon, WarningIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import info from '@/ui/views/statistics/StatsInfoSheet.module.css';
 import { useStorageStatus } from '@/ui/views/data/useStorageStatus';
 import { deviceAdvice } from './dataLossModel';
 import styles from './DataLossNotice.module.css';
+import start from './StartView.module.css';
 
 /** Design I4-C Z15: the buttons wait this long, so the text is read. */
 export const NOTICE_WAIT_MS = 15_000;
 const ICON_SIZE = 18;
+const BANNER_ARROW_SIZE = 14;
 
 // Design I4-C S1: short sections in whole sentences, by relevance.
 const SECTIONS: readonly (readonly [TextKey, TextKey])[] = [
@@ -28,18 +30,40 @@ const SECTIONS: readonly (readonly [TextKey, TextKey])[] = [
 ];
 
 /**
- * The one-time hint on data loss (US-DS-04, E-70, design I4-C H2, S1, Z15): on its own page over
- * the start as soon as there are data, until it is closed. On top what applies to this device;
- * it is also the notice that there is no liability for lost data. It cannot be left before
- * "Verstanden" or "Zum Backup", which wait 15 s; the back key does nothing meanwhile.
+ * The one-time hint on data loss (US-DS-04, E-70, design I4-C C1, H2, S1, Z15): as soon as there
+ * are data, a banner on the start offers it until it is read; "Lesen" opens it on its own page
+ * over the start. On top what applies to this device; it is also the notice that there is no
+ * liability for lost data. The page cannot be left before "Verstanden" or "Zum Backup", which
+ * wait 15 s; the back key does nothing meanwhile.
  */
 export function DataLossNotice(): React.JSX.Element | null {
   const { db } = useAppDependencies();
   const isDue = useDataLossNoticeDue(db);
+  const [isOpen, setIsOpen] = useState(false);
   if (isDue !== true) {
     return null;
   }
-  return <NoticePage />;
+  return (
+    <>
+      <div className={start.banner}>
+        <span className={start.bannerText}>
+          <b>{t('datenverlust.bannerWichtig')}</b>
+          {t('datenverlust.bannerText')}
+        </span>
+        <PressableButton
+          type="button"
+          className={start.pill}
+          onClick={() => {
+            setIsOpen(true);
+          }}
+        >
+          {t('datenverlust.lesen')}
+          <ChevronIcon size={BANNER_ARROW_SIZE} />
+        </PressableButton>
+      </div>
+      {isOpen && <NoticePage />}
+    </>
+  );
 }
 
 function NoticePage(): React.JSX.Element {

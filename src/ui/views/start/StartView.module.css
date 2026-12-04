@@ -217,6 +217,11 @@
   margin-inline: auto;
 }
 
+/* Design I4-C X1: swiped up or sideways, the card goes. */
+.savedSwipe {
+  touch-action: none;
+}
+
 .savedButton {
   display: flex;
   gap: 12px;

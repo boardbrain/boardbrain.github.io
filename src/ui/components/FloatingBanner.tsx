@@ -1,18 +1,9 @@
-import { animate, m, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
-import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react';
+import { m, useReducedMotion } from 'motion/react';
+import { useEffect, useEffectEvent, type ReactNode } from 'react';
 import { cx } from './classNames';
 import { PressableButton } from './Pressable';
+import { useSwipeAway } from './useSwipeAway';
 import styles from './FloatingBanner.module.css';
-
-// Design I4-C X1: swiped this far sideways or up, the bar goes; a shorter move springs back.
-const SIDEWAYS_PX = 60;
-const UP_PX = 30;
-// A move shorter than this is a tap.
-const TAP_PX = 6;
-const AWAY = { duration: 0.18, ease: [0.4, 0, 1, 1] } as const;
-const BACK = { type: 'spring', bounce: 0.2, duration: 0.3 } as const;
-
-type Start = { readonly x: number; readonly y: number; readonly pointerId: number };
 
 /**
  * A transient message that floats at the top over the page and moves nothing (design I4-C U1,
@@ -38,15 +29,9 @@ export function FloatingBanner({
   readonly onClose: () => void;
 }): React.JSX.Element {
   const isReduced = useReducedMotion() === true;
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const opacity = useTransform(() =>
-    Math.max(0.2, 1 - (Math.abs(x.get()) + Math.abs(y.get())) / 200),
-  );
-  const start = useRef<Start | null>(null);
-  const isClosing = useRef(false);
+  const swipe = useSwipeAway({ onAway: onClose });
   const onTimeUp = useEffectEvent(() => {
-    close(0, 0);
+    swipe.close();
   });
 
   // External system: the clock. The message goes once it could be read.
@@ -56,18 +41,6 @@ export function FloatingBanner({
       clearTimeout(timer);
     };
   }, [durationMs]);
-
-  function close(sideways: number, up: number): void {
-    if (isClosing.current) {
-      return;
-    }
-    isClosing.current = true;
-    if (isReduced || (sideways === 0 && up === 0)) {
-      onClose();
-      return;
-    }
-    void Promise.all([animate(x, sideways * 400, AWAY), animate(y, up * 120, AWAY)]).then(onClose);
-  }
 
   return (
     <m.div
@@ -80,46 +53,8 @@ export function FloatingBanner({
       <m.div
         role="status"
         className={cx(styles.bar, tone === 'warning' && styles.warning)}
-        style={{ x, y, opacity }}
-        onPointerDown={(event) => {
-          if (event.target instanceof Element && event.target.closest('button') !== null) {
-            return;
-          }
-          start.current = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
-          event.currentTarget.setPointerCapture(event.pointerId);
-        }}
-        onPointerMove={(event) => {
-          const from = start.current;
-          if (from?.pointerId !== event.pointerId) {
-            return;
-          }
-          x.set(event.clientX - from.x);
-          y.set(Math.min(0, event.clientY - from.y));
-        }}
-        onPointerUp={(event) => {
-          const from = start.current;
-          if (from?.pointerId !== event.pointerId) {
-            return;
-          }
-          start.current = null;
-          const dx = event.clientX - from.x;
-          const dy = event.clientY - from.y;
-          if (Math.abs(dx) > SIDEWAYS_PX) {
-            close(Math.sign(dx), 0);
-          } else if (dy < -UP_PX) {
-            close(0, -1);
-          } else if (Math.abs(dx) < TAP_PX && Math.abs(dy) < TAP_PX) {
-            close(0, -1);
-          } else {
-            void animate(x, 0, BACK);
-            void animate(y, 0, BACK);
-          }
-        }}
-        onPointerCancel={() => {
-          start.current = null;
-          void animate(x, 0, BACK);
-          void animate(y, 0, BACK);
-        }}
+        style={swipe.style}
+        {...swipe.handlers}
       >
         {icon}
         <span className={styles.text}>{text}</span>

@@ -4,9 +4,7 @@ import { markDataLossNoticeSeen, seedDatabase } from './seedDatabase';
 const TABLE = { name: 'Freitagsrunde', members: ['Anna', 'Ben'] };
 const TITLE = 'Deine Daten liegen nur auf diesem Gerät';
 
-test.use({ isDataLossNoticeShown: true });
-
-test.describe('US-DS-04 the one-time hint on data loss (design I4-C H2)', () => {
+test.describe('US-DS-04 the one-time hint on data loss (design I4-C C1, H2)', () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.install();
     await seedDatabase(page, [TABLE]);
@@ -19,8 +17,17 @@ test.describe('US-DS-04 the one-time hint on data loss (design I4-C H2)', () => 
       .click();
   });
 
-  test('AK-1, Z15: shows over the start; the back key does nothing for 15 s', async ({ page }) => {
+  test('AK-1, C1, Z15: a banner on the start offers it; open, the back key does nothing for 15 s', async ({
+    page,
+  }) => {
     const notice = page.getByRole('dialog', { name: TITLE });
+    const read = page.getByRole('button', { name: 'Lesen' });
+    await expect(page.getByText('Wichtig zu deinen Daten')).toBeVisible();
+    await page.clock.fastForward(15_000);
+    await expect(notice).toBeHidden();
+    // It stays until it is read.
+    await page.reload();
+    await read.click();
     await expect(notice).toBeVisible();
     await expect(notice.getByRole('heading', { name: 'Keine Haftung' })).toBeVisible();
     const understood = notice.getByRole('button', { name: 'Verstanden' });
@@ -33,12 +40,14 @@ test.describe('US-DS-04 the one-time hint on data loss (design I4-C H2)', () => 
     await page.clock.fastForward(15_000);
     await understood.click();
     await expect(notice).toBeHidden();
+    await expect(read).toBeHidden();
     await page.reload();
     await expect(page.getByRole('navigation', { name: 'Karten' })).toBeVisible();
-    await expect(notice).toBeHidden();
+    await expect(read).toBeHidden();
   });
 
   test('AK-2: "Zum Backup" leads to the area "Daten"', async ({ page }) => {
+    await page.getByRole('button', { name: 'Lesen' }).click();
     await page.clock.fastForward(15_000);
     await page
       .getByRole('dialog', { name: TITLE })

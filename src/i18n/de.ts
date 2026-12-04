@@ -880,6 +880,7 @@ export const de = {
       vorImport: 'Vor Import',
       vorWiederherstellung: 'Vor Wiederherstellung',
       vorLoeschen: 'Vor Löschen',
+      vorBearbeiten: 'Vor Bearbeiten',
       vorUpdate: 'Vor Update',
       taeglich: 'Täglich',
       manuell: 'Manuell',
@@ -961,8 +962,11 @@ export const de = {
   // I4-C: the one-time hint on data loss (US-DS-04, E-70), on its own page over the start.
   datenverlust: {
     titel: 'Deine Daten liegen nur auf diesem Gerät',
-    hierGut: 'Hier geschützt',
-    hierSchlecht: 'Hier nicht geschützt',
+    bannerWichtig: 'Wichtig',
+    bannerText: ' zu deinen Daten',
+    lesen: 'Lesen',
+    geraetGut: 'Speicher geschützt',
+    geraetSchlecht: 'Speicher nicht geschützt',
     appleApp:
       'Du nutzt die installierte App. Entfernst du ihr Symbol vom Home-Bildschirm, sind alle Daten weg.',
     appGut:
@@ -994,7 +998,7 @@ export const de = {
       'Der Browser löscht die Daten nicht von selbst, wenn der Speicher knapp wird. Vor allem anderen hier schützt es nicht. Ob der Speicher geschützt ist, steht unter „Daten“, „Sicherung“.',
     hilftTitel: 'Was hilft',
     hilft:
-      'Nur ein Backup. Speichere es regelmäßig außerhalb des Geräts, zum Beispiel in deiner Cloud. BoardBrain erinnert dich daran.',
+      'Nur ein Backup. Speichere es regelmäßig, mindestens in den Download-Ordner: Dort bleibt es, auch wenn der Browser seine Daten löscht. Noch sicherer ist es außerhalb des Geräts, zum Beispiel in deiner Cloud. BoardBrain erinnert dich daran.',
     haftungTitel: 'Keine Haftung',
     haftung: 'Für verlorene Daten gibt es keine Haftung.',
     normal: 'Normalerweise gibt es in der installierten App aber keine Probleme.',

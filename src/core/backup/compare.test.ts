@@ -2,7 +2,7 @@ import { ANNA, DUO_UNO, OLD_UNO, sampleUserData, UNO } from '@tests/support/exch
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { UserData } from '@/core/exchange';
-import { compareUserData, hasChanges } from './index';
+import { compareUserData, hasChanges, isSameRecord } from './index';
 
 function ids(records: readonly { readonly id: string }[]): string[] {
   return records.map((record) => record.id);
@@ -83,5 +83,16 @@ describe('US-DS-02 AK-2 consequences of restoring a snapshot (H1 of I4-C)', () =
         },
       ),
     );
+  });
+});
+
+describe('FA-DS-04 whether a change changes anything', () => {
+  it('compares the data, not the order of the keys; undefined counts as missing', () => {
+    expect(isSameRecord({ a: 1, b: [1, { c: 2, d: 3 }] }, { b: [1, { d: 3, c: 2 }], a: 1 })).toBe(
+      true,
+    );
+    expect(isSameRecord({ a: 1, b: undefined }, { a: 1 })).toBe(true);
+    expect(isSameRecord({ a: 1 }, { a: 2 })).toBe(false);
+    expect(isSameRecord({ a: [1, 2] }, { a: [2, 1] })).toBe(false);
   });
 });

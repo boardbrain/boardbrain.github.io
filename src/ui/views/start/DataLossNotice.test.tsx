@@ -19,7 +19,9 @@ function renderStart(
   });
 }
 
+// Design I4-C C1: the banner on the start opens the page.
 async function notice(): Promise<HTMLElement> {
+  fireEvent.click(await screen.findByRole('button', { name: 'Lesen' }));
   return screen.findByRole('dialog', { name: TITLE });
 }
 
@@ -37,7 +39,20 @@ describe('US-DS-04 the one-time hint on data loss (design I4-C H2, S1)', () => {
     await db.meta.toArray();
 
     await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(screen.queryByText('Wichtig')).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('C1: a banner on the start offers it until it is read; it opens only on "Lesen"', async () => {
+    const { db } = renderStart();
+    await db.persons.add(aPerson());
+
+    expect(await screen.findByText('zu deinen Daten', { exact: false })).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(NOTICE_WAIT_MS));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    const page = await notice();
+    expect(within(page).getByRole('button', { name: 'Verstanden' })).toBeDisabled();
   });
 
   it('AK-1: shows once there are data, with what applies to this device and no liability', async () => {
@@ -45,7 +60,7 @@ describe('US-DS-04 the one-time hint on data loss (design I4-C H2, S1)', () => {
     await db.persons.add(aPerson());
 
     const page = await notice();
-    expect(within(page).getByText('Hier geschützt')).toBeInTheDocument();
+    expect(within(page).getByText('Speicher geschützt')).toBeInTheDocument();
     expect(page).toHaveTextContent('deinstallierst Chrome');
     expect(within(page).getByRole('heading', { name: 'Keine Haftung' })).toBeInTheDocument();
     expect(page).toHaveTextContent(
@@ -61,7 +76,7 @@ describe('US-DS-04 the one-time hint on data loss (design I4-C H2, S1)', () => {
     await db.persons.add(aPerson());
 
     const page = await notice();
-    expect(await within(page).findByText('Hier nicht geschützt')).toBeInTheDocument();
+    expect(await within(page).findByText('Speicher nicht geschützt')).toBeInTheDocument();
     expect(page).toHaveTextContent('Installiere die App, am besten mit Chrome.');
   });
 
@@ -73,11 +88,6 @@ describe('US-DS-04 the one-time hint on data loss (design I4-C H2, S1)', () => {
 
     expect(understood).toBeDisabled();
     expect(within(page).getByRole('button', { name: 'Zum Backup' })).toBeDisabled();
-    // The page appeared after a change of the database, outside act: its effects, among them the
-    // blocker of the router, may still be pending. Flush them first.
-    await act(async () => {
-      await Promise.resolve();
-    });
     await act(() => router.navigate('/verwaltung'));
     expect(router.state.location.pathname).toBe('/');
 
@@ -96,6 +106,7 @@ describe('US-DS-04 the one-time hint on data loss (design I4-C H2, S1)', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
+    expect(screen.queryByRole('button', { name: 'Lesen' })).not.toBeInTheDocument();
     const state = await db.meta.get('state');
     expect(state?.key === 'state' && state.value.dataLossNoticeSeenAt).toBeTruthy();
   });

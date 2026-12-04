@@ -35,12 +35,12 @@ export function deviceAdvice(
   const brave = platform.browser === 'Brave' ? t('datenverlust.brave') : null;
   const good = (text: string): DeviceAdvice => ({
     isGood: true,
-    head: t('datenverlust.hierGut'),
+    head: t('datenverlust.geraetGut'),
     text,
   });
   const bad = (text: string): DeviceAdvice => ({
     isGood: false,
-    head: t('datenverlust.hierSchlecht'),
+    head: t('datenverlust.geraetSchlecht'),
     text,
   });
   if (platform.isInstalled && platform.system === 'apple-mobile') {

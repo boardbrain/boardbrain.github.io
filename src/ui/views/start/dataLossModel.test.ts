@@ -10,7 +10,7 @@ describe('US-DS-04, US-IS-03 AK-3 advice for this device (design I4-C S1)', () =
   it('the installed app on Android: protected, but stored in the browser', () => {
     const advice = deviceAdvice(on({ isInstalled: true }), true);
 
-    expect(advice).toMatchObject({ isGood: true, head: 'Hier geschützt' });
+    expect(advice).toMatchObject({ isGood: true, head: 'Speicher geschützt' });
     expect(advice.text).toContain('deinstallierst Chrome');
   });
 
@@ -27,7 +27,7 @@ describe('US-DS-04, US-IS-03 AK-3 advice for this device (design I4-C S1)', () =
   it('a tab of Brave on Android: not protected, install with Chrome, Brave setting', () => {
     const advice = deviceAdvice(on({ browser: 'Brave' }), false);
 
-    expect(advice).toMatchObject({ isGood: false, head: 'Hier nicht geschützt' });
+    expect(advice).toMatchObject({ isGood: false, head: 'Speicher nicht geschützt' });
     expect(advice.text).toBe(
       'Du nutzt BoardBrain in Brave im Browser-Tab. Installiere die App, am besten mit Chrome. Bleibst du bei Brave, schalte dort „Websitedaten beim Schließen löschen“ aus oder trage BoardBrain als Ausnahme ein.',
     );

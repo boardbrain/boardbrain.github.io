@@ -84,6 +84,27 @@ afterEach(() => {
 });
 
 describe('I4-A services on the database (US-DS-01 to US-DS-03, US-ER-05 AK-2)', () => {
+  it('editing a result takes "Vor Bearbeiten" and changes in one transaction (E-71)', async () => {
+    const results = createResultService({
+      store: createDexieResultStore(db),
+      ids: sequentialIds(),
+      clock: fixedClock('2026-12-03T20:00:00.000Z'),
+      appVersion: TEST_APP_VERSION,
+    });
+
+    const edited = await results.edit(DUO_UNO, { date: '2026-11-30', winnerIds: [ANNA] });
+
+    expect(edited.ok).toBe(true);
+    const [snapshot, ...others] = await db.snapshots.toArray();
+    expect(others).toEqual([]);
+    expect(snapshot?.reason).toBe('before-edit');
+    const content = readExportFile(snapshot?.payload, { builtInGameIds: SUPPORTED_GAME_IDS });
+    const before = content.ok && content.value.data.matches.find((match) => match.id === DUO_UNO);
+    expect(before).toMatchObject({ notes: 'Knapp' });
+    expect(before && before.date).not.toBe('2026-11-30');
+    expect(await db.matches.get(DUO_UNO)).toMatchObject({ date: '2026-11-30' });
+  });
+
   it('deleting a result takes "Vor Löschen" and deletes in one transaction', async () => {
     const results = createResultService({
       store: createDexieResultStore(db),

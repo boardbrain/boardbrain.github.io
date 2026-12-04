@@ -19,6 +19,7 @@ export const REASON_TEXT: Readonly<Record<SnapshotReason, TextKey>> = {
   'before-import': 'sicherungspunkte.anlass.vorImport',
   'before-restore': 'sicherungspunkte.anlass.vorWiederherstellung',
   'before-delete': 'sicherungspunkte.anlass.vorLoeschen',
+  'before-edit': 'sicherungspunkte.anlass.vorBearbeiten',
   'before-update': 'sicherungspunkte.anlass.vorUpdate',
   daily: 'sicherungspunkte.anlass.taeglich',
   manual: 'sicherungspunkte.anlass.manuell',

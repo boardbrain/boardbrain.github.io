@@ -13,6 +13,7 @@ import {
   ClockIcon,
   FileIcon,
   InfoIcon,
+  PenIcon,
   PlusIcon,
   ReloadIcon,
   TrashIcon,
@@ -49,6 +50,7 @@ const UNDONE_MS = 3000;
 
 const REASON_ICON: Readonly<Record<SnapshotReason, (size: number) => React.JSX.Element>> = {
   'before-delete': (size) => <TrashIcon size={size} />,
+  'before-edit': (size) => <PenIcon size={size} />,
   'before-import': (size) => <FileIcon size={size} />,
   'before-restore': (size) => <AgainIcon size={size} />,
   'before-update': (size) => <ReloadIcon size={size} />,

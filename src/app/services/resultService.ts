@@ -1,3 +1,4 @@
+import { isSameRecord } from '@/core/backup';
 import { elapsedMilliseconds, SESSION_SCHEMA_VERSION } from '@/core/generation';
 import {
   matchColorsOf,
@@ -121,7 +122,8 @@ export type ResultService = {
   ): Promise<Result<Match, ScorePadAccessError | ScorePadEmptyError | ResultError>>;
   /**
    * Changes a result (US-ER-05, FA-ER-04). Group and game stay fixed (AK-4), also for a group
-   * archived since; the time of recording is kept.
+   * archived since; the time of recording is kept. If anything changes, the snapshot
+   * "Vor Bearbeiten" is taken first, in the same transaction (FA-DS-04, E-71).
    */
   edit(
     matchId: MatchId,
@@ -502,6 +504,10 @@ export function createResultService(deps: ResultServiceDependencies): ResultServ
           recordedAt: previous.recordedAt,
           updatedAt: clock.now(),
         };
+        // FA-DS-04, E-71: a correction can lose points, places or rounds.
+        if (!isSameRecord({ ...previous, updatedAt: match.updatedAt }, match)) {
+          await takeSnapshot(repositories, 'before-edit', deps);
+        }
         await repositories.matches.update(match);
         return ok(match);
       });
