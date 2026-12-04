@@ -29,6 +29,14 @@ describe('Design D-3 card hand', () => {
     expect(isCompactHand(6)).toBe(true);
     expect([0, 5].map((index) => cardRotation(index, 6))).toEqual([-15, 15]);
   });
+
+  it('I4-B: is compact on a screen below 360 px, so four cards fit on 320 px', () => {
+    expect(isCompactHand(4, true)).toBe(true);
+    expect(isCompactHand(4, false)).toBe(false);
+    expect([0, 3].map((index) => cardRotation(index, 4, true))).toEqual([-9, 9]);
+    expect(cardPoseAt(0, 4, 0, 0, true).rotate).toBe(-9);
+    expect(cardPoseAt(0, 4, 1, 0, true)).toEqual(cardPoseAt(0, 4, 1, 0));
+  });
 });
 
 describe('Design K-3 folded card hand', () => {
