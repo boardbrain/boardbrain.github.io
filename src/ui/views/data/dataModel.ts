@@ -7,6 +7,7 @@ import type {
   LocalDate,
   Match,
   MatchId,
+  Person,
 } from '@/core/model';
 import { lastEnteredMatches, playedSpan } from '@/core/results';
 import { SUPPORTED_GAMES } from '@/games/registry';
@@ -90,30 +91,54 @@ export function backupWhen(
 }
 
 /**
- * What happened since the last backup (design I4-B V2), counted like the reminder (US-EI-07):
- * the new results, otherwise whether anything else changed. `null` before the first backup.
+ * What happened since the last backup (design I4-B V2, decision of the Product Owner
+ * 04.12.2026): the new results like the reminder (US-EI-07), and the persons, tables, games and
+ * results added or changed otherwise, e.g. "2 neue Ergebnisse · 3 Änderungen". Deleted records
+ * leave nothing to count: after only deleting it says "Daten geändert". `null` before the first
+ * backup.
  */
 export function sinceBackup(
   state: {
     readonly lastFullBackupAt?: IsoTimestamp | undefined;
     readonly lastUserDataChangeAt?: IsoTimestamp | undefined;
   },
-  matches: readonly Match[],
+  records: {
+    readonly matches: readonly Match[];
+    readonly persons: readonly Person[];
+    readonly groups: readonly Group[];
+    readonly customGames: readonly CustomGame[];
+  },
 ): string | null {
   const { lastFullBackupAt, lastUserDataChangeAt } = state;
   if (lastFullBackupAt === undefined) {
     return null;
   }
   const backup = Date.parse(lastFullBackupAt);
-  const results = matches.filter((match) => Date.parse(match.recordedAt) > backup).length;
-  if (results > 0) {
-    return results === 1
-      ? t('daten.backup.neuesErgebnis')
-      : t('daten.backup.neueErgebnisse', { anzahl: results });
+  const isAfter = (at: IsoTimestamp): boolean => Date.parse(at) > backup;
+  const results = records.matches.filter((match) => isAfter(match.recordedAt)).length;
+  const changes = [
+    ...records.matches.filter((match) => !isAfter(match.recordedAt)),
+    ...records.persons,
+    ...records.groups,
+    ...records.customGames,
+  ].filter((record) => isAfter(record.updatedAt)).length;
+  if (results === 0 && changes === 0) {
+    return lastUserDataChangeAt !== undefined && isAfter(lastUserDataChangeAt)
+      ? t('daten.backup.datenGeaendert')
+      : t('daten.backup.keineAenderungen');
   }
-  return lastUserDataChangeAt !== undefined && Date.parse(lastUserDataChangeAt) > backup
-    ? t('daten.backup.aenderungen')
-    : t('daten.backup.keineAenderungen');
+  return joined([
+    results === 0
+      ? null
+      : results === 1
+        ? t('daten.backup.neuesErgebnis')
+        : t('daten.backup.neueErgebnisse', { anzahl: results }),
+    changes === 0
+      ? null
+      : changes === 1
+        ? t('daten.backup.aenderung')
+        : t('daten.backup.aenderungen', { anzahl: changes }),
+  ]);
 }
 
 /**

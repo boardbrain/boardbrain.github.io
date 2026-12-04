@@ -1,7 +1,13 @@
 import { m } from 'motion/react';
 import { useId, useState } from 'react';
 import { t } from '@/i18n/t';
-import { useAllMatches, useCustomGames, useDataSummary, useGroups } from '@/infra/db/readHooks';
+import {
+  useAllMatches,
+  useCustomGames,
+  useDataSummary,
+  useGroups,
+  usePersons,
+} from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import {
   CardsFanIcon,
@@ -100,6 +106,7 @@ function ExportPanel(): React.JSX.Element | null {
   const matches = useAllMatches(db);
   const groups = useGroups(db);
   const customGames = useCustomGames(db);
+  const persons = usePersons(db);
   const [info, setInfo] = useState<ExportInfoTopic | undefined>();
   const [flashes, setFlashes] = useState(0);
   const [, setRefresh] = useState(0);
@@ -107,14 +114,15 @@ function ExportPanel(): React.JSX.Element | null {
     summary === undefined ||
     matches === undefined ||
     groups === undefined ||
-    customGames === undefined
+    customGames === undefined ||
+    persons === undefined
   ) {
     return null;
   }
   const hasData =
     summary.persons.total + summary.groups.total + summary.customGames.total + summary.matches > 0;
   const when = backupWhen(summary.lastFullBackupAt, new Date());
-  const since = sinceBackup(summary, matches);
+  const since = sinceBackup(summary, { matches, persons, groups, customGames });
   const today = localToday();
   const last = lastEnteredRow(matches, groups, today);
   const games = gameChoices(customGames, matches);

@@ -1,4 +1,4 @@
-import { aCustomGame, aGroup } from '@tests/support/masterDataFakes';
+import { aCustomGame, aGroup, aPerson } from '@tests/support/masterDataFakes';
 import { aMatch } from '@tests/support/resultFakes';
 import { describe, expect, it } from 'vitest';
 import {
@@ -55,6 +55,7 @@ function played(groupId: GroupId, date: string, time: string, fields: Partial<Ma
     groupId,
     date: day(date),
     recordedAt: `${date}T${time}:00.000Z`,
+    updatedAt: `${date}T${time}:00.000Z`,
     ...fields,
   });
 }
@@ -100,24 +101,45 @@ describe('US-EI-01 AK-5 the last backup (design I4-B V2)', () => {
     );
   });
 
-  it('counts the results recorded since, otherwise other changes', () => {
+  it('counts the results recorded since and the other records added or changed', () => {
     const backup = '2026-12-01T20:00:00.000Z';
+    const after = '2026-12-02T10:00:00.000Z';
     const matches = [
       played(EVENING.id, '2026-12-01', '19:00'),
       played(EVENING.id, '2026-12-02', '19:00'),
       played(EVENING.id, '2026-12-02', '20:00'),
     ];
+    const none = { matches: [], persons: [], groups: [], customGames: [] };
+    const state = { lastFullBackupAt: backup };
 
-    expect(sinceBackup({}, matches)).toBeNull();
-    expect(sinceBackup({ lastFullBackupAt: backup }, matches)).toBe('2 neue Ergebnisse');
-    expect(sinceBackup({ lastFullBackupAt: backup }, matches.slice(0, 2))).toBe('1 neues Ergebnis');
-    expect(sinceBackup({ lastFullBackupAt: backup }, matches.slice(0, 1))).toBe('keine Änderungen');
+    expect(sinceBackup({}, { ...none, matches })).toBeNull();
+    expect(sinceBackup(state, { ...none, matches })).toBe('2 neue Ergebnisse');
+    expect(sinceBackup(state, { ...none, matches: matches.slice(0, 2) })).toBe('1 neues Ergebnis');
+    expect(sinceBackup(state, { ...none, matches: matches.slice(0, 1) })).toBe('keine Änderungen');
+    // An older result edited, a new person and a renamed table; untouched records do not count.
+    expect(
+      sinceBackup(state, {
+        matches: [...matches, played(EVENING.id, '2026-11-30', '19:00', { updatedAt: after })],
+        persons: [aPerson({ updatedAt: after }), aPerson({ updatedAt: backup })],
+        groups: [{ ...EVENING, updatedAt: after }],
+        customGames: [{ ...UNO, updatedAt: backup }],
+      }),
+    ).toBe('2 neue Ergebnisse · 3 Änderungen');
+    expect(sinceBackup(state, { ...none, persons: [aPerson({ updatedAt: after })] })).toBe(
+      '1 Änderung',
+    );
+  });
+
+  it('says that data changed when only something was deleted', () => {
     expect(
       sinceBackup(
-        { lastFullBackupAt: backup, lastUserDataChangeAt: '2026-12-02T10:00:00.000Z' },
-        matches.slice(0, 1),
+        {
+          lastFullBackupAt: '2026-12-01T20:00:00.000Z',
+          lastUserDataChangeAt: '2026-12-02T10:00:00.000Z',
+        },
+        { matches: [], persons: [], groups: [], customGames: [] },
       ),
-    ).toBe('Änderungen');
+    ).toBe('Daten geändert');
   });
 });
 
