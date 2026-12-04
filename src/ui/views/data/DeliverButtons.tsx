@@ -79,6 +79,10 @@ export function DeliverButtons({
   const doneText = (outcome: DeliveryOutcome): string =>
     outcome === 'shared' ? t('daten.geteilt') : t('daten.gespeichert');
 
+  // ADR-034: on an iPhone or iPad the button opens the share menu, so it shows its symbol, as
+  // usual on iOS; the text stays "Speichern".
+  const isMenuForSaving = exports.savesThroughShareMenu();
+
   function mainButton(mode: DeliveryMode, text: string, label?: string): React.JSX.Element {
     const done = confirmed?.mode === mode ? confirmed.outcome : undefined;
     return (
@@ -91,7 +95,11 @@ export function DeliverButtons({
           deliver(mode);
         }}
       >
-        {done === undefined ? modeIcon(mode, ICON_SIZE) : <CheckIcon size={ICON_SIZE} />}
+        {done === undefined ? (
+          modeIcon(isMenuForSaving ? 'share' : mode, ICON_SIZE)
+        ) : (
+          <CheckIcon size={ICON_SIZE} />
+        )}
         <span className={styles.text}>{done === undefined ? text : doneText(done)}</span>
       </PressableButton>
     );
@@ -107,7 +115,7 @@ export function DeliverButtons({
       ? mainButton('save', t('daten.backup.speichern'), saveLabel)
       : mainButton('share', shareLabel);
   // ADR-034: in the app on the home screen of an iPhone or iPad both open the share menu.
-  if (exports.savesThroughShareMenu()) {
+  if (isMenuForSaving) {
     return mainOne;
   }
   return (
