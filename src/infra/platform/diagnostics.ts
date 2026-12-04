@@ -1,3 +1,4 @@
+import { readEstimate, readPersisted, type StorageManagerLike } from './storage';
 import { describeUserAgent } from './userAgent';
 
 /**
@@ -15,12 +16,7 @@ export type DiagnosticsScope = {
   readonly navigator: {
     /** `controller` is set as soon as a service worker controls the page. */
     readonly serviceWorker?: { readonly controller?: unknown } | undefined;
-    readonly storage?:
-      | {
-          persisted?(): Promise<boolean>;
-          estimate?(): Promise<{ readonly usage?: number; readonly quota?: number }>;
-        }
-      | undefined;
+    readonly storage?: StorageManagerLike | undefined;
     readonly standalone?: boolean;
     readonly userAgent: string;
     readonly language: string;
@@ -86,34 +82,6 @@ export type Diagnostics = {
   readonly offlineReady: boolean;
   readonly device: DeviceDiagnostics;
 };
-
-async function readPersisted(scope: DiagnosticsScope): Promise<boolean | undefined> {
-  const storage = scope.navigator.storage;
-  if (storage?.persisted === undefined) {
-    return undefined;
-  }
-  try {
-    return await storage.persisted();
-  } catch (error: unknown) {
-    // Diagnostics must never abort; the value is then treated as unknown.
-    console.warn('navigator.storage.persisted() failed', error);
-    return undefined;
-  }
-}
-
-async function readStorage(scope: DiagnosticsScope): Promise<Diagnostics['storage']> {
-  const storage = scope.navigator.storage;
-  if (storage?.estimate === undefined) {
-    return undefined;
-  }
-  try {
-    const { usage, quota } = await storage.estimate();
-    return usage === undefined || quota === undefined ? undefined : { usage, quota };
-  } catch (error: unknown) {
-    console.warn('navigator.storage.estimate() failed', error);
-    return undefined;
-  }
-}
 
 function readDevice(scope: DiagnosticsScope, probe: StyleProbe): DeviceDiagnostics {
   const { navigator } = scope;
@@ -182,7 +150,10 @@ export async function readDiagnostics(
   scope: DiagnosticsScope = window,
   probe: StyleProbe = documentStyleProbe,
 ): Promise<Diagnostics> {
-  const [isPersisted, storage] = await Promise.all([readPersisted(scope), readStorage(scope)]);
+  const [isPersisted, storage] = await Promise.all([
+    readPersisted(scope.navigator.storage),
+    readEstimate(scope.navigator.storage),
+  ]);
   return {
     secureContext: scope.isSecureContext,
     randomValues: typeof scope.crypto?.getRandomValues === 'function',

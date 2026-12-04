@@ -1,6 +1,13 @@
 import type { BackupStore } from '@/app/ports';
-import { isDailySnapshotDue, type SnapshotKey } from '@/core/backup';
-import { readExportFile } from '@/core/exchange';
+import {
+  compareUserData,
+  isDailySnapshotDue,
+  type Snapshot,
+  type SnapshotKey,
+  type UserDataChanges,
+} from '@/core/backup';
+import { readExportFile, type UserData } from '@/core/exchange';
+import type { CustomGame, Group } from '@/core/model';
 import { err, ok, type Result } from '@/core/shared';
 import { SUPPORTED_GAME_IDS } from '@/games/registry';
 import type { SessionActiveError } from './sessionService';
@@ -19,6 +26,21 @@ export type SnapshotNotFoundError = 'snapshot-not-found';
 export type SnapshotUnreadableError = 'snapshot-unreadable';
 
 /**
+ * What restoring a snapshot would change (US-DS-02 AK-2, H1 of I4-C), shown before the user
+ * confirms.
+ */
+export type RestorePreview = {
+  readonly snapshot: SnapshotKey;
+  readonly changes: UserDataChanges;
+  /**
+   * Groups and custom games of now and of the snapshot, the snapshot's version first, to name the
+   * matches that change although their group or game exists only on one side.
+   */
+  readonly groups: readonly Group[];
+  readonly games: readonly CustomGame[];
+};
+
+/**
  * Taking and restoring snapshots (FA-DS-*, Architecture 9). A snapshot "Vor Löschen" is taken by
  * the service that deletes, in its own transaction (Architecture 9.2).
  */
@@ -32,15 +54,43 @@ export type BackupService = {
    */
   checkDaily(): Promise<boolean>;
   /**
+   * What restoring the snapshot would change compared with the current data (US-DS-02 AK-2). Reads
+   * only; the lock during a match does not apply.
+   */
+  previewRestore(
+    snapshotId: string,
+  ): Promise<Result<RestorePreview, SnapshotNotFoundError | SnapshotUnreadableError>>;
+  /**
    * Restores a snapshot (US-DS-02, Architecture 9.4): first the snapshot "Vor Wiederherstellung"
    * of the current state (AK-2), then the user data of the chosen one, in one transaction. The
    * settings stay as they are (AK-3). Locked while a match is in generation or running or a score
-   * pad runs (AK-4, FA-AB-09, FA-NB-02); the UI then offers to end it.
+   * pad runs (AK-4, FA-AB-09, FA-NB-02); the UI then offers to end it. Returns the snapshot
+   * "Vor Wiederherstellung": restoring it undoes the restore (H2 of I4-C).
    */
   restore(
     snapshotId: string,
-  ): Promise<Result<void, SessionActiveError | SnapshotNotFoundError | SnapshotUnreadableError>>;
+  ): Promise<
+    Result<SnapshotKey, SessionActiveError | SnapshotNotFoundError | SnapshotUnreadableError>
+  >;
+  /** Notes that the one-time hint on data loss was closed (US-DS-04 AK-2). */
+  dismissDataLossNotice(): Promise<void>;
 };
+
+function keyOf({ id, createdAt, reason }: Snapshot): SnapshotKey {
+  return { id, createdAt, reason };
+}
+
+// The content of a snapshot; unreadable if a newer version of the app wrote it (Architecture 8.2).
+function dataOf(snapshot: Snapshot): Result<UserData, SnapshotUnreadableError> {
+  const content = readExportFile(snapshot.payload, { builtInGameIds: SUPPORTED_GAME_IDS });
+  return content.ok ? ok(content.value.data) : err('snapshot-unreadable');
+}
+
+// Records of both sides by id, those of `first` winning.
+function union<T extends { readonly id: string }>(first: readonly T[], second: readonly T[]): T[] {
+  const ids = new Set(first.map((record) => record.id));
+  return [...first, ...second.filter((record) => !ids.has(record.id))];
+}
 
 /**
  * Dependencies of the backup service.
@@ -74,6 +124,26 @@ export function createBackupService(deps: BackupServiceDependencies): BackupServ
       });
     },
 
+    previewRestore(snapshotId) {
+      return store.transaction(async (repositories) => {
+        const snapshot = await repositories.snapshots.get(snapshotId);
+        if (snapshot === undefined) {
+          return err('snapshot-not-found');
+        }
+        const restored = dataOf(snapshot);
+        if (!restored.ok) {
+          return restored;
+        }
+        const current = await repositories.userData.readAll();
+        return ok({
+          snapshot: keyOf(snapshot),
+          changes: compareUserData(current, restored.value),
+          groups: union(restored.value.groups, current.groups),
+          games: union(restored.value.games, current.games),
+        });
+      });
+    },
+
     restore(snapshotId) {
       return store.transaction(async (repositories) => {
         // Architecture 10.4: the service checks the lock itself, not only the UI.
@@ -87,14 +157,20 @@ export function createBackupService(deps: BackupServiceDependencies): BackupServ
         if (snapshot === undefined) {
           return err('snapshot-not-found');
         }
-        const content = readExportFile(snapshot.payload, { builtInGameIds: SUPPORTED_GAME_IDS });
-        if (!content.ok) {
-          return err('snapshot-unreadable');
+        const restored = dataOf(snapshot);
+        if (!restored.ok) {
+          return restored;
         }
-        await takeSnapshot(repositories, 'before-restore', deps);
-        await repositories.userData.replaceAll(content.value.data, clock.now());
-        return ok(undefined);
+        const before = await takeSnapshot(repositories, 'before-restore', deps);
+        await repositories.userData.replaceAll(restored.value, clock.now());
+        return ok(before);
       });
+    },
+
+    dismissDataLossNotice() {
+      return store.transaction((repositories) =>
+        repositories.appState.update({ dataLossNoticeSeenAt: clock.now() }),
+      );
     },
   };
 }

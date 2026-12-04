@@ -20,7 +20,9 @@ import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
 import { readDiagnostics } from '@/infra/platform/diagnostics';
 import { createBrowserFileDelivery } from '@/infra/platform/fileDelivery';
+import { onReturnToForeground } from '@/infra/platform/foreground';
 import { markIosHomeScreenApp } from '@/infra/platform/iosHomeScreenApp';
+import { createStorageProtection } from '@/infra/platform/storage';
 import { systemClock } from '@/infra/platform/systemClock';
 import { CryptoRandomSource } from '@/infra/random/cryptoRandomSource';
 import { uuidGenerator } from '@/infra/random/uuidGenerator';
@@ -114,7 +116,6 @@ const dependencies: AppDependencies = {
     clock: systemClock,
     appVersion: __APP_VERSION__,
   }),
-  // I4-A: the views of snapshots follow with I4-C.
   backups: createBackupService({
     store: backupStore,
     ids: uuidGenerator,
@@ -131,7 +132,17 @@ const dependencies: AppDependencies = {
   scorePad: createScorePadService({ store: createDexieScorePadStore(db), clock: systemClock }),
   rng,
   errorLog,
+  storage: createStorageProtection(),
 };
+
+// US-DS-01 AK-3, Architecture 9.2: the snapshot "Täglich" is checked at the start and on every
+// return to the foreground; the service notes the day, so two windows never take it twice.
+function checkDailySnapshot(): void {
+  dependencies.backups.checkDaily().catch((error: unknown) => {
+    console.error('Checking the snapshot "Täglich" failed', error);
+    recordError(error);
+  });
+}
 
 // A view may wait with use(). Errors are caught by the frame route below.
 function view(element: ReactNode): ReactNode {
@@ -248,6 +259,10 @@ const router = createHashRouter([
 // migrations have run.
 db.open().then(
   () => {
+    // US-IS-03 AK-1: ask for persistent storage at the start; the answer shows on the page "Daten".
+    void dependencies.storage.request();
+    checkDailySnapshot();
+    onReturnToForeground(checkDailySnapshot);
     root.render(
       <StrictMode>
         <AppDependenciesProvider dependencies={dependencies}>

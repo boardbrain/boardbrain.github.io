@@ -1,9 +1,18 @@
 import { SnapshotDraft, TEST_APP_VERSION } from '@tests/support/backupFakes';
 import { sampleUserData } from '@tests/support/exchangeFakes';
-import { fixedClock, sequentialIds } from '@tests/support/masterDataFakes';
+import { fixedClock, sequentialIds, utcDateTime } from '@tests/support/masterDataFakes';
 import { describe, expect, it } from 'vitest';
-import type { SnapshotRepositories } from '@/app/ports';
-import { takeSnapshot } from './snapshots';
+import type { Clock, SnapshotRepositories } from '@/app/ports';
+import { createSnapshot, type Snapshot } from '@/core/backup';
+import { buildSnapshotContent, type DataOnlyFile } from '@/core/exchange';
+import { takeSnapshot, type SnapshotDependencies } from './snapshots';
+
+function emptyContent(at: string): DataOnlyFile {
+  return buildSnapshotContent(
+    { persons: [], groups: [], games: [], matches: [] },
+    { appVersion: TEST_APP_VERSION, exportedAt: at },
+  );
+}
 
 function repositoriesOf(draft: SnapshotDraft): SnapshotRepositories {
   return {
@@ -32,7 +41,7 @@ describe('US-DS-01 taking a snapshot inside a transaction', () => {
     expect(draft.appState).toEqual({ lastSnapshotAt: '2026-12-03T20:00:00.000Z' });
   });
 
-  it('AK-2: applies the retention after storing', async () => {
+  it('AK-2: applies the retention after storing: the 10 newest and the oldest of the day', async () => {
     const draft = new SnapshotDraft([], {});
     const deps = { ids: sequentialIds(), clock: fixedClock(), appVersion: TEST_APP_VERSION };
 
@@ -40,6 +49,55 @@ describe('US-DS-01 taking a snapshot inside a transaction', () => {
       await takeSnapshot(repositoriesOf(draft), 'manual', deps);
     }
 
-    expect(draft.snapshots).toHaveLength(15);
+    // Taken at the same moment, the later id counts as the newer one.
+    expect(draft.snapshots.map((snapshot) => snapshot.id.slice(-2)).toSorted()).toEqual([
+      '01',
+      '08',
+      '09',
+      '10',
+      '11',
+      '12',
+      '13',
+      '14',
+      '15',
+      '16',
+      '17',
+    ]);
+  });
+
+  it('AK-2: counts days at the place of the device, as the clock gives them', async () => {
+    const older = (id: string, createdAt: string): Snapshot =>
+      createSnapshot({ id, createdAt, reason: 'daily', content: emptyContent(createdAt) });
+    const recent = Array.from({ length: 9 }, (_, index) =>
+      older(`recent-${String(index)}`, `2026-12-03T19:0${String(index)}:00.000Z`),
+    );
+    // 22:30 and 23:30 UTC on 2 December; one hour later at the place of the device, the second
+    // one is already on 3 December, the first day of its own.
+    const evening = older('evening', '2026-12-02T22:30:00.000Z');
+    const late = older('late', '2026-12-02T23:30:00.000Z');
+    const deps = (clock: Clock): SnapshotDependencies => ({
+      ids: sequentialIds(),
+      clock,
+      appVersion: TEST_APP_VERSION,
+    });
+    const inUtc = new SnapshotDraft([evening, late, ...recent], {});
+    const anHourLater = new SnapshotDraft([evening, late, ...recent], {});
+
+    await takeSnapshot(
+      repositoriesOf(inUtc),
+      'manual',
+      deps(fixedClock('2026-12-03T20:00:00.000Z')),
+    );
+    await takeSnapshot(
+      repositoriesOf(anHourLater),
+      'manual',
+      deps({
+        now: () => '2026-12-03T20:00:00.000Z',
+        localDateTime: (at) => utcDateTime(new Date(Date.parse(at) + 3_600_000).toISOString()),
+      }),
+    );
+
+    expect(inUtc.snapshots.map((snapshot) => snapshot.id)).not.toContain('late');
+    expect(anHourLater.snapshots.map((snapshot) => snapshot.id)).toContain('late');
   });
 });

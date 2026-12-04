@@ -212,7 +212,11 @@ export type SnapshotRepository = {
  */
 export type AppStateChanges = Pick<
   AppState,
-  'lastSnapshotAt' | 'lastDailyCheckDate' | 'lastFullBackupAt' | 'reminderSnoozedUntil'
+  | 'lastSnapshotAt'
+  | 'lastDailyCheckDate'
+  | 'lastFullBackupAt'
+  | 'reminderSnoozedUntil'
+  | 'dataLossNoticeSeenAt'
 >;
 
 /**

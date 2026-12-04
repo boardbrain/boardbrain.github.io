@@ -22,6 +22,7 @@ import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
 import { createDexieResultStore } from '@/infra/db/resultStore';
 import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
+import { createStorageProtection, type StorageManagerLike } from '@/infra/platform/storage';
 import { AppDependenciesProvider } from '@/ui/AppDependencies';
 import { RecordingDelivery, SUPPORTED_GAME_NAMES } from './deliveryFakes';
 import { fixedClock, sequentialIds } from './masterDataFakes';
@@ -41,6 +42,13 @@ type RenderOptions = {
   readonly sessionClock?: Clock;
   /** Passing files on; keeps the delivered files for the test. */
   readonly delivery?: FileDelivery;
+  /** `navigator.storage` of the test; by default persistent with 1.2 MB used. */
+  readonly storage?: StorageManagerLike;
+};
+
+const PERSISTENT_STORAGE: StorageManagerLike = {
+  persisted: () => Promise.resolve(true),
+  estimate: () => Promise.resolve({ usage: 1_200_000, quota: 100_000_000 }),
 };
 
 /**
@@ -57,6 +65,7 @@ export function renderWithApp(
     wrapMasterData = (service) => service,
     sessionClock = fixedClock(),
     delivery = new RecordingDelivery(),
+    storage = PERSISTENT_STORAGE,
   }: RenderOptions = {},
 ): {
   db: BoardBrainDb;
@@ -122,6 +131,7 @@ export function renderWithApp(
           clock: fixedClock(),
           version: '0.1.0',
         }),
+        storage: createStorageProtection(storage),
       }}
     >
       <RouterProvider router={router} />

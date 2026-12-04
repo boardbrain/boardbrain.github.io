@@ -577,7 +577,7 @@ describe('US-ER-05 Change and delete a result (service)', () => {
     expect(store.appState.lastSnapshotAt).toBe('2026-10-09T08:00:00.000Z');
   });
 
-  it('AK-2: keeps at most 15 snapshots (US-DS-01 AK-2)', async () => {
+  it('AK-2: applies the retention: 16 deletions in one evening keep 11 (US-DS-01 AK-2)', async () => {
     const results = Array.from({ length: 16 }, (_, index) =>
       aMatch({
         id: toMatchId(`00000000-0000-4000-8000-0000000001${String(index).padStart(2, '0')}`),
@@ -590,7 +590,8 @@ describe('US-ER-05 Change and delete a result (service)', () => {
       await value(service.delete(result.id));
     }
 
-    expect(store.snapshots).toHaveLength(15);
+    // The 10 newest and the oldest of the day (FA-DS-05).
+    expect(store.snapshots).toHaveLength(11);
     expect(store.matches).toEqual([]);
   });
 
