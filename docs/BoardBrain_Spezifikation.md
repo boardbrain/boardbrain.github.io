@@ -44,7 +44,7 @@
 | 0.28 | 30.11.2026 | K-21 (Anforderungsdokumentation 0.34, E-62): Im Platzbalken bilden die Plätze ab 4 einen gemeinsamen grauen Abschnitt; jede Zahl steht im Abschnitt, der Balken ist dafür nicht ganz maßstabsgetreu (3.8, US-ST-06 AK-1) |
 | 0.29 | 30.11.2026 | K-10 (Entscheidung des Product Owners): Die Startperson ist nur beim Losen der Reihenfolge gekennzeichnet, die Karte von Platz 1 zeigt „Start“; in der Übersicht und bei einer selbst festgelegten Reihenfolge genügt die Platznummer 1 (US-LS-03 AK-3, US-AB-04 AK-1, US-PL-05 AK-2) |
 | 0.30 | 02.12.2026 | Zuschnitt von I4 (Anforderungsdokumentation 0.36, E-63): Unter iOS und iPadOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (3.13, US-IS-01 AK-1, AK-2, neu AK-4); Kopfzeile „Grundlage“ ohne veraltete Versionsnummern (K-13) |
-| 0.31 | 03.12.2026 | Designrunde von I4-B (Anforderungsdokumentation 0.37, E-64, E-65): Exportdateien wahlweise teilen oder speichern, am PC nur speichern; Dateiname mit Uhrzeit (3.9, US-EI-01 AK-4); ein abgebrochenes Teilen-Menü ist keine Vollsicherung (US-EI-01 AK-5); neu US-EI-02 AK-5 „Zuletzt eingetragen“ und AK-6 „Gedrückt halten und ziehen“; Exportdateien enden auf `.json.txt`, der Import nimmt auch `.json` (3.9, US-EI-01 AK-4, E-66) |
+| 0.31 | 03.12.2026 | Designrunde von I4-B (Anforderungsdokumentation 0.37, E-64, E-65): Exportdateien wahlweise teilen oder speichern, am PC nur speichern, in der installierten App auf iPhone und iPad ein Knopf über das Teilen-Menü; Dateiname mit Uhrzeit (3.9, US-EI-01 AK-4); ein abgebrochenes Teilen-Menü ist keine Vollsicherung (US-EI-01 AK-5); neu US-EI-02 AK-5 „Zuletzt eingetragen“ und AK-6 „Gedrückt halten und ziehen“; Exportdateien enden auf `.json.txt`, der Import nimmt auch `.json` (3.9, US-EI-01 AK-4, E-66) |
 
 ## Inhaltsverzeichnis
 
@@ -948,7 +948,7 @@ Bezug: FA-EI-01, FA-EI-09, FA-EI-12, NFA-DH-02, NFA-DH-04 → 3.9
 - **AK-1:** Gegeben „Exportieren“ mit Umfang „Vollsicherung“, dann entsteht eine Datei mit allen Personen, Gruppen, eigenen Spielen, Partien, Ergebnissen, den Einstellungen, dem Stand von Hinweisen und Erinnerungen und der Formatversion.
 - **AK-2:** Gegeben eine Vollsicherung, dann enthält sie weder Sicherungspunkte noch eine laufende Partie.
 - **AK-3:** Gegeben die App, dann verlassen Daten das Gerät nur durch eine vom Nutzer ausgelöste Export-Aktion.
-- **AK-4:** Gegeben das Teilen-Menü des Systems kann Dateien weitergeben und das Gerät ist kein PC, dann kann ich die Datei teilen oder auf dem Gerät speichern; andernfalls wird sie gespeichert (Download). Der Dateiname nennt Datum, Uhrzeit und Umfang und endet auf `.json.txt`. *(präzisiert in 0.31, E-65, E-66)*
+- **AK-4:** Gegeben das Teilen-Menü des Systems kann Dateien weitergeben und das Gerät ist kein PC, dann kann ich die Datei teilen oder auf dem Gerät speichern; andernfalls wird sie gespeichert (Download). In der installierten App auf iPhone und iPad öffnet ein einziger Knopf das Teilen-Menü, das auch „In Dateien sichern“ anbietet; ein geschlossenes Menü ist kein Backup. Der Dateiname nennt Datum, Uhrzeit und Umfang und endet auf `.json.txt`. *(präzisiert in 0.31, E-65, E-66)*
 - **AK-5:** Gegeben eine Vollsicherung ist abgeschlossen, dann gilt ihr Zeitpunkt als letzte Vollsicherung (→ 3.11, 3.12). Bricht der Nutzer das Teilen-Menü ab, ändert sich nichts. *(ergänzt in 0.31)*
 
 #### US-EI-02 Teilumfang exportieren · S

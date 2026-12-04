@@ -77,7 +77,7 @@
 | 0.61 | 02.12.2026 | K-32: „Weiter“ springt bei den Punkten im Ergebnis zum obersten leeren Feld auf dem Bildschirm statt in Sitzreihenfolge (`emptyFieldChain`, 13.6); K-33: Spielversionen der Statistik in der Reihenfolge des Spielmoduls, Reihenfolge der Spiele beschrieben (4.3) |
 | 0.62 | 02.12.2026 | Zuschnitt von I4 (Anforderungsdokumentation 0.36, E-63): Unter iOS und iPadOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (12.1, 13.1, ADR-016); Versionsanzeige bis I6 in der Diagnose (11.4); K-13: Kopfzeile „Grundlage“ ohne veraltete Versionsnummern, Annahme zur App-Version einer Sitzung gilt erst ab I4 (10.3), einheitlich `MAX_PLAN_ATTEMPTS` (5.4) |
 | 0.63 | 03.12.2026 | I4-A Exportformat und Sicherungspunkte: Valibot 1.5.0 installiert (3.1); Repositories einheitlich mit Dexies eigenen Promises, abgesichert durch ESLint (C-W-3, 7.3); Zustandsdaten als `AppState` (7.4); Umsetzung von Dateiformat, Prüfung und Umfängen (8.1, 8.2): Datensätze streng, Einstellungen und Erinnerungsstand tolerant, Bezüge geprüft, Fehler als `Result`; „Täglich“ auch bei einer Änderung im Moment des letzten Sicherungspunkts, weil „Vor …“ den Stand davor hält (9.2, Entscheidung des Product Owners 03.12.2026); Umsetzung der Sicherungspunkte und „Vor Löschen“ beim Ergebnis (9.5); die Diagnose nennt Exportformat, Sicherungspunkte und letzte Vollsicherung (13.1) |
-| 0.64 | 03.12.2026 | I4-B Bereich „Daten“: Dateiname englisch mit Ortszeit (8.1, ADR-027); Weitergabe über den Port `FileDelivery` mit Teilen oder Speichern, am PC nur Speichern, Ersatz durch Speichern bei einem Fehler des Teilen-Menüs (8.3, Anforderungsdokumentation E-65); Seite „Daten“ mit Reitern, Teilexport, Regel „Zuletzt eingetragen“ in `core/results` und Markieren durch Gedrückthalten und Ziehen (13.1); Kartenhand unter 360 px schmal (13.1); Exportdateien enden auf `.json.txt` und werden als `text/plain` weitergegeben, weil Chromium `.json` nicht teilen lässt; der Import nimmt `.json.txt`, `.txt` und `.json` (neu ADR-033, 8.1, 8.3) |
+| 0.64 | 03.12.2026 | I4-B Bereich „Daten“: Dateiname englisch mit Ortszeit (8.1, ADR-027); Weitergabe über den Port `FileDelivery` mit Teilen oder Speichern, am PC nur Speichern, Ersatz durch Speichern bei einem Fehler des Teilen-Menüs (8.3, Anforderungsdokumentation E-65); Seite „Daten“ mit Reitern, Teilexport, Regel „Zuletzt eingetragen“ in `core/results` und Markieren durch Gedrückthalten und Ziehen (13.1); Kartenhand unter 360 px schmal (13.1); Exportdateien enden auf `.json.txt` und werden als `text/plain` weitergegeben, weil Chromium `.json` nicht teilen lässt; der Import nimmt `.json.txt`, `.txt` und `.json` (neu ADR-033, 8.1, 8.3); in der installierten App auf iPhone und iPad speichert das Teilen-Menü (neu ADR-034, 8.3) |
 
 ## Inhaltsverzeichnis
 
@@ -820,6 +820,7 @@ Jedes Schema erfüllt per `satisfies` den Typ seines Datensatzes, und ein Typtes
 // app/ports.ts
 export type FileDelivery = {
   canShareFiles(): boolean;                                   // Teilen anbieten?
+  savesThroughShareMenu(): boolean;                           // nur ein Knopf (ADR-034)?
   deliver(document: ExportDocument, mode: 'share' | 'save'): Promise<'shared' | 'saved' | 'cancelled'>;
 };
 ```
@@ -829,7 +830,8 @@ export type FileDelivery = {
 - **Dateiart:** Jede Datei geht als `text/plain` mit der Endung `.json.txt` hinaus (ADR-033). Chromium lehnt `application/json` und die Endung `.json` beim Teilen mit `NotAllowedError: Permission denied` ab, obwohl `navigator.canShare` vorher zustimmt; die App hätte dann still gespeichert statt geteilt. *(neu in 0.64)*
 - **Teilen anbieten** nur, wenn `navigator.canShare({ files })` eine JSON-Datei annimmt und das Gerät keine Maus hat (`(pointer: fine)` trifft nicht zu). Am PC ist das Teilen-Menü umständlich und gibt je nach Browser keine Dateien weiter; dort gibt es nur „Speichern“ (Anforderungsdokumentation E-65).
 - **Teilen:** `navigator.share({ files })`. Ein Abbruch (`AbortError`) ergibt `cancelled`; jeder andere Fehler wird in der Konsole vermerkt, und die Datei wird stattdessen gespeichert.
-- **Speichern:** Blob-URL und `<a download>`; die URL wird nach 60 s freigegeben, damit langsame Browser die Datei noch lesen.
+- **Speichern:** Blob-URL und `<a download>`; die URL wird nach 60 s freigegeben, damit langsame Browser die Datei noch lesen. Ob ein Dialog des Browsers abgebrochen wurde, erfährt die Seite nicht; das Backup gilt dann trotzdem als gemacht (Entscheidung des Product Owners 04.12.2026: vorerst so).
+- **Installierte App auf iPhone und iPad (ADR-034):** Dort speichert iOS Downloads nicht, sondern zeigt nur eine Vorschau. Ist `navigator.standalone` wahr und kann das Gerät Dateien teilen, öffnet auch „Speichern“ das Teilen-Menü (mit „In Dateien sichern“) und meldet bei Erfolg `saved`, bei Abbruch `cancelled`; die Seite zeigt nur den großen Knopf (`savesThroughShareMenu`). Eine Maus oder ein Trackpad am iPad ändert daran nichts. Im Safari-Tab bleibt der Download. *(neu in 0.64)*
 - **Dienst:** `ExportService.deliverFullBackup(mode)` und `deliverPartialExport(scope, mode)` stellen die Datei zusammen, benennen sie (8.1) und geben sie weiter; Tests nutzen `RecordingDelivery` aus `tests/support/deliveryFakes.ts`, der Ende-zu-Ende-Test ersetzt das Teilen-Menü durch eine Attrappe.
 
 Importiert wird über `<input type="file" accept=".json,.txt,application/json,text/plain">`: Die Dateiauswahl nimmt `.json.txt`, `.txt` und `.json` an, auch wenn jemand die Endung `.txt` entfernt hat; ob eine Datei taugt, entscheidet allein die Prüfung des Inhalts (8.2, ADR-033). Einen QR-Code gibt es nicht (FA-EI-12). *(geändert in 0.64)*
@@ -1632,6 +1634,7 @@ Alle ADRs haben, sofern nicht anders angegeben, den Status **Angenommen**, das D
 | ADR-031 | Pausen der Uhr als Liste | Angenommen |
 | ADR-032 | Mitgelieferte Handschrift für den Notizblock | Angenommen |
 | ADR-033 | Exportdateien enden auf `.json.txt` | Angenommen |
+| ADR-034 | In der installierten App auf iPhone und iPad speichert das Teilen-Menü | Angenommen |
 
 ---
 
@@ -2129,6 +2132,18 @@ In `core` liegt, was auch Personen, Gruppen, Ergebnisse oder andere Spiele betri
 **Betrachtete Optionen:** Teilen als `.json.txt`, Speichern als `.json` (zwei Namen für dieselbe Datei); nur `.txt` (kein Hinweis auf den Inhalt); `.json` und auf Android kein Teilen (Umweg über die Dateien-App); `.json` mit anderer Dateiart oder ohne (von Chromium ebenso abgelehnt); Inhalt als Text statt als Datei teilen (Empfänger müsste ihn erst wieder als Datei speichern); „Speichern unter …“ mit Ortswahl (`showSaveFilePicker`, nur Chromium, in Brave nicht sicher verfügbar, teilt nicht an andere Apps).
 
 **Konsequenzen:** Eine Regel für alle Geräte, ohne den Browser zu erkennen. Dateien lassen sich überall teilen und in jedem Editor ansehen. Der Name ist länger und hat eine doppelte Endung; unter Windows wird `.txt` oft ausgeblendet. Die Attrappen in Unit- und Ende-zu-Ende-Tests lehnen wie Chromium alles außer `.txt` mit `text/plain` ab, sodass ein Rückfall auf `.json` auffällt. Lässt Chromium eines Tages JSON zu, kann die Endung zurück auf `.json`; der Import nimmt beide.
+
+### ADR-034: In der installierten App auf iPhone und iPad speichert das Teilen-Menü
+
+**Status:** Angenommen (Bündel I4-B, 04.12.2026; Entscheidung des Product Owners nach der Abnahme auf dem iPad)
+
+**Kontext:** In der vom Home-Bildschirm gestarteten App öffnete „Speichern“ auf dem iPad nur eine große Vorschau der Datei (Name auf schwarzem Grund, oben „X“ und Teilen, unten „Mehr“); gespeichert war nichts, die App vermerkte trotzdem ein Backup. iOS und iPadOS führen in installierten Web-Apps weder `<a download>` noch Downloads mit `Content-Disposition: attachment` aus (von anderen Entwicklern bis iOS 18.4 nachgestellt). Einen „Speichern unter“-Dialog (`showSaveFilePicker`) kennt Safari nicht; alle Browser auf iOS nutzen Safaris Technik.
+
+**Entscheidung:** Läuft die App auf iPhone oder iPad vom Home-Bildschirm (`navigator.standalone`) und kann sie Dateien teilen, geht auch „Speichern“ über `navigator.share`. Das Teilen-Menü bietet „In Dateien sichern“; der zuletzt gewählte Ordner, etwa „Downloads“, ist dort voreingestellt. Die Seite zeigt nur einen Knopf: beim Backup „Speichern“, beim Teilexport „‹N …› teilen“. Ein geschlossenes Menü zählt nicht als Backup. Im Safari-Tab bleibt der Download, Safari fragt dort „Laden?“.
+
+**Betrachtete Optionen:** So lassen (vier Tipps über die Vorschau, Backup fälschlich vermerkt); zwei Knöpfe, die beide das Menü öffnen (doppelt); nach dem Speichern fragen, ob die Datei angekommen ist (ein Tipp mehr bei jedem Backup); Erkennung über die Gerätekennung (das iPad meldet sich oft als Mac).
+
+**Konsequenzen:** Drei Tipps bis zur Datei in „Downloads“ statt vier, und ein Abbruch wird erkannt. Weniger lässt iOS in installierten Web-Apps nicht zu. Die Unterscheidung hängt allein an `navigator.standalone`, das es nur in Safari auf iPhone und iPad gibt. Gelingt das Teilen aus einem anderen Grund nicht, fällt die App wie bisher auf den Download zurück.
 
 ---
 
