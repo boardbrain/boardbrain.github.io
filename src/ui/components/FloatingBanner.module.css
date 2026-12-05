@@ -15,7 +15,9 @@
   display: flex;
   gap: 10px;
   align-items: center;
-  padding: 10px 14px;
+
+  /* Design I4-D: centred over the time line, which takes 3 px at the bottom. */
+  padding: 8.5px 14px 11.5px 10px;
   overflow: hidden;
   font-size: 0.9rem;
   touch-action: none;
@@ -27,13 +29,20 @@
   box-shadow: 0 10px 30px var(--color-shadow);
 }
 
-.bar > svg {
+/* Design I4-D K1: the symbol dark on a circle of 32 px, yellow for a warning. */
+.symbol {
+  display: grid;
   flex: none;
-  color: var(--color-status-ok);
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--color-surface);
+  background: var(--color-accent-text);
+  border-radius: 50%;
 }
 
-.warning > svg {
-  color: var(--color-status-warning);
+.warning .symbol {
+  background: var(--color-status-warning);
 }
 
 .text {

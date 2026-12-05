@@ -4,7 +4,8 @@ import { createTestDb, createTestIndexedDb } from '@tests/support/testDatabase';
 import { Dexie } from 'dexie';
 import { IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, describe, expect, it } from 'vitest';
-import { type BoardBrainDb, SCHEMA_VERSIONS } from './database';
+import type { BoardBrainDb } from './database';
+import { SCHEMA_VERSIONS } from './schema';
 
 const openDbs: BoardBrainDb[] = [];
 

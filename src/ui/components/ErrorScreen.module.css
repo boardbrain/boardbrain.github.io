@@ -39,9 +39,41 @@
   white-space: nowrap;
 }
 
+/* Design I4-D: the headings of the screens after an update may wrap on a small phone. */
+.wrap {
+  white-space: normal;
+}
+
 .text {
   margin: 0;
   color: var(--color-text-muted);
+}
+
+/* Design I4-D E1: a newer build waits; its line and button come first. */
+.newLine {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 2px 0 -2px;
+  color: var(--color-accent-text);
+}
+
+.newLine > svg {
+  flex: none;
+}
+
+.stack {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.stack > button {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
 }
 
 .buttons {

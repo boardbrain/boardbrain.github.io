@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Anforderungsdokumentation (Ergebnis der Anforderungserhebung) |
-| Version | 0.39 |
+| Version | 0.40 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung (zusammen mit Spezifikation v0.5 und Architektur v0.2) |
-| Stand | 04.12.2026 |
+| Stand | 05.12.2026 |
 | Sprache | Deutsch |
 | Ablage | Ab Abschluss des Setups ausschließlich im Repository unter `docs/` (EP-09) |
 
@@ -53,6 +53,7 @@
 | 0.37 | 03.12.2026 | Designrunde von I4-B (Entscheidungen des Product Owners): Die Oberfläche nennt die Vollsicherung „Backup“ (Glossar, E-64); Exportdateien lassen sich auf Geräten mit Teilen-Menü wahlweise teilen oder speichern, am PC nur speichern, in der installierten App auf iPhone und iPad ein Knopf über das Teilen-Menü (FA-EI-12, E-65); Exportdateien enden auf `.json.txt`, der Import nimmt auch `.json` (FA-EI-12, E-66) |
 | 0.38 | 04.12.2026 | K-36 (Meldung und Entscheidung des Product Owners): Die Statistik vergleicht, was sie anzeigt; Ø Platz und Ø Punkte mit zwei Nachkommastellen, Siegquote in ganzen Prozent, Rangliste, Folgekriterien und Paradespiel vergleichen den angezeigten Wert (FA-ST-02, FA-ST-03, FA-ST-09, E-67) |
 | 0.39 | 04.12.2026 | Planung von I4-C (Entscheidungen des Product Owners): Sicherungspunkte nach Zeitstaffel statt höchstens 15 (FA-DS-05, E-68); vor dem Wiederherstellen die Folgen zeigen, danach „Rückgängig“ (FA-DS-08 neu, E-69); Hinweis zum Datenverlust einmalig, sobald Daten da sind (FA-DS-03, E-70); Sicherungspunkt „Vor Bearbeiten“ vor dem Speichern eines geänderten Ergebnisses (FA-DS-04, E-71, Abnahme I4-C) |
+| 0.40 | 05.12.2026 | Planung und Gestaltung von I4-D (Entscheidungen des Product Owners): Nur eine laufende Partie oder ein Notizblock hält ein Update auf, der Hinweis sagt dann, was zuerst zu beenden ist, jeder andere Fehler lässt einen Weg weiter oder zurück (FA-UP-02, E-72); eine neue Version wird nach der Datenbankversion angeboten, nie nach Versionsnummer oder Datum (E-73); vor dem Update „Mit Backup aktualisieren“ oder „Ohne Backup aktualisieren“, ein nicht erstelltes Backup stoppt das Update (FA-UP-03, E-74) |
 
 ## Inhaltsverzeichnis
 
@@ -322,8 +323,8 @@ Die Losschritte werden in der Reihenfolge LS-01, LS-03, LS-04, LS-02 ausgeführt
 | ID | Anforderung |
 |---|---|
 | FA-UP-01 | Ist eine neue Version verfügbar, zeigt die App einen unaufdringlichen Hinweis. |
-| FA-UP-02 | Der Nutzer entscheidet selbst, wann das Update angewendet wird. Eine neue Version wird ausschließlich nach seiner ausdrücklichen Bestätigung aktiv, auch nicht automatisch nach einem Neustart der App. Während einer Partie in Vorbereitung, Generierung oder laufend wird kein Update angeboten oder angewendet. *(präzisiert in 0.7)* |
-| FA-UP-03 | Vor jedem Update bietet ein Dialog an, zuerst eine Vollsicherung zu erstellen. Er nennt das Datum der letzten Vollsicherung und die seitdem erfassten Ergebnisse. *(neu in 0.7)* |
+| FA-UP-02 | Der Nutzer entscheidet selbst, wann das Update angewendet wird. Eine neue Version wird ausschließlich nach seiner ausdrücklichen Bestätigung aktiv, auch nicht automatisch nach einem Neustart der App. Während einer Partie in Vorbereitung, Generierung oder laufend oder eines laufenden Notizblocks wird kein Update angewendet; der Hinweis sagt dann, was zuerst zu beenden ist. Sonst hält nichts ein Update auf (E-72). *(präzisiert in 0.7 und 0.40)* |
+| FA-UP-03 | Vor jedem Update bietet ein Dialog an, zuerst eine Vollsicherung zu erstellen. Er nennt das Datum der letzten Vollsicherung und die seitdem erfassten Ergebnisse. Wird das gewählte Backup nicht erstellt, findet kein Update statt (E-74). *(neu in 0.7, ergänzt in 0.40)* |
 
 ### 5.13 Verwaltung *(neu in 0.4)*
 
@@ -576,6 +577,9 @@ Das Projekt folgt einem strukturierten, sequenziellen Vorgehen:
 | E-69 | Vor dem Wiederherstellen nennt die App je Art (Partien, Personen, Tische, Spiele), was seitdem neu ist und danach fehlt, was seitdem gelöscht wurde und wieder da ist und was seitdem geändert wurde und wieder wie damals ist; ist der Stand gleich, sagt sie das. Direkt danach bietet sie „Rückgängig“ an, das den Sicherungspunkt „Vor Wiederherstellung“ wiederherstellt (FA-DS-08) *(neu in 0.39)* | Ein Zeitpunkt allein sagt nicht, was verloren geht: Wer den Stand von Samstag wiederherstellt, um eine gelöschte Partie zurückzuholen, verliert ohne Hinweis alles, was seitdem erfasst wurde. Die Folgen vorher zu sehen verhindert das, „Rückgängig“ macht einen Fehlgriff ohne Suchen in der Liste wieder gut. Der Sicherungspunkt „Vor Wiederherstellung“ entsteht ohnehin (FA-DS-04). Entscheidung des Product Owners (04.12.2026, Planung I4-C) |
 | E-70 | Der Hinweis zum Schutz vor Datenverlust erscheint einmalig von selbst, sobald Daten gespeichert sind, nicht schon beim ersten Start der leeren App (FA-DS-03) *(neu in 0.39)* | Beim ersten Start gibt es noch nichts zu verlieren, der Hinweis würde weggetippt, bevor er etwas bedeutet. Sobald Daten da sind, ist er verständlich und wichtig. Auch wer von einer Version ohne den Hinweis kommt, sieht ihn so einmal. Entscheidung des Product Owners (04.12.2026, Planung I4-C) |
 | E-71 | Vor dem Speichern eines bearbeiteten Ergebnisses entsteht der Sicherungspunkt „Vor Bearbeiten“, wenn sich etwas ändert (FA-DS-04) *(neu in 0.39)* | Beim Korrigieren eines Ergebnisses lassen sich Punkte, Plätze oder Runden versehentlich überschreiben; wie beim Löschen holt ein Sicherungspunkt den Stand davor zurück. Nur Ergebnisse: Umbenennen von Personen, Tischen und Spielen lässt sich leicht selbst zurücknehmen und würde die Liste der Sicherungspunkte unnötig füllen. Ohne Änderung entsteht keiner. Viele Korrekturen hintereinander verdrängen ältere Tage nicht, weil je Tag der älteste bleibt (E-68). Entscheidung des Product Owners (04.12.2026, Abnahme I4-C) |
+| E-72 | Nur eine laufende Partie oder ein laufender Notizblock darf ein Update aufhalten. Scheitert etwas anderes, bietet die App einen Weg: Scheitert der Sicherungspunkt „Vor Update“, kann man trotzdem aktualisieren; öffnet die neue Version die Daten nicht, startet die vorige wieder, die Daten bleiben unverändert; stammen die Daten von einer neueren Version, startet die neueste; nach einem unerwarteten Fehler bietet die Fehlerseite eine bereitliegende neue Version an (FA-UP-02) *(neu in 0.40)* | Ein Fehler, der Updates sperrt, ließe sich nur mit einem Update beheben: Die App säße auf einem fehlerhaften Stand fest, und die Daten wären nur noch über ein Backup zu retten. Partie und Notizblock bleiben die einzige Sperre, weil sie einen laufenden Spieleabend schützen und sich jederzeit beenden lassen. Entscheidung des Product Owners (05.12.2026, Planung I4-D) |
+| E-73 | Ob eine neue Version angeboten wird, entscheidet die Version ihres Datenformats (Datenbankversion), nie die Versionsnummer oder das Datum des Builds: Eine Version mit älterem Datenformat wird nie angeboten (FA-UP-01) *(neu in 0.40)* | Eine versehentlich zu hohe Versionsnummer, etwa 4.0.0 statt 0.4.0, würde sonst jedes spätere Update sperren; das Datum sagt nichts darüber, ob eine Version die Daten lesen kann. Gegen Tippfehler prüft der Release-PR, dass die Versionsnummer genau einen Schritt über dem letzten Release liegt. Entscheidung des Product Owners (05.12.2026, Planung I4-D) |
+| E-74 | Vor dem Update heißen die Wege „Mit Backup aktualisieren“ und „Ohne Backup aktualisieren“; wird das gewählte Backup nicht erstellt, etwa weil das Teilen-Menü ohne Speichern geschlossen wurde, gibt es kein Update, und der Dialog sagt das (FA-UP-03) *(neu in 0.40)* | „Backup“ ist die Datei mit allen Daten, „Sicherungspunkt“ ein Stand in der App; „Sichern“ hätte beides bedeuten können. Wer ein Backup wollte, soll nicht ohne eines aktualisieren, nur weil das Teilen-Menü zuging. Entscheidung des Product Owners (05.12.2026, Planung und Gestaltung I4-D) |
 
 ---
 

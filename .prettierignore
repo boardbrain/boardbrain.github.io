@@ -12,5 +12,10 @@ test-results/
 blob-report/
 package-lock.json
 
+# Frozen builds of releases for the end-to-end tests of the update (tests/fixtures/builds)
+tests/fixtures/builds/
+# Test builds of the update (tests/e2e/update)
+.e2e-builds/
+
 # Local design previews, not in the repository (.gitignore)
 previews/

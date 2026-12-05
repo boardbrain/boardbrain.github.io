@@ -1,7 +1,9 @@
 import { aCustomGame, aGroup, aPerson } from '@tests/support/masterDataFakes';
 import { renderWithApp } from '@tests/support/renderWithApp';
+import { aStoredSession } from '@tests/support/sessionFakes';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SESSION_SCHEMA_VERSION } from '@/core/generation';
 import { toGameId, toPersonId } from '@/core/model';
 import { CATAN_DEFAULT_OPTIONS } from '@/games/catan';
 import { StartView } from './StartView';
@@ -84,6 +86,19 @@ describe('US-AB-04 the match pile on the start', () => {
       expect(screen.getByRole('link', { name: 'Partie' })).toHaveAttribute('href', '/partie');
     });
     // Design I2-D: a banner names the table and leads back as well.
+    expect(await screen.findByText(aGroup().name)).toBeInTheDocument();
+    expect(screen.getByText(/spielt gerade/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Weiter' })).toHaveAttribute('href', '/partie');
+  });
+
+  it('C-W-5: a match of an unknown version still names its table and leads back', async () => {
+    const { db } = renderWithApp(<StartView />);
+    await db.groups.add(aGroup());
+    await db.session.put({
+      ...aStoredSession({ groupId: aGroup().id }),
+      schemaVersion: SESSION_SCHEMA_VERSION + 1,
+    });
+
     expect(await screen.findByText(aGroup().name)).toBeInTheDocument();
     expect(screen.getByText(/spielt gerade/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Weiter' })).toHaveAttribute('href', '/partie');

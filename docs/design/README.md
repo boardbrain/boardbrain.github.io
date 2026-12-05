@@ -26,7 +26,9 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 | Aufblinken und Spannung | `d2-staging-final-preview.html` |
 | Bewegungen der Karten | `i2e-card-moves-final-preview.html` |
 | Druckzustand | `k4-touch-final-preview.html` |
-| Fehlerbildschirm | `k5-error-screen-final-preview.html` |
+| Update (Hinweis „Neue Version“ auf dem Start, Blatt vor dem Update, Ladekreis, Sperre, Meldung danach, „Update fehlgeschlagen“, „Daten neuer als App“, Builds in der Diagnose) | `i4d-updates-final-preview.html` |
+| Schwebende Meldungen (Symbol im Kreis, Zeitlinie) | `i4d-updates-final-preview.html`; in „Daten“, „Sicherung“: `i4c-backup-area-final-preview.html` (seit I4-D nachgezogen) |
+| Fehlerbildschirm | `k5-error-screen-final-preview.html`; Wege nach einem Update im selben Aussehen: `i4d-updates-final-preview.html` |
 
 ## Ersetzt (nur Verlauf, nicht mehr gültig)
 

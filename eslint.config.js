@@ -216,6 +216,9 @@ export default defineConfig([
     'test-results/',
     'blob-report/',
     'docs/',
+    // Frozen builds of releases and test builds of the update (tests/e2e/update)
+    'tests/fixtures/builds/',
+    '.e2e-builds/',
     // Local design previews, not in the repository (.gitignore, Development Guidelines 2.5)
     'previews/',
   ]),

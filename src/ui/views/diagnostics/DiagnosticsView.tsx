@@ -99,21 +99,22 @@ export function DiagnosticsView({
   build,
   now = () => new Date().toISOString(),
 }: DiagnosticsViewProps): React.JSX.Element {
-  const { db, rng, errorLog } = useAppDependencies();
-  const [diagnostics, setDiagnostics] = useState<Diagnostics | undefined>();
+  const { db, rng, errorLog, updates } = useAppDependencies();
+  const [read, setRead] = useState<Pick<DiagnosticsInput, 'diagnostics' | 'builds'> | undefined>();
   const [failure, setFailure] = useState<{ readonly error: unknown } | undefined>();
   const [diceTest, setDiceTest] = useState<DiceTestResult | undefined>();
   const [isCopied, setIsCopied] = useState(false);
   const data = useDataSummary(db);
   const errors = useErrorLog(db) ?? [];
 
-  // External system: the browser interfaces of the device, read anew each time the page opens.
+  // External systems: the browser interfaces of the device and the service worker, read anew each
+  // time the page opens.
   useEffect(() => {
     let isCurrent = true;
-    readDiagnostics().then(
-      (values) => {
+    Promise.all([readDiagnostics(), updates.builds()]).then(
+      ([diagnostics, builds]) => {
         if (isCurrent) {
-          setDiagnostics(values);
+          setRead({ diagnostics, builds });
         }
       },
       (error: unknown) => {
@@ -125,17 +126,17 @@ export function DiagnosticsView({
     return () => {
       isCurrent = false;
     };
-  }, [readDiagnostics]);
+  }, [readDiagnostics, updates]);
 
   if (failure !== undefined) {
     // The frame route shows the error screen (K-5).
     throw failure.error;
   }
-  if (diagnostics === undefined) {
+  if (read === undefined) {
     return <Page title={t('diagnose.titel')} backFallback="/verwaltung" />;
   }
 
-  const input: DiagnosticsInput = { diagnostics, build, data, errors };
+  const input: DiagnosticsInput = { ...read, build, data, errors };
   const hints = diagnosticsHints(input);
   const sections = diagnosticsSections(input);
   const canShare = 'share' in navigator;

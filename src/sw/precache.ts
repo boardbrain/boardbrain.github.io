@@ -1,4 +1,4 @@
-// Pure helpers of the service worker, testable without a browser (Architecture 11).
+// Pure helpers of the service worker, testable without a browser (Architecture 11.2).
 
 /**
  * One file of the build as vite-plugin-pwa lists it in `self.__WB_MANIFEST`: with a revision,
@@ -31,23 +31,20 @@ export function cacheNameFor(manifest: readonly PrecacheEntry[]): string {
 }
 
 /**
- * Absolute URLs of all files of the build relative to the scope of the service worker, each
- * once: vite-plugin-pwa lists the manifest and its icons twice, and `cache.addAll` rejects
- * duplicates, which would make the installation fail.
+ * Requests for all files of the build relative to the scope of the service worker, each once:
+ * vite-plugin-pwa lists the manifest and its icons twice, and `cache.addAll` rejects duplicates,
+ * which would make the installation fail. C-G-2: a file without a hash in its name (one with a
+ * revision, e.g. `index.html`) bypasses the HTTP cache, which GitHub Pages lets keep a file for
+ * 10 minutes; otherwise a new build could store the start page of the old one (R2).
  */
-export function precacheUrls(manifest: readonly PrecacheEntry[], scope: string): string[] {
-  return [
-    ...new Set(
-      manifest.map((entry) => new URL(typeof entry === 'string' ? entry : entry.url, scope).href),
-    ),
-  ];
-}
-
-/**
- * Whether a cache belongs to an older build of BoardBrain and can go.
- */
-export function isOutdatedCache(name: string, currentName: string): boolean {
-  return name.startsWith(CACHE_PREFIX) && name !== currentName;
+export function precacheRequests(manifest: readonly PrecacheEntry[], scope: string): Request[] {
+  const byUrl = new Map<string, boolean>();
+  for (const entry of manifest) {
+    const isNamedByContent = typeof entry === 'string' || entry.revision === null;
+    const url = new URL(typeof entry === 'string' ? entry : entry.url, scope).href;
+    byUrl.set(url, (byUrl.get(url) ?? false) || !isNamedByContent);
+  }
+  return [...byUrl].map(([url, isReload]) => new Request(url, isReload ? { cache: 'reload' } : {}));
 }
 
 /**

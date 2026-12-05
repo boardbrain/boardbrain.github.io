@@ -15,6 +15,9 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 - Sicherungspunkte: Die App sichert alle Daten von selbst, etwa vor dem Löschen oder Ändern eines Ergebnisses und einmal am Tag. Unter „Daten“, „Sicherung“ lässt sich ein früherer Stand wiederherstellen; vorher zeigt die App, was verloren geht, zurückkommt oder zurückgesetzt wird, danach lässt es sich rückgängig machen. Mit „Sicherungspunkt anlegen“ auch von Hand.
 - Die App bittet den Browser, ihre Daten nicht von selbst zu löschen, und warnt unter „Sicherung“, wenn er das nicht zusagt, mit Abhilfen.
 - Ein Hinweis auf dem Start erklärt einmal, wann Daten verloren gehen können, was auf diesem Gerät hilft und dass nur ein Backup schützt.
+- Updates nur nach Bestätigung: Liegt eine neue Version bereit, steht oben auf dem Start „Neue Version“. „Aktualisieren“ zeigt die Versionen und das letzte Backup und bietet „Mit Backup aktualisieren“ oder „Ohne Backup aktualisieren“. Vorher legt die App den Sicherungspunkt „Vor Update“ an; danach meldet sie kurz die neue Version. Während einer Partie oder eines Notizblocks sagt der Hinweis, dass sie zuerst beendet werden muss.
+- Startet eine neue Version nicht, führt „Vorige Version starten“ zurück; die Daten bleiben unverändert. Wurden die Daten schon von einer neueren Version geändert, führt „Neueste Version starten“ zu ihr.
+- Die Diagnose nennt die Builds (aktiv, neuester, Rückweg) und einen laufenden Notizblock.
 
 ### Geändert
 

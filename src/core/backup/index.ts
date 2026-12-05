@@ -13,7 +13,14 @@ export {
 } from './compare';
 export { isDailySnapshotDue } from './daily';
 export { isDataLossNoticeDue } from './notice';
-export { backupDue, isExportReminderDue, snoozeExportReminder, type BackupDue } from './reminder';
+export {
+  backupDue,
+  isExportReminderDue,
+  sinceFullBackup,
+  snoozeExportReminder,
+  type BackupDue,
+  type SinceFullBackup,
+} from './reminder';
 export {
   DAYS_KEPT,
   NEWEST_KEPT,

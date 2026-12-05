@@ -181,12 +181,32 @@
   border-radius: 12px;
 }
 
+/* Design I4-D B1: the symbol of an update in the accent colour. */
+.bannerIcon {
+  display: grid;
+  flex: none;
+  color: var(--color-accent-text);
+}
+
 .bannerText {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* US-UP-01 AK-2 (H2): the update waits for the end of a match or score pad; two lines, no button. */
+.waitingText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.waitingNote {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
 }
 
 .pill {

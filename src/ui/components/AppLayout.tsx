@@ -1,7 +1,9 @@
-import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
-import { useEffect, useRef } from 'react';
+import { AnimatePresence, domAnimation, LazyMotion, MotionConfig } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { t } from '@/i18n/t';
+import { useAppDependencies } from '@/ui/AppDependencies';
+import { FloatingBanner } from './FloatingBanner';
 import { HandNavigation, type HandArea } from './HandNavigation';
 import { isHandFolded } from './cardHand';
 import { BoxIcon, ChartIcon, FolderIcon, HomeIcon, RotateIcon } from './Icons';
@@ -11,6 +13,8 @@ import { usePageScroll } from './usePageScroll';
 import styles from './AppLayout.module.css';
 
 const HINT_ICON_SIZE = 56;
+// Design I4-D N1: the note after an update stays 4 s.
+const UPDATE_NOTE_MS = 4000;
 
 // Architecture 13.1: only areas that already exist. Later areas (data I4, settings I6) are one
 // entry each; their look is in docs/design/d3-start-navigation-final-preview.html. The statistics
@@ -38,7 +42,8 @@ const AREAS: readonly HandArea[] = [
  * only. Phones in landscape only see a hint to turn the phone (NFA-PL-04, E-29). Animations
  * follow the system setting to reduce motion. A long press with a finger opens no browser menu
  * anywhere in the app (K-4). Every page starts at its top, back returns to the place it was left
- * (PO 27.11.2026).
+ * (PO 27.11.2026). After an update or the way back a note floats at the top once (design I4-D
+ * N1, S1).
  */
 export function AppLayout(): React.JSX.Element {
   const { pathname, key } = useLocation();
@@ -47,6 +52,8 @@ export function AppLayout(): React.JSX.Element {
   usePageScroll(contentRef, pathname, key, useNavigationType());
   // External system: the browser's context menu on the whole document (K-4).
   useEffect(() => suppressTouchContextMenu(document), []);
+  const { updateNote: noteAtStart } = useAppDependencies();
+  const [updateNote, setUpdateNote] = useState(noteAtStart);
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
@@ -57,6 +64,21 @@ export function AppLayout(): React.JSX.Element {
             </div>
             <HandNavigation areas={AREAS} isPhone={isPhone} />
           </div>
+          <AnimatePresence>
+            {updateNote !== null && (
+              <FloatingBanner
+                key="update"
+                symbol={updateNote.kind === 'back' ? 'back' : 'reload'}
+                text={t(updateNote.kind === 'back' ? 'update.zurueck' : 'update.aktualisiert', {
+                  version: updateNote.version,
+                })}
+                durationMs={UPDATE_NOTE_MS}
+                onClose={() => {
+                  setUpdateNote(null);
+                }}
+              />
+            )}
+          </AnimatePresence>
           <div className={styles.rotateHint}>
             <span className={styles.rotateIcon}>
               <RotateIcon size={HINT_ICON_SIZE} />

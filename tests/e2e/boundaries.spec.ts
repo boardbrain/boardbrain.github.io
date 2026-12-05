@@ -10,6 +10,7 @@ import {
   seedResults,
   type SeedResult,
 } from './seedDatabase';
+import { expectNoProblems, NARROWEST } from './boundaryChecks';
 
 // Ids of the boundary data (seedDatabase.ts): the large table and Wizard come first.
 const id = (number: number): string =>
@@ -22,84 +23,6 @@ const SCORED = id(1001);
 const RANKED = id(1002);
 const CATAN_MATCH = id(1004);
 const FIRST_PERSON = id(1);
-
-// The narrowest phone the app supports (Architecture 13.1: 320 px).
-const NARROWEST = 320;
-
-/**
- * Everything on the page that breaks on a narrow screen (K-22): the page is wider than the
- * screen, a scrolling area also scrolls sideways, a control lies outside the screen or is cut
- * off by a frame, or a shortened name shows hardly anything. Controls in a row that scrolls
- * sideways count as reachable.
- */
-function boundaryProblems(): string[] {
-  const problems: string[] = [];
-  const width = document.documentElement.clientWidth;
-  const name = (element: Element): string =>
-    (element.getAttribute('aria-label') ?? element.textContent.trim().slice(0, 40)).replace(
-      /\s+/g,
-      ' ',
-    );
-  if (document.documentElement.scrollWidth > width + 1) {
-    problems.push(`page wider than the screen: ${String(document.documentElement.scrollWidth)}`);
-  }
-  for (const element of Array.from(document.querySelectorAll('*'))) {
-    if (!(element instanceof HTMLElement)) continue;
-    const style = getComputedStyle(element);
-    const isScrollingSideways =
-      element.scrollWidth > element.clientWidth + 1 &&
-      (style.overflowX === 'auto' || style.overflowX === 'scroll');
-    const isScrollingDown =
-      element.scrollHeight > element.clientHeight + 1 &&
-      (style.overflowY === 'auto' || style.overflowY === 'scroll');
-    if (isScrollingSideways && isScrollingDown) {
-      problems.push(`scrolls sideways and down: ${element.className}`);
-    }
-    // A shortened name shows at least a few letters.
-    if (
-      style.textOverflow === 'ellipsis' &&
-      element.scrollWidth > element.clientWidth + 1 &&
-      element.clientWidth < 2.5 * Number.parseFloat(style.fontSize)
-    ) {
-      problems.push(`name too narrow (${String(element.clientWidth)} px): ${name(element)}`);
-    }
-  }
-  const controls = document.querySelectorAll(
-    'button, a[href], input, textarea, select, [role="switch"]',
-  );
-  for (const control of Array.from(controls)) {
-    const box = control.getBoundingClientRect();
-    if (box.width === 0 || box.height === 0 || control.closest('[aria-hidden="true"]') !== null) {
-      continue;
-    }
-    let { left, right } = box;
-    for (let frame = control.parentElement; frame !== null; frame = frame.parentElement) {
-      const style = getComputedStyle(frame);
-      if (style.overflowX === 'auto' || style.overflowX === 'scroll') {
-        // Reachable by scrolling, as long as the scrolling row itself can be seen.
-        ({ left, right } = frame.getBoundingClientRect());
-      } else if (style.overflowX !== 'visible') {
-        const frameBox = frame.getBoundingClientRect();
-        if (left < frameBox.left - 1 || right > frameBox.right + 1) {
-          problems.push(`cut off: ${name(control)}`);
-          break;
-        }
-      }
-      // A fixed frame lies over the page: the frames around it do not clip it.
-      if (style.position === 'fixed') break;
-    }
-    if (left < -1 || right > width + 1) {
-      problems.push(`outside the screen: ${name(control)}`);
-    }
-  }
-  return [...new Set(problems)];
-}
-
-async function expectNoProblems(page: Page, where: string): Promise<void> {
-  // Entrance animations settle first; the check looks at the resting page.
-  await page.waitForTimeout(600);
-  expect(await page.evaluate(boundaryProblems), where).toEqual([]);
-}
 
 async function visit(page: Page, hash: string): Promise<void> {
   await page.goto(`/#${hash}`);

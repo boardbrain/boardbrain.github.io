@@ -1,4 +1,4 @@
-import type { ErrorLogEntry } from '@/app/ports';
+import type { ErrorLogEntry, StoredBuild, UpdateStatus } from '@/app/ports';
 import type { SnapshotReason } from '@/core/backup';
 import { CURRENT_FORMAT_VERSION } from '@/core/exchange';
 import { DICE_TEST_CRITICAL_VALUE, type DiceTestResult } from '@/core/random';
@@ -45,6 +45,8 @@ export type DiagnosticsInput = {
   /** `undefined` while the data are loading. */
   readonly data: DataSummary | undefined;
   readonly errors: readonly ErrorLogEntry[];
+  /** The builds the service worker keeps (Architecture 11.2); `null` without one. */
+  readonly builds: UpdateStatus | null;
 };
 
 type Check = { readonly label: TextKey; readonly isAvailable: boolean };
@@ -82,7 +84,30 @@ function buildText(build: BuildInfo): string {
     : `${commit} · ${formatDateTime(build.builtAt)}`;
 }
 
-function appSection({ diagnostics, build }: DiagnosticsInput): DiagnosticsSection {
+// Builds between two releases share their number; the commit, or else the id, tells them apart.
+function storedBuildText(stored: StoredBuild | null): string {
+  if (stored === null) {
+    return '–';
+  }
+  return t('diagnose.updateWert', {
+    version: stored.version,
+    build: stored.commit === '' ? stored.buildId : stored.commit,
+  });
+}
+
+// Architecture 11.2, ADR-035: the build that runs, the newest one stored and the way back.
+function updateRows(builds: UpdateStatus | null): readonly DiagnosticsRow[] {
+  if (builds === null) {
+    return [row('diagnose.update', t('diagnose.updateKeine'))];
+  }
+  return [
+    row('diagnose.updateLaeuft', storedBuildText(builds.active)),
+    row('diagnose.updateNeueste', storedBuildText(builds.latest)),
+    row('diagnose.updateRueckweg', storedBuildText(builds.rollback)),
+  ];
+}
+
+function appSection({ diagnostics, build, builds }: DiagnosticsInput): DiagnosticsSection {
   return {
     id: 'app',
     title: t('diagnose.app'),
@@ -95,6 +120,7 @@ function appSection({ diagnostics, build }: DiagnosticsInput): DiagnosticsSectio
         'diagnose.exportformat',
         t('diagnose.exportformatWert', { version: CURRENT_FORMAT_VERSION }),
       ),
+      ...updateRows(builds),
     ],
   };
 }
@@ -167,6 +193,17 @@ function sessionText(session: DataSummary['session']): string {
   }
 }
 
+function scorePadText(pad: DataSummary['scorePad']): string {
+  switch (pad.status) {
+    case 'none':
+      return t('diagnose.notizblockKeiner');
+    case 'unsupported':
+      return t('diagnose.notizblockAndereVersion');
+    case 'active':
+      return t('diagnose.notizblockLaeuft', { runden: pad.rounds });
+  }
+}
+
 const REASON_TEXT: Readonly<Record<SnapshotReason, TextKey>> = {
   'before-import': 'sicherungspunkte.anlass.vorImport',
   'before-restore': 'sicherungspunkte.anlass.vorWiederherstellung',
@@ -210,6 +247,8 @@ function dataSection({ diagnostics, data }: DiagnosticsInput): DiagnosticsSectio
       row('diagnose.eigeneSpiele', countText(data.customGames)),
       row('diagnose.ergebnisse', String(data.matches)),
       row('diagnose.laufendePartie', sessionText(data.session)),
+      // K-26: the score pad as the match.
+      row('diagnose.laufenderNotizblock', scorePadText(data.scorePad)),
       row('diagnose.letzteAenderung', momentText(data.lastUserDataChangeAt)),
       row('diagnose.sicherungspunkte', String(data.snapshots.count)),
       row('diagnose.letzterSicherungspunkt', momentText(newest?.createdAt)),
@@ -262,6 +301,9 @@ export function diagnosticsHints({
   }
   if (data?.session.status === 'unsupported') {
     hints.push({ text: t('diagnose.hinweisPartie'), tone: 'warning' });
+  }
+  if (data?.scorePad.status === 'unsupported') {
+    hints.push({ text: t('diagnose.hinweisNotizblock'), tone: 'warning' });
   }
   if (!diagnostics.installed) {
     hints.push({ text: t('diagnose.hinweisNichtInstalliert'), tone: 'warning' });

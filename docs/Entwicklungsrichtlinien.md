@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Verbindliche Arbeitsregeln für Code, Tests, Git, Abhängigkeiten und Dokumentation (EP-12) |
-| Version | 0.25 |
+| Version | 0.26 |
 | Status | Verbindlich ab der Setup-Phase |
-| Stand | 03.12.2026 |
+| Stand | 05.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, BoardBrain_Spezifikation.md, BoardBrain_Architektur.md |
 | Kurzfassung | `CLAUDE.md` im Wurzelordner des Repositorys |
 | Sprache | Deutsch |
@@ -40,6 +40,7 @@
 | 0.23 | 30.11.2026 | Release 0.3.0: Keine Daten durch Updates verlieren, mit Umbau-Schritt und Test von den abgelegten Datenbanken der Releases (8.2, 12.2, 13); im Release-PR die Datenbank des Releases ablegen (3.8); `CHANGELOG.md` zeigt nur Änderungen von Release zu Release, keine Zwischenschritte (3.8) |
 | 0.24 | 02.12.2026 | K-13: Kopfzeile „Grundlage“ ohne veraltete Versionsnummern |
 | 0.25 | 03.12.2026 | I4-A: Repositories in `infra/db` nur mit Dexies eigenen Promises (C-W-3), Typtests mit `expectTypeOf` und Beispieldateien jeder Formatversion als automatisch geprüfte Regeln (13) |
+| 0.26 | 05.12.2026 | I4-D: Regeln, die Updates für immer möglich halten (neu 8.4, Architektur 11.5, ADR-035); Versionsnummer im Release-PR genau einen Schritt über dem letzten Release und Datenbankversion nie unter der eines Releases als automatisch geprüfte Regeln (13) |
 
 ## Inhaltsverzeichnis
 
@@ -464,7 +465,17 @@ Die Teststrategie steht in Architektur Kapitel 14. Übersicht:
 - Formate: Smartphones im Hochformat, Tablets im Hoch- und Querformat; der Hinweis zum Drehen auf Smartphones im Querformat hat einen eigenen Test (NFA-PL-04, E-29). *(geändert in 0.6)*
 - Jeder Test beginnt mit leerer Datenbank oder einem definierten Datenstand aus `tests/fixtures`. Braucht ein Test nur Personen und Tische als Ausgangslage, schreibt er sie direkt in die Datenbank (`seedDatabase` aus `tests/e2e/seedDatabase.ts`); wie man sie über die Oberfläche anlegt, prüfen die eigenen Tests der Verwaltung. *(neu in 0.12)*
 - Prüft ein Test, was nach dem Losen kommt (Antippen, Rückblick, Übersicht, Wiederholen), beginnt er mit einer ganz oder teilweise gelosten Partie, die `seedMatch` aus `tests/e2e/seedDatabase.ts` direkt in die Datenbank schreibt. Der Helfer rechnet die Partie mit der Spiellogik der App und festem Startwert aus, sodass sie immer gültig ist und eine Änderung des Datenmodells bei der Typprüfung auffällt. Ganze Partien über die Oberfläche durchgespielt werden nur in den Tests, die genau das prüfen (US-AB-01, US-AB-02, US-AB-05; Architektur 14.5). *(neu in 0.13)*
-- **Grenzfälle (K-22):** `tests/e2e/boundaries.spec.ts` öffnet jede Seite mit den Grenzdaten aus `seedBoundary` (12er-Tisch und Catan-Tisch mit sehr langen Namen, langer Tisch- und Spielname, Ergebnisse jeder Art, laufender Notizblock) auf Handys in 320 px Breite und auf Tablets. Er prüft: nichts ist breiter als der Bildschirm, kein Bereich scrollt zugleich seitlich und nach unten, kein Bedienelement liegt außerhalb oder wird von einem Rahmen abgeschnitten (außer in einer Reihe, die seitlich scrollt), gekürzte Namen zeigen mindestens einige Buchstaben. Jede neue Seite und jedes neue Blatt bekommt dort einen Eintrag. *(neu in 0.21)*
+- **Grenzfälle (K-22):** `tests/e2e/boundaries.spec.ts` öffnet jede Seite mit den Grenzdaten aus `seedBoundary` (12er-Tisch und Catan-Tisch mit sehr langen Namen, langer Tisch- und Spielname, Ergebnisse jeder Art, laufender Notizblock) auf Handys in 320 px Breite und auf Tablets. Er prüft: nichts ist breiter als der Bildschirm, kein Bereich scrollt zugleich seitlich und nach unten, kein Bedienelement liegt außerhalb oder wird von einem Rahmen abgeschnitten (außer in einer Reihe, die seitlich scrollt), gekürzte Namen zeigen mindestens einige Buchstaben. Jede neue Seite und jedes neue Blatt bekommt dort einen Eintrag; Ansichten, die einen eigenen Aufbau brauchen, etwa das Update mit echten Builds, prüfen dieselben Grenzen mit `tests/e2e/boundaryChecks.ts` in ihrer Spec. *(neu in 0.21, ergänzt in 0.26)*
+
+### 8.4 Updates (ADR-035) *(neu in 0.26)*
+
+Ein Fehler, der Updates sperrt, ließe sich nur mit einem Update beheben (Architektur 11.5). Deshalb:
+
+- Der Service Worker bleibt unter `/sw.js`, sein Protokoll bleibt abwärtskompatibel; eine Änderung am Protokoll bekommt eine neue Version, und `tests/fixtures/sw-protocol/v1.json` wird nie geändert.
+- Jede Änderung in `src/sw`, `src/infra/update` oder am `UpdateService` läuft vor dem Push mit den Projekten `chromium-update` und `webkit-update` (`npx playwright test --project=chromium-update --project=webkit-update`).
+- Nur eine laufende Partie oder ein Notizblock darf ein Update aufhalten (Anforderungsdokumentation E-72). Neuer Code im Ablauf des Updates lässt bei jedem anderen Fehler einen Weg weiter oder zurück.
+- Ob ein Build angeboten wird, entscheidet die Datenbankversion, nie die Versionsnummer (E-73). Die Datenbankversion sinkt nie; der Release-PR prüft, dass die Versionsnummer genau einen Schritt über dem letzten Release liegt.
+- Die gebauten Releases in `tests/fixtures/builds` werden nie geändert.
 
 ---
 
@@ -611,6 +622,9 @@ Markdown, deutsch, Tabellen für Festlegungen, Codebeispiele nur als Skizzen. Pr
 | Gleichverteilung des Zufalls | Vitest | `tests/statistical` | `stat` |
 | Titel des Pull Requests | commitlint | `commitlint.config.js` | `pr-title` |
 | Pull Requests nach `main` nur aus `develop` oder `hotfix/…` | Workflow-Skript | `.github/workflows/ci.yml` | `guard-main` |
+| Versionsnummer eines Releases genau einen Schritt über dem letzten Tag (Architektur 11.5, R8) *(neu in 0.26)* | eigenes Skript, ohne Paket | `scripts/check-release-version.mjs` | `guard-main` |
+| Datenbankversion der App nie unter der eines Releases (R8) *(neu in 0.26)* | Vitest | `tests/integration/releasedDatabases.test.ts` | `check` |
+| Update mit echten Builds in Chromium und WebKit, Protokoll des Service Workers *(neu in 0.26)* | Playwright, Vitest | `tests/e2e/update`, `tests/fixtures/sw-protocol` | `e2e`, `check` |
 | Lücken in Produktivabhängigkeiten | `npm audit` | `ci.yml` | `check` |
 | Exakte Versionen | npm | `.npmrc` | bei jeder Installation |
 | Zeilenenden LF | Git | `.gitattributes` | bei jedem Commit |

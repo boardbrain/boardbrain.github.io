@@ -22,6 +22,7 @@ import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import { MiniPaper } from '@/ui/views/scorepad/MiniPaper';
 import { FROM_START } from '@/ui/views/scorepad/padNavigation';
 import { DataLossNotice } from './DataLossNotice';
+import { UpdateBanner } from './UpdateBanner';
 import styles from './StartView.module.css';
 
 const FAN_POSITIONS = [styles.left, styles.middle, styles.right];
@@ -81,7 +82,15 @@ export function StartView(): React.JSX.Element {
   const { db } = useAppDependencies();
   const cards = useAreaCards();
   const current = useCurrentSession(db);
-  const group = useGroup(db, current?.status === 'active' ? current.session.groupId : null);
+  // C-W-5: also a match of an unknown version names its table, so the banner leads back to it.
+  const group = useGroup(
+    db,
+    current?.status === 'active'
+      ? current.session.groupId
+      : current?.status === 'unsupported'
+        ? current.groupId
+        : null,
+  );
   const padState = useCurrentScorePad(db);
   const pad = padState?.status === 'active' ? padState.pad : null;
   const padGame = useCustomGame(db, pad?.gameId ?? null);
@@ -157,7 +166,13 @@ export function StartView(): React.JSX.Element {
       </p>
       {/* Place for the banners (reminder I4, update I4, running match I2) at the top; they must
           not push the cards down while there is room. Look and sizes:
-          docs/design/d3-start-navigation-final-preview.html, scope "Mit späteren Funktionen". */}
+          docs/design/d3-start-navigation-final-preview.html, scope "Mit späteren Funktionen".
+          US-UP-01 AK-2: during a match or score pad the hint on an update says what to end first;
+          none while loading. */}
+      <UpdateBanner
+        isHidden={current === undefined || padState === undefined}
+        waitingFor={isMatchRunning ? 'match' : isPadRunning ? 'score-pad' : null}
+      />
       {group !== undefined && group !== null && (
         <div className={styles.banner}>
           <span className={styles.bannerText}>

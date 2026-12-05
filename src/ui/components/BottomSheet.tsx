@@ -23,13 +23,16 @@ type Drag = { base: number; lastY: number; lastTime: number; speed: number };
  * goes with a tap on the grip or beside it, with Escape, or when it is swiped down by the grip or
  * by its content while the content is scrolled to the top (wish of the PO 26.11.2026). The finger
  * moves a Motion value, never React state per frame (Architecture 13.6); Motion's own dragging
- * would need `domMax`. With `title` it starts with that heading; `label` names the dialog.
+ * would need `domMax`. With `title` it starts with that heading; `label` names the dialog. While
+ * `isClosable` is `false`, e.g. while an update runs (design I4-D), nothing closes it and the grip
+ * keeps its place invisibly, so the content does not move.
  */
 export function BottomSheet({
   label,
   title,
   sheetRef,
   className,
+  isClosable = true,
   onClose,
   children,
 }: {
@@ -37,6 +40,7 @@ export function BottomSheet({
   readonly title?: string | undefined;
   readonly sheetRef?: RefObject<HTMLDivElement | null> | undefined;
   readonly className?: string | undefined;
+  readonly isClosable?: boolean;
   readonly onClose: () => void;
   readonly children: ReactNode;
 }): React.JSX.Element {
@@ -55,7 +59,7 @@ export function BottomSheet({
 
   const close = (): void => {
     const sheet = sheetRefOrOwn.current;
-    if (isClosing.current) {
+    if (isClosing.current || !isClosable) {
       return;
     }
     isClosing.current = true;
@@ -81,6 +85,7 @@ export function BottomSheet({
   };
   const onEscape = useEffectEvent(close);
   const onRelease = useEffectEvent(release);
+  const isHeld = useEffectEvent(() => !isClosable);
 
   // Escape closes the sheet; the keyboard is an external system, hence the effect.
   useEffect(() => {
@@ -113,7 +118,7 @@ export function BottomSheet({
     }
     function onMove(event: TouchEvent): void {
       const touch = event.touches[0];
-      if (!isTracking || touch === undefined || sheet === null) {
+      if (!isTracking || touch === undefined || sheet === null || isHeld()) {
         return;
       }
       const now = touch.clientY;
@@ -171,10 +176,11 @@ export function BottomSheet({
       >
         <PressableButton
           type="button"
-          className={styles.grip}
+          className={cx(styles.grip, !isClosable && styles.gripHeld)}
           aria-label={t('partie.schliessen')}
+          disabled={!isClosable}
           onPointerDown={(event) => {
-            if (event.pointerType === 'touch') {
+            if (event.pointerType === 'touch' || !isClosable) {
               return;
             }
             event.currentTarget.setPointerCapture(event.pointerId);

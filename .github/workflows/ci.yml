@@ -122,8 +122,9 @@ jobs:
       fail-fast: false
       matrix:
         # Each form must match the project names chromium-<form> and webkit-<form> in
-        # playwright.config.ts; a project missing here would not run on GitHub.
-        form: [phone, tablet, tablet-landscape]
+        # playwright.config.ts; a project missing here would not run on GitHub. "update" runs the
+        # update with real builds (Architecture 11.6); its project update-builds builds them first.
+        form: [phone, tablet, tablet-landscape, update]
     container:
       image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
       # Run as the runner user, as recommended by Playwright for GitHub Actions
@@ -206,3 +207,12 @@ jobs:
             echo "::error::Pull requests into main are only allowed from develop or hotfix/…, not from $HEAD_REF."
             exit 1
           fi
+      # R8 (ADR-035): the version of the release is one step above the last tag.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Version one step above the last release (R8)
+        run: node scripts/check-release-version.mjs

@@ -8,6 +8,9 @@ const ANIMATION_MESSAGE = 'No CSS animations; animations only via Motion (Archit
 export default {
   extends: ['stylelint-config-standard'],
   ignoreFiles: [
+    // Frozen builds of releases and test builds of the update (tests/e2e/update)
+    'tests/fixtures/builds/**',
+    '.e2e-builds/**',
     'dist/**',
     'dist-acceptance/**',
     'coverage/**',

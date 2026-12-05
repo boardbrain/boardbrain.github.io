@@ -84,3 +84,32 @@ export function isExportReminderDue(
 export function snoozeExportReminder(now: IsoTimestamp): IsoTimestamp {
   return new Date(millisecondsOf(now) + REMINDER_SNOOZE_DAYS * DAY).toISOString();
 }
+
+/** What changed since the last full backup, as the dialog before an update tells (US-UP-02 AK-2). */
+export type SinceFullBackup = {
+  /** Moment of the last full backup; missing if there never was one. */
+  readonly lastFullBackupAt?: IsoTimestamp;
+  /** Results recorded after it, or all results if there never was one. */
+  readonly resultsSince: number;
+  /** Whether user data or settings changed after it (or at all, if there never was one). */
+  readonly hasChanges: boolean;
+};
+
+/**
+ * The state of the last full backup for the dialog before an update (US-UP-02 AK-2, FA-UP-03): its
+ * date and the results recorded since, or that nothing changed since.
+ * @param recordedAt When each stored result was recorded.
+ */
+export function sinceFullBackup(
+  state: AppState,
+  recordedAt: readonly IsoTimestamp[],
+): SinceFullBackup {
+  const backup = latest(state.lastFullBackupAt);
+  const change = latest(state.lastUserDataChangeAt, state.lastSettingsChangeAt);
+  const isAfterBackup = (at: number): boolean => backup === undefined || at > backup;
+  return {
+    ...(state.lastFullBackupAt === undefined ? {} : { lastFullBackupAt: state.lastFullBackupAt }),
+    resultsSince: recordedAt.filter((at) => isAfterBackup(millisecondsOf(at))).length,
+    hasChanges: change !== undefined && isAfterBackup(change),
+  };
+}

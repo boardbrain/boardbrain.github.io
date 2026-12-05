@@ -135,14 +135,15 @@ export function GroupEditor({
   // also in a running score pad (FA-NB-02).
   const current = useCurrentSession(db);
   const pad = useCurrentScorePad(db);
-  // K-11 (C-G-3): a match or score pad of an unknown version names no table; then only the
-  // service knows the lock and reports it when saving.
+  // K-11 (C-G-3): a score pad of an unknown version names no table, nor a match whose table the
+  // unknown version stores elsewhere (C-W-5); then only the service knows the lock and reports it
+  // when saving.
   const [isLockReported, setIsLockReported] = useState(false);
   const bindingLock: BindingLock =
     group === undefined
       ? null
       : (current?.status === 'active' && current.session.groupId === group.id) ||
-          (isLockReported && current?.status === 'unsupported')
+          (current?.status === 'unsupported' && (current.groupId === group.id || isLockReported))
         ? 'match'
         : (pad?.status === 'active' && pad.pad.groupId === group.id) ||
             (isLockReported && pad?.status === 'unsupported')

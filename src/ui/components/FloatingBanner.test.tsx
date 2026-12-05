@@ -6,6 +6,7 @@ function renderBanner(onAction = vi.fn()): { onClose: ReturnType<typeof vi.fn> }
   const onClose = vi.fn();
   render(
     <FloatingBanner
+      symbol="check"
       text="Stand von heute, 22:31 wiederhergestellt"
       action={{ label: 'Rückgängig', onClick: onAction }}
       durationMs={10_000}

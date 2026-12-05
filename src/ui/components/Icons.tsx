@@ -350,6 +350,18 @@ export function ReloadIcon({ size }: IconProps): React.JSX.Element {
 }
 
 /**
+ * Arrow turning back for "Vorige Version starten" (design I4-D). Decorative: the button around it
+ * carries the label.
+ */
+export function UndoIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M9 14l-5-5 5-5M4 9h11a5 5 0 0 1 0 10h-3" />
+    </Outline>
+  );
+}
+
+/**
  * Two sheets for "Details kopieren" (design K-5). Decorative: the button around it carries the
  * label.
  */
@@ -619,5 +631,47 @@ export function CardsFanIcon({ size }: IconProps): React.JSX.Element {
       </g>
       <rect {...FAN_CARD} />
     </Outline>
+  );
+}
+
+/** Symbols of a floating message, drawn for its circle (design I4-D K1, W2). */
+const SYMBOL_SIZE = 18;
+
+export type SymbolKind = 'check' | 'alert' | 'lock' | 'reload' | 'back';
+
+// Measured for the circle on 05.12.2026 (previews/tools/i4d/warn-r3.mjs): the centre of the ink
+// lies within 0.6 px of the middle. The lock is smaller than LockIcon and raised, the warning is
+// an exclamation mark, since a triangle in a circle looks low and crowded.
+const SYMBOLS: Readonly<Record<SymbolKind, { readonly path: string; readonly width: number }>> = {
+  check: { path: 'M5 12.5l4.5 4.5L19 7', width: 2.4 },
+  alert: { path: 'M12 6.5v6.5M12 17.3v.2', width: 3 },
+  lock: { path: 'M8.75 10.25V8a3.25 3.25 0 0 1 6.5 0v2.25M6.75 10.25h10.5v7.5H6.75z', width: 2.4 },
+  reload: { path: 'M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5', width: 2.4 },
+  back: { path: 'M9 14l-5-5 5-5M4 9h11a5 5 0 0 1 0 10h-3', width: 2.4 },
+};
+
+/**
+ * The symbol in the circle of a floating message (design I4-D K1): done, a warning, a lock during
+ * a match or score pad (W2), an update, the way back. Decorative: the text beside it says it.
+ */
+export function SymbolIcon({
+  kind,
+  size = SYMBOL_SIZE,
+}: IconProps & { readonly kind: SymbolKind }): React.JSX.Element {
+  const { path, width } = SYMBOLS[kind];
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={width}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={path} />
+    </svg>
   );
 }
