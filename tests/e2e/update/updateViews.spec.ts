@@ -8,6 +8,7 @@ import {
   latestCacheOf,
   openApp,
   openContext,
+  reloadInto,
   setUnknownScorePad,
   snapshotReasons,
   startPages,
@@ -174,7 +175,7 @@ test('R8, R5: an older schema is never offered; data of a newer build lead to it
 
   // R5: should build a still run, e.g. served after the server went back, it touches nothing.
   await ask(page, { type: 'switch', cache: await latestCacheOf(page) });
-  await page.reload();
+  await reloadInto(page, 'a');
   await expect(page.getByRole('heading', { name: 'Daten neuer als App' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Neu laden' })).toBeVisible();
 
