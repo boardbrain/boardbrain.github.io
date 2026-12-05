@@ -7,7 +7,7 @@ import {
   type RouteObject,
 } from 'react-router';
 import { onTestFinished } from 'vitest';
-import type { Clock, FileDelivery } from '@/app/ports';
+import type { Clock, FileDelivery, UpdateChannel, UpdateNote } from '@/app/ports';
 import { createBackupService, type BackupService } from '@/app/services/backupService';
 import { createErrorLogService } from '@/app/services/errorLogService';
 import { createExportService } from '@/app/services/exportService';
@@ -15,6 +15,7 @@ import { createMasterDataService, type MasterDataService } from '@/app/services/
 import { createResultService } from '@/app/services/resultService';
 import { createScorePadService, type ScorePadService } from '@/app/services/scorePadService';
 import { createSessionService, type SessionService } from '@/app/services/sessionService';
+import { createUpdateService, type ThisBuild } from '@/app/services/updateService';
 import { createDexieBackupStore } from '@/infra/db/backupStore';
 import type { BoardBrainDb } from '@/infra/db/database';
 import { createDexieErrorLogStore } from '@/infra/db/errorLogStore';
@@ -29,6 +30,7 @@ import { RecordingDelivery, SUPPORTED_GAME_NAMES } from './deliveryFakes';
 import { fixedClock, sequentialIds } from './masterDataFakes';
 import { SeededRandomSource } from './seededRandomSource';
 import { createTestDb } from './testDatabase';
+import { FakeChannel, FakeNotes } from './updateFakes';
 
 type RenderOptions = {
   /** Start address of the router. */
@@ -47,7 +49,16 @@ type RenderOptions = {
   readonly storage?: StorageManagerLike;
   /** Browser, system and installation; by default the installed app with Chrome on Android. */
   readonly platform?: PlatformInfo;
+  /** The service worker; by default none of the new kind, so no update is offered. */
+  readonly updateChannel?: UpdateChannel;
+  /** The build of the app; by default `id-a`, version 0.4.a. */
+  readonly build?: ThisBuild;
+  /** What the app tells after a reload (design I4-D N1). */
+  readonly updateNote?: UpdateNote | null;
 };
+
+/** The build of the app in the tests, matching `aBuild('a')`. */
+export const TEST_BUILD: ThisBuild = { buildId: 'id-a', version: '0.4.a', dbVersion: 3 };
 
 const INSTALLED_CHROME: PlatformInfo = { browser: 'Chrome', system: 'android', isInstalled: true };
 
@@ -72,6 +83,9 @@ export function renderWithApp(
     delivery = new RecordingDelivery(),
     storage = PERSISTENT_STORAGE,
     platform = INSTALLED_CHROME,
+    updateChannel = new FakeChannel(),
+    build = TEST_BUILD,
+    updateNote = null,
   }: RenderOptions = {},
 ): {
   db: BoardBrainDb;
@@ -141,6 +155,17 @@ export function renderWithApp(
         }),
         storage: createStorageProtection(storage),
         platform,
+        updates: createUpdateService({
+          channel: updateChannel,
+          notes: new FakeNotes(),
+          store: createDexieBackupStore(db),
+          build,
+          report: () => undefined,
+          ids: resultIds,
+          clock: fixedClock(),
+          appVersion: '0.1.0',
+        }),
+        updateNote,
       }}
     >
       <RouterProvider router={router} />

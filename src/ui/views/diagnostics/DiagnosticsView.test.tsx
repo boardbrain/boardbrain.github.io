@@ -1,10 +1,16 @@
 import { aPerson } from '@tests/support/masterDataFakes';
 import { renderWithApp } from '@tests/support/renderWithApp';
 import { aMatch } from '@tests/support/resultFakes';
+import { aBuild, FakeChannel } from '@tests/support/updateFakes';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Snapshot, SnapshotReason } from '@/core/backup';
-import { toPersonId } from '@/core/model';
+import { toGameId, toGroupId, toPersonId } from '@/core/model';
+import {
+  createScorePad,
+  DEFAULT_SCORE_PAD_SETTINGS,
+  SCORE_PAD_SCHEMA_VERSION,
+} from '@/core/scorepad';
 import { createDexieErrorLogStore } from '@/infra/db/errorLogStore';
 import type { Diagnostics } from '@/infra/platform/diagnostics';
 import { DiagnosticsView } from './DiagnosticsView';
@@ -45,6 +51,7 @@ const BUILD: BuildInfo = {
 
 async function renderView(
   diagnostics: Diagnostics = ALL_FINE,
+  updateChannel: FakeChannel = new FakeChannel(),
 ): Promise<ReturnType<typeof renderWithApp>> {
   const view = renderWithApp(
     <DiagnosticsView
@@ -52,7 +59,7 @@ async function renderView(
       build={BUILD}
       now={() => '2026-11-12T21:00:00.000Z'}
     />,
-    { path: '/diagnose' },
+    { path: '/diagnose', updateChannel },
   );
   await screen.findByRole('region', { name: 'Zusammenfassung' });
   return view;
@@ -185,6 +192,61 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
     expect(valueOf(data, 'Letzter Sicherungspunkt')).toHaveTextContent(/^03\.12\.2026, \d{2}:15$/);
     expect(valueOf(data, 'Anlass')).toHaveTextContent('Vor Löschen');
     expect(valueOf(data, 'Letzte Vollsicherung')).toHaveTextContent(/^01\.12\.2026, \d{2}:30$/);
+  });
+
+  it('I4-D: names the builds the service worker keeps', async () => {
+    await renderView(
+      ALL_FINE,
+      new FakeChannel({
+        active: aBuild('b', { commit: 'f00ba12' }),
+        latest: aBuild('b', { commit: 'f00ba12' }),
+        rollback: aBuild('a', { commit: '' }),
+      }),
+    );
+
+    const app = screen.getByRole('region', { name: 'App' });
+    expect(valueOf(app, 'Build aktiv')).toHaveTextContent('0.4.b · f00ba12');
+    expect(valueOf(app, 'Build neuester')).toHaveTextContent('0.4.b · f00ba12');
+    // Without a commit the id tells builds of the same number apart.
+    expect(valueOf(app, 'Build Rückweg')).toHaveTextContent('0.4.a · id-a');
+  });
+
+  it('I4-D: without a service worker of the new kind says so', async () => {
+    await renderView();
+
+    const app = screen.getByRole('region', { name: 'App' });
+    expect(valueOf(app, 'Builds')).toHaveTextContent('ohne Service Worker');
+  });
+
+  it('K-26: names the running score pad and warns of one of an unknown version', async () => {
+    const { db } = await renderView();
+    const data = screen.getByRole('region', { name: 'Daten' });
+    await waitFor(() => {
+      expect(valueOf(data, 'Laufender Notizblock')).toHaveTextContent('keiner');
+    });
+    const pad = createScorePad({
+      gameId: toGameId('00000000-0000-4000-8000-0000000000b1'),
+      groupId: toGroupId('00000000-0000-4000-8000-0000000000c1'),
+      participants: [toPersonId('00000000-0000-4000-8000-0000000000a1')],
+      startedAt: '2026-12-05T18:00:00.000Z',
+      settings: DEFAULT_SCORE_PAD_SETTINGS,
+    });
+
+    await act(async () => {
+      await db.scorePad.put(pad);
+    });
+    await waitFor(() => {
+      expect(valueOf(data, 'Laufender Notizblock')).toHaveTextContent('läuft · 0 Runden');
+    });
+
+    await act(async () => {
+      await db.scorePad.put({ ...pad, schemaVersion: SCORE_PAD_SCHEMA_VERSION + 1 });
+    });
+    await waitFor(() => {
+      expect(valueOf(data, 'Laufender Notizblock')).toHaveTextContent('andere Version');
+    });
+    const summary = screen.getByRole('region', { name: 'Zusammenfassung' });
+    expect(within(summary).getByText('Notizblock aus einer anderen Version')).toBeInTheDocument();
   });
 
   it('K-9 dice test: rolls 60,000 times and shows the frequency of every side', async () => {

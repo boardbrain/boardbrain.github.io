@@ -16,8 +16,14 @@ import {
   type MatchId,
   type Person,
   type PersonId,
+  parseGroupId,
 } from '@/core/model';
-import { isDataLossNoticeDue, type SnapshotKey } from '@/core/backup';
+import {
+  isDataLossNoticeDue,
+  sinceFullBackup,
+  type SinceFullBackup,
+  type SnapshotKey,
+} from '@/core/backup';
 import { snapshotRepository } from './backupRepositories';
 import type { BoardBrainDb } from './database';
 import { readErrorLog } from './errorLogStore';
@@ -93,8 +99,22 @@ export function useCustomGame(db: BoardBrainDb, id: GameId | null): CustomGame |
  */
 export type CurrentSession =
   | { readonly status: 'none' }
-  | { readonly status: 'unsupported' }
+  | {
+      readonly status: 'unsupported';
+      /** The table, if the unknown version still stores it where this one does (C-W-5). */
+      readonly groupId: GroupId | null;
+    }
   | { readonly status: 'active'; readonly session: StoredSession };
+
+// C-W-5: a match of an unknown version is read as little as possible, only its table.
+function groupIdOf(record: object): GroupId | null {
+  const groupId: unknown = 'groupId' in record ? record.groupId : undefined;
+  if (typeof groupId !== 'string') {
+    return null;
+  }
+  const parsed = parseGroupId(groupId);
+  return parsed.ok ? parsed.value : null;
+}
 
 /**
  * The match in generation or running (US-AB-05 AK-1); `undefined` while loading. The views
@@ -109,7 +129,7 @@ export function useCurrentSession(db: BoardBrainDb): CurrentSession | undefined 
     }
     return session.schemaVersion === SESSION_SCHEMA_VERSION
       ? { status: 'active', session }
-      : { status: 'unsupported' };
+      : { status: 'unsupported', groupId: groupIdOf(session) };
   }, [db]);
 }
 
@@ -163,6 +183,10 @@ export type DataSummary = {
         readonly steps: number;
         readonly startedAt: IsoTimestamp;
       };
+  /** The running score pad (K-26): none, of an unknown version, or running with its rounds. */
+  readonly scorePad:
+    | { readonly status: 'none' | 'unsupported' }
+    | { readonly status: 'active'; readonly rounds: number };
   /** Last change of user data (Architecture 7.4); missing as long as nothing was stored. */
   readonly lastUserDataChangeAt?: IsoTimestamp;
   /** Number of snapshots and the newest one, read from the indexes only (Architecture 9.5). */
@@ -195,15 +219,17 @@ function countOf(records: readonly { readonly archived: boolean }[]): RecordCoun
  */
 export function useDataSummary(db: BoardBrainDb): DataSummary | undefined {
   return useLiveQuery(async (): Promise<DataSummary> => {
-    const [persons, groups, customGames, matches, session, meta, snapshots] = await Promise.all([
-      db.persons.toArray(),
-      db.groups.toArray(),
-      db.games.toArray(),
-      db.matches.count(),
-      db.session.get(CURRENT_SESSION_ID),
-      db.meta.get('state'),
-      snapshotRepository(db).keys(),
-    ]);
+    const [persons, groups, customGames, matches, session, pad, meta, snapshots] =
+      await Promise.all([
+        db.persons.toArray(),
+        db.groups.toArray(),
+        db.games.toArray(),
+        db.matches.count(),
+        db.session.get(CURRENT_SESSION_ID),
+        db.scorePad.get(SCORE_PAD_ID),
+        db.meta.get('state'),
+        snapshotRepository(db).keys(),
+      ]);
     const state = meta?.key === 'state' ? meta.value : {};
     const lastChange = state.lastUserDataChangeAt;
     const newest = newestOf(snapshots);
@@ -226,6 +252,12 @@ export function useDataSummary(db: BoardBrainDb): DataSummary | undefined {
       customGames: countOf(customGames),
       matches,
       session: sessionSummary,
+      scorePad:
+        pad === undefined
+          ? { status: 'none' }
+          : pad.schemaVersion === SCORE_PAD_SCHEMA_VERSION
+            ? { status: 'active', rounds: pad.rounds.length }
+            : { status: 'unsupported' },
       ...(lastChange === undefined ? {} : { lastUserDataChangeAt: lastChange }),
       snapshots: { count: snapshots.length, ...(newest === undefined ? {} : { newest }) },
       ...(state.lastFullBackupAt === undefined ? {} : { lastFullBackupAt: state.lastFullBackupAt }),
@@ -260,6 +292,20 @@ export function useDataLossNoticeDue(db: BoardBrainDb): boolean | undefined {
     ]);
     // Groups and matches need persons, so persons and custom games cover all user data.
     return isDataLossNoticeDue(meta?.key === 'state' ? meta.value : {}, persons + games > 0);
+  }, [db]);
+}
+
+/**
+ * Date of the last full backup and what changed since, for the dialog before an update (US-UP-02
+ * AK-2); `undefined` while loading.
+ */
+export function useSinceFullBackup(db: BoardBrainDb): SinceFullBackup | undefined {
+  return useLiveQuery(async () => {
+    const [meta, matches] = await Promise.all([db.meta.get('state'), db.matches.toArray()]);
+    return sinceFullBackup(
+      meta?.key === 'state' ? meta.value : {},
+      matches.map((match) => match.recordedAt),
+    );
   }, [db]);
 }
 

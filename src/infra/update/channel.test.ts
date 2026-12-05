@@ -153,6 +153,18 @@ describe('ADR-035 every window learns of a switch (R6)', () => {
     expect(listeners.size).toBe(0);
   });
 
+  it('the channel passes it on', () => {
+    const { scope, listeners } = browser(null);
+    const listener = vi.fn();
+    const stop = createServiceWorkerChannel(scope).onChange(listener);
+
+    listeners.get('controllerchange')?.(new Event('controllerchange'));
+    stop();
+
+    expect(listener).toHaveBeenCalledOnce();
+    expect(listeners.size).toBe(0);
+  });
+
   it('does nothing without the interface', () => {
     const listener = vi.fn();
     const stop = onServiceWorkerChange(listener, { navigator: {}, location: { reload: vi.fn() } });

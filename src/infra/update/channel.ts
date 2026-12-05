@@ -150,6 +150,10 @@ export function createServiceWorkerChannel(
     reload() {
       scope.location.reload();
     },
+
+    onChange(listener) {
+      return onServiceWorkerChange(listener, scope);
+    },
   };
 }
 

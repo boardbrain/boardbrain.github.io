@@ -9,6 +9,7 @@ import { createMasterDataService } from '@/app/services/masterDataService';
 import { createResultService } from '@/app/services/resultService';
 import { createScorePadService } from '@/app/services/scorePadService';
 import { createSessionService } from '@/app/services/sessionService';
+import { createUpdateService } from '@/app/services/updateService';
 import { SUPPORTED_GAMES } from '@/games/registry';
 import { t } from '@/i18n/t';
 import { createDexieBackupStore } from '@/infra/db/backupStore';
@@ -16,6 +17,8 @@ import { BoardBrainDb } from '@/infra/db/database';
 import { createDexieErrorLogStore } from '@/infra/db/errorLogStore';
 import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
 import { createDexieResultStore } from '@/infra/db/resultStore';
+import { latestSchemaVersion } from '@/infra/db/schema';
+import { isNewerThanApp, onUpgradeElsewhere, storedSchemaVersion } from '@/infra/db/schemaCheck';
 import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
 import { readDiagnostics } from '@/infra/platform/diagnostics';
@@ -27,11 +30,15 @@ import { createStorageProtection } from '@/infra/platform/storage';
 import { systemClock } from '@/infra/platform/systemClock';
 import { CryptoRandomSource } from '@/infra/random/cryptoRandomSource';
 import { uuidGenerator } from '@/infra/random/uuidGenerator';
+import { createServiceWorkerChannel } from '@/infra/update/channel';
+import { createUpdateNotes } from '@/infra/update/notes';
+import { reloadIfOutdated } from '@/infra/update/reload';
 import { registerServiceWorker } from '@/infra/update/serviceWorker';
 import { AppDependenciesProvider, type AppDependencies } from '@/ui/AppDependencies';
 import { AppLayout } from '@/ui/components/AppLayout';
 import { ErrorScreen } from '@/ui/components/ErrorScreen';
 import { RouteErrorScreen } from '@/ui/components/RouteErrorScreen';
+import { UpdateRescueScreen } from '@/ui/components/UpdateRescueScreen';
 import { installGlobalErrorHandlers } from '@/ui/globalErrorHandlers';
 import { MarkListView, MatchMarkView, TableChoiceView } from '@/ui/views/data/DataSelectionViews';
 import { DataView } from '@/ui/views/data/DataView';
@@ -84,18 +91,33 @@ function recordError(error: unknown): void {
   void errorLog.record(error, window.location.hash);
 }
 
+const backupStore = createDexieBackupStore(db);
+// Architecture 11.3, ADR-035: the build of this app and the way to the service worker.
+const thisBuild = {
+  buildId: __BUILD_ID__,
+  version: __APP_VERSION__,
+  dbVersion: latestSchemaVersion(),
+};
+const updateDependencies = {
+  notes: createUpdateNotes(),
+  store: backupStore,
+  build: thisBuild,
+  report: recordError,
+  ids: uuidGenerator,
+  clock: systemClock,
+  appVersion: __APP_VERSION__,
+};
+const updates = createUpdateService({
+  ...updateDependencies,
+  channel: createServiceWorkerChannel(),
+});
+
 installGlobalErrorHandlers(window, (error) => {
   console.error('Unexpected error outside a view', error);
   recordError(error);
-  root.render(<ErrorScreen error={error} />);
+  root.render(<ErrorScreen error={error} updates={updates} />);
 });
 
-// Architecture 11.4: only the production build has a service worker; the dev server runs without.
-if (import.meta.env.PROD) {
-  void registerServiceWorker();
-}
-
-const backupStore = createDexieBackupStore(db);
 // NFA-ZF-03: one source of randomness for drawing and for the decorative chance of the views.
 const rng = new CryptoRandomSource();
 const dependencies: AppDependencies = {
@@ -135,6 +157,8 @@ const dependencies: AppDependencies = {
   errorLog,
   storage: createStorageProtection(),
   platform: readPlatform(),
+  updates,
+  updateNote: null,
 };
 
 // US-DS-01 AK-3, Architecture 9.2: the snapshot "Täglich" is checked at the start and on every
@@ -143,6 +167,22 @@ function checkDailySnapshot(): void {
   dependencies.backups.checkDaily().catch((error: unknown) => {
     console.error('Checking the snapshot "Täglich" failed', error);
     recordError(error);
+  });
+}
+
+// Architecture 11.3, step 1: the browser looks for a new build at the start and on every return to
+// the foreground; once installed, the service worker tells every window (R6).
+function checkForUpdate(): void {
+  updates.check().catch((error: unknown) => {
+    console.error('Looking for a new build failed', error);
+  });
+}
+
+// R6: a window that runs another build than the service worker serves, e.g. after a switch in
+// another window, loads anew, at most once per build.
+function reloadIfSwitched(): void {
+  reloadIfOutdated(() => updates.isOutdated(), thisBuild.buildId).catch((error: unknown) => {
+    console.error('Checking the served build failed', error);
   });
 }
 
@@ -157,7 +197,7 @@ function view(element: ReactNode): ReactNode {
 const router = createHashRouter([
   {
     element: <AppLayout />,
-    errorElement: <RouteErrorScreen onError={recordError} />,
+    errorElement: <RouteErrorScreen onError={recordError} updates={updates} />,
     children: [
       { path: '/', element: view(<StartView />) },
       { path: '/verwaltung', element: view(<ManagementView />) },
@@ -257,24 +297,92 @@ const router = createHashRouter([
   { path: '*', element: <Navigate to="/" replace /> },
 ]);
 
-// Architecture 11.3: the app becomes usable only once the database is open and possible
-// migrations have run.
-db.open().then(
-  () => {
-    // US-IS-03 AK-1: ask for persistent storage at the start; the answer shows on the page "Daten".
-    void dependencies.storage.request();
-    checkDailySnapshot();
-    onReturnToForeground(checkDailySnapshot);
-    root.render(
-      <StrictMode>
-        <AppDependenciesProvider dependencies={dependencies}>
-          <RouterProvider router={router} />
-        </AppDependenciesProvider>
-      </StrictMode>,
-    );
-  },
-  (error: unknown) => {
+/** R5: how long the start waits for the service worker before it opens the data. */
+const R5_TIMEOUT_MS = 1000;
+
+// Architecture 11.3, ADR-035: the app becomes usable only once the database is open and possible
+// migrations have run, and only on data this build may open.
+async function start(): Promise<void> {
+  // Architecture 11.4: only the production build has a service worker; the dev server runs without.
+  if (import.meta.env.PROD) {
+    void registerServiceWorker();
+    // R5: a page loaded past the service worker (e.g. Strg+F5) runs the build of the server, which
+    // may not be confirmed; before it opens the data it loads anew once, so the served build runs.
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller === null) {
+      const quick = createUpdateService({
+        ...updateDependencies,
+        channel: createServiceWorkerChannel(window, R5_TIMEOUT_MS),
+      });
+      if (await reloadIfOutdated(() => quick.isOutdated(), thisBuild.buildId)) {
+        return;
+      }
+    }
+  }
+  try {
+    await db.open();
+  } catch (error: unknown) {
     console.error('Opening the database failed', error);
-    root.render(<ErrorScreen error={error} />);
-  },
-);
+    // H3: right after an update the previous build waits, with the data unchanged.
+    const { rollback } = await updates.rescue();
+    root.render(
+      rollback === null ? (
+        <ErrorScreen error={error} updates={updates} />
+      ) : (
+        <UpdateRescueScreen
+          rescue={{ kind: 'failed', error, previous: rollback.version }}
+          updates={updates}
+        />
+      ),
+    );
+    return;
+  }
+  // R5: Dexie opens data of a newer build without an error; this app must not work on them.
+  if (isNewerThanApp(db)) {
+    // Read before closing: a closed database has no backend left to ask.
+    const dataVersion = storedSchemaVersion(db);
+    db.close();
+    const { latest } = await updates.rescue();
+    root.render(
+      <UpdateRescueScreen
+        rescue={{
+          kind: 'newer',
+          error: new Error(
+            `The data come from a newer build (schema ${String(dataVersion)}, app ${String(thisBuild.dbVersion)})`,
+          ),
+          latest,
+        }}
+        updates={updates}
+      />,
+    );
+    return;
+  }
+  // H3: this build opened the data; the way back closes.
+  updates.confirmStart().catch((error: unknown) => {
+    console.error('Confirming the start failed', error);
+  });
+  // R6: another window opened the data with a newer build; this one loads anew.
+  onUpgradeElsewhere(db, () => {
+    window.location.reload();
+  });
+  // US-IS-03 AK-1: ask for persistent storage at the start; the answer shows on the page "Daten".
+  void dependencies.storage.request();
+  checkDailySnapshot();
+  onReturnToForeground(checkDailySnapshot);
+  checkForUpdate();
+  onReturnToForeground(checkForUpdate);
+  onReturnToForeground(reloadIfSwitched);
+  updates.onChange(reloadIfSwitched);
+  root.render(
+    <StrictMode>
+      <AppDependenciesProvider dependencies={{ ...dependencies, updateNote: updates.takeNote() }}>
+        <RouterProvider router={router} />
+      </AppDependenciesProvider>
+    </StrictMode>,
+  );
+}
+
+start().catch((error: unknown) => {
+  console.error('Starting the app failed', error);
+  recordError(error);
+  root.render(<ErrorScreen error={error} updates={updates} />);
+});

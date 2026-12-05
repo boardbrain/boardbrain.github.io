@@ -3,7 +3,7 @@ import { Dexie } from 'dexie';
 import { IDBKeyRange } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
 import { latestSchemaVersion, SCHEMA_VERSIONS } from './schema';
-import { isNewerThanApp, onUpgradeElsewhere } from './schemaCheck';
+import { isNewerThanApp, onUpgradeElsewhere, storedSchemaVersion } from './schemaCheck';
 
 // A database as a newer build leaves it: all stores of this app and one more version.
 async function upgradedByNewerBuild(indexedDB: IDBFactory): Promise<void> {
@@ -25,6 +25,7 @@ describe('ADR-035 data of a newer build (R5)', () => {
     await db.open();
 
     expect(isNewerThanApp(db)).toBe(true);
+    expect(storedSchemaVersion(db)).toBe(latestSchemaVersion() + 1);
     db.close();
   });
 

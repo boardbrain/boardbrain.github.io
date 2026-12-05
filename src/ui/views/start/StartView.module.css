@@ -181,6 +181,13 @@
   border-radius: 12px;
 }
 
+/* Design I4-D B1: the symbol of an update in the accent colour. */
+.bannerIcon {
+  display: grid;
+  flex: none;
+  color: var(--color-accent-text);
+}
+
 .bannerText {
   flex: 1;
   min-width: 0;

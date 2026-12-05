@@ -1,5 +1,11 @@
-import type { BackupStore, StoredBuild, UpdateChannel } from '@/app/ports';
-import { sinceFullBackup, type SinceFullBackup } from '@/core/backup';
+import type {
+  BackupStore,
+  StoredBuild,
+  UpdateChannel,
+  UpdateNote,
+  UpdateNotes,
+  UpdateStatus,
+} from '@/app/ports';
 import { err, ok, type Result } from '@/core/shared';
 import type { SessionActiveError } from './sessionService';
 import { takeSnapshot, type SnapshotDependencies } from './snapshots';
@@ -7,6 +13,8 @@ import { takeSnapshot, type SnapshotDependencies } from './snapshots';
 /** The build this app was made from (vite.config.ts). */
 export type ThisBuild = {
   readonly buildId: string;
+  /** Version number, shown only (R8). */
+  readonly version: string;
   /** Version of the database schema this app opens (R8). */
   readonly dbVersion: number;
 };
@@ -17,6 +25,11 @@ export type UpdateOffer = {
   readonly from: string;
   /** Version number of the waiting build, shown only. */
   readonly to: string;
+  /**
+   * When the waiting build was made, shown only if both version numbers are the same, as for the
+   * builds between two releases (Product Owner 05.12.2026).
+   */
+  readonly builtAt: string;
   /** Cache of the waiting build, named in the switch. */
   readonly cache: string;
 };
@@ -54,8 +67,6 @@ export type UpdateService = {
    * match is left to the views, which hide the offer then (AK-2).
    */
   offer(): Promise<UpdateOffer | null>;
-  /** Date of the last full backup and what changed since, for the dialog (US-UP-02 AK-2). */
-  sinceFullBackup(): Promise<SinceFullBackup>;
   /**
    * Switches to the offered build and loads the app anew (US-UP-02 AK-3 to AK-5): first, in one
    * transaction, checks the lock (FA-UP-02, R9) and takes the snapshot "Vor Update" (AK-4). If the
@@ -70,17 +81,32 @@ export type UpdateService = {
   confirmStart(): Promise<void>;
   /** What a screen after a failed start may offer, without the database (ADR-035). */
   rescue(): Promise<UpdateRescue>;
-  /** Switches to the newest build without the database and loads anew (R3, R5). */
-  switchToLatest(): Promise<boolean>;
+  /**
+   * Switches to the newest build and loads anew (R3, R5), without the lock: from a screen after
+   * an error nothing may hold the app on a broken build. With `shouldTakeSnapshot` it first tries
+   * the snapshot "Vor Update" and goes on if that fails; never for data of a newer build, which
+   * this app must not write.
+   */
+  switchToLatest(options: { readonly shouldTakeSnapshot: boolean }): Promise<boolean>;
   /** Goes back to the previous build and loads anew (H3). */
   rollback(): Promise<boolean>;
+  /**
+   * What to tell after the reload (design I4-D N1): taken once, and only if the build it names
+   * runs now; otherwise the switch did not happen and there is nothing to tell.
+   */
+  takeNote(): UpdateNote | null;
+  /** Calls `listener` when a new build was installed or another window switched (R6). */
+  onChange(listener: () => void): () => void;
   /** Whether the service worker serves another build than this one, e.g. after a switch (R6). */
   isOutdated(): Promise<boolean>;
+  /** The builds the service worker keeps, for the diagnostics; `null` without one (K-9). */
+  builds(): Promise<UpdateStatus | null>;
 };
 
 /** Dependencies of the update service. */
 export type UpdateServiceDependencies = SnapshotDependencies & {
   readonly channel: UpdateChannel;
+  readonly notes: UpdateNotes;
   readonly store: BackupStore;
   readonly build: ThisBuild;
   /** Keeps an unexpected error for the diagnostics without stopping the update. */
@@ -88,14 +114,14 @@ export type UpdateServiceDependencies = SnapshotDependencies & {
 };
 
 function offerOf(from: StoredBuild | null, to: StoredBuild): UpdateOffer {
-  return { from: from?.version ?? '', to: to.version, cache: to.cache };
+  return { from: from?.version ?? '', to: to.version, builtAt: to.builtAt, cache: to.cache };
 }
 
 /**
  * Creates the update service.
  */
 export function createUpdateService(deps: UpdateServiceDependencies): UpdateService {
-  const { channel, store, build, report } = deps;
+  const { channel, notes, store, build, report } = deps;
 
   async function lockAndSnapshot(
     shouldTakeSnapshot: boolean,
@@ -134,11 +160,23 @@ export function createUpdateService(deps: UpdateServiceDependencies): UpdateServ
     };
   }
 
-  function reloadAfter(isSwitched: boolean): boolean {
+  function reloadAfter(isSwitched: boolean, note: UpdateNote): boolean {
     if (isSwitched) {
+      notes.leave(note);
       channel.reload();
     }
     return isSwitched;
+  }
+
+  // R3: a snapshot that fails does not hold the way out of an error.
+  async function trySnapshot(): Promise<void> {
+    try {
+      await store.transaction(async (repositories) => {
+        await takeSnapshot(repositories, 'before-update', deps);
+      });
+    } catch (error: unknown) {
+      report(error);
+    }
   }
 
   return {
@@ -161,17 +199,6 @@ export function createUpdateService(deps: UpdateServiceDependencies): UpdateServ
       return offerOf(active, latest);
     },
 
-    sinceFullBackup() {
-      return store.transaction(async (repositories) => {
-        const state = await repositories.appState.get();
-        const { matches } = await repositories.userData.readAll();
-        return sinceFullBackup(
-          state,
-          matches.map((match) => match.recordedAt),
-        );
-      });
-    },
-
     async apply(offer, { shouldTakeSnapshot }) {
       const prepared = await lockAndSnapshot(shouldTakeSnapshot);
       if (!prepared.ok) {
@@ -180,7 +207,7 @@ export function createUpdateService(deps: UpdateServiceDependencies): UpdateServ
       if (!(await channel.switchTo(offer.cache))) {
         return err('switch-refused');
       }
-      channel.reload();
+      reloadAfter(true, { kind: 'updated', version: offer.to });
       return ok(undefined);
     },
 
@@ -190,18 +217,44 @@ export function createUpdateService(deps: UpdateServiceDependencies): UpdateServ
 
     rescue,
 
-    async switchToLatest() {
+    async switchToLatest({ shouldTakeSnapshot }) {
       const { latest } = await rescue();
-      return latest === null ? false : reloadAfter(await channel.switchTo(latest.cache));
+      if (latest === null) {
+        return false;
+      }
+      if (shouldTakeSnapshot) {
+        await trySnapshot();
+      }
+      return reloadAfter(await channel.switchTo(latest.cache), {
+        kind: 'updated',
+        version: latest.to,
+      });
     },
 
     async rollback() {
-      return reloadAfter(await channel.rollback());
+      const { rollback } = await rescue();
+      return reloadAfter(await channel.rollback(), {
+        kind: 'back',
+        version: rollback?.version ?? '',
+      });
+    },
+
+    takeNote() {
+      const note = notes.take();
+      return note !== null && note.version === build.version ? note : null;
+    },
+
+    onChange(listener) {
+      return channel.onChange(listener);
     },
 
     async isOutdated() {
       const active = (await channel.status())?.active ?? null;
       return active !== null && active.buildId !== build.buildId;
+    },
+
+    builds() {
+      return channel.status();
     },
   };
 }

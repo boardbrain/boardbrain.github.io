@@ -6,6 +6,8 @@ import type { MasterDataService } from '@/app/services/masterDataService';
 import type { ResultService } from '@/app/services/resultService';
 import type { ScorePadService } from '@/app/services/scorePadService';
 import type { SessionService } from '@/app/services/sessionService';
+import type { UpdateService } from '@/app/services/updateService';
+import type { UpdateNote } from '@/app/ports';
 import type { RandomSource } from '@/core/random';
 import type { BoardBrainDb } from '@/infra/db/database';
 import type { PlatformInfo } from '@/infra/platform/platform';
@@ -38,6 +40,10 @@ export type AppDependencies = {
   readonly storage: StorageProtection;
   /** Browser, system and installation, read once for advice (US-DS-04, Architecture 12.1). */
   readonly platform: PlatformInfo;
+  /** Controlled updates (Architecture 11.3, ADR-035). */
+  readonly updates: UpdateService;
+  /** What to tell once after the app loaded anew on another build (design I4-D N1). */
+  readonly updateNote: UpdateNote | null;
 };
 
 const AppDependenciesContext = createContext<AppDependencies | null>(null);

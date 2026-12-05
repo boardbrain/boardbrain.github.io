@@ -415,4 +415,27 @@ export type UpdateChannel = {
   rollback(): Promise<boolean>;
   /** Loads the app anew, so the build behind the pointer runs. */
   reload(): void;
+  /**
+   * Calls `listener` when a new build was installed or another window switched (R6). Returns a
+   * function that stops it.
+   */
+  onChange(listener: () => void): () => void;
+};
+
+/** What the app tells after it loaded anew on another build (design I4-D N1, S1). */
+export type UpdateNote = {
+  /** `updated` after an update, `back` after "Vorige Version starten". */
+  readonly kind: 'updated' | 'back';
+  /** Version number of the build that should run now. */
+  readonly version: string;
+};
+
+/**
+ * Keeps a note across the reload of the window (Architecture 11.3), implemented in `infra/update`
+ * with the storage of the browser tab. Never fails: without the storage there is no note.
+ */
+export type UpdateNotes = {
+  leave(note: UpdateNote): void;
+  /** The note left before the reload, once; afterwards `null`. */
+  take(): UpdateNote | null;
 };

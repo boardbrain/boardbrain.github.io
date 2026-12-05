@@ -1,12 +1,15 @@
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import type { UpdateOffer, UpdateService } from '@/app/services/updateService';
 import { t } from '@/i18n/t';
 import { CheckIcon, ChevronIcon, CopyIcon, HomeIcon, ReloadIcon, WarningIcon } from './Icons';
+import { cx } from './classNames';
 import { PressableButton } from './Pressable';
 import styles from './ErrorScreen.module.css';
 
 const BUTTON_ICON_SIZE = 18;
 const PILL_ICON_SIZE = 16;
+const LINE_ICON_SIZE = 16;
 const MARK_ICON_SIZE = 32;
 const COPIED_MS = 2000;
 
@@ -31,9 +34,14 @@ const browserLocation: ReloadableLocation = {
   },
 };
 
+/** What the screens after an error need of the update service (ADR-035). */
+export type RescueUpdates = Pick<UpdateService, 'rescue' | 'switchToLatest' | 'rollback' | 'check'>;
+
 type ErrorScreenProps = {
   readonly error: unknown;
   readonly location?: ReloadableLocation;
+  /** Offers a newer build, which may fix the error (R3, design I4-D E1). */
+  readonly updates?: RescueUpdates | undefined;
 };
 
 function formatError(error: unknown): string {
@@ -58,28 +66,30 @@ function describeError(error: unknown, location: ReloadableLocation): string {
 }
 
 /**
- * Understandable message for an unexpected error (Development Guidelines 7.2, design K-5:
- * docs/design/k5-error-screen-final-preview.html). It fills the whole screen without the card
- * hand, because the frame itself may be broken. "Zum Start" reloads the app on the start view, so
- * no broken state remains. It brings its own Motion features, because it also shows outside the
- * frame (AppLayout), where the pressed state (K-4) would otherwise stay still. Technical details can be copied into an issue; they are never
- * transmitted (NFA-DH-01).
+ * The card of the error screen (design K-5), also used by the screens after a failed update
+ * (design I4-D): a mark, a heading, a short text, the buttons and the technical details. It brings
+ * its own Motion features, because it also shows outside the frame (AppLayout), where the pressed
+ * state (K-4) would otherwise stay still.
  */
-export function ErrorScreen({
-  error,
-  location = browserLocation,
-}: ErrorScreenProps): React.JSX.Element {
+export function ErrorCard({
+  mark,
+  title,
+  spokenTitle,
+  text,
+  details,
+  children,
+}: {
+  readonly mark: ReactNode;
+  readonly title: string;
+  /** What screen readers read instead of the title, e.g. for the table flip. */
+  readonly spokenTitle?: string | undefined;
+  readonly text: string;
+  /** Error text with address, version and device, to be copied into an issue. */
+  readonly details: string;
+  readonly children: ReactNode;
+}): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
-  const details = describeError(error, location);
-
-  function handleReload(): void {
-    location.reload();
-  }
-
-  function handleHome(): void {
-    location.reloadAt('#/');
-  }
 
   function handleCopy(): void {
     // Inside the promise, so a browser without clipboard access lands in the same branch.
@@ -105,23 +115,15 @@ export function ErrorScreen({
       <MotionConfig reducedMotion="user">
         <main className={styles.screen} role="alert">
           <div className={styles.card}>
-            <span className={styles.mark}>
-              <WarningIcon size={MARK_ICON_SIZE} />
-            </span>
-            <h1 className={styles.title} aria-label={t('fehler.titelVorgelesen')}>
-              {t('fehler.titel')}
+            <span className={styles.mark}>{mark}</span>
+            <h1
+              className={cx(styles.title, spokenTitle === undefined && styles.wrap)}
+              aria-label={spokenTitle}
+            >
+              {title}
             </h1>
-            <p className={styles.text}>{t('fehler.text')}</p>
-            <div className={styles.buttons}>
-              <PressableButton type="button" onClick={handleReload}>
-                <ReloadIcon size={BUTTON_ICON_SIZE} />
-                {t('fehler.neuLaden')}
-              </PressableButton>
-              <PressableButton type="button" className={styles.secondary} onClick={handleHome}>
-                <HomeIcon size={BUTTON_ICON_SIZE} />
-                {t('fehler.zumStart')}
-              </PressableButton>
-            </div>
+            <p className={styles.text}>{text}</p>
+            {children}
             <div className={styles.details}>
               <div className={styles.detailsHead}>
                 <PressableButton
@@ -156,5 +158,125 @@ export function ErrorScreen({
         </main>
       </MotionConfig>
     </LazyMotion>
+  );
+}
+
+/** Error text with address, version and device for the card (design K-5, D1). */
+export function errorDetails(
+  error: unknown,
+  location: ReloadableLocation = browserLocation,
+): string {
+  return describeError(error, location);
+}
+
+/**
+ * Understandable message for an unexpected error (Development Guidelines 7.2, design K-5:
+ * docs/design/k5-error-screen-final-preview.html). It fills the whole screen without the card
+ * hand, because the frame itself may be broken. "Zum Start" reloads the app on the start view, so
+ * no broken state remains. Technical details can be copied into an issue; they are never
+ * transmitted (NFA-DH-01). If a newer build waits, it comes first (R3, design I4-D E1): it may fix
+ * the error, and nothing may hold the app on a broken build.
+ */
+export function ErrorScreen({
+  error,
+  location = browserLocation,
+  updates,
+}: ErrorScreenProps): React.JSX.Element {
+  const [latest, setLatest] = useState<UpdateOffer | null>(null);
+  const [isSwitching, setIsSwitching] = useState(false);
+
+  // External system: the service worker, asked once whether a newer build waits.
+  useEffect(() => {
+    if (updates === undefined) {
+      return undefined;
+    }
+    let isShown = true;
+    updates.rescue().then(
+      (rescue) => {
+        if (isShown) {
+          setLatest(rescue.latest);
+        }
+      },
+      (rescueError: unknown) => {
+        console.error('Asking for a newer build failed', rescueError);
+      },
+    );
+    return () => {
+      isShown = false;
+    };
+  }, [updates]);
+
+  function handleLatest(): void {
+    if (updates === undefined || isSwitching) {
+      return;
+    }
+    setIsSwitching(true);
+    updates.switchToLatest({ shouldTakeSnapshot: true }).then(
+      (isSwitched) => {
+        setIsSwitching(isSwitched);
+      },
+      (switchError: unknown) => {
+        console.error('Switching to the newest build failed', switchError);
+        setIsSwitching(false);
+      },
+    );
+  }
+
+  const reload = (
+    <PressableButton
+      type="button"
+      className={latest === null ? undefined : styles.secondary}
+      onClick={() => {
+        location.reload();
+      }}
+    >
+      <ReloadIcon size={BUTTON_ICON_SIZE} />
+      {t('fehler.neuLaden')}
+    </PressableButton>
+  );
+  const home = (
+    <PressableButton
+      type="button"
+      className={styles.secondary}
+      onClick={() => {
+        location.reloadAt('#/');
+      }}
+    >
+      <HomeIcon size={BUTTON_ICON_SIZE} />
+      {t('fehler.zumStart')}
+    </PressableButton>
+  );
+  return (
+    <ErrorCard
+      mark={<WarningIcon size={MARK_ICON_SIZE} />}
+      title={t('fehler.titel')}
+      spokenTitle={t('fehler.titelVorgelesen')}
+      text={t('fehler.text')}
+      details={describeError(error, location)}
+    >
+      {latest === null ? (
+        <div className={styles.buttons}>
+          {reload}
+          {home}
+        </div>
+      ) : (
+        <>
+          <p className={styles.newLine}>
+            <ReloadIcon size={LINE_ICON_SIZE} />
+            <b>{t('update.neueBereit', { version: latest.to })}</b>
+          </p>
+          <div className={styles.stack}>
+            <PressableButton type="button" disabled={isSwitching} onClick={handleLatest}>
+              <ReloadIcon size={BUTTON_ICON_SIZE} />
+              {t('update.neueStarten')}
+            </PressableButton>
+            <div className={styles.buttons}>
+              {reload}
+              {home}
+            </div>
+          </div>
+        </>
+      )}
+    </ErrorCard>
   );
 }
