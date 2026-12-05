@@ -1,0 +1,39 @@
+{
+  "description": "Messages of protocol version 1 between app and service worker (Architecture 11.2, ADR-035). Never change this file: apps of older builds send exactly these requests to every later service worker and read exactly these replies. A later version may only add.",
+  "requests": {
+    "status": { "protocol": 1, "type": "status" },
+    "switch": { "protocol": 1, "type": "switch", "cache": "boardbrain-build-0b5e7c21" },
+    "confirm": { "protocol": 1, "type": "confirm", "buildId": "2026-12-05T12:00:00.000Z-abc1234" },
+    "rollback": { "protocol": 1, "type": "rollback" }
+  },
+  "replies": {
+    "status": {
+      "protocol": 1,
+      "type": "status",
+      "active": {
+        "cache": "boardbrain-build-3f9a2c11",
+        "buildId": "2026-12-01T09:00:00.000Z-1a2b3c4",
+        "version": "0.4.0",
+        "commit": "1a2b3c4",
+        "builtAt": "2026-12-01T09:00:00.000Z",
+        "dbVersion": 3
+      },
+      "latest": {
+        "cache": "boardbrain-build-0b5e7c21",
+        "buildId": "2026-12-05T12:00:00.000Z-abc1234",
+        "version": "0.4.1",
+        "commit": "abc1234",
+        "builtAt": "2026-12-05T12:00:00.000Z",
+        "dbVersion": 4
+      },
+      "rollback": null
+    },
+    "switched": { "protocol": 1, "type": "switched" },
+    "confirmed": { "protocol": 1, "type": "confirmed" },
+    "refused": { "protocol": 1, "type": "refused" },
+    "unknown": { "protocol": 1, "type": "unknown" }
+  },
+  "events": {
+    "changed": { "protocol": 1, "type": "changed" }
+  }
+}

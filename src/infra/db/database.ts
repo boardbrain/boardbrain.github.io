@@ -1,4 +1,4 @@
-import { Dexie, type DexieOptions, type Table, type Transaction } from 'dexie';
+import { Dexie, type DexieOptions, type Table } from 'dexie';
 import type { ErrorLogEntry, StoredSession } from '@/app/ports';
 import type { AppState, Snapshot } from '@/core/backup';
 import type { ScorePad } from '@/core/scorepad';
@@ -12,6 +12,7 @@ import type {
   Person,
   PersonId,
 } from '@/core/model';
+import { SCHEMA_VERSIONS } from './schema';
 
 /**
  * Entry of the `meta` store: the state data (Architecture 7.4) and, since K-9, the recent
@@ -21,48 +22,6 @@ import type {
 export type MetaEntry =
   | { readonly key: 'state'; readonly value: AppState }
   | { readonly key: 'errors'; readonly value: readonly ErrorLogEntry[] };
-
-/**
- * One version of the database schema (Architecture 7.5). A schema change appends a new
- * version with only the changed stores and, if data must be converted, an `upgrade` function.
- * Existing versions are never changed, so every older database can be upgraded step by step.
- */
-type SchemaVersion = {
-  readonly version: number;
-  readonly stores: Readonly<Record<string, string | null>>;
-  readonly upgrade?: (transaction: Transaction) => Promise<void>;
-};
-
-/**
- * All schema versions in ascending order (Architecture 7.3). Version 1 already contains every
- * store of version 1 of the app, so later increments need no migration for their stores.
- */
-export const SCHEMA_VERSIONS: readonly SchemaVersion[] = [
-  {
-    version: 1,
-    stores: {
-      persons: 'id, name',
-      groups: 'id',
-      games: 'id',
-      matches: 'id, groupId, gameId, [groupId+date]',
-      snapshots: 'id, createdAt, reason',
-      session: 'id',
-      meta: 'key',
-    },
-  },
-  {
-    // I3-B: no new store. Its conversion of a running match from a format that only existed
-    // during development was removed before release 0.3.0 (K-25); a session of an unknown format
-    // is reported as unknown (Architecture 10.3).
-    version: 2,
-    stores: {},
-  },
-  {
-    // I3-C2: the running score pad in a store of its own, nothing to convert (Architecture 10.5).
-    version: 3,
-    stores: { scorePad: 'id' },
-  },
-];
 
 /**
  * Name of the single IndexedDB database (ADR-007).
