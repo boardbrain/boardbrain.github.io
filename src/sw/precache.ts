@@ -44,9 +44,7 @@ export function precacheRequests(manifest: readonly PrecacheEntry[], scope: stri
     const url = new URL(typeof entry === 'string' ? entry : entry.url, scope).href;
     byUrl.set(url, (byUrl.get(url) ?? false) || !isNamedByContent);
   }
-  return [...byUrl].map(
-    ([url, isReload]) => new Request(url, isReload ? { cache: 'reload' } : {}),
-  );
+  return [...byUrl].map(([url, isReload]) => new Request(url, isReload ? { cache: 'reload' } : {}));
 }
 
 /**

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppState } from './index';
-import { backupDue, isExportReminderDue, snoozeExportReminder } from './index';
+import { backupDue, isExportReminderDue, sinceFullBackup, snoozeExportReminder } from './index';
 
 const NOW = '2026-12-08T18:00:00.000Z';
 const RECENT = '2026-12-01T18:00:00.000Z';
@@ -118,5 +118,43 @@ describe('FA-EI-05 what makes a full backup due (design I4-B, page "Daten")', ()
 
     expect(isExportReminderDue(state, NOW, [])).toBe(false);
     expect(backupDue(state, NOW, []).isOld).toBe(true);
+  });
+});
+
+describe('US-UP-02 state of the last full backup before an update (FA-UP-03)', () => {
+  it('AK-2: names the date and counts the results recorded after it', () => {
+    const state: AppState = { lastFullBackupAt: RECENT, lastUserDataChangeAt: NOW };
+
+    expect(sinceFullBackup(state, [LONG_AGO, RECENT, ...results(2)])).toEqual({
+      lastFullBackupAt: RECENT,
+      resultsSince: 2,
+      hasChanges: true,
+    });
+  });
+
+  it('AK-2: says that nothing changed since the full backup', () => {
+    const state: AppState = { lastFullBackupAt: NOW, lastUserDataChangeAt: RECENT };
+
+    expect(sinceFullBackup(state, results(3, RECENT))).toEqual({
+      lastFullBackupAt: NOW,
+      resultsSince: 0,
+      hasChanges: false,
+    });
+  });
+
+  it('counts a changed setting as a change', () => {
+    const state: AppState = { lastFullBackupAt: RECENT, lastSettingsChangeAt: NOW };
+
+    expect(sinceFullBackup(state, [])).toMatchObject({ resultsSince: 0, hasChanges: true });
+  });
+
+  it('AK-2: without any full backup counts all results', () => {
+    const state: AppState = { lastUserDataChangeAt: RECENT };
+
+    expect(sinceFullBackup(state, results(4))).toEqual({ resultsSince: 4, hasChanges: true });
+  });
+
+  it('without any full backup and any data there is nothing to change', () => {
+    expect(sinceFullBackup({}, [])).toEqual({ resultsSince: 0, hasChanges: false });
   });
 });

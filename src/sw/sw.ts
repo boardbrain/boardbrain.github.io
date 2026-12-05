@@ -67,15 +67,18 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('message', (event) => {
   const port = event.ports[0];
   event.waitUntil(
-    controller.handle(event.data).then(async ({ reply, isChanged }) => {
-      port?.postMessage(reply);
-      if (isChanged) {
-        await tellWindows();
-      }
-    }).catch((error: unknown) => {
-      // The app waits for an answer; without one it would only notice after its time-out.
-      console.warn('Answering a message of the app failed', error);
-      port?.postMessage({ protocol: PROTOCOL, type: 'refused' });
-    }),
+    controller
+      .handle(event.data)
+      .then(async ({ reply, isChanged }) => {
+        port?.postMessage(reply);
+        if (isChanged) {
+          await tellWindows();
+        }
+      })
+      .catch((error: unknown) => {
+        // The app waits for an answer; without one it would only notice after its time-out.
+        console.warn('Answering a message of the app failed', error);
+        port?.postMessage({ protocol: PROTOCOL, type: 'refused' });
+      }),
   );
 });

@@ -374,3 +374,45 @@ export type ErrorLogStore = {
    */
   update(change: (entries: readonly ErrorLogEntry[]) => readonly ErrorLogEntry[]): Promise<void>;
 };
+
+/**
+ * A build of the app as the service worker stored it (Architecture 11.2): its cache, its
+ * identifier, the version number for display and the version of its database schema (R8).
+ */
+export type StoredBuild = {
+  readonly cache: string;
+  readonly buildId: string;
+  readonly version: string;
+  readonly commit: string;
+  readonly builtAt: string;
+  readonly dbVersion: number;
+};
+
+/**
+ * What the service worker reports (Architecture 11.2): the build the app runs, the newest stored
+ * one and, right after a switch, the build to go back to (ADR-035).
+ */
+export type UpdateStatus = {
+  readonly active: StoredBuild | null;
+  readonly latest: StoredBuild | null;
+  readonly rollback: StoredBuild | null;
+};
+
+/**
+ * Talking to the service worker (Architecture 11.3, ADR-035), implemented in `infra/update`.
+ * Every method copes without a service worker: it then reports `null` or `false`.
+ */
+export type UpdateChannel = {
+  /** The stored builds, or `null` if no service worker of the new kind answers. */
+  status(): Promise<UpdateStatus | null>;
+  /** Asks the browser to look for a new build (only with network); never fails. */
+  check(): Promise<void>;
+  /** Moves the pointer to the build in `cache`; `false` if the service worker refused. */
+  switchTo(cache: string): Promise<boolean>;
+  /** Tells that this build opened the data; the way back then closes. */
+  confirm(buildId: string): Promise<boolean>;
+  /** Goes back to the previous build while the active one has not confirmed. */
+  rollback(): Promise<boolean>;
+  /** Loads the app anew, so the build behind the pointer runs. */
+  reload(): void;
+};

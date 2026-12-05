@@ -175,7 +175,11 @@ describe('US-UP-01 a new build waits for the confirmation', () => {
     await newer.handle({ protocol: 1, type: 'confirm', buildId: B.buildId });
     await newer.handle({ protocol: 1, type: 'switch', cache: B.cache });
 
-    expect(await pointerOf(storage)).toEqual({ active: B.cache, previous: A.cache, confirmed: true });
+    expect(await pointerOf(storage)).toEqual({
+      active: B.cache,
+      previous: A.cache,
+      confirmed: true,
+    });
   });
 
   it('a third build replaces the second one that was never confirmed', async () => {
@@ -354,10 +358,7 @@ describe('ADR-035 every doubt ends in the newest build being served (R4)', () =>
     await worker.install();
     await worker.activate();
 
-    const response = await worker.respond(
-      new Request(`${SCOPE}other.txt`),
-      `${SCOPE}other.txt`,
-    );
+    const response = await worker.respond(new Request(`${SCOPE}other.txt`), `${SCOPE}other.txt`);
 
     expect(await response.text()).toBe(`network ${SCOPE}other.txt`);
     expect(network).toHaveBeenCalledOnce();
