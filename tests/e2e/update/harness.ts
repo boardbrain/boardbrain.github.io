@@ -257,6 +257,15 @@ export async function lookForUpdate(page: Page): Promise<void> {
       // A failed installation rejects; the test checks what the service worker reports.
     }
   });
+  await waitUntilSettled(page);
+}
+
+/**
+ * Waits until no service worker installs or waits and the active one finished its activation. A
+ * new build found while the previous one still activates is joined to that work in Chromium and
+ * may stay unseen for a long time under load (measured 05.12.2026).
+ */
+async function waitUntilSettled(page: Page): Promise<void> {
   await page.waitForFunction(
     async () => {
       const registration = await navigator.serviceWorker.getRegistration();
@@ -296,6 +305,7 @@ export async function findUpdate(page: Page, build: BuildName): Promise<void> {
       { timeout: 20_000, intervals: [1000] },
     )
     .toBe(expected);
+  await waitUntilSettled(page);
 }
 
 /**

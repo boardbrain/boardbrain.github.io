@@ -179,9 +179,13 @@ test('H3: goes back to the previous build until the new one opened the data', as
   const context = await openContext(browser, server);
   const page = await openApp(context);
   await waitForControl(page);
-  server.deploy('b');
-  await findUpdate(page, 'b');
+  // The build whose upgrade fails never confirms, so the way back stays open; an ordinary build
+  // would confirm at once after the app loaded it anew by itself (R6).
+  server.deploy('failing');
+  await findUpdate(page, 'failing');
   await ask(page, { type: 'switch', cache: await latestCacheOf(page) });
+  await reloadInto(page, 'failing');
+  await expectStatus(page, { rollback: await buildIdOf('a') });
 
   expect(await ask(page, { type: 'rollback' })).toEqual({ protocol: 1, type: 'switched' });
 
