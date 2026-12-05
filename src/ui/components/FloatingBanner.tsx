@@ -1,6 +1,7 @@
 import { m, useReducedMotion } from 'motion/react';
-import { useEffect, useEffectEvent, type ReactNode } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { cx } from './classNames';
+import { SymbolIcon, type SymbolKind } from './Icons';
 import { PressableButton } from './Pressable';
 import { useSwipeAway } from './useSwipeAway';
 import styles from './FloatingBanner.module.css';
@@ -10,19 +11,20 @@ import styles from './FloatingBanner.module.css';
  * X1, Architecture 13.6): it goes on its own after `durationMs`, a line below shows the time
  * left. Swiping it up or sideways or a tap on its text closes it at once; the button in it does
  * its own thing. Render it in `AnimatePresence` with a key per message, so a new message starts
- * its time anew.
+ * its time anew. Its symbol sits on a circle, orange or yellow for a warning, like the trophy of
+ * the card after storing a result (design I4-D K1, one look for all floating messages).
  */
 export function FloatingBanner({
   tone = 'ok',
-  icon,
+  symbol,
   text,
   action,
   durationMs,
   onClose,
 }: {
-  /** The colour of the symbol: done, or something did not work. */
+  /** The colour of the circle: done, or something did not work. */
   readonly tone?: 'ok' | 'warning';
-  readonly icon?: ReactNode;
+  readonly symbol: SymbolKind;
   readonly text: string;
   readonly action?: { readonly label: string; readonly onClick: () => void } | undefined;
   readonly durationMs: number;
@@ -56,7 +58,9 @@ export function FloatingBanner({
         style={swipe.style}
         {...swipe.handlers}
       >
-        {icon}
+        <span className={styles.symbol}>
+          <SymbolIcon kind={symbol} />
+        </span>
         <span className={styles.text}>{text}</span>
         {action !== undefined && (
           <PressableButton type="button" className={styles.action} onClick={action.onClick}>

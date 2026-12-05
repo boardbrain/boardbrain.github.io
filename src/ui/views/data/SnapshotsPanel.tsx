@@ -39,7 +39,6 @@ const ROW_ICON_SIZE = 22;
 const CHEVRON_SIZE = 18;
 const BUTTON_ICON_SIZE = 18;
 const WARNING_ICON_SIZE = 18;
-const CHECK_SIZE = 18;
 // How often "gerade eben" and the sections are written anew.
 const CLOCK_TICK_MS = 15_000;
 // Design I4-C: "Angelegt" for a moment after a manual snapshot.
@@ -65,6 +64,8 @@ type Banner = {
   readonly undo?: SnapshotKey | undefined;
   readonly durationMs: number;
   readonly isOk: boolean;
+  /** Design I4-D W2: a lock if a match or score pad stopped it. */
+  readonly isLocked?: boolean;
 };
 
 /**
@@ -173,6 +174,7 @@ export function SnapshotsPanel({
                     : failureText(result.error),
                 durationMs: RESTORED_MS,
                 isOk: false,
+                isLocked: result.error === 'session-active',
               },
         );
       },
@@ -322,7 +324,7 @@ export function SnapshotsPanel({
           <FloatingBanner
             key={banner.key}
             tone={banner.isOk ? 'ok' : 'warning'}
-            icon={banner.isOk ? <CheckIcon size={CHECK_SIZE} /> : <WarningIcon size={CHECK_SIZE} />}
+            symbol={banner.isOk ? 'check' : banner.isLocked === true ? 'lock' : 'alert'}
             text={banner.text}
             action={
               banner.undo === undefined
