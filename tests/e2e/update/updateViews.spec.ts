@@ -86,6 +86,26 @@ test('US-UP-01, US-UP-02: hint, sheet, "Abbrechen", update with all data, note',
   await context.close();
 });
 
+test('US-UP-01 AK-1: on a return to the foreground the hint appears without a reload', async ({
+  browser,
+}) => {
+  server = await startPages('a');
+  const context = await openContext(browser, server);
+  const page = await openApp(context);
+  await waitForControl(page);
+  await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeAttached();
+  server.deploy('b');
+
+  // The app looks for a new build itself; the service worker installs it and tells the window.
+  await page.evaluate(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+
+  await expect(page.getByText('Neue Version')).toBeVisible({ timeout: 25_000 });
+  expect(await buildOf(page)).toBe(await buildIdOf('a'));
+  await context.close();
+});
+
 test('US-UP-01 AK-2: while a score pad runs, the hint says to end it first', async ({
   browser,
 }) => {
