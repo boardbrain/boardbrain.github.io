@@ -397,7 +397,16 @@ test.describe('US-EI-02 marking many by holding and dragging (design I4-B Z1)', 
     // On a phone the list is longer than the screen: above the buttons it scrolls along.
     if (testInfo.project.name === 'chromium-phone') {
       const buttons = await page.getByRole('button', { name: /Partien speichern$/u }).boundingBox();
-      const start = await centerOf(page, 4);
+      // The quick swipe may still glide, slowly on a busy machine: hold only once the list rests.
+      let start = await centerOf(page, 4);
+      await expect
+        .poll(async () => {
+          const before = start;
+          await page.waitForTimeout(150);
+          start = await centerOf(page, 4);
+          return start.y === before.y;
+        })
+        .toBe(true);
       const edge = (buttons?.y ?? 0) - 30;
       await finger('touchStart', start.x, start.y);
       await page.waitForTimeout(600);
