@@ -75,17 +75,18 @@ function boundaryProblems(): string[] {
     let { left, right } = box;
     for (let frame = control.parentElement; frame !== null; frame = frame.parentElement) {
       const style = getComputedStyle(frame);
-      if (style.overflowX === 'visible') continue;
-      const frameBox = frame.getBoundingClientRect();
       if (style.overflowX === 'auto' || style.overflowX === 'scroll') {
         // Reachable by scrolling, as long as the scrolling row itself can be seen.
-        ({ left, right } = frameBox);
-        continue;
+        ({ left, right } = frame.getBoundingClientRect());
+      } else if (style.overflowX !== 'visible') {
+        const frameBox = frame.getBoundingClientRect();
+        if (left < frameBox.left - 1 || right > frameBox.right + 1) {
+          problems.push(`cut off: ${name(control)}`);
+          break;
+        }
       }
-      if (left < frameBox.left - 1 || right > frameBox.right + 1) {
-        problems.push(`cut off: ${name(control)}`);
-        break;
-      }
+      // A fixed frame lies over the page: the frames around it do not clip it.
+      if (style.position === 'fixed') break;
     }
     if (left < -1 || right > width + 1) {
       problems.push(`outside the screen: ${name(control)}`);
