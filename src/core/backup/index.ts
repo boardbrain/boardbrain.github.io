@@ -4,9 +4,25 @@
  * Other modules import only through this file (Architecture 4.3).
  */
 export { type AppState } from './appState';
+export {
+  compareUserData,
+  hasChanges,
+  isSameRecord,
+  type KindChanges,
+  type UserDataChanges,
+} from './compare';
 export { isDailySnapshotDue } from './daily';
+export { isDataLossNoticeDue } from './notice';
 export { backupDue, isExportReminderDue, snoozeExportReminder, type BackupDue } from './reminder';
-export { snapshotsToRemove } from './retention';
+export {
+  DAYS_KEPT,
+  NEWEST_KEPT,
+  PROTECTED_IMPORTS,
+  SNAPSHOT_LIMIT,
+  snapshotsToRemove,
+  WEEKS_KEPT,
+  type RetentionContext,
+} from './retention';
 export {
   createSnapshot,
   SNAPSHOT_REASONS,

@@ -16,10 +16,12 @@ import { cx } from '@/ui/components/classNames';
 import { Logo } from '@/ui/components/Logo';
 import { PlayingCard } from '@/ui/components/PlayingCard';
 import { PressableLink } from '@/ui/components/Pressable';
+import { useSwipeAway } from '@/ui/components/useSwipeAway';
 import { useAreaCards } from '@/ui/views/areaCards';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import { MiniPaper } from '@/ui/views/scorepad/MiniPaper';
 import { FROM_START } from '@/ui/views/scorepad/padNavigation';
+import { DataLossNotice } from './DataLossNotice';
 import styles from './StartView.module.css';
 
 const FAN_POSITIONS = [styles.left, styles.middle, styles.right];
@@ -72,7 +74,8 @@ function savedNoteOf(state: unknown): SavedNote | null {
  * the banner of a running match leads back to it with one tap (US-AB-04 AK-2, design I2-D);
  * the banners of I4 follow there. Above "Partie" the row "Notizblock" starts the score pad or, in
  * the accent colour, leads back to the running one (US-NB-01, design I3-C2 SL4); there is at most
- * one running match, so the other one asks first (E-51).
+ * one running match, so the other one asks first (E-51). Over everything, once, the hint on data
+ * loss (US-DS-04, design I4-C H2).
  */
 export function StartView(): React.JSX.Element {
   const { db } = useAppDependencies();
@@ -93,12 +96,15 @@ export function StartView(): React.JSX.Element {
   const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // NB1: the card leads to the result in the list of its table, lit up once (design I3-C).
   // K-27: the tap stops the timer at once, so it cannot fire once the table is shown.
-  const openSaved = (note: SavedNote): void => {
+  const dismissSaved = (): void => {
     if (noteTimer.current !== null) {
       clearTimeout(noteTimer.current);
       noteTimer.current = null;
     }
     void navigate('/', { replace: true, state: null });
+  };
+  const openSaved = (note: SavedNote): void => {
+    dismissSaved();
     void navigate(`/verwaltung/gruppen/${note.groupId}?reiter=ergebnisse`, {
       state: { highlight: note.matchId },
     });
@@ -131,38 +137,17 @@ export function StartView(): React.JSX.Element {
     <main className={styles.start}>
       {/* R3: after storing a result a card floats at the top, over the banner of a match, and
           moves nothing; it disappears once it could be read. NB1: a tap opens the result in the
-          list of its table (design I3-C). */}
+          list of its table (design I3-C). X1: swiping it up or sideways closes it (I4-C). */}
       <AnimatePresence>
         {saved !== null && (
-          <m.div
+          <SavedNoteCard
             key="saved"
-            className={styles.savedNote}
-            role="status"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-          >
-            <PressableButton
-              type="button"
-              look="card"
-              className={styles.savedButton}
-              aria-label={t('ergebnisse.ansehen', { wer: saved.who, wo: saved.where })}
-              onClick={() => {
-                openSaved(saved);
-              }}
-            >
-              <span className={styles.savedIcon}>
-                <TrophyIcon size={TROPHY_SIZE} />
-              </span>
-              <span className={styles.savedText}>
-                <strong>{saved.who}</strong>
-                <small>{saved.where}</small>
-              </span>
-              <span className={styles.savedArrow}>
-                <ChevronIcon size={SAVED_ARROW_SIZE} />
-              </span>
-            </PressableButton>
-          </m.div>
+            note={saved}
+            onOpen={() => {
+              openSaved(saved);
+            }}
+            onAway={dismissSaved}
+          />
         )}
       </AnimatePresence>
       <h1 className={styles.hiddenTitle}>{t('start.titel')}</h1>
@@ -185,6 +170,7 @@ export function StartView(): React.JSX.Element {
           </PressableLink>
         </div>
       )}
+      <DataLossNotice />
       <div className={styles.spacer} />
       {/* "Partie" as a draw pile right above the cards, together with them in one column with a
           14px gap (same reference, docs/design/i2-match-final-preview.html). */}
@@ -353,5 +339,48 @@ function PadRowContent({ running }: { readonly running?: string | undefined }): 
         <ChevronIcon size={PAD_ARROW_SIZE} />
       </span>
     </>
+  );
+}
+
+// Design I3-B R3, I3-C NB1, I4-C X1: the card after storing a result.
+function SavedNoteCard({
+  note,
+  onOpen,
+  onAway,
+}: {
+  readonly note: SavedNote;
+  readonly onOpen: () => void;
+  readonly onAway: () => void;
+}): React.JSX.Element {
+  const swipe = useSwipeAway({ onAway, isButtonSwipeable: true });
+  return (
+    <m.div
+      className={styles.savedNote}
+      role="status"
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+    >
+      <m.div className={styles.savedSwipe} style={swipe.style} {...swipe.handlers}>
+        <PressableButton
+          type="button"
+          look="card"
+          className={styles.savedButton}
+          aria-label={t('ergebnisse.ansehen', { wer: note.who, wo: note.where })}
+          onClick={onOpen}
+        >
+          <span className={styles.savedIcon}>
+            <TrophyIcon size={TROPHY_SIZE} />
+          </span>
+          <span className={styles.savedText}>
+            <strong>{note.who}</strong>
+            <small>{note.where}</small>
+          </span>
+          <span className={styles.savedArrow}>
+            <ChevronIcon size={SAVED_ARROW_SIZE} />
+          </span>
+        </PressableButton>
+      </m.div>
+    </m.div>
   );
 }

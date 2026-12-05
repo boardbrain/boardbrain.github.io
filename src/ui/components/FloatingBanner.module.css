@@ -1,0 +1,67 @@
+/* Design I4-C U1: floats at the top over the page, moves nothing (Architecture 13.6). */
+.place {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  right: 0;
+  left: 0;
+  z-index: 40;
+  width: min(100% - 24px, 32rem);
+  margin-inline: auto;
+}
+
+/* Like the banner of a running match on the start, with a shadow over the page. */
+.bar {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  overflow: hidden;
+  font-size: 0.9rem;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-accent-text);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px var(--color-shadow);
+}
+
+.bar > svg {
+  flex: none;
+  color: var(--color-status-ok);
+}
+
+.warning > svg {
+  color: var(--color-status-warning);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  color: var(--color-accent-text);
+  background: var(--color-surface-overlay);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+/* The time left until the bar goes. */
+.timeline {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--color-accent-text);
+  transform-origin: left;
+}

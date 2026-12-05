@@ -1,9 +1,10 @@
 import type { Page } from '@playwright/test';
 import { CATAN_GAME_ID } from '@/games/catan';
-import { expect, test } from './fixtures';
+import { expect, storageNotProtected, test } from './fixtures';
 import {
   BOUNDARY_CATAN_TABLE,
   BOUNDARY_TABLE,
+  markDataLossNoticeSeen,
   seedBoundary,
   seedMatch,
   seedResults,
@@ -74,17 +75,18 @@ function boundaryProblems(): string[] {
     let { left, right } = box;
     for (let frame = control.parentElement; frame !== null; frame = frame.parentElement) {
       const style = getComputedStyle(frame);
-      if (style.overflowX === 'visible') continue;
-      const frameBox = frame.getBoundingClientRect();
       if (style.overflowX === 'auto' || style.overflowX === 'scroll') {
         // Reachable by scrolling, as long as the scrolling row itself can be seen.
-        ({ left, right } = frameBox);
-        continue;
+        ({ left, right } = frame.getBoundingClientRect());
+      } else if (style.overflowX !== 'visible') {
+        const frameBox = frame.getBoundingClientRect();
+        if (left < frameBox.left - 1 || right > frameBox.right + 1) {
+          problems.push(`cut off: ${name(control)}`);
+          break;
+        }
       }
-      if (left < frameBox.left - 1 || right > frameBox.right + 1) {
-        problems.push(`cut off: ${name(control)}`);
-        break;
-      }
+      // A fixed frame lies over the page: the frames around it do not clip it.
+      if (style.position === 'fixed') break;
     }
     if (left < -1 || right > width + 1) {
       problems.push(`outside the screen: ${name(control)}`);
@@ -168,6 +170,51 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
       await mark.click();
     }
     await expectNoProblems(page, 'all matches marked');
+  });
+
+  test('I4-C: the tab "Sicherung", the lock, restoring and the bar after it', async ({ page }) => {
+    await storageNotProtected(page);
+    // A snapshot of the empty app: restoring it would remove all the boundary data.
+    await page.goto('/#/daten?reiter=sicherung');
+    await page.getByRole('button', { name: 'Sicherungspunkt anlegen' }).click();
+    await expect(page.getByRole('button', { name: /^Manuell/ })).toBeVisible();
+    await seedBoundary(page);
+    await visit(page, '/daten?reiter=sicherung');
+    await expect(page.getByRole('alert')).toContainText('Speicher nicht geschützt');
+
+    await page.getByRole('button', { name: 'So funktionieren Sicherungspunkte' }).click();
+    await expectNoProblems(page, 'sheet ⓘ');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    // The boundary data have a running score pad: restoring waits for its end.
+    await expect(page.getByText(/Wiederherstellen erst danach/)).toBeVisible();
+    await page.getByRole('button', { name: /^Manuell/ }).click();
+    const sheet = page.getByRole('dialog', { name: /^Stand von / });
+    await expect(sheet.getByText('Geht verloren')).toBeVisible();
+    await expectNoProblems(page, 'locked consequences of restoring');
+    await sheet.getByRole('button', { name: 'Beenden' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Beenden' }).click();
+    await expect(page.getByText(/Wiederherstellen erst danach/)).toBeHidden();
+
+    await page.getByRole('button', { name: /^Manuell/ }).click();
+    await sheet.getByRole('button', { name: 'Wiederherstellen' }).click();
+    await expect(page.getByRole('status')).toContainText('wiederhergestellt');
+    await expectNoProblems(page, 'bar after restoring');
+  });
+
+  test('I4-C: the hint on data loss, its banner on the start and its own page', async ({
+    page,
+  }) => {
+    await storageNotProtected(page);
+    await seedBoundary(page);
+    await page.goto('/#/verwaltung');
+    await markDataLossNoticeSeen(page, false);
+    await page.getByRole('link', { name: 'Start' }).click();
+    await expect(page.getByText('Wichtig zu deinen Daten')).toBeVisible();
+    await expectNoProblems(page, 'banner of the hint on data loss');
+    await page.getByRole('button', { name: 'Lesen' }).click();
+    await expect(page.getByRole('dialog', { name: /^Deine Daten/ })).toBeVisible();
+    await expectNoProblems(page, 'hint on data loss');
   });
 
   test('K-21: the place bars of 12 persons after 140 matches show every number', async ({

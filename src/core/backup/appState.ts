@@ -19,6 +19,8 @@ export type AppState = {
   readonly lastDailyCheckDate?: LocalDate;
   /** "Später" at the export reminder hides it until then (US-EI-07 AK-2). */
   readonly reminderSnoozedUntil?: IsoTimestamp;
+  /** Moment the one-time hint on data loss was closed (US-DS-04 AK-2). */
+  readonly dataLossNoticeSeenAt?: IsoTimestamp;
 };
 
 /**

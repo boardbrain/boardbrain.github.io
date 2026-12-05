@@ -327,6 +327,18 @@ export function WarningIcon({ size }: IconProps): React.JSX.Element {
 }
 
 /**
+ * Shield of the protected storage (design I4-C, hint on data loss). Decorative: the text beside it
+ * says it.
+ */
+export function ShieldIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z" />
+    </Outline>
+  );
+}
+
+/**
  * Circular arrow for "Neu laden" (design K-5). Decorative: the button around it carries the label.
  */
 export function ReloadIcon({ size }: IconProps): React.JSX.Element {

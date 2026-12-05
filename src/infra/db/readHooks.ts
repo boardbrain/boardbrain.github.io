@@ -17,7 +17,7 @@ import {
   type Person,
   type PersonId,
 } from '@/core/model';
-import type { SnapshotKey } from '@/core/backup';
+import { isDataLossNoticeDue, type SnapshotKey } from '@/core/backup';
 import { snapshotRepository } from './backupRepositories';
 import type { BoardBrainDb } from './database';
 import { readErrorLog } from './errorLogStore';
@@ -230,6 +230,36 @@ export function useDataSummary(db: BoardBrainDb): DataSummary | undefined {
       snapshots: { count: snapshots.length, ...(newest === undefined ? {} : { newest }) },
       ...(state.lastFullBackupAt === undefined ? {} : { lastFullBackupAt: state.lastFullBackupAt }),
     };
+  }, [db]);
+}
+
+/**
+ * All snapshots, newest first, read from the indexes only, without their contents (US-DS-02
+ * AK-1, Architecture 9.5); `undefined` while loading.
+ */
+export function useSnapshotKeys(db: BoardBrainDb): readonly SnapshotKey[] | undefined {
+  return useLiveQuery(
+    async () =>
+      (await snapshotRepository(db).keys()).toSorted(
+        (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id.localeCompare(a.id),
+      ),
+    [db],
+  );
+}
+
+/**
+ * Whether the one-time hint on data loss is due (US-DS-04 AK-2, E-70): data are stored and the
+ * hint was never closed; `undefined` while loading.
+ */
+export function useDataLossNoticeDue(db: BoardBrainDb): boolean | undefined {
+  return useLiveQuery(async () => {
+    const [meta, persons, games] = await Promise.all([
+      db.meta.get('state'),
+      db.persons.count(),
+      db.games.count(),
+    ]);
+    // Groups and matches need persons, so persons and custom games cover all user data.
+    return isDataLossNoticeDue(meta?.key === 'state' ? meta.value : {}, persons + games > 0);
   }, [db]);
 }
 

@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 
 /**
  * Test function with network guard (Development Guidelines 8.3, NFA-DH-01): every request to a
@@ -55,3 +55,18 @@ export const test = base.extend<{
 });
 
 export { expect };
+
+/**
+ * The browser of the test does not protect the storage of the app (US-IS-03 AK-3); call before
+ * the first page is opened.
+ */
+export async function storageNotProtected(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    Object.defineProperty(StorageManager.prototype, 'persisted', {
+      value: () => Promise.resolve(false),
+    });
+    Object.defineProperty(StorageManager.prototype, 'persist', {
+      value: () => Promise.resolve(false),
+    });
+  });
+}

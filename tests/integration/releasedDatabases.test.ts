@@ -53,6 +53,16 @@ async function openReleased(fixture: DatabaseFixture): Promise<BoardBrainDb> {
   return db;
 }
 
+// All user data in the order of their ids, as stored.
+async function userDataOf(db: BoardBrainDb): Promise<Record<string, unknown[]>> {
+  return {
+    persons: await db.persons.orderBy('id').toArray(),
+    groups: await db.groups.orderBy('id').toArray(),
+    games: await db.games.orderBy('id').toArray(),
+    matches: await db.matches.orderBy('id').toArray(),
+  };
+}
+
 function recordsOf(fixture: DatabaseFixture, store: string): readonly unknown[] {
   return fixture.records[store] ?? [];
 }
@@ -140,15 +150,19 @@ describe('Development Guidelines 8.2 no data lost by updates', () => {
         expect(file.data[store]).toHaveLength(recordsOf(fixture, store).length);
       }
       // The release stored a running match; a restore is locked until it ends (US-DS-02 AK-4).
-      expect(await backups.restore(id)).toEqual(
+      expect(await backups.restore(id)).toMatchObject(
         (await db.session.count()) + (await db.scorePad.count()) > 0
           ? { ok: false, error: 'session-active' }
-          : { ok: true, value: undefined },
+          : { ok: true },
       );
       await db.session.clear();
       await db.scorePad.clear();
-      expect(await backups.restore(id)).toEqual({ ok: true, value: undefined });
-      expect(await db.matches.count()).toBe(recordsOf(fixture, 'matches').length);
+      const before = await userDataOf(db);
+      await db.matches.clear();
+      await db.persons.clear();
+      expect(await backups.restore(id)).toMatchObject({ ok: true });
+      // I4-C: a restore brings back every record exactly, field by field.
+      expect(await userDataOf(db)).toEqual(before);
       db.close();
     });
   });

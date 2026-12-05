@@ -1,0 +1,78 @@
+import { m, useReducedMotion } from 'motion/react';
+import { useEffect, useEffectEvent, type ReactNode } from 'react';
+import { cx } from './classNames';
+import { PressableButton } from './Pressable';
+import { useSwipeAway } from './useSwipeAway';
+import styles from './FloatingBanner.module.css';
+
+/**
+ * A transient message that floats at the top over the page and moves nothing (design I4-C U1,
+ * X1, Architecture 13.6): it goes on its own after `durationMs`, a line below shows the time
+ * left. Swiping it up or sideways or a tap on its text closes it at once; the button in it does
+ * its own thing. Render it in `AnimatePresence` with a key per message, so a new message starts
+ * its time anew.
+ */
+export function FloatingBanner({
+  tone = 'ok',
+  icon,
+  text,
+  action,
+  durationMs,
+  onClose,
+}: {
+  /** The colour of the symbol: done, or something did not work. */
+  readonly tone?: 'ok' | 'warning';
+  readonly icon?: ReactNode;
+  readonly text: string;
+  readonly action?: { readonly label: string; readonly onClick: () => void } | undefined;
+  readonly durationMs: number;
+  readonly onClose: () => void;
+}): React.JSX.Element {
+  const isReduced = useReducedMotion() === true;
+  const swipe = useSwipeAway({ onAway: onClose });
+  const onTimeUp = useEffectEvent(() => {
+    swipe.close();
+  });
+
+  // External system: the clock. The message goes once it could be read.
+  useEffect(() => {
+    const timer = setTimeout(onTimeUp, durationMs);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [durationMs]);
+
+  return (
+    <m.div
+      className={styles.place}
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.2 }}
+    >
+      <m.div
+        role="status"
+        className={cx(styles.bar, tone === 'warning' && styles.warning)}
+        style={swipe.style}
+        {...swipe.handlers}
+      >
+        {icon}
+        <span className={styles.text}>{text}</span>
+        {action !== undefined && (
+          <PressableButton type="button" className={styles.action} onClick={action.onClick}>
+            {action.label}
+          </PressableButton>
+        )}
+        {!isReduced && (
+          <m.span
+            className={styles.timeline}
+            aria-hidden="true"
+            initial={{ scaleX: 1 }}
+            animate={{ scaleX: 0 }}
+            transition={{ duration: durationMs / 1000, ease: 'linear' }}
+          />
+        )}
+      </m.div>
+    </m.div>
+  );
+}

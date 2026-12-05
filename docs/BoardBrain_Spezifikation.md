@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.32 |
+| Version | 0.34 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
 | Stand | 04.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
@@ -46,6 +46,8 @@
 | 0.30 | 02.12.2026 | Zuschnitt von I4 (Anforderungsdokumentation 0.36, E-63): Unter iOS und iPadOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (3.13, US-IS-01 AK-1, AK-2, neu AK-4); Kopfzeile „Grundlage“ ohne veraltete Versionsnummern (K-13) |
 | 0.31 | 03.12.2026 | Designrunde von I4-B (Anforderungsdokumentation 0.37, E-64, E-65): Exportdateien wahlweise teilen oder speichern, am PC nur speichern, in der installierten App auf iPhone und iPad ein Knopf über das Teilen-Menü; Dateiname mit Uhrzeit (3.9, US-EI-01 AK-4); ein abgebrochenes Teilen-Menü ist keine Vollsicherung (US-EI-01 AK-5); neu US-EI-02 AK-5 „Zuletzt eingetragen“ und AK-6 „Gedrückt halten und ziehen“; Exportdateien enden auf `.json.txt`, der Import nimmt auch `.json` (3.9, US-EI-01 AK-4, E-66) |
 | 0.32 | 04.12.2026 | K-36 (Anforderungsdokumentation 0.38, E-67): Die Statistik vergleicht, was sie anzeigt; Ø Platz und Ø Punkte mit zwei Nachkommastellen, Siegquote in ganzen Prozent; Rangliste, Folgekriterien, Podest und Paradespiel vergleichen den angezeigten Wert (3.8, neu US-ST-01 AK-8, US-ST-02 AK-3) |
+| 0.34 | 04.12.2026 | Gestaltung von I4-C (Entscheidungen des Product Owners in den Vorschau-Runden): Schaltfläche „Sicherungspunkt anlegen“ (US-DS-03 AK-1); Speicherstatus im Erklärblatt des Bereichs „Sicherung“, oben nur die Warnung, wenn er nicht geschützt ist (US-IS-03 AK-2); Hinweis zum Datenverlust über ein Banner auf dem Start, bis er gelesen ist, als eigene Seite mit Rat für das Gerät, dem Backup mindestens im Download-Ordner und dem Hinweis, dass es für verlorene Daten keine Haftung gibt, erst nach 15 Sekunden zu schließen (US-DS-04 AK-1, AK-2, neu AK-3, AK-4; im Browser-Tab nie als gut); „Rückgängig“ in einer Leiste für 10 Sekunden (US-DS-02 AK-6); Sicherungspunkt „Vor Bearbeiten“ vor dem Speichern eines geänderten Ergebnisses (3.10, neu US-ER-05 AK-5; Anforderungsdokumentation E-71) |
+| 0.33 | 04.12.2026 | Planung von I4-C (Anforderungsdokumentation 0.39, E-68 bis E-70): Sicherungspunkte nach Zeitstaffel, höchstens 29 (3.10, US-DS-01 AK-2); vor dem Wiederherstellen die Folgen je Art, gleicher Stand ohne Wiederherstellen (US-DS-02 AK-2, neu AK-5); „Rückgängig“ direkt danach (neu US-DS-02 AK-6); Sperre auch während eines Notizblocks (US-DS-02 AK-4); Hinweis zum Datenverlust einmalig, sobald Daten da sind (US-DS-04 AK-2); Rückverfolgbarkeit (6) |
 
 ## Inhaltsverzeichnis
 
@@ -409,11 +411,19 @@ Regeln:
 | Vor jedem Import | „Vor Import“ |
 | Vor jeder Wiederherstellung eines Sicherungspunkts | „Vor Wiederherstellung“ |
 | Vor jedem Löschen von Person, Gruppe, Spiel oder Ergebnis | „Vor Löschen“ |
+| Vor dem Speichern eines bearbeiteten Ergebnisses, wenn sich etwas ändert *(neu in 0.34, E-71)* | „Vor Bearbeiten“ |
 | Vor jedem Update, unmittelbar vor dem Wechsel auf die neue Version | „Vor Update“ |
 | Beim ersten Start oder der ersten Rückkehr der App in den Vordergrund an einem Kalendertag, sofern sich seit dem letzten Sicherungspunkt etwas geändert hat | „Täglich“ |
 | Manuell durch den Nutzer | „Manuell“ |
 
-Es werden höchstens 15 Sicherungspunkte aufbewahrt. Bei Überschreitung wird der älteste entfernt; ausgenommen sind die Sicherungspunkte der letzten 3 Importe. Sicherungspunkte liegen auf dem Gerät und schützen nicht vor Deinstallation, Gerätewechsel oder Defekt.
+Aufbewahrt werden *(geändert in 0.33, E-68)*:
+
+- die 10 neuesten Sicherungspunkte,
+- von jedem der letzten 14 Kalendertage, den heutigen eingeschlossen, der älteste,
+- von jeder der letzten 4 Wochen (Montag bis Sonntag), die laufende eingeschlossen, der älteste,
+- immer die Sicherungspunkte der letzten 3 Importe.
+
+Alle übrigen werden entfernt, sobald ein neuer entsteht; das sind höchstens 29. Der neu entstandene wird nie entfernt, auch wenn die Uhr des Geräts zurückgestellt wurde. Die Liste im Bereich „Sicherung“ nennt die Regel in einer Zeile. Sicherungspunkte liegen auf dem Gerät und schützen nicht vor Deinstallation, Gerätewechsel oder Defekt.
 
 Sicherungspunkte umfassen Personen, Gruppen, eigene Spiele, Partien und Ergebnisse, aber keine Einstellungen und keine laufende Partie. Eine Wiederherstellung lässt die Einstellungen unverändert. Während einer laufenden Partie ist die Wiederherstellung gesperrt (→ 3.5). Die Liste der letzten 3 Importe (US-EI-06) ergibt sich aus den Sicherungspunkten „Vor Import“.
 
@@ -862,6 +872,7 @@ Bezug: FA-ER-04
 
 - **AK-1:** Gegeben ich habe ein Ergebnis bearbeitet, wenn ich speichere, dann erscheint vorher eine ausdrückliche Warnung, dass dies die Statistik verändert.
 - **AK-2:** Gegeben ich lösche ein Ergebnis und bestätige die Warnung, dann wird zuvor ein Sicherungspunkt angelegt und das Ergebnis entfernt.
+- **AK-5:** Gegeben ich speichere ein bearbeitetes Ergebnis mit einer Änderung, dann wird zuvor der Sicherungspunkt „Vor Bearbeiten“ mit dem bisherigen Stand angelegt; ohne Änderung entsteht keiner (E-71). *(neu in 0.34)*
 - **AK-3:** Gegeben eine Änderung oder Löschung, dann sind alle Statistiken sofort aktualisiert.
 - **AK-4:** Gegeben ich bearbeite ein Ergebnis, dann stehen Gruppe und Spiel fest, alle übrigen Felder sind änderbar, auch wenn die Gruppe inzwischen archiviert ist. Ein Ergebnis mit falscher Gruppe oder falschem Spiel lösche ich und trage es neu ein. *(neu in 0.20)*
 
@@ -1025,31 +1036,35 @@ Als Nutzer möchte ich, dass die App automatisch Sicherungspunkte anlegt, damit 
 Bezug: FA-DS-01, FA-DS-02, FA-DS-04, FA-DS-05, FA-DS-07 → 3.10
 
 - **AK-1:** Gegeben einer der automatischen Auslöser aus 3.10, dann wird vor der Aktion ein Sicherungspunkt mit Datum, Uhrzeit und Anlass angelegt.
-- **AK-2:** Gegeben 15 Sicherungspunkte, wenn ein weiterer entsteht, dann wird der älteste entfernt, mit Ausnahme der Sicherungspunkte der letzten 3 Importe.
+- **AK-2:** Gegeben ein neuer Sicherungspunkt entsteht, dann bleiben die 10 neuesten, von jedem der letzten 14 Kalendertage und jeder der letzten 4 Wochen der älteste und die Sicherungspunkte der letzten 3 Importe erhalten; alle übrigen werden entfernt (3.10). *(geändert in 0.33)*
 - **AK-3:** Gegeben die App bleibt über Mitternacht geöffnet, wenn sie am neuen Kalendertag in den Vordergrund zurückkehrt und sich seit dem letzten Sicherungspunkt etwas geändert hat, dann entsteht ein Sicherungspunkt „Täglich“.
 - **AK-4:** Gegeben ein Sicherungspunkt, dann enthält er alle Nutzerdaten, aber weder Einstellungen noch eine laufende Partie.
 
 #### US-DS-02 Sicherungspunkt wiederherstellen · M
 Als Nutzer möchte ich einen früheren Datenstand wiederherstellen, damit Fehler rückgängig zu machen sind.
-Bezug: FA-DS-01, FA-DS-04, FA-DS-07, FA-AB-09 → 3.10
+Bezug: FA-DS-01, FA-DS-04, FA-DS-07, FA-DS-08, FA-AB-09 → 3.10
 
 - **AK-1:** Gegeben der Bereich „Sicherung“, dann sehe ich alle Sicherungspunkte mit Datum, Uhrzeit und Anlass.
-- **AK-2:** Gegeben ich wähle einen Sicherungspunkt, dann warnt die App, dass alle späteren Änderungen verloren gehen; nach Bestätigung wird zuerst ein Sicherungspunkt „Vor Wiederherstellung“ angelegt und dann der gewählte Stand wiederhergestellt.
+- **AK-2:** Gegeben ich wähle einen Sicherungspunkt, dann nennt die App je Art (Partien, Personen, Tische, Spiele), was seitdem neu ist und danach fehlt, was seitdem gelöscht wurde und wieder da ist und was seitdem geändert wurde und wieder wie damals ist; nach Bestätigung wird zuerst ein Sicherungspunkt „Vor Wiederherstellung“ angelegt und dann der gewählte Stand wiederhergestellt. *(geändert in 0.33)*
 - **AK-3:** Gegeben eine Wiederherstellung, dann bleiben die Einstellungen unverändert.
-- **AK-4:** Gegeben eine Partie in Generierung oder laufend, dann ist die Wiederherstellung gesperrt, und die App bietet an, die Partie vorher zu beenden.
+- **AK-4:** Gegeben eine Partie in Generierung oder laufend oder ein laufender Notizblock, dann ist die Wiederherstellung gesperrt, und die App bietet an, die Partie bzw. den Notizblock vorher zu beenden. *(ergänzt in 0.33)*
+- **AK-5:** Gegeben der gewählte Sicherungspunkt hat denselben Stand wie jetzt, dann sagt die App das und bietet kein Wiederherstellen an. *(neu in 0.33)*
+- **AK-6:** Gegeben eine Wiederherstellung ist gerade erfolgt, dann bietet die App 10 Sekunden lang in einer Leiste „Rückgängig“ an; es stellt den Sicherungspunkt „Vor Wiederherstellung“ wieder her, dabei entsteht wie bei jeder Wiederherstellung zuerst ein Sicherungspunkt. Danach bleibt „Vor Wiederherstellung“ in der Liste wählbar. *(neu in 0.33, präzisiert in 0.34)*
 
 #### US-DS-03 Manuellen Sicherungspunkt anlegen · C
 Als Nutzer möchte ich selbst einen Sicherungspunkt anlegen, damit ich vor größeren Änderungen einen definierten Stand habe.
 Bezug: FA-DS-06
 
-- **AK-1:** Gegeben der Bereich „Sicherung“, wenn ich „Jetzt sichern“ wähle, dann entsteht ein Sicherungspunkt mit Anlass „Manuell“.
+- **AK-1:** Gegeben der Bereich „Sicherung“, wenn ich „Sicherungspunkt anlegen“ wähle, dann entsteht ein Sicherungspunkt mit Anlass „Manuell“. *(geändert in 0.34)*
 
 #### US-DS-04 Hinweis zum Schutz vor Datenverlust · S
 Als Nutzer möchte ich verständlich erfahren, wovor Sicherungspunkte schützen und wovor nicht, damit ich rechtzeitig exportiere.
 Bezug: FA-DS-03
 
-- **AK-1:** Gegeben der Bereich „Sicherung“, dann erklärt ein kurzer Text, dass Sicherungspunkte auf dem Gerät liegen und nur eine Vollsicherung vor Deinstallation, Gerätewechsel, Defekt oder dem Löschen von Browserdaten schützt, und dass das Entfernen des App-Symbols einer Deinstallation gleichkommt.
-- **AK-2:** Gegeben der erste Start der App, dann erscheint dieser Hinweis einmalig.
+- **AK-1:** Gegeben der Bereich „Sicherung“, dann erklärt sein Erklärblatt (ⓘ), dass Sicherungspunkte auf dem Gerät liegen und nur eine Vollsicherung vor Deinstallation, Gerätewechsel, Defekt oder dem Löschen von Browserdaten schützt, und dass das Entfernen des App-Symbols einer Deinstallation gleichkommt.
+- **AK-2:** Gegeben es sind erstmals Daten gespeichert, dann wird dieser Hinweis einmalig von selbst angeboten (AK-3), auch nach einem Update aus einer Version ohne den Hinweis; die leere App zeigt ihn nicht (E-70). *(geändert in 0.33)*
+- **AK-3:** Gegeben es sind Daten gespeichert und der Hinweis ist noch nicht gelesen, dann bietet ihn ein Banner auf dem Start an, bis er gelesen ist; „Lesen“ öffnet ihn als eigene Seite über dem Start. Oben steht, ob der Speicher auf diesem Gerät geschützt ist, im Browser-Tab auch bei geschütztem Speicher nie als gut, sondern als Hinweis, dass die installierte App sicherer ist, und was hier hilft (z. B. die App installieren, unter Android am besten mit Chrome), darunter, dass auch die installierte App ihre Daten über den Browser verlieren kann, dass nur ein Backup schützt, mindestens im Download-Ordner, besser außerhalb des Geräts, und dass es für verlorene Daten keine Haftung gibt. *(neu in 0.34)*
+- **AK-4:** Gegeben der Hinweis ist geöffnet, dann lassen sich „Verstanden“ und „Zum Backup“ erst nach 15 Sekunden wählen, und bis dahin lässt sich die Seite nicht verlassen; „Zum Backup“ öffnet den Bereich „Daten“. *(neu in 0.34)*
 
 ### 4.13 Updates (UP)
 
@@ -1097,7 +1112,7 @@ Als Nutzer möchte ich wissen, ob meine Daten vor automatischer Löschung gesch�
 Bezug: FA-IS-03 → 3.13
 
 - **AK-1:** Gegeben der Start der App, dann fordert sie persistenten Speicher an, sofern er noch nicht gewährt ist.
-- **AK-2:** Gegeben der Bereich „Sicherung“, dann zeigt er, ob der Speicher geschützt ist.
+- **AK-2:** Gegeben der Bereich „Sicherung“, dann zeigt er, ob der Speicher geschützt ist: im Erklärblatt (ⓘ) mit dem belegten Speicher, oben im Bereich nur dann, wenn er nicht geschützt ist (AK-3). *(präzisiert in 0.34)*
 - **AK-3:** Gegeben der Speicher ist nicht geschützt, dann erscheint eine deutliche Warnung mit möglichen Ursachen und Abhilfen, z. B. eine Ausnahme für die App, wenn der Browser Websitedaten beim Schließen löscht, und der Empfehlung einer Vollsicherung.
 
 ### 4.15 Erscheinungsbild (GB)
@@ -1280,6 +1295,7 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-DS-04, FA-DS-05 | US-DS-01, US-DS-02, US-UP-02 |
 | FA-DS-06 | US-DS-03 |
 | FA-DS-07 | US-DS-01, US-DS-02 |
+| FA-DS-08 | US-DS-02 |
 | FA-UP-01, FA-UP-02 | US-UP-01 |
 | FA-UP-03 | US-UP-02 |
 | FA-IS-01 | US-IS-01 |

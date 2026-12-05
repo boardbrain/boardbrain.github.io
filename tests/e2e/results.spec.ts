@@ -22,8 +22,8 @@ async function gameNames(page: Page): Promise<string[]> {
     );
 }
 
-// US-ER-05 AK-2: the snapshots in the browser's database, with the winners of each match in
-// them, read directly because the list of snapshots follows with I4-C.
+// US-ER-05 AK-2, FA-DS-04: the snapshots in the browser's database, with the winners of each
+// match in them, read directly.
 function storedSnapshots(
   page: Page,
 ): Promise<{ readonly reason: string; readonly winnerCounts: readonly number[] }[]> {
@@ -324,6 +324,27 @@ test.describe('US-ER-04 and US-ER-05 the results of a table (design I3-C)', () =
     await expect(page.getByRole('link', { name: 'Uno, Ben gewinnt' })).toBeInViewport();
   });
 
+  test('X1: a swipe sideways closes the note and opens nothing', async ({ page }) => {
+    await seedResults(page, TABLE, [{ date: day(2), game: 'Uno', winners: ['Anna'] }]);
+    await page.getByRole('link', { name: 'Partie' }).click();
+    await page.getByRole('link', { name: 'Uno' }).click();
+    await page.getByRole('button', { name: 'Ben Platz 1' }).click();
+    await page.getByRole('button', { name: 'Ergebnis speichern' }).click();
+
+    const box = await saved(page).getByRole('button').boundingBox();
+    if (box === null) {
+      throw new Error('the note is shown');
+    }
+    await page.mouse.move(box.x + 40, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 160, box.y + box.height / 2, { steps: 6 });
+    await page.mouse.up();
+
+    await expect(saved(page)).toBeHidden();
+    await expect(page.getByRole('navigation', { name: 'Karten' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Freitagsrunde', level: 1 })).toBeHidden();
+  });
+
   test('K-27: a tap on the note just before it disappears keeps the results open', async ({
     page,
   }) => {
@@ -383,6 +404,8 @@ test.describe('US-ER-04 and US-ER-05 the results of a table (design I3-C)', () =
     await expect(
       page.getByRole('list', { name: 'Ergebnis' }).getByRole('listitem').first(),
     ).toContainText('Clara');
+    // FA-DS-04, E-71: only the change took the snapshot "Vor Bearbeiten", with the old version.
+    expect(await storedSnapshots(page)).toEqual([{ reason: 'before-edit', winnerCounts: [1] }]);
   });
 
   test('US-ER-05 AK-2: deleting asks first and removes the result from the list', async ({

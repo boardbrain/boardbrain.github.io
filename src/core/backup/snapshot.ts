@@ -8,6 +8,7 @@ export const SNAPSHOT_REASONS = [
   'before-import',
   'before-restore',
   'before-delete',
+  'before-edit',
   'before-update',
   'daily',
   'manual',

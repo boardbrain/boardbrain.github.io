@@ -47,7 +47,14 @@ export function takeSnapshot(
       ),
     )
     .then(() => repositories.snapshots.keys())
-    .then((keys) => repositories.snapshots.delete(snapshotsToRemove(keys)))
+    .then((keys) =>
+      repositories.snapshots.delete(
+        snapshotsToRemove(keys, {
+          now,
+          dayOf: (at) => deps.clock.localDateTime(at).date,
+        }),
+      ),
+    )
     .then(() => repositories.appState.update({ lastSnapshotAt: now }))
     .then(() => ({ id, createdAt: now, reason }));
 }

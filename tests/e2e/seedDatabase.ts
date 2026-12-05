@@ -145,8 +145,9 @@ async function writeRecords(page: Page, data: SeedRecords): Promise<void> {
     });
     db.close();
   }, data);
-  // Read hooks that started before the write show the data after a reload.
-  await page.reload();
+  // US-DS-04: seeded data count as known, the hint on data loss has its own tests. Read hooks
+  // that started before the write show the data after the reload.
+  await markDataLossNoticeSeen(page);
   await page.getByRole('navigation', { name: 'Karten' }).waitFor();
 }
 
@@ -542,4 +543,49 @@ export async function seedBoundary(page: Page): Promise<void> {
     isTargetNoticed: false,
   };
   await writeRecords(page, { persons, groups, games, matches, scorePad });
+}
+
+/**
+ * Notes the hint on data loss as seen, straight in the database of the app, and reloads the page
+ * (US-DS-04). For tests that create data in the user interface and then come to the start; the
+ * hint itself is tested by dataLossNotice.spec.ts. With `isSeen` false it shows again.
+ */
+export async function markDataLossNoticeSeen(page: Page, isSeen = true): Promise<void> {
+  await page.evaluate(
+    (seenAt) =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open('boardbrain');
+        request.onerror = () => {
+          reject(new Error(String(request.error)));
+        };
+        request.onsuccess = () => {
+          const db = request.result;
+          const transaction = db.transaction('meta', 'readwrite');
+          const meta = transaction.objectStore('meta');
+          const read = meta.get('state');
+          read.onsuccess = () => {
+            const entry: unknown = read.result;
+            const value =
+              typeof entry === 'object' && entry !== null && 'value' in entry ? entry.value : {};
+            // Without a moment the hint counts as not seen (US-DS-04 AK-1).
+            meta.put({
+              key: 'state',
+              value: {
+                ...(typeof value === 'object' ? value : {}),
+                dataLossNoticeSeenAt: seenAt ?? undefined,
+              },
+            });
+          };
+          transaction.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          transaction.onerror = () => {
+            reject(new Error(String(transaction.error)));
+          };
+        };
+      }),
+    isSeen ? NOW : null,
+  );
+  await page.reload();
 }
