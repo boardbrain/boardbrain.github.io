@@ -167,9 +167,11 @@ export function StartView(): React.JSX.Element {
       {/* Place for the banners (reminder I4, update I4, running match I2) at the top; they must
           not push the cards down while there is room. Look and sizes:
           docs/design/d3-start-navigation-final-preview.html, scope "Mit späteren Funktionen".
-          US-UP-01 AK-2: no hint on an update during a match or score pad, nor while loading. */}
+          US-UP-01 AK-2: during a match or score pad the hint on an update says what to end first;
+          none while loading. */}
       <UpdateBanner
-        isHidden={current === undefined || padState === undefined || isMatchRunning || isPadRunning}
+        isHidden={current === undefined || padState === undefined}
+        waitingFor={isMatchRunning ? 'match' : isPadRunning ? 'score-pad' : null}
       />
       {group !== undefined && group !== null && (
         <div className={styles.banner}>

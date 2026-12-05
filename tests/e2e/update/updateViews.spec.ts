@@ -86,9 +86,15 @@ test('US-UP-01, US-UP-02: hint, sheet, "Abbrechen", update with all data, note',
   await context.close();
 });
 
-test('US-UP-01 AK-2: no hint while a score pad runs', async ({ browser }) => {
+test('US-UP-01 AK-2: while a score pad runs, the hint says to end it first', async ({
+  browser,
+}) => {
   server = await startPages('a');
-  const context = await openContext(browser, server);
+  const context = await browser.newContext({
+    baseURL: server.url,
+    serviceWorkers: 'allow',
+    viewport: { width: NARROWEST, height: 640 },
+  });
   const page = await openApp(context);
   await waitForControl(page);
   await setUnknownScorePad(page, true);
@@ -97,11 +103,14 @@ test('US-UP-01 AK-2: no hint while a score pad runs', async ({ browser }) => {
   await page.reload();
 
   await expect(page.getByRole('link', { name: /Notizblock/ })).toBeVisible();
-  await expect(page.getByText('Neue Version')).toBeHidden();
+  await expect(page.getByText('Zum Aktualisieren Notizblock beenden')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Aktualisieren', exact: true })).toBeHidden();
+  await expectNoProblems(page, 'start with the waiting hint');
 
   await setUnknownScorePad(page, false);
   await page.reload();
-  await expect(page.getByText('Neue Version')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Aktualisieren', exact: true })).toBeVisible();
+  await expect(page.getByText('Zum Aktualisieren Notizblock beenden')).toBeHidden();
   await context.close();
 });
 

@@ -48,7 +48,7 @@
 | 0.32 | 04.12.2026 | K-36 (Anforderungsdokumentation 0.38, E-67): Die Statistik vergleicht, was sie anzeigt; Ø Platz und Ø Punkte mit zwei Nachkommastellen, Siegquote in ganzen Prozent; Rangliste, Folgekriterien, Podest und Paradespiel vergleichen den angezeigten Wert (3.8, neu US-ST-01 AK-8, US-ST-02 AK-3) |
 | 0.34 | 04.12.2026 | Gestaltung von I4-C (Entscheidungen des Product Owners in den Vorschau-Runden): Schaltfläche „Sicherungspunkt anlegen“ (US-DS-03 AK-1); Speicherstatus im Erklärblatt des Bereichs „Sicherung“, oben nur die Warnung, wenn er nicht geschützt ist (US-IS-03 AK-2); Hinweis zum Datenverlust über ein Banner auf dem Start, bis er gelesen ist, als eigene Seite mit Rat für das Gerät, dem Backup mindestens im Download-Ordner und dem Hinweis, dass es für verlorene Daten keine Haftung gibt, erst nach 15 Sekunden zu schließen (US-DS-04 AK-1, AK-2, neu AK-3, AK-4; im Browser-Tab nie als gut); „Rückgängig“ in einer Leiste für 10 Sekunden (US-DS-02 AK-6); Sicherungspunkt „Vor Bearbeiten“ vor dem Speichern eines geänderten Ergebnisses (3.10, neu US-ER-05 AK-5; Anforderungsdokumentation E-71) |
 | 0.33 | 04.12.2026 | Planung von I4-C (Anforderungsdokumentation 0.39, E-68 bis E-70): Sicherungspunkte nach Zeitstaffel, höchstens 29 (3.10, US-DS-01 AK-2); vor dem Wiederherstellen die Folgen je Art, gleicher Stand ohne Wiederherstellen (US-DS-02 AK-2, neu AK-5); „Rückgängig“ direkt danach (neu US-DS-02 AK-6); Sperre auch während eines Notizblocks (US-DS-02 AK-4); Hinweis zum Datenverlust einmalig, sobald Daten da sind (US-DS-04 AK-2); Rückverfolgbarkeit (6) |
-| 0.35 | 05.12.2026 | Planung und Gestaltung von I4-D (Anforderungsdokumentation 0.40, E-72 bis E-74): Hinweis „Neue Version“ mit „Aktualisieren“, nicht während eines Notizblocks (3.12, US-UP-01 AK-1, AK-2); Dialog mit den Versionen, „Mit Backup aktualisieren“ und „Ohne Backup aktualisieren“, ein nicht erstelltes Backup stoppt das Update (US-UP-02 AK-1, AK-3); neue Abnahmekriterien zu den Wegen nach einem Fehler, zur Datenbankversion, zur Bestätigung danach und zu anderen Fenstern (US-UP-01 neu AK-6 bis AK-11) sowie zu gescheitertem Sicherungspunkt, Sperre und Ladekreis (US-UP-02 neu AK-6 bis AK-8) |
+| 0.35 | 05.12.2026 | Planung und Gestaltung von I4-D (Anforderungsdokumentation 0.40, E-72 bis E-74): Hinweis „Neue Version“ mit „Aktualisieren“, während einer Partie oder eines Notizblocks ohne Knopf mit „Zum Aktualisieren … beenden“ (3.12, US-UP-01 AK-1, AK-2; A-06); Dialog mit den Versionen, „Mit Backup aktualisieren“ und „Ohne Backup aktualisieren“, ein nicht erstelltes Backup stoppt das Update (US-UP-02 AK-1, AK-3); neue Abnahmekriterien zu den Wegen nach einem Fehler, zur Datenbankversion, zur Bestätigung danach und zu anderen Fenstern (US-UP-01 neu AK-6 bis AK-11) sowie zu gescheitertem Sicherungspunkt, Sperre und Ladekreis (US-UP-02 neu AK-6 bis AK-8) |
 
 ## Inhaltsverzeichnis
 
@@ -437,7 +437,7 @@ Die Erinnerung erscheint, wenn seit der letzten Vollsicherung Daten geändert wu
 | Nr. | Ablauf |
 |---|---|
 | 1 | Die App prüft beim Start und bei der Rückkehr in den Vordergrund, ob eine neue Version verfügbar ist (nur mit Internetverbindung). Die neue Version wird im Hintergrund geladen, aber nicht aktiv. |
-| 2 | Ist keine Partie in Vorbereitung, Generierung oder laufend und kein Notizblock offen, zeigt der Start oben den Hinweis „Neue Version“ mit „Aktualisieren“. Angeboten wird nur eine Version, die das Datenformat der laufenden lesen kann (E-73). *(geändert in 0.35)* |
+| 2 | Ist keine Partie in Vorbereitung, Generierung oder laufend und kein Notizblock offen, zeigt der Start oben den Hinweis „Neue Version“ mit „Aktualisieren“; sonst ohne Knopf mit der zweiten Zeile „Zum Aktualisieren Partie beenden“ bzw. „Zum Aktualisieren Notizblock beenden“. Angeboten wird nur eine Version, die das Datenformat der laufenden lesen kann (E-73). *(geändert in 0.35)* |
 | 3 | „Aktualisieren“ öffnet immer den Sicherungsdialog mit den Versionen, dem Datum der letzten Vollsicherung und der Anzahl der seitdem erfassten Ergebnisse bzw. dem Hinweis, dass es keine Änderungen gab. Optionen: „Mit Backup aktualisieren“, „Ohne Backup aktualisieren“, „Abbrechen“. Wird das Backup nicht erstellt, gibt es kein Update (E-74). *(geändert in 0.35)* |
 | 4 | Vor dem Wechsel legt die App den Sicherungspunkt „Vor Update“ an. Anschließend wird die neue Version aktiv, und notwendige Datenmigrationen laufen beim ersten Start. Danach bestätigt eine kurze Meldung die neue Version. |
 | 5 | Nur eine laufende Partie oder ein Notizblock hält das Update auf. Scheitert der Sicherungspunkt, kann man trotzdem aktualisieren; öffnet die neue Version die Daten nicht, startet die vorige wieder; stammen die Daten von einer neueren Version, startet die neueste (E-72). *(neu in 0.35)* |
@@ -1075,7 +1075,7 @@ Als Nutzer möchte ich selbst entscheiden, wann ein Update angewendet wird, dami
 Bezug: FA-UP-01, FA-UP-02 → 3.12
 
 - **AK-1:** Gegeben eine neue Version ist verfügbar und keine Partie läuft, dann zeigt der Start oben den Hinweis „Neue Version“ mit „Aktualisieren“, der zum Sicherungsdialog (US-UP-02) führt. *(geändert in 0.35)*
-- **AK-2:** Gegeben eine Partie in Vorbereitung, Generierung oder laufend oder ein laufender Notizblock, dann wird kein Update angewendet und der Hinweis erst nach ihrem Ende angezeigt. *(ergänzt in 0.35)*
+- **AK-2:** Gegeben eine Partie in Vorbereitung, Generierung oder laufend oder ein laufender Notizblock, dann wird kein Update angewendet; der Hinweis hat keinen Knopf und sagt „Zum Aktualisieren Partie beenden“ bzw. „Zum Aktualisieren Notizblock beenden“; nach ihrem Ende bietet er „Aktualisieren“ an. *(ergänzt in 0.35)*
 - **AK-3:** Gegeben ein Update wurde angewendet, dann sind alle Daten und Einstellungen unverändert vorhanden.
 - **AK-4:** Gegeben eine neue Version wurde geladen, aber nicht bestätigt, wenn die App vollständig geschlossen und neu gestartet wird, dann läuft weiterhin die bisherige Version.
 - **AK-5:** Gegeben die Einstellungen, dann wird dort die aktuelle Versionsnummer angezeigt.
@@ -1328,7 +1328,7 @@ Die folgenden Punkte wurden in der Klärung nicht ausdrücklich entschieden, in 
 | A-03 | Der Export eines Spiels umfasst alle Partien dieses Spiels über alle Gruppen. |
 | A-04 | Schritte können wiederholt werden, solange die Partie läuft, also auch nach Abschluss der Generierung. |
 | A-05 | Die Wiederholung von LS-02 verwirft die Platzierung, nicht aber bereits gezogene Startrohstoffe. |
-| A-06 | Während einer Partie wird kein Update angeboten oder angewendet. |
+| A-06 | Während einer Partie wird kein Update angewendet; der Hinweis sagt, dass sie zuerst beendet werden muss. *(geändert in 0.35)* |
 | A-07 | Die Catan-Farben einer Partie werden im Ergebnis gespeichert, gehen aber nicht in die Statistik ein. |
 | A-08 | Bei Catan ist „Basisspiel“ vorausgewählt; die zuletzt gewählten Optionen werden nicht gemerkt. |
 | A-09 | LS-02 ist immer aktiv, weil die Platzierung zum Kern gehört; ohne Platzierung bestimmt LS-02 weiterhin die Startperson und die Reihenfolge der Startrohstoffe. |

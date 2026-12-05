@@ -1119,6 +1119,8 @@ export const de = {
   update: {
     neueVersion: 'Neue Version',
     aktualisieren: 'Aktualisieren',
+    wartetPartie: 'Zum Aktualisieren Partie beenden',
+    wartetNotizblock: 'Zum Aktualisieren Notizblock beenden',
     titel: 'Update {von} → {nach}',
     titelZeit: '{titel} · {zeitpunkt}',
     ergebnisse: 'Ergebnisse',

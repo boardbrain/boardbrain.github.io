@@ -48,16 +48,30 @@ describe('US-UP-01 the hint on a new version (design I4-D B1)', () => {
     expect(await screen.findByText('Neue Version')).toBeInTheDocument();
   });
 
-  it('AK-2: no hint during a match', async () => {
+  it('AK-2: during a match the hint says to end it first and offers no update', async () => {
     const { db } = renderWithApp(<StartView />, { updateChannel: offering() });
     await db.groups.add(aGroup());
     await db.session.put(aStoredSession({ groupId: aGroup().id }));
 
     expect(await screen.findByText(/spielt gerade/)).toBeInTheDocument();
-    expect(screen.queryByText('Neue Version')).toBeNull();
+    expect(await screen.findByText('Zum Aktualisieren Partie beenden')).toBeInTheDocument();
+    expect(screen.getByText('Neue Version')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Aktualisieren' })).toBeNull();
   });
 
-  it('AK-2: no hint during a score pad', async () => {
+  it('AK-2: after the end of the match the hint offers the update again', async () => {
+    const { db } = renderWithApp(<StartView />, { updateChannel: offering() });
+    await db.groups.add(aGroup());
+    await db.session.put(aStoredSession({ groupId: aGroup().id }));
+    expect(await screen.findByText('Zum Aktualisieren Partie beenden')).toBeInTheDocument();
+
+    await db.session.clear();
+
+    expect(await screen.findByRole('button', { name: 'Aktualisieren' })).toBeInTheDocument();
+    expect(screen.queryByText('Zum Aktualisieren Partie beenden')).toBeNull();
+  });
+
+  it('AK-2: during a score pad the hint says to end it first', async () => {
     const { db } = renderWithApp(<StartView />, { updateChannel: offering() });
     await db.scorePad.put(
       createScorePad({
@@ -75,7 +89,8 @@ describe('US-UP-01 the hint on a new version (design I4-D B1)', () => {
         '/notizblock',
       );
     });
-    expect(screen.queryByText('Neue Version')).toBeNull();
+    expect(await screen.findByText('Zum Aktualisieren Notizblock beenden')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Aktualisieren' })).toBeNull();
   });
 });
 

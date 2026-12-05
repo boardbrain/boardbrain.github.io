@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState, useTransition } from 'react';
 import type { UpdateOffer } from '@/app/services/updateService';
-import { t } from '@/i18n/t';
+import { t, type TextKey } from '@/i18n/t';
 import { useCurrentScorePad } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { ChevronIcon, ReloadIcon } from '@/ui/components/Icons';
@@ -43,13 +43,26 @@ function useUpdateOffer(): UpdateOffer | null {
   return offer;
 }
 
+// US-UP-01 AK-2 (H2 of the product owner, 05.12.2026): what to do before the update.
+const WAITING_TEXT = {
+  match: 'update.wartetPartie',
+  'score-pad': 'update.wartetNotizblock',
+} as const satisfies Record<LockKind, TextKey>;
+
 /**
  * The hint on a new version on the start (US-UP-01 AK-1, AK-2, design I4-D B1): "Neue Version" with
- * the symbol of an update and "Aktualisieren", which opens the sheet (US-UP-02). The hint hides
- * during a match or a running score pad (`isHidden`); an open sheet stays and shows the lock then.
- * "Abbrechen" closes the sheet, the hint stays (AK-5 of US-UP-02).
+ * the symbol of an update and "Aktualisieren", which opens the sheet (US-UP-02). During a match or
+ * a running score pad (`waitingFor`) it has no button and says in a second line what to end first;
+ * an open sheet stays and shows the lock then. "Abbrechen" closes the sheet, the hint stays (AK-5
+ * of US-UP-02). Hidden while the state is still loading (`isHidden`).
  */
-export function UpdateBanner({ isHidden }: { readonly isHidden: boolean }): React.JSX.Element {
+export function UpdateBanner({
+  isHidden,
+  waitingFor,
+}: {
+  readonly isHidden: boolean;
+  readonly waitingFor: LockKind | null;
+}): React.JSX.Element {
   const { db, session, scorePad } = useAppDependencies();
   const offer = useUpdateOffer();
   const pad = useCurrentScorePad(db);
@@ -61,7 +74,18 @@ export function UpdateBanner({ isHidden }: { readonly isHidden: boolean }): Reac
   };
   return (
     <>
-      {offer !== null && !isHidden && (
+      {offer !== null && !isHidden && waitingFor !== null && (
+        <div className={start.banner}>
+          <span className={start.bannerIcon}>
+            <ReloadIcon size={ICON_SIZE} />
+          </span>
+          <span className={start.waitingText}>
+            <b>{t('update.neueVersion')}</b>
+            <span className={start.waitingNote}>{t(WAITING_TEXT[waitingFor])}</span>
+          </span>
+        </div>
+      )}
+      {offer !== null && !isHidden && waitingFor === null && (
         <div className={start.banner}>
           <span className={start.bannerIcon}>
             <ReloadIcon size={ICON_SIZE} />

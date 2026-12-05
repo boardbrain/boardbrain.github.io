@@ -196,6 +196,19 @@
   white-space: nowrap;
 }
 
+/* US-UP-01 AK-2 (H2): the update waits for the end of a match or score pad; two lines, no button. */
+.waitingText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.waitingNote {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
 .pill {
   display: inline-flex;
   flex: none;
