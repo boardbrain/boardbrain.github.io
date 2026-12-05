@@ -12,6 +12,7 @@ import {
   openApp,
   openContext,
   openDevice,
+  reloadInto,
   startPages,
   storedPersons,
   storePerson,
@@ -103,14 +104,14 @@ test('US-UP-01 AK-4: a new build waits for the confirmation, also after closing 
   expect(await buildOf(page)).toBe(await buildIdOf('a'));
   await expectStatus(page, { active: await buildIdOf('a'), latest: await buildIdOf('b') });
 
-  // After the switch the next load runs the new build, the previous one waits as the way back.
+  // After the switch the next load runs the new build; once it opened the data, it confirms and
+  // the way back closes (H3).
   expect(await ask(page, { type: 'switch', cache: await latestCacheOf(page) })).toEqual({
     protocol: 1,
     type: 'switched',
   });
-  await page.reload();
-  expect(await buildOf(page)).toBe(await buildIdOf('b'));
-  await expectStatus(page, { rollback: await buildIdOf('a') });
+  await reloadInto(page, 'b');
+  await expectStatus(page, { active: await buildIdOf('b'), rollback: null });
   await device.close();
 });
 
@@ -127,9 +128,8 @@ test('C-G-2: the new build gets its own start page although the browser keeps th
   server.deploy('b');
   await findUpdate(page, 'b');
   await ask(page, { type: 'switch', cache: await latestCacheOf(page) });
-  await page.reload();
 
-  expect(await buildOf(page)).toBe(await buildIdOf('b'));
+  await reloadInto(page, 'b');
   await context.close();
 });
 
@@ -184,9 +184,8 @@ test('H3: goes back to the previous build until the new one opened the data', as
   await ask(page, { type: 'switch', cache: await latestCacheOf(page) });
 
   expect(await ask(page, { type: 'rollback' })).toEqual({ protocol: 1, type: 'switched' });
-  await page.reload();
 
-  expect(await buildOf(page)).toBe(await buildIdOf('a'));
+  await reloadInto(page, 'a');
   await context.close();
 });
 
@@ -202,8 +201,7 @@ test('R4: if the cache of the served build is gone, the newest build runs', asyn
   const served = names.find((name) => name.startsWith('boardbrain-build-') && name !== latest);
 
   await page.evaluate((name) => caches.delete(name ?? ''), served);
-  await page.reload();
 
-  expect(await buildOf(page)).toBe(await buildIdOf('b'));
+  await reloadInto(page, 'b');
   await context.close();
 });
