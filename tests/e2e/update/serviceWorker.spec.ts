@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import {
   ask,
   buildIdOf,
@@ -13,6 +13,8 @@ import {
   openContext,
   openDevice,
   startPages,
+  storedPersons,
+  storePerson,
   waitForControl,
   type PagesServer,
 } from './harness';
@@ -26,57 +28,6 @@ let server: PagesServer;
 test.afterEach(async () => {
   await server.close();
 });
-
-// A person written straight into the database of the app, to see that no data get lost.
-async function storePerson(page: Page): Promise<void> {
-  await page.evaluate(async () => {
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('boardbrain');
-      request.onsuccess = () => {
-        resolve(request.result);
-      };
-      request.onerror = () => {
-        reject(new Error(String(request.error)));
-      };
-    });
-    const transaction = db.transaction('persons', 'readwrite');
-    transaction.objectStore('persons').put({
-      id: '00000000-0000-4000-8000-000000000001',
-      name: 'Person A',
-      archived: false,
-      createdAt: '2026-12-01T18:00:00.000Z',
-      updatedAt: '2026-12-01T18:00:00.000Z',
-    });
-    await new Promise<void>((resolve) => {
-      transaction.oncomplete = () => {
-        resolve();
-      };
-    });
-    db.close();
-  });
-}
-
-async function storedPersons(page: Page): Promise<string[]> {
-  return page.evaluate(async () => {
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('boardbrain');
-      request.onsuccess = () => {
-        resolve(request.result);
-      };
-      request.onerror = () => {
-        reject(new Error(String(request.error)));
-      };
-    });
-    const names = await new Promise<string[]>((resolve) => {
-      const request = db.transaction('persons').objectStore('persons').getAll();
-      request.onsuccess = () => {
-        resolve(request.result.map((person: { name: string }) => person.name));
-      };
-    });
-    db.close();
-    return names;
-  });
-}
 
 test('R1: from 0.3.1 the new build waits until the app was closed, then runs with pointer', async ({
   browserName,

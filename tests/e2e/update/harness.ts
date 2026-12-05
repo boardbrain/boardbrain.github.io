@@ -297,3 +297,109 @@ export function filledBuildCaches(page: Page): Promise<string[]> {
 export function cachesOf(page: Page): Promise<string[]> {
   return page.evaluate(() => caches.keys());
 }
+
+/** A person written straight into the database of the app, to see that no data get lost. */
+export async function storePerson(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('boardbrain');
+      request.onsuccess = () => {
+        resolve(request.result);
+      };
+      request.onerror = () => {
+        reject(new Error(String(request.error)));
+      };
+    });
+    const transaction = db.transaction('persons', 'readwrite');
+    transaction.objectStore('persons').put({
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'Person A',
+      archived: false,
+      createdAt: '2026-12-01T18:00:00.000Z',
+      updatedAt: '2026-12-01T18:00:00.000Z',
+    });
+    await new Promise<void>((resolve) => {
+      transaction.oncomplete = () => {
+        resolve();
+      };
+    });
+    db.close();
+  });
+}
+
+/** Names of the persons in the database of the app. */
+export async function storedPersons(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('boardbrain');
+      request.onsuccess = () => {
+        resolve(request.result);
+      };
+      request.onerror = () => {
+        reject(new Error(String(request.error)));
+      };
+    });
+    const names = await new Promise<string[]>((resolve) => {
+      const request = db.transaction('persons').objectStore('persons').getAll();
+      request.onsuccess = () => {
+        resolve(request.result.map((person: { name: string }) => person.name));
+      };
+    });
+    db.close();
+    return names;
+  });
+}
+
+/** Reasons of the snapshots in the database of the app, e.g. `before-update`. */
+export async function snapshotReasons(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('boardbrain');
+      request.onsuccess = () => {
+        resolve(request.result);
+      };
+      request.onerror = () => {
+        reject(new Error(String(request.error)));
+      };
+    });
+    const reasons = await new Promise<string[]>((resolve) => {
+      const request = db.transaction('snapshots').objectStore('snapshots').getAll();
+      request.onsuccess = () => {
+        resolve(request.result.map((snapshot: { reason: string }) => snapshot.reason));
+      };
+    });
+    db.close();
+    return reasons;
+  });
+}
+
+/**
+ * Puts a score pad of a version this app does not know into the database, or takes it away: like
+ * a running one, it holds every update back (US-UP-01 AK-2).
+ */
+export async function setUnknownScorePad(page: Page, isThere: boolean): Promise<void> {
+  await page.evaluate(async (shouldPut) => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('boardbrain');
+      request.onsuccess = () => {
+        resolve(request.result);
+      };
+      request.onerror = () => {
+        reject(new Error(String(request.error)));
+      };
+    });
+    const transaction = db.transaction('scorePad', 'readwrite');
+    const store = transaction.objectStore('scorePad');
+    if (shouldPut) {
+      store.put({ id: 'current', schemaVersion: 999 });
+    } else {
+      store.clear();
+    }
+    await new Promise<void>((resolve) => {
+      transaction.oncomplete = () => {
+        resolve();
+      };
+    });
+    db.close();
+  }, isThere);
+}
