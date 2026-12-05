@@ -14,6 +14,7 @@ import type { BoardBrainDb } from '@/infra/db/database';
 import { readErrorLog } from '@/infra/db/errorLogStore';
 import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
 import { readAllMatches, readMatchesOfGroup } from '@/infra/db/matchQueries';
+import { latestSchemaVersion } from '@/infra/db/schema';
 
 // No data lost by updates (Development Guidelines 8.2, Architecture 7.3): every release since
 // 0.3.0 leaves a frozen database in `tests/fixtures/databases`, with the schema and records exactly
@@ -70,6 +71,14 @@ function recordsOf(fixture: DatabaseFixture, store: string): readonly unknown[] 
 describe('Development Guidelines 8.2 no data lost by updates', () => {
   it('has the database of release 0.3.0', () => {
     expect(FIXTURES.map((fixture) => fixture.release)).toContain('0.3.0');
+  });
+
+  it('R8 (ADR-035): the schema of this app is not lower than the one of any release', () => {
+    // Otherwise no release could update to this build: the service worker never offers a build
+    // with a lower schema version than the running one.
+    for (const fixture of FIXTURES) {
+      expect(latestSchemaVersion()).toBeGreaterThanOrEqual(fixture.databaseVersion);
+    }
   });
 
   describe.each(FIXTURES)('database of release $release', (fixture) => {
