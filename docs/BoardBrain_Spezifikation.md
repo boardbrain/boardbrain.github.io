@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.34 |
+| Version | 0.35 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 04.12.2026 |
+| Stand | 05.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -48,6 +48,7 @@
 | 0.32 | 04.12.2026 | K-36 (Anforderungsdokumentation 0.38, E-67): Die Statistik vergleicht, was sie anzeigt; Ø Platz und Ø Punkte mit zwei Nachkommastellen, Siegquote in ganzen Prozent; Rangliste, Folgekriterien, Podest und Paradespiel vergleichen den angezeigten Wert (3.8, neu US-ST-01 AK-8, US-ST-02 AK-3) |
 | 0.34 | 04.12.2026 | Gestaltung von I4-C (Entscheidungen des Product Owners in den Vorschau-Runden): Schaltfläche „Sicherungspunkt anlegen“ (US-DS-03 AK-1); Speicherstatus im Erklärblatt des Bereichs „Sicherung“, oben nur die Warnung, wenn er nicht geschützt ist (US-IS-03 AK-2); Hinweis zum Datenverlust über ein Banner auf dem Start, bis er gelesen ist, als eigene Seite mit Rat für das Gerät, dem Backup mindestens im Download-Ordner und dem Hinweis, dass es für verlorene Daten keine Haftung gibt, erst nach 15 Sekunden zu schließen (US-DS-04 AK-1, AK-2, neu AK-3, AK-4; im Browser-Tab nie als gut); „Rückgängig“ in einer Leiste für 10 Sekunden (US-DS-02 AK-6); Sicherungspunkt „Vor Bearbeiten“ vor dem Speichern eines geänderten Ergebnisses (3.10, neu US-ER-05 AK-5; Anforderungsdokumentation E-71) |
 | 0.33 | 04.12.2026 | Planung von I4-C (Anforderungsdokumentation 0.39, E-68 bis E-70): Sicherungspunkte nach Zeitstaffel, höchstens 29 (3.10, US-DS-01 AK-2); vor dem Wiederherstellen die Folgen je Art, gleicher Stand ohne Wiederherstellen (US-DS-02 AK-2, neu AK-5); „Rückgängig“ direkt danach (neu US-DS-02 AK-6); Sperre auch während eines Notizblocks (US-DS-02 AK-4); Hinweis zum Datenverlust einmalig, sobald Daten da sind (US-DS-04 AK-2); Rückverfolgbarkeit (6) |
+| 0.35 | 05.12.2026 | Planung und Gestaltung von I4-D (Anforderungsdokumentation 0.40, E-72 bis E-74): Hinweis „Neue Version“ mit „Aktualisieren“, nicht während eines Notizblocks (3.12, US-UP-01 AK-1, AK-2); Dialog mit den Versionen, „Mit Backup aktualisieren“ und „Ohne Backup aktualisieren“, ein nicht erstelltes Backup stoppt das Update (US-UP-02 AK-1, AK-3); neue Abnahmekriterien zu den Wegen nach einem Fehler, zur Datenbankversion, zur Bestätigung danach und zu anderen Fenstern (US-UP-01 neu AK-6 bis AK-11) sowie zu gescheitertem Sicherungspunkt, Sperre und Ladekreis (US-UP-02 neu AK-6 bis AK-8) |
 
 ## Inhaltsverzeichnis
 
@@ -436,9 +437,10 @@ Die Erinnerung erscheint, wenn seit der letzten Vollsicherung Daten geändert wu
 | Nr. | Ablauf |
 |---|---|
 | 1 | Die App prüft beim Start und bei der Rückkehr in den Vordergrund, ob eine neue Version verfügbar ist (nur mit Internetverbindung). Die neue Version wird im Hintergrund geladen, aber nicht aktiv. |
-| 2 | Ist keine Partie in Vorbereitung, Generierung oder laufend, zeigt die App einen unaufdringlichen Hinweis mit „Jetzt aktualisieren“. |
-| 3 | „Jetzt aktualisieren“ öffnet immer den Sicherungsdialog mit dem Datum der letzten Vollsicherung und der Anzahl der seitdem erfassten Ergebnisse bzw. dem Hinweis, dass es keine Änderungen gab. Optionen: „Sichern und aktualisieren“, „Ohne Sicherung aktualisieren“, „Abbrechen“. |
-| 4 | Vor dem Wechsel legt die App den Sicherungspunkt „Vor Update“ an. Anschließend wird die neue Version aktiv, und notwendige Datenmigrationen laufen beim ersten Start. |
+| 2 | Ist keine Partie in Vorbereitung, Generierung oder laufend und kein Notizblock offen, zeigt der Start oben den Hinweis „Neue Version“ mit „Aktualisieren“. Angeboten wird nur eine Version, die das Datenformat der laufenden lesen kann (E-73). *(geändert in 0.35)* |
+| 3 | „Aktualisieren“ öffnet immer den Sicherungsdialog mit den Versionen, dem Datum der letzten Vollsicherung und der Anzahl der seitdem erfassten Ergebnisse bzw. dem Hinweis, dass es keine Änderungen gab. Optionen: „Mit Backup aktualisieren“, „Ohne Backup aktualisieren“, „Abbrechen“. Wird das Backup nicht erstellt, gibt es kein Update (E-74). *(geändert in 0.35)* |
+| 4 | Vor dem Wechsel legt die App den Sicherungspunkt „Vor Update“ an. Anschließend wird die neue Version aktiv, und notwendige Datenmigrationen laufen beim ersten Start. Danach bestätigt eine kurze Meldung die neue Version. |
+| 5 | Nur eine laufende Partie oder ein Notizblock hält das Update auf. Scheitert der Sicherungspunkt, kann man trotzdem aktualisieren; öffnet die neue Version die Daten nicht, startet die vorige wieder; stammen die Daten von einer neueren Version, startet die neueste (E-72). *(neu in 0.35)* |
 
 Eine neue Version wird nie ohne diese Bestätigung aktiv, auch nicht nach einem vollständigen Neustart der App.
 
@@ -1072,21 +1074,30 @@ Bezug: FA-DS-03
 Als Nutzer möchte ich selbst entscheiden, wann ein Update angewendet wird, damit kein Spieleabend gestört wird.
 Bezug: FA-UP-01, FA-UP-02 → 3.12
 
-- **AK-1:** Gegeben eine neue Version ist verfügbar und keine Partie läuft, dann zeigt die App einen unaufdringlichen Hinweis mit „Jetzt aktualisieren“, der zum Sicherungsdialog (US-UP-02) führt.
-- **AK-2:** Gegeben eine Partie in Vorbereitung, Generierung oder laufend, dann wird kein Update angewendet und der Hinweis erst nach dem Ende der Partie angezeigt.
+- **AK-1:** Gegeben eine neue Version ist verfügbar und keine Partie läuft, dann zeigt der Start oben den Hinweis „Neue Version“ mit „Aktualisieren“, der zum Sicherungsdialog (US-UP-02) führt. *(geändert in 0.35)*
+- **AK-2:** Gegeben eine Partie in Vorbereitung, Generierung oder laufend oder ein laufender Notizblock, dann wird kein Update angewendet und der Hinweis erst nach ihrem Ende angezeigt. *(ergänzt in 0.35)*
 - **AK-3:** Gegeben ein Update wurde angewendet, dann sind alle Daten und Einstellungen unverändert vorhanden.
 - **AK-4:** Gegeben eine neue Version wurde geladen, aber nicht bestätigt, wenn die App vollständig geschlossen und neu gestartet wird, dann läuft weiterhin die bisherige Version.
 - **AK-5:** Gegeben die Einstellungen, dann wird dort die aktuelle Versionsnummer angezeigt.
+- **AK-6:** Gegeben die neue Version kann die Daten beim ersten Start nicht öffnen, dann zeigt die App „Update fehlgeschlagen“ mit „Vorige Version starten“; danach läuft die vorige Version mit unveränderten Daten (E-72). *(neu in 0.35)*
+- **AK-7:** Gegeben die Daten stammen von einer neueren Version als der laufenden, dann ändert die App nichts an ihnen und bietet „Neueste Version starten“ an, ohne Internet „Neu laden“ (E-72). *(neu in 0.35)*
+- **AK-8:** Gegeben ein unerwarteter Fehler und eine neue Version liegt bereit, dann bietet die Fehlerseite „Neue Version starten“ als ersten Weg an (E-72). *(neu in 0.35)*
+- **AK-9:** Gegeben eine neue Version mit älterem Datenformat als die laufende, dann wird sie nicht angeboten, unabhängig von Versionsnummer und Datum (E-73). *(neu in 0.35)*
+- **AK-10:** Gegeben ein Update oder der Weg zurück wurde ausgeführt, dann bestätigt eine kurze Meldung oben die Version: „Aktualisiert auf 0.4.0“ bzw. „Vorige Version 0.3.1 · Daten unverändert“. *(neu in 0.35)*
+- **AK-11:** Gegeben die App ist in mehreren Fenstern geöffnet, wenn in einem aktualisiert wird, dann laden die anderen die neue Version. *(neu in 0.35)*
 
 #### US-UP-02 Sicherung vor dem Update · M
 Als Nutzer möchte ich vor jedem Update an eine Sicherung erinnert werden, damit ich bei einem Problem nichts verliere.
 Bezug: FA-UP-03, FA-DS-04 → 3.12
 
-- **AK-1:** Gegeben ich wähle „Jetzt aktualisieren“, dann erscheint immer ein Dialog mit „Sichern und aktualisieren“, „Ohne Sicherung aktualisieren“ und „Abbrechen“.
+- **AK-1:** Gegeben ich wähle „Aktualisieren“, dann erscheint immer ein Dialog mit der bisherigen und der neuen Version, bei gleicher Versionsnummer mit dem Zeitpunkt der neuen, und mit „Mit Backup aktualisieren“, „Ohne Backup aktualisieren“ und „Abbrechen“. *(geändert in 0.35)*
 - **AK-2:** Gegeben der Dialog, dann nennt er das Datum der letzten Vollsicherung und die Anzahl der seitdem erfassten Ergebnisse bzw. den Hinweis, dass es seitdem keine Änderungen gab; gab es noch nie eine Vollsicherung, sagt er das.
-- **AK-3:** Gegeben ich wähle „Sichern und aktualisieren“, dann wird zuerst eine Vollsicherung erstellt und weitergegeben (US-EI-01), danach wird aktualisiert.
+- **AK-3:** Gegeben ich wähle „Mit Backup aktualisieren“, dann wird zuerst eine Vollsicherung erstellt und weitergegeben (US-EI-01), danach wird aktualisiert; wird sie nicht erstellt, etwa weil das Teilen-Menü ohne Speichern geschlossen wurde, gibt es kein Update, und der Dialog sagt das (E-74). *(geändert in 0.35)*
 - **AK-4:** Gegeben ich wähle eine der beiden Aktualisieren-Optionen, dann wird vor dem Wechsel der Sicherungspunkt „Vor Update“ angelegt.
 - **AK-5:** Gegeben ich wähle „Abbrechen“, dann bleibt die bisherige Version aktiv, und der Hinweis bleibt bestehen.
+- **AK-6:** Gegeben der Sicherungspunkt „Vor Update“ lässt sich nicht anlegen, dann sagt der Dialog das und bietet „Trotzdem aktualisieren“ und „Abbrechen“ an (E-72). *(neu in 0.35)*
+- **AK-7:** Gegeben beim Bestätigen läuft eine Partie oder ein Notizblock, etwa in einem anderen Fenster begonnen, dann wird nicht aktualisiert, und der Dialog zeigt die Sperre mit „Beenden“. *(neu in 0.35)*
+- **AK-8:** Gegeben das Update läuft, dann steht an Stelle der Knöpfe ein Ladekreis in gleicher Höhe, und der Dialog lässt sich nicht schließen. *(neu in 0.35)*
 
 ### 4.14 Installation und Speicherschutz (IS)
 

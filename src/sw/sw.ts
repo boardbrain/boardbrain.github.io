@@ -6,7 +6,7 @@ import { CHANGED_EVENT, PROTOCOL } from './protocol';
 // stores every build in a cache of its own and serves the build behind the pointer offline-first
 // (NFA-PL-03). A new build is loaded in the background and served only after the app confirmed the
 // switch (FA-UP-02). The logic lives in control.ts; here only the events of the browser.
-// Rules that keep updates possible forever (Development Guidelines 8.5): the address stays
+// Rules that keep updates possible forever (Development Guidelines 8.4): the address stays
 // `/sw.js`, the protocol stays compatible, and a new service worker takes over at once whenever
 // a pointer exists, so a later build can repair every mistake of this one.
 
