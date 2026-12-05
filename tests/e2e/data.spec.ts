@@ -333,6 +333,20 @@ async function centerOf(page: Page, index: number): Promise<{ x: number; y: numb
   return { x: (box?.x ?? 0) + (box?.width ?? 0) / 2, y: (box?.y ?? 0) + (box?.height ?? 0) / 2 };
 }
 
+// The center of a row once the list no longer moves.
+async function restingCenterOf(page: Page, index: number): Promise<{ x: number; y: number }> {
+  let center = await centerOf(page, index);
+  await expect
+    .poll(async () => {
+      const before = center;
+      await page.waitForTimeout(150);
+      center = await centerOf(page, index);
+      return center.y === before.y;
+    })
+    .toBe(true);
+  return center;
+}
+
 test.describe('US-EI-02 marking many by holding and dragging (design I4-B Z1)', () => {
   test('AK-6: marks and loosens rows by dragging, scrolls at the edge', async ({
     page,
@@ -397,16 +411,11 @@ test.describe('US-EI-02 marking many by holding and dragging (design I4-B Z1)', 
     // On a phone the list is longer than the screen: above the buttons it scrolls along.
     if (testInfo.project.name === 'chromium-phone') {
       const buttons = await page.getByRole('button', { name: /Partien speichern$/u }).boundingBox();
-      // The quick swipe may still glide, slowly on a busy machine: hold only once the list rests.
-      let start = await centerOf(page, 4);
-      await expect
-        .poll(async () => {
-          const before = start;
-          await page.waitForTimeout(150);
-          start = await centerOf(page, 4);
-          return start.y === before.y;
-        })
-        .toBe(true);
+      // The quick swipe glides on, how far depends on the machine: back to the top once it rests.
+      await restingCenterOf(page, 4);
+      await marks.first().scrollIntoViewIfNeeded();
+      const start = await restingCenterOf(page, 4);
+      await expect(marks.nth(4)).toBeInViewport();
       const edge = (buttons?.y ?? 0) - 30;
       await finger('touchStart', start.x, start.y);
       await page.waitForTimeout(600);
