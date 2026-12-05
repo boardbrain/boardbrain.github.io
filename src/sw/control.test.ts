@@ -41,7 +41,14 @@ function build(name: string, dbVersion = 3): Build {
     ],
     [
       BUILD_INFO_FILE,
-      JSON.stringify({ buildId, version: `0.4.${name}`, commit: name, builtAt: '', dbVersion }),
+      JSON.stringify({
+        buildId,
+        version: `0.4.${name}`,
+        commit: name,
+        // Builds of later names are built later: a < b < c.
+        builtAt: `2026-12-05T12:00:00.000Z-${name}`,
+        dbVersion,
+      }),
     ],
     [script, `console.log('${name}')`],
     ['icons/icon-192.png', 'png'],
@@ -193,6 +200,54 @@ describe('US-UP-01 a new build waits for the confirmation', () => {
     expect((await newest.handle({ protocol: 1, type: 'switch', cache: B.cache })).reply.type).toBe(
       'refused',
     );
+  });
+});
+
+describe('ADR-035 cleaning up never hurts a newer build', () => {
+  it('keeps a newer build that its service worker is installing while the older one switches', async () => {
+    const storage = new FakeCacheStorage();
+    await deploy(storage, A);
+    const older = await deploy(storage, B);
+    // Two deployments shortly after each other: C is stored, its service worker not yet active.
+    storage.server = C.files;
+    await workerOf(storage, C).install();
+    // An empty cache: a service worker has opened it and fills it right now.
+    storage.cache(`${CACHE_PREFIX}0000fill`);
+
+    await older.handle({ protocol: 1, type: 'switch', cache: B.cache });
+    await older.activate();
+
+    expect([...storage.caches.keys()].sort()).toEqual(
+      [A.cache, B.cache, C.cache, `${CACHE_PREFIX}0000fill`, CONTROL_CACHE].sort(),
+    );
+  });
+
+  it('writes the pointer and cleans up at the first request if the activation was cut short', async () => {
+    const storage = new FakeCacheStorage();
+    const legacy = `${CACHE_PREFIX}1e9ac700`;
+    await storage.cache(legacy).put(`${SCOPE}index.html`, new Response('0.3.1'));
+    storage.server = A.files;
+    await workerOf(storage, A).install();
+    // WebKit stopped the service worker after opening the control cache, before the pointer.
+    storage.cache(CONTROL_CACHE);
+
+    await workerOf(storage, A).handle({ protocol: 1, type: 'status' });
+
+    expect(await pointerOf(storage)).toEqual({ active: A.cache, previous: null, confirmed: true });
+    expect([...storage.caches.keys()].sort()).toEqual([A.cache, CONTROL_CACHE].sort());
+    // The next build waits for the confirmation instead of taking over at the next start.
+    storage.server = B.files;
+    await expect(workerOf(storage, B).install()).resolves.toEqual({ shouldTakeOver: true });
+  });
+
+  it('the newer service worker removes the older builds once it is active', async () => {
+    const storage = new FakeCacheStorage();
+    await deploy(storage, A);
+    await deploy(storage, B);
+
+    await deploy(storage, C);
+
+    expect([...storage.caches.keys()].sort()).toEqual([A.cache, C.cache, CONTROL_CACHE].sort());
   });
 });
 

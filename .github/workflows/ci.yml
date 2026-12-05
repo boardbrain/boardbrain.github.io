@@ -122,8 +122,9 @@ jobs:
       fail-fast: false
       matrix:
         # Each form must match the project names chromium-<form> and webkit-<form> in
-        # playwright.config.ts; a project missing here would not run on GitHub.
-        form: [phone, tablet, tablet-landscape]
+        # playwright.config.ts; a project missing here would not run on GitHub. "update" runs the
+        # update with real builds (Architecture 11.6); its project update-builds builds them first.
+        form: [phone, tablet, tablet-landscape, update]
     container:
       image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
       # Run as the runner user, as recommended by Playwright for GitHub Actions

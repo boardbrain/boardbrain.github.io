@@ -24,6 +24,8 @@ const DEVICES = {
   'webkit-tablet-landscape': 'iPad (gen 11) landscape',
 } as const;
 
+const UPDATE_TESTS = 'update/**/*.spec.ts';
+
 export default defineConfig({
   testDir: 'tests/e2e',
   testMatch: '**/*.spec.ts',
@@ -46,15 +48,28 @@ export default defineConfig({
     // the offline test allows it (install.spec.ts).
     serviceWorkers: 'block',
   },
-  projects: Object.entries(DEVICES).map(([name, device]) => ({
-    name,
-    use: { ...devices[device] },
-    // K-30: Playwright's WebKit on Linux now and then draws nothing for a few seconds, also with
-    // little load and in older versions (measured in the image of GitHub on 02.12.2026: up to
-    // 5.7 s; Chromium never). An expectation waits 10 s there instead of 5, so such a pause only
-    // slows a test down.
-    ...(name.startsWith('webkit') && { expect: { timeout: 10_000 } }),
-  })),
+  projects: [
+    ...Object.entries(DEVICES).map(([name, device]) => ({
+      name,
+      use: { ...devices[device] },
+      testIgnore: UPDATE_TESTS,
+      // K-30: Playwright's WebKit on Linux now and then draws nothing for a few seconds, also with
+      // little load and in older versions (measured in the image of GitHub on 02.12.2026: up to
+      // 5.7 s; Chromium never). An expectation waits 10 s there instead of 5, so such a pause only
+      // slows a test down.
+      ...(name.startsWith('webkit') && { expect: { timeout: 10_000 } }),
+    })),
+    // Architecture 11.6: the update with real builds on a server of its own. The builds are made
+    // first, by a project of their own; each test opens its own browser with the service worker.
+    { name: 'update-builds', testMatch: 'update/builds.setup.ts' },
+    ...(['chromium', 'webkit'] as const).map((browserName) => ({
+      name: `${browserName}-update`,
+      testMatch: UPDATE_TESTS,
+      dependencies: ['update-builds'],
+      use: { browserName, serviceWorkers: 'allow' as const },
+      expect: { timeout: 10_000 },
+    })),
+  ],
   webServer: {
     // On GitHub the e2e job builds beforehand; locally the current state is always built.
     command: isCi ? 'npm run preview' : 'npm run build && npm run preview',

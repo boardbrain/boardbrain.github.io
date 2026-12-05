@@ -149,6 +149,7 @@ export function createController(setup: WorkerSetup): Controller {
   const infoKey = new URL(BUILD_INFO_FILE, scope).href;
   const indexKey = new URL('index.html', scope).href;
   let serving: Promise<string> | null = null;
+  let isCleanedUp = false;
 
   async function readInfo(name: string): Promise<BuildInfo | null> {
     if (!(await caches.has(name))) {
@@ -186,16 +187,32 @@ export function createController(setup: WorkerSetup): Controller {
     serving = null;
   }
 
+  // Whether a cache not named by the pointer can go. A newer build stays: its service worker may be
+  // installing it right now, and only it decides (two builds shortly after each other, measured in
+  // Chromium 05.12.2026). An empty cache stays as well: `addAll` writes all files at once at the
+  // end, so a cache being filled is empty until then. A cache with files but without information
+  // is a build of 0.3.x or broken and goes.
+  async function isUnneeded(name: string, own: BuildInfo | null): Promise<boolean> {
+    const info = await readInfo(name);
+    if (info !== null) {
+      return own !== null && info.builtAt <= own.builtAt;
+    }
+    return (await (await caches.open(name)).keys()).length > 0;
+  }
+
   // Order matters if the browser stops the service worker midway: the pointer is written first,
   // so at worst an unneeded cache stays until the next switch.
   async function removeUnneeded(pointer: Pointer): Promise<void> {
     const keep = new Set([pointer.active, pointer.previous, ownCache]);
-    const names = await caches.keys();
-    await Promise.all(
-      names
-        .filter((name) => name.startsWith(CACHE_PREFIX) && !keep.has(name))
-        .map((name) => caches.delete(name)),
+    const own = await readInfo(ownCache);
+    const candidates = (await caches.keys()).filter(
+      (name) => name.startsWith(CACHE_PREFIX) && !keep.has(name),
     );
+    for (const name of candidates) {
+      if (await isUnneeded(name, own)) {
+        await caches.delete(name);
+      }
+    }
   }
 
   // R2: complete, of this build, and its start page names this build.
@@ -219,15 +236,34 @@ export function createController(setup: WorkerSetup): Controller {
     return pointer !== null && (await isComplete(pointer.active)) ? pointer.active : ownCache;
   }
 
+  // The pointer as an active service worker sees it. The browser may stop the service worker
+  // during its activation, e.g. WebKit when the last window closes (05.12.2026), before the
+  // pointer was written; the active service worker serves its own build then anyway, so the first
+  // request of the app writes that pointer and catches up on cleaning up. Otherwise the next
+  // build would take over without confirmation, as without a pointer (R1).
+  async function settledPointer(): Promise<Pointer> {
+    let pointer = await readPointer();
+    if (pointer === null || !(await isComplete(pointer.active))) {
+      pointer = { active: ownCache, previous: null, confirmed: true };
+      if (await isComplete(ownCache)) {
+        await writePointer(pointer);
+      }
+    }
+    if (!isCleanedUp) {
+      isCleanedUp = true;
+      await removeUnneeded(pointer);
+    }
+    return pointer;
+  }
+
   async function status(): Promise<Reply> {
-    const pointer = await readPointer();
-    const active = pointer === null ? ownCache : pointer.active;
+    const pointer = await settledPointer();
     return {
       protocol: PROTOCOL,
       type: 'status',
-      active: await storedBuild(active),
+      active: await storedBuild(pointer.active),
       latest: await storedBuild(ownCache),
-      rollback: pointer === null || pointer.confirmed ? null : await storedBuild(pointer.previous),
+      rollback: pointer.confirmed ? null : await storedBuild(pointer.previous),
     };
   }
 
