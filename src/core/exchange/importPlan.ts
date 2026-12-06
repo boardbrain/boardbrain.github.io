@@ -237,6 +237,7 @@ function plannedMatches(
   now: IsoTimestamp,
 ): { readonly matches: Match[]; readonly summary: ImportSummary['matches'] } {
   const counts = { ...counter(), unfit: 0 };
+  const localMatches = new Map(input.local.matches.map((match) => [match.id, match]));
   const matches = input.file.matches.flatMap((match): Match[] => {
     const outcome = resolution.matches.get(match.id);
     assert(outcome !== undefined, `match ${match.id} of the file is decided`);
@@ -257,11 +258,14 @@ function plannedMatches(
           counts.added += 1;
         }
         const { match: mapped } = outcome;
+        // "Importierte übernehmen" keeps when the match was entered here, like `createdAt`.
+        const recordedAt =
+          localMatches.get(mapped.id)?.recordedAt ?? notAfter(mapped.recordedAt, now);
         return [
           {
             ...mapped,
             groupId: newGroupIds.get(mapped.groupId) ?? mapped.groupId,
-            recordedAt: notAfter(mapped.recordedAt, now),
+            recordedAt,
             updatedAt: now,
           },
         ];

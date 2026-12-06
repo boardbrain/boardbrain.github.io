@@ -201,6 +201,24 @@ describe('US-EI-03 Import data', () => {
     expect(match?.recordedAt).toBe(NOW);
   });
 
+  it('R8, US-EI-05 AK-7: a moment of entry from the future still gives K1 when imported again', () => {
+    const file = withMatch(sampleUserData(), DUO_UNO, { recordedAt: '2027-01-01T10:00:00.000Z' });
+    const after = merged(EMPTY, plan(file, EMPTY).records);
+    expect(analyze(file, after).questions).toEqual([]);
+    expect(plan(file, after).hasChanges).toBe(false);
+  });
+
+  it('R8: "Importierte übernehmen" keeps when the match was entered here', () => {
+    const local = sampleUserData();
+    const file = withMatch(sampleUserData(), DUO_UNO, {
+      notes: 'Sehr knapp',
+      recordedAt: '2026-11-30T10:00:00.000Z',
+    });
+    expect(only(analyze(file, local), 'match-changed').differences).toEqual(['notes']);
+    const [taken] = plan(file, local, { [`match:${DUO_UNO}`]: { kind: 'take' } }).records.matches;
+    expect(taken?.recordedAt).toBe(local.matches.find((m) => m.id === DUO_UNO)?.recordedAt);
+  });
+
   it('F5: an import without anything new changes nothing', () => {
     const local = sampleUserData();
     const file = changed(sampleUserData(), ({ persons }) => ({

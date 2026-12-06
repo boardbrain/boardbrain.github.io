@@ -44,10 +44,11 @@ function withSortedWinners(match: Match): Match {
 }
 
 /**
- * Fields in which two matches differ (K1, K2): all but `updatedAt`, the winners as a set.
+ * Fields in which two matches differ (K1, K2): all but the moments of entry and change, which
+ * like `createdAt` of other records are no content (Architecture 8.4); the winners as a set.
  */
 export function differingMatchFields(a: Match, b: Match): string[] {
-  return differingFields(withSortedWinners(a), withSortedWinners(b), ['updatedAt']);
+  return differingFields(withSortedWinners(a), withSortedWinners(b), ['recordedAt', 'updatedAt']);
 }
 
 /**
