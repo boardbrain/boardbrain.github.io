@@ -347,7 +347,12 @@ export async function storePerson(page: Page): Promise<void> {
         reject(new Error(String(request.error)));
       };
     });
-    const transaction = db.transaction('persons', 'readwrite');
+    const transaction = db.transaction(['persons', 'meta'], 'readwrite');
+    // The hint on data loss has its own tests; read, it keeps the update in front (K-37).
+    transaction.objectStore('meta').put({
+      key: 'state',
+      value: { dataLossNoticeSeenAt: '2026-12-01T18:00:00.000Z' },
+    });
     transaction.objectStore('persons').put({
       id: '00000000-0000-4000-8000-000000000001',
       name: 'Person A',

@@ -6,6 +6,7 @@
   right: 0;
   left: 0;
   z-index: 1;
+  touch-action: pan-y;
   translate: 0 -50%;
 }
 
@@ -16,24 +17,24 @@
   touch-action: pan-y;
 }
 
-/* K1: the edge of the hint behind, like a stack of cards. */
-.edge {
+/* K1: the next hint behind, a little narrower and lower, so its edge shows below the front one
+   and a swipe shows what comes; as high as the front one at least. Not to be used (inert). */
+.back {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-accent-text);
-  border-radius: 12px;
+  display: grid;
   transform: translateY(3px) scaleX(0.965);
 }
 
-/* K1: "1/2" on the edges, part of the front hint, so a swipe may start on it too; a tap shows the
-   next hint. The area of the tap reaches below the edges, never far into the hint; the pressed
-   state stays on the capsule. */
+/* K1: "1/2" on the edges; it stays while the hints change, a swipe may start on it too, a tap
+   shows the next hint. The area of the tap reaches below the edges, never far into the hint; the
+   pressed state stays on the capsule. */
 .count {
   position: absolute;
   bottom: -8px;
   left: 50%;
+  z-index: 3;
   min-height: 0;
   height: 17px;
   padding: 0 7px;
