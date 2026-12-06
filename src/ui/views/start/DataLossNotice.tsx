@@ -3,7 +3,7 @@ import { useEffect, useId, useState } from 'react';
 import { useBlocker, useNavigate } from 'react-router';
 import { t, type TextKey } from '@/i18n/t';
 import { useAppDependencies } from '@/ui/AppDependencies';
-import { ChevronIcon, ShieldIcon, WarningIcon } from '@/ui/components/Icons';
+import { ChevronIcon, InfoIcon, ShieldIcon, WarningIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import info from '@/ui/views/statistics/StatsInfoSheet.module.css';
@@ -16,6 +16,8 @@ import start from './StartView.module.css';
 export const NOTICE_WAIT_MS = 15_000;
 const ICON_SIZE = 18;
 const BANNER_ARROW_SIZE = 18;
+// As the symbol of an update in the other hint of the stack.
+const BANNER_ICON_SIZE = 20;
 
 // Design I4-C S1: short sections in whole sentences, by relevance.
 const SECTIONS: readonly (readonly [TextKey, TextKey])[] = [
@@ -31,11 +33,15 @@ const SECTIONS: readonly (readonly [TextKey, TextKey])[] = [
 /**
  * The banner of the one-time hint on data loss (US-DS-04, E-70, design I4-C C1): as soon as there
  * are data (`useDataLossNoticeDue`), it offers the hint on the start until it is read, in the stack
- * of K-37; the whole hint "Warum ein Backup? ›" opens `DataLossNoticePage` (`onRead`, K-37 H2).
+ * of K-37; the whole hint "ⓘ Warum ein Backup? ›" opens `DataLossNoticePage` (`onRead`, K-37 H2).
  */
 export function DataLossNotice({ onRead }: { readonly onRead: () => void }): React.JSX.Element {
   return (
     <PressableButton type="button" look="card" className={start.banner} onClick={onRead}>
+      {/* K-37: like "ⓘ" everywhere in the app, it opens an explanation. */}
+      <span className={start.bannerIcon}>
+        <InfoIcon size={BANNER_ICON_SIZE} />
+      </span>
       <b className={start.bannerText}>{t('datenverlust.banner')}</b>
       <span className={start.bannerArrow}>
         <ChevronIcon size={BANNER_ARROW_SIZE} />
