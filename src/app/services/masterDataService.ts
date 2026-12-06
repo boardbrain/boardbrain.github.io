@@ -25,9 +25,11 @@ import {
   type PersonId,
   type ScoringDirection,
 } from '@/core/model';
+import { withWinnersFromScores } from '@/core/results';
 import { assert, err, ok, type Result } from '@/core/shared';
-import type { Clock, IdGenerator, MasterDataStore } from '@/app/ports';
+import type { MasterDataStore } from '@/app/ports';
 import { findSupportedGame, gameCapabilities } from '@/games/registry';
+import { takeSnapshot, type SnapshotDependencies } from './snapshots';
 
 /**
  * Error code when a record with the same name already exists: persons, groups and games have
@@ -153,10 +155,11 @@ export type MasterDataService = {
   ): Promise<Result<CustomGame, NameEmptyError | NameDuplicateError>>;
   /**
    * Changes whether a custom game counts points and which score wins (US-VW-07 AK-3, FA-SP-07).
-   * Changing the direction is allowed; it changes the places and statistics of stored results,
-   * which the form warns about. Switching points off is rejected with `scoring-in-use` while a
-   * result of the game has points (AK-4) or a score pad of the game runs (FA-AB-09). Supported
-   * games and unknown ids throw.
+   * Changing the direction is allowed; the winners of stored results then follow their points
+   * again (K-38, E-81), which the form warns about. If a winner changes, the snapshot
+   * "Vor Bearbeiten" is taken first, as before a corrected result (FA-DS-04, E-71). Switching
+   * points off is rejected with `scoring-in-use` while a result of the game has points (AK-4) or
+   * a score pad of the game runs (FA-AB-09). Supported games and unknown ids throw.
    */
   changeCustomGameScoring(
     input: ChangeCustomGameScoringInput,
@@ -166,10 +169,8 @@ export type MasterDataService = {
 /**
  * Dependencies of the master data service, composed in `src/main.tsx`.
  */
-export type MasterDataServiceDependencies = {
+export type MasterDataServiceDependencies = SnapshotDependencies & {
   readonly store: MasterDataStore;
-  readonly ids: IdGenerator;
-  readonly clock: Clock;
   /** Names of the supported games in the UI language, e.g. "Catan" (US-SP-02 AK-2). */
   readonly supportedGameNames: readonly string[];
 };
@@ -336,7 +337,8 @@ export function createMasterDataService(deps: MasterDataServiceDependencies): Ma
     },
 
     async changeCustomGameScoring({ gameId, scoring }) {
-      return store.transaction(async ({ customGames, matches, scorePad }) => {
+      return store.transaction(async (repositories) => {
+        const { customGames, groups, matches, scorePad } = repositories;
         const game = (await customGames.listAll()).find((candidate) => candidate.id === gameId);
         assert(game !== undefined, `custom game ${gameId} exists`);
         // US-VW-07 AK-4: stored points would lose their meaning without the setting; FA-AB-09:
@@ -349,7 +351,27 @@ export function createMasterDataService(deps: MasterDataServiceDependencies): Ma
           return err('scoring-in-use');
         }
         const changed = changeCustomGameScoring(game, scoring, clock.now());
+        // K-38, E-81: after turning the direction the winners follow the points again.
+        const participants = new Map(
+          (await groups.listAll()).map((group) => [
+            group.id,
+            group.members.map((member) => member.personId),
+          ]),
+        );
+        const redetermined = (await matches.listByGame(gameId)).flatMap((match) => {
+          const members = participants.get(match.groupId);
+          assert(members !== undefined, `the group ${match.groupId} of a match exists`);
+          const fitted = withWinnersFromScores(match, members, scoring);
+          return fitted === match ? [] : [{ ...fitted, updatedAt: changed.updatedAt }];
+        });
+        if (redetermined.length > 0) {
+          // FA-DS-04, E-71: like a corrected result, a new winner can be undone.
+          await takeSnapshot(repositories, 'before-edit', deps);
+        }
         await customGames.update(changed);
+        for (const match of redetermined) {
+          await matches.update(match);
+        }
         return ok(changed);
       });
     },

@@ -7,13 +7,21 @@ import {
   sequentialIds,
   TEST_NOW,
 } from '@tests/support/masterDataFakes';
+import { TEST_APP_VERSION } from '@tests/support/backupFakes';
 import { defaultColors } from '@tests/support/groupColors';
 import { aMatch } from '@tests/support/resultFakes';
 import { aCatanSetup } from '@tests/support/catanGeneration';
 import { describe, expect, it } from 'vitest';
 import type { MasterDataStore, StoredSession } from '@/app/ports';
 import { startGeneration } from '@/core/generation';
-import { toGameId, toGroupId, toPersonId, type GroupId, type PersonId } from '@/core/model';
+import {
+  toGameId,
+  toGroupId,
+  toMatchId,
+  toPersonId,
+  type GroupId,
+  type PersonId,
+} from '@/core/model';
 import { createScorePad, DEFAULT_SCORE_PAD_SETTINGS } from '@/core/scorepad';
 import { InvariantError } from '@/core/shared';
 import { CATAN_INITIAL_GAME_STATE } from '@/games/catan';
@@ -33,6 +41,7 @@ function setUp(store: MasterDataStore = new InMemoryMasterDataStore()): {
     ids: sequentialIds(),
     clock: fixedClock(),
     supportedGameNames: ['Catan'],
+    appVersion: TEST_APP_VERSION,
   });
   return { service };
 }
@@ -398,6 +407,7 @@ function editSetUp(store: InMemoryMasterDataStore): MasterDataService {
     ids: sequentialIds(),
     clock: fixedClock(LATER),
     supportedGameNames: ['Catan'],
+    appVersion: TEST_APP_VERSION,
   });
 }
 
@@ -760,6 +770,7 @@ describe('US-VW-07 Change the points of a custom game', () => {
   function storeWith(scoring?: 'highest-wins' | 'lowest-wins'): InMemoryMasterDataStore {
     const store = new InMemoryMasterDataStore();
     store.customGames = [aCustomGame({ id: unoId, ...(scoring === undefined ? {} : { scoring }) })];
+    store.groups = [aGroup()];
     return store;
   }
 
@@ -785,6 +796,67 @@ describe('US-VW-07 Change the points of a custom game', () => {
     const result = await service.changeCustomGameScoring({ gameId: unoId, scoring: 'lowest-wins' });
 
     expect(result.ok && result.value.scoring).toBe('lowest-wins');
+  });
+
+  it('AK-3, K-38: the winners follow the points in the new direction (E-81)', async () => {
+    const store = storeWith('highest-wins');
+    const anna3ben5 = aMatch({ gameId: unoId, winnerIds: [ben], scores: { [anna]: 3, [ben]: 5 } });
+    store.matches = [anna3ben5];
+    const service = editSetUp(store);
+
+    await service.changeCustomGameScoring({ gameId: unoId, scoring: 'lowest-wins' });
+
+    expect(store.matches).toEqual([{ ...anna3ben5, winnerIds: [anna], updatedAt: LATER }]);
+  });
+
+  it('AK-3, K-38: turning the direction back gives the winners from before', async () => {
+    const store = storeWith('highest-wins');
+    const anna3ben5 = aMatch({ gameId: unoId, winnerIds: [ben], scores: { [anna]: 3, [ben]: 5 } });
+    store.matches = [anna3ben5];
+    const service = editSetUp(store);
+
+    await service.changeCustomGameScoring({ gameId: unoId, scoring: 'lowest-wins' });
+    await service.changeCustomGameScoring({ gameId: unoId, scoring: 'highest-wins' });
+
+    expect(store.matches).toEqual([{ ...anna3ben5, updatedAt: LATER }]);
+  });
+
+  it('K-38, FA-DS-04: takes the snapshot "Vor Bearbeiten" with the winners before', async () => {
+    const store = storeWith('highest-wins');
+    const anna3ben5 = aMatch({ gameId: unoId, winnerIds: [ben], scores: { [anna]: 3, [ben]: 5 } });
+    store.matches = [anna3ben5];
+    const service = editSetUp(store);
+
+    await service.changeCustomGameScoring({ gameId: unoId, scoring: 'lowest-wins' });
+
+    expect(store.snapshots).toHaveLength(1);
+    const [snapshot] = store.snapshots;
+    expect(snapshot?.reason).toBe('before-edit');
+    expect(JSON.stringify(snapshot?.payload)).toContain(`"winnerIds":["${ben}"]`);
+  });
+
+  it('K-38: keeps winners among the best, other games and results without points, without a snapshot', async () => {
+    const store = storeWith('highest-wins');
+    const tie = aMatch({ gameId: unoId, winnerIds: [ben], scores: { [anna]: 4, [ben]: 4 } });
+    const ranking = aMatch({
+      id: toMatchId('00000000-0000-4000-8000-0000000000d2'),
+      gameId: unoId,
+      winnerIds: [ben],
+      places: { [anna]: 2, [ben]: 1 },
+    });
+    const otherGame = aMatch({
+      id: toMatchId('00000000-0000-4000-8000-0000000000d3'),
+      gameId: toGameId('00000000-0000-4000-8000-0000000000b9'),
+      winnerIds: [ben],
+      scores: { [anna]: 3, [ben]: 5 },
+    });
+    store.matches = [tie, ranking, otherGame];
+    const service = editSetUp(store);
+
+    await service.changeCustomGameScoring({ gameId: unoId, scoring: 'lowest-wins' });
+
+    expect(store.matches).toEqual([tie, ranking, otherGame]);
+    expect(store.snapshots).toEqual([]);
   });
 
   it('AK-4: switches points off only while no result of the game has points', async () => {

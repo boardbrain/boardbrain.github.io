@@ -1,3 +1,4 @@
+import { TEST_APP_VERSION } from '@tests/support/backupFakes';
 import { CATAN_TEST_PERSONS } from '@tests/support/catanGeneration';
 import { defined } from '@tests/support/defined';
 import {
@@ -537,6 +538,7 @@ describe('US-VW-02 AK-5 The binding of a group in a match is locked', () => {
       ids: sequentialIds(),
       clock: fixedClock(),
       supportedGameNames: ['Catan'],
+      appVersion: TEST_APP_VERSION,
     });
     return { service, groups: () => masterStore.groups };
   }

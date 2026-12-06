@@ -26,11 +26,13 @@ export type SnapshotDependencies = {
  * C-W-3: it chains the promises of the repositories and is no async function itself. Dexie
  * keeps its transaction through one level of native async function only (see `resultService.ts`),
  * so the service can go on writing after awaiting it.
+ * @param label Shown with the snapshot, e.g. the name of the imported file (Architecture 9.1).
  */
 export function takeSnapshot(
   repositories: SnapshotRepositories,
   reason: SnapshotReason,
   deps: SnapshotDependencies,
+  label?: string,
 ): Promise<SnapshotKey> {
   const now = deps.clock.now();
   const id = deps.ids.newId();
@@ -42,6 +44,7 @@ export function takeSnapshot(
           id,
           createdAt: now,
           reason,
+          ...(label === undefined ? {} : { label }),
           content: buildSnapshotContent(data, { appVersion: deps.appVersion, exportedAt: now }),
         }),
       ),

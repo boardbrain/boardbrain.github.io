@@ -41,6 +41,19 @@ describe('US-DS-01 taking a snapshot inside a transaction', () => {
     expect(draft.appState).toEqual({ lastSnapshotAt: '2026-12-03T20:00:00.000Z' });
   });
 
+  it('keeps a label, e.g. the name of the imported file (Architecture 9.1)', async () => {
+    const draft = new SnapshotDraft([], {});
+
+    await takeSnapshot(
+      repositoriesOf(draft),
+      'before-import',
+      { ids: sequentialIds(), clock: fixedClock(), appVersion: TEST_APP_VERSION },
+      'boardbrain_2026-12-03_vollsicherung.json',
+    );
+
+    expect(draft.snapshots[0]?.label).toBe('boardbrain_2026-12-03_vollsicherung.json');
+  });
+
   it('AK-2: applies the retention after storing: the 10 newest and the oldest of the day', async () => {
     const draft = new SnapshotDraft([], {});
     const deps = { ids: sequentialIds(), clock: fixedClock(), appVersion: TEST_APP_VERSION };

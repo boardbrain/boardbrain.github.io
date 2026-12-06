@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { seedResults } from './seedDatabase';
 
 async function createPersons(page: Page, ...names: string[]): Promise<void> {
   await page.goto('/#/verwaltung/personen');
@@ -238,5 +239,34 @@ test.describe('US-VW-07 Edit a custom game', () => {
     await editor.getByRole('button', { name: 'Änderungen speichern' }).click();
 
     await expect(page.getByRole('heading', { name: 'UNO', level: 1 })).toBeVisible();
+  });
+
+  test('AK-3, K-38: turning the direction asks first, then the best score wins', async ({
+    page,
+  }) => {
+    const table = { name: 'Freitagsrunde', members: ['Anna', 'Ben', 'Clara', 'David'] };
+    await seedResults(
+      page,
+      table,
+      [{ date: '2026-11-20', game: 'Skyjo', winners: ['Ben'], scores: [9, 2, 30, 14] }],
+      { Skyjo: 'lowest-wins' },
+    );
+    await page.goto('/#/verwaltung/spiele');
+    await page.getByRole('link', { name: /^Skyjo/ }).click();
+    await page.getByRole('link', { name: 'Bearbeiten' }).click();
+    const editor = page.getByRole('dialog', { name: 'Spiel bearbeiten' });
+    await editor.getByRole('radio', { name: /Meiste Punkte gewinnen/ }).click();
+    await editor.getByRole('button', { name: 'Änderungen speichern' }).click();
+
+    const question = page.getByRole('alertdialog', { name: 'Wertung umkehren?' });
+    await expect(question).toContainText('Sieger und Plätze von 1 Ergebnis werden neu bestimmt');
+    await question.getByRole('button', { name: 'Umkehren' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Skyjo', level: 1 })).toBeVisible();
+
+    // Clara has the most points: she wins now.
+    await page.goto('/#/verwaltung');
+    await page.getByRole('link', { name: /^Letzte Partien/ }).click();
+    await expect(page.getByRole('link', { name: /^Skyjo, .*Clara gewinnt$/u })).toBeVisible();
   });
 });

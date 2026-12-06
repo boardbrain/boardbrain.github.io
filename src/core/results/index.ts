@@ -14,6 +14,7 @@ export {
   plausibilityWarnings,
   type PlausibilityWarning,
   type ResultOutcome,
+  withWinnersFromScores,
 } from './evaluation';
 export {
   LAST_ENTERED_GAP_HOURS,
@@ -25,6 +26,7 @@ export { compareMatches, sortMatches, type MatchMoment } from './order';
 export { playedGames, type PlayedGame } from './played';
 export {
   checkResult,
+  checkStoredResult,
   MAX_NOTES_LENGTH,
   MAX_SCORE,
   resultErrors,
@@ -32,4 +34,5 @@ export {
   type ResultError,
   type ResultInput,
   type ResultRules,
+  type StoredResultCheck,
 } from './rules';

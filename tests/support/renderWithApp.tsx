@@ -11,6 +11,7 @@ import type { Clock, FileDelivery, UpdateChannel, UpdateNote } from '@/app/ports
 import { createBackupService, type BackupService } from '@/app/services/backupService';
 import { createErrorLogService } from '@/app/services/errorLogService';
 import { createExportService } from '@/app/services/exportService';
+import { createImportService } from '@/app/services/importService';
 import { createMasterDataService, type MasterDataService } from '@/app/services/masterDataService';
 import { createResultService } from '@/app/services/resultService';
 import { createScorePadService, type ScorePadService } from '@/app/services/scorePadService';
@@ -23,6 +24,7 @@ import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
 import { createDexieResultStore } from '@/infra/db/resultStore';
 import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
+import { isStorageFullError } from '@/infra/db/storageFull';
 import type { PlatformInfo } from '@/infra/platform/platform';
 import { createStorageProtection, type StorageManagerLike } from '@/infra/platform/storage';
 import { AppDependenciesProvider } from '@/ui/AppDependencies';
@@ -104,6 +106,7 @@ export function renderWithApp(
       ids: sequentialIds(),
       clock: fixedClock(),
       supportedGameNames: ['Catan'],
+      appVersion: '0.1.0',
     }),
   );
   // Results and snapshots share the store of snapshots, so they share one source of ids.
@@ -146,6 +149,14 @@ export function renderWithApp(
           appVersion: '0.1.0',
           delivery,
           supportedGameNames: SUPPORTED_GAME_NAMES,
+        }),
+        imports: createImportService({
+          store: createDexieBackupStore(db),
+          ids: resultIds,
+          clock: fixedClock(),
+          appVersion: '0.1.0',
+          supportedGameNames: SUPPORTED_GAME_NAMES,
+          isStorageFull: isStorageFullError,
         }),
         rng: new SeededRandomSource(seed + 1),
         errorLog: createErrorLogService({

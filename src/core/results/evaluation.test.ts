@@ -1,7 +1,13 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { toPersonId, type PersonId, type ScoringDirection } from '@/core/model';
-import { bestScorers, durationMinutesOf, placesOf, plausibilityWarnings } from './evaluation';
+import {
+  bestScorers,
+  durationMinutesOf,
+  placesOf,
+  plausibilityWarnings,
+  withWinnersFromScores,
+} from './evaluation';
 
 const FC_SEED = 20261115;
 const ANNA = toPersonId('00000000-0000-4000-8000-0000000000a1');
@@ -136,6 +142,86 @@ describe('US-ER-02 AK-5 places from points (FA-ER-11)', () => {
               ).length;
               return place === 2 + ahead;
             })
+          );
+        },
+      ),
+      { seed: FC_SEED },
+    );
+  });
+});
+
+describe('K-38 winners follow the points after the direction changed (E-81, US-VW-07 AK-3)', () => {
+  it('the person with the best score in the new direction wins', () => {
+    const result = { winnerIds: [ANNA], scores: points(10, 8, 8, 6) };
+
+    expect(withWinnersFromScores(result, TABLE, 'lowest-wins')).toEqual({
+      winnerIds: [DAVID],
+      scores: points(10, 8, 8, 6),
+    });
+  });
+
+  it('turning the direction back gives the winner from before', () => {
+    const before = { winnerIds: [ANNA], scores: points(10, 8, 8, 6) };
+    const turned = withWinnersFromScores(before, TABLE, 'lowest-wins');
+
+    expect(withWinnersFromScores(turned, TABLE, 'highest-wins')).toEqual(before);
+  });
+
+  it('winners among the best stay, so a tie at the top decided by hand is kept', () => {
+    const result = { winnerIds: [BEN], scores: points(10, 10, 8, 6) };
+
+    expect(withWinnersFromScores(result, TABLE, 'highest-wins')).toBe(result);
+  });
+
+  it('a tie at the top in the new direction makes every best person a winner', () => {
+    const result = { winnerIds: [ANNA], scores: points(10, 6, 8, 6) };
+
+    expect(withWinnersFromScores(result, TABLE, 'lowest-wins').winnerIds).toEqual([BEN, DAVID]);
+  });
+
+  it('a tie decided by hand is lost after turning there and back: all best win', () => {
+    const decided = { winnerIds: [BEN], scores: points(10, 10, 8, 6) };
+    const turned = withWinnersFromScores(decided, TABLE, 'lowest-wins');
+
+    expect(withWinnersFromScores(turned, TABLE, 'highest-wins').winnerIds).toEqual([ANNA, BEN]);
+  });
+
+  it('keeps results without points, with missing points, or of a game without points', () => {
+    const winnerOnly = { winnerIds: [ANNA] };
+    const ranking = { winnerIds: [ANNA], places: { [ANNA]: 1, [BEN]: 2, [CLARA]: 3, [DAVID]: 4 } };
+    const missing = { winnerIds: [ANNA], scores: { [ANNA]: 1 } };
+    const scored = { winnerIds: [ANNA], scores: points(1, 8, 8, 6) };
+
+    expect(withWinnersFromScores(winnerOnly, TABLE, 'lowest-wins')).toBe(winnerOnly);
+    expect(withWinnersFromScores(ranking, TABLE, 'lowest-wins')).toBe(ranking);
+    expect(withWinnersFromScores(missing, TABLE, 'lowest-wins')).toBe(missing);
+    expect(withWinnersFromScores(scored, TABLE, null)).toBe(scored);
+  });
+
+  it('gives a stored result without winners the best ones', () => {
+    const result = { winnerIds: [], scores: points(1, 8, 8, 6) };
+
+    expect(withWinnersFromScores(result, TABLE, 'highest-wins').winnerIds).toEqual([BEN, CLARA]);
+  });
+
+  it('always gives winners among the best and changes nothing a second time (property)', () => {
+    const score = fc.integer({ min: -20, max: 20 });
+    fc.assert(
+      fc.property(
+        fc.tuple(score, score, score, score),
+        fc.subarray([...TABLE], { minLength: 1 }),
+        fc.constantFrom<ScoringDirection>('highest-wins', 'lowest-wins'),
+        ([a, b, c, d], winners, scoring) => {
+          const once = withWinnersFromScores(
+            { winnerIds: winners, scores: points(a, b, c, d) },
+            TABLE,
+            scoring,
+          );
+          const best = bestScorers(points(a, b, c, d), TABLE, scoring);
+          return (
+            once.winnerIds.length > 0 &&
+            once.winnerIds.every((personId) => best.includes(personId)) &&
+            withWinnersFromScores(once, TABLE, scoring) === once
           );
         },
       ),
