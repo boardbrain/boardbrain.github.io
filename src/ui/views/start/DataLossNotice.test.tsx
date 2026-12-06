@@ -44,7 +44,7 @@ describe('US-DS-04 the one-time hint on data loss (design I4-C H2, S1)', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('C1: a banner on the start offers it until it is read; it opens only on "Lesen"', async () => {
+  it('C1, K-37 H2: a hint on the start offers it until it is read; only a tap on it opens it', async () => {
     const { db } = renderStart();
     await db.persons.add(aPerson());
 
