@@ -28,3 +28,36 @@ export {
   type FormatMigration,
   type ReadContext,
 } from './read';
+export {
+  analyzeImport,
+  checkImportConflicts,
+  isEmptyUserData,
+  NO_DECISIONS,
+  type AnswerProblem,
+  type BlockReason,
+  type Choice,
+  type FileConflictError,
+  type GroupChoice,
+  type ImportAnalysis,
+  type ImportDecision,
+  type ImportDecisions,
+  type ImportInput,
+  type ImportQuestion,
+  type MemberChoice,
+} from './importAnalysis';
+export { MAX_IMPORT_BYTES, parseImportText, type ImportReadError } from './importFile';
+export {
+  planImport,
+  type DecisionsIncompleteError,
+  type ImportPlan,
+  type ImportSummary,
+  type KindSummary,
+  type PlanContext,
+} from './importPlan';
+export { SELECT_ALL, selectImportData, type ImportSelection } from './importSelection';
+export {
+  integrityProblems,
+  type BuiltInGame,
+  type GameCatalog,
+  type IntegrityProblem,
+} from './integrity';

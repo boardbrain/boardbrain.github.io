@@ -1,0 +1,331 @@
+import type {
+  CustomGame,
+  GameId,
+  Group,
+  GroupId,
+  IsoTimestamp,
+  Match,
+  Person,
+  PersonId,
+} from '@/core/model';
+import { assert, err, ok, type Result } from '@/core/shared';
+import type { UserData } from './format';
+import {
+  resolveImport,
+  type ImportDecisions,
+  type ImportInput,
+  type ImportResolution,
+  type RecordOutcome,
+} from './importAnalysis';
+import { integrityProblems } from './integrity';
+
+/**
+ * How many records of one kind the import adds, updates, skips and assigns to existing ones
+ * (US-EI-03 AK-6).
+ */
+export type KindSummary = {
+  readonly added: number;
+  readonly updated: number;
+  /** Identical (K1), "Meine behalten" or "Importierte überspringen". */
+  readonly skipped: number;
+  /** Assigned to an existing record (K3). */
+  readonly mapped: number;
+};
+
+/**
+ * The summary of an import (US-EI-03 AK-6).
+ */
+export type ImportSummary = {
+  readonly persons: KindSummary;
+  readonly groups: KindSummary;
+  readonly games: KindSummary;
+  readonly matches: KindSummary & {
+    /** Left out because they break the rules of a game kept with "Meine behalten". */
+    readonly unfit: number;
+  };
+};
+
+/**
+ * Phase 4 of the import (Architecture 8.4): the records to write and the summary.
+ */
+export type ImportPlan = {
+  /** Records to add or to replace; never fewer records than before (US-EI-03 AK-3). */
+  readonly records: UserData;
+  readonly summary: ImportSummary;
+  /** Whether the import changes anything; without changes it writes nothing (F5 of I4-E). */
+  readonly hasChanges: boolean;
+};
+
+/**
+ * What planning needs besides the input: the moment of the import and new ids for tables created
+ * with assigned persons (ADR-036).
+ */
+export type PlanContext = {
+  readonly now: IsoTimestamp;
+  readonly newGroupId: () => GroupId;
+};
+
+/**
+ * Error code when a question has no valid answer yet.
+ */
+export type DecisionsIncompleteError = 'decisions-incomplete';
+
+// R8 of I4-E: a moment from another device never lies after the import, even if its clock runs
+// ahead.
+function notAfter(at: IsoTimestamp, now: IsoTimestamp): IsoTimestamp {
+  return Date.parse(at) > Date.parse(now) ? now : at;
+}
+
+type Counter = { added: number; updated: number; skipped: number; mapped: number };
+
+function counter(): Counter {
+  return { added: 0, updated: 0, skipped: 0, mapped: 0 };
+}
+
+function count<Id>(counts: Counter, outcome: RecordOutcome<Id>): void {
+  switch (outcome.kind) {
+    case 'unchanged':
+      counts.skipped += 1;
+      return;
+    case 'take':
+      counts.updated += 1;
+      return;
+    case 'map':
+      counts.mapped += 1;
+      return;
+    case 'create':
+      counts.added += 1;
+  }
+}
+
+function outcomeOf<Id>(
+  outcomes: ReadonlyMap<string, RecordOutcome<Id>>,
+  id: string,
+): RecordOutcome<Id> {
+  const outcome = outcomes.get(id);
+  assert(outcome !== undefined, `record ${id} of the file is decided`);
+  return outcome;
+}
+
+function own<T extends { readonly id: string }>(records: readonly T[], id: string): T {
+  const found = records.find((record) => record.id === id);
+  assert(found !== undefined, `record ${id} exists here`);
+  return found;
+}
+
+function plannedGames(
+  input: ImportInput,
+  resolution: ImportResolution,
+  now: IsoTimestamp,
+  counts: Counter,
+): CustomGame[] {
+  return input.file.games.flatMap((game): CustomGame[] => {
+    const outcome = outcomeOf(resolution.games, game.id);
+    count(counts, outcome);
+    if (outcome.kind === 'create') {
+      return [
+        { ...game, name: outcome.name, createdAt: notAfter(game.createdAt, now), updatedAt: now },
+      ];
+    }
+    if (outcome.kind === 'take') {
+      // Specification 3.9 rule 7: the local archive status and creation stay.
+      const local = own(input.local.games, game.id);
+      return [
+        {
+          id: local.id,
+          name: game.name,
+          archived: local.archived,
+          ...(game.scoring === undefined ? {} : { scoring: game.scoring }),
+          createdAt: local.createdAt,
+          updatedAt: now,
+        },
+      ];
+    }
+    return [];
+  });
+}
+
+function plannedPersons(
+  input: ImportInput,
+  resolution: ImportResolution,
+  now: IsoTimestamp,
+  counts: Counter,
+): Person[] {
+  return input.file.persons.flatMap((person): Person[] => {
+    const outcome = outcomeOf(resolution.persons, person.id);
+    count(counts, outcome);
+    if (outcome.kind === 'create') {
+      return [
+        {
+          ...person,
+          name: outcome.name,
+          createdAt: notAfter(person.createdAt, now),
+          updatedAt: now,
+        },
+      ];
+    }
+    if (outcome.kind === 'take') {
+      return [{ ...own(input.local.persons, person.id), name: person.name, updatedAt: now }];
+    }
+    return [];
+  });
+}
+
+function plannedGroups(
+  input: ImportInput,
+  resolution: ImportResolution,
+  context: PlanContext,
+  counts: Counter,
+): { readonly groups: Group[]; readonly newIds: ReadonlyMap<string, GroupId> } {
+  const { now } = context;
+  const newIds = new Map<string, GroupId>();
+  const personOf = (id: PersonId): PersonId => {
+    const mapped = resolution.personIds.get(id);
+    assert(mapped !== undefined, 'every person of the file has an id here');
+    return mapped;
+  };
+  const gameOf = (id: GameId): GameId => {
+    const outcome = resolution.games.get(id);
+    return outcome?.kind === 'map' ? outcome.to : id;
+  };
+  const groups = input.file.groups.flatMap((group): Group[] => {
+    const outcome = outcomeOf(resolution.groups, group.id);
+    count(counts, outcome);
+    if (outcome.kind !== 'create' && outcome.kind !== 'take') {
+      return [];
+    }
+    const binding =
+      group.binding.kind === 'game'
+        ? { kind: 'game' as const, gameId: gameOf(group.binding.gameId) }
+        : group.binding;
+    const members = group.members.map((member) => ({
+      ...member,
+      personId: personOf(member.personId),
+    }));
+    if (outcome.kind === 'take') {
+      const local = own(input.local.groups, group.id);
+      return [{ ...local, name: group.name, binding, members, updatedAt: now }];
+    }
+    // ADR-036: a table with persons assigned to others here gets a new id, so the same id never
+    // stands for tables with different persons on two devices.
+    const isSamePersons = group.members.every(
+      (member) => personOf(member.personId) === member.personId,
+    );
+    const id = isSamePersons ? group.id : context.newGroupId();
+    if (id !== group.id) {
+      newIds.set(group.id, id);
+    }
+    return [
+      {
+        ...group,
+        id,
+        name: outcome.name,
+        binding,
+        members,
+        createdAt: notAfter(group.createdAt, now),
+        updatedAt: now,
+      },
+    ];
+  });
+  return { groups, newIds };
+}
+
+function plannedMatches(
+  input: ImportInput,
+  resolution: ImportResolution,
+  newGroupIds: ReadonlyMap<string, GroupId>,
+  now: IsoTimestamp,
+): { readonly matches: Match[]; readonly summary: ImportSummary['matches'] } {
+  const counts = { ...counter(), unfit: 0 };
+  const matches = input.file.matches.flatMap((match): Match[] => {
+    const outcome = resolution.matches.get(match.id);
+    assert(outcome !== undefined, `match ${match.id} of the file is decided`);
+    switch (outcome.kind) {
+      case 'unchanged':
+      case 'skip':
+        counts.skipped += 1;
+        return [];
+      case 'unfit':
+        counts.skipped += 1;
+        counts.unfit += 1;
+        return [];
+      case 'take':
+      case 'new': {
+        if (outcome.kind === 'take') {
+          counts.updated += 1;
+        } else {
+          counts.added += 1;
+        }
+        const { match: mapped } = outcome;
+        return [
+          {
+            ...mapped,
+            groupId: newGroupIds.get(mapped.groupId) ?? mapped.groupId,
+            recordedAt: notAfter(mapped.recordedAt, now),
+            updatedAt: now,
+          },
+        ];
+      }
+    }
+  });
+  return { matches, summary: counts };
+}
+
+function merged(local: UserData, records: UserData): UserData {
+  const replace = <T extends { readonly id: string }>(
+    current: readonly T[],
+    written: readonly T[],
+  ): T[] => {
+    const ids = new Set(written.map((record) => record.id));
+    return [...current.filter((record) => !ids.has(record.id)), ...written];
+  };
+  return {
+    persons: replace(local.persons, records.persons),
+    groups: replace(local.groups, records.groups),
+    games: replace(local.games, records.games),
+    matches: replace(local.matches, records.matches),
+  };
+}
+
+/**
+ * Phase 4 of the import (Architecture 8.4): once every question has a valid answer, the records
+ * to add or replace and the summary (US-EI-03 AK-6). New records keep their id, creation and
+ * archive status from the file (Specification 3.9 rules 7, 8); replaced ones keep their local
+ * archive status and creation; `updatedAt` is the moment of the import (R8 of I4-E). It never
+ * removes a record (AK-3). As a last check the data after the import must not break any rule of
+ * the app that the data before did not break (R1).
+ * @throws {InvariantError} if the data after the import would break a rule: a programming error,
+ *   and nothing is written.
+ */
+export function planImport(
+  input: ImportInput,
+  decisions: ImportDecisions,
+  context: PlanContext,
+): Result<ImportPlan, DecisionsIncompleteError> {
+  const { resolution } = resolveImport(input, decisions);
+  if (resolution === undefined) {
+    return err('decisions-incomplete');
+  }
+  const { now } = context;
+  const counts = { persons: counter(), groups: counter(), games: counter() };
+  const games = plannedGames(input, resolution, now, counts.games);
+  const persons = plannedPersons(input, resolution, now, counts.persons);
+  const { groups, newIds } = plannedGroups(input, resolution, context, counts.groups);
+  const planned = plannedMatches(input, resolution, newIds, now);
+  const records: UserData = { persons, groups, games, matches: planned.matches };
+  const before = new Set(
+    integrityProblems(input.local, input.catalog).map((problem) => problem.key),
+  );
+  const added = integrityProblems(merged(input.local, records), input.catalog).filter(
+    (problem) => !before.has(problem.key),
+  );
+  assert(
+    added.length === 0,
+    `the import keeps every rule (${added.map((problem) => problem.key).join(', ')})`,
+  );
+  return ok({
+    records,
+    summary: { ...counts, matches: planned.summary },
+    hasChanges: [persons, groups, games, planned.matches].some((list) => list.length > 0),
+  });
+}

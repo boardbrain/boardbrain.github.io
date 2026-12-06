@@ -368,3 +368,165 @@ export function checkResult(
     ...(notes === '' ? {} : { notes }),
   });
 }
+
+/**
+ * Outcome of checking a stored result (Architecture 8.4, R1 of I4-E):
+ * - `valid`: the app could have stored it;
+ * - `unknown-option`: an edition or mode this app does not know, written by a newer version of
+ *   the game (R9);
+ * - `invalid`: it breaks a rule of a result.
+ */
+export type StoredResultCheck = 'valid' | 'unknown-option' | 'invalid';
+
+// Keys of a record are exactly the participants.
+function isPerParticipant(
+  record: Readonly<Record<string, unknown>>,
+  participants: readonly PersonId[],
+): boolean {
+  const keys = Object.keys(record);
+  return (
+    keys.length === participants.length && participants.every((id) => Object.hasOwn(record, id))
+  );
+}
+
+function hasValidWinners(result: ResultContent, participants: readonly PersonId[]): boolean {
+  const { winnerIds } = result;
+  return (
+    winnerIds.length > 0 &&
+    new Set(winnerIds).size === winnerIds.length &&
+    winnerIds.every((id) => participants.includes(id))
+  );
+}
+
+function hasValidScores(
+  result: ResultContent,
+  participants: readonly PersonId[],
+  rules: ResultRules,
+): boolean {
+  const { scores, winnerIds } = result;
+  if (scores === undefined) {
+    return true;
+  }
+  if (rules.scoring === null || !isPerParticipant(scores, participants)) {
+    return false;
+  }
+  const lowest = rules.allowsNegativeScores ? -MAX_SCORE : 0;
+  const values = participants.map((id) => scores[id] ?? Number.NaN);
+  if (!values.every((value) => Number.isInteger(value) && value >= lowest && value <= MAX_SCORE)) {
+    return false;
+  }
+  // US-ER-02 AK-6, E-47: the winners are among the best.
+  const best = bestScore(values, rules);
+  return winnerIds.every((id) => scores[id] === best);
+}
+
+function hasValidPlaces(
+  result: ResultContent,
+  participants: readonly PersonId[],
+  rules: ResultRules,
+): boolean {
+  const { places, scores, winnerIds } = result;
+  if (places === undefined) {
+    return true;
+  }
+  if (!rules.supportsRanking || scores !== undefined || !isPerParticipant(places, participants)) {
+    return false;
+  }
+  const values = participants.map((id) => places[id] ?? Number.NaN);
+  const isInRange = values.every(
+    (place) => Number.isInteger(place) && place >= 1 && place <= participants.length,
+  );
+  if (!isInRange || !isRanking(values)) {
+    return false;
+  }
+  // US-ER-06 AK-3: the winners are exactly the persons on place 1.
+  const first = participants.filter((id) => places[id] === 1);
+  return first.length === winnerIds.length && first.every((id) => winnerIds.includes(id));
+}
+
+function hasValidRounds(
+  result: ResultContent,
+  participants: readonly PersonId[],
+  rules: ResultRules,
+): boolean {
+  const { rounds, target, scores } = result;
+  if (target !== undefined) {
+    const isTargetValid =
+      Number.isInteger(target.value) && target.value >= 1 && target.value <= MAX_SCORE;
+    if (rounds === undefined || !isTargetValid) {
+      return false;
+    }
+  }
+  if (rounds === undefined) {
+    return true;
+  }
+  // FA-NB-07: rounds belong to points; the points are their sums.
+  if (rules.scoring === null || rounds.length === 0 || scores === undefined) {
+    return false;
+  }
+  const isEveryRoundValid = rounds.every(
+    (round) =>
+      isPerParticipant(round, participants) &&
+      participants.every((id) => isPadNumber(round[id] ?? Number.NaN)),
+  );
+  return (
+    isEveryRoundValid &&
+    participants.every(
+      (id) => scores[id] === rounds.reduce((sum, round) => sum + (round[id] ?? 0), 0),
+    )
+  );
+}
+
+function hasValidColors(
+  result: ResultContent,
+  participants: readonly PersonId[],
+  rules: ResultRules,
+): boolean {
+  const colors = result.catanColors;
+  if (colors === undefined) {
+    return true;
+  }
+  const palette = rules.playerColors;
+  if (palette === null || !isPerParticipant(colors, participants)) {
+    return false;
+  }
+  const keys = participants.map((id) => colors[id]);
+  return (
+    keys.every((key) => key !== undefined && palette.includes(key)) &&
+    new Set(keys).size === keys.length
+  );
+}
+
+/**
+ * Checks a stored result, e.g. one from an export file, against every rule of a result
+ * (Specification 3.6, Architecture 8.4). Unlike `resultErrors`, which checks what the form can
+ * produce and treats anything else as a programming error, it never throws: a file may hold
+ * anything. The date may lie in the future, because the clock of another device may run ahead.
+ */
+export function checkStoredResult(
+  result: ResultContent,
+  participants: readonly PersonId[],
+  rules: ResultRules,
+): StoredResultCheck {
+  const { edition, mode, durationMinutes, notes, winnerIds } = result;
+  if (
+    (edition !== undefined && !rules.editions.includes(edition)) ||
+    (mode !== undefined && !rules.modes.includes(mode))
+  ) {
+    return 'unknown-option';
+  }
+  const isValid =
+    hasValidWinners(result, participants) &&
+    // FA-ER-07: with Catan exactly one winner.
+    !(rules.hasSingleWinner && winnerIds.length > 1) &&
+    // US-ER-01 AK-2: the edition is required where the game has editions.
+    !(rules.editions.length > 0 && edition === undefined) &&
+    hasValidScores(result, participants, rules) &&
+    hasValidPlaces(result, participants, rules) &&
+    hasValidRounds(result, participants, rules) &&
+    hasValidColors(result, participants, rules) &&
+    (durationMinutes === undefined ||
+      (rules.tracksDuration && Number.isInteger(durationMinutes) && durationMinutes >= 1)) &&
+    (notes === undefined || [...CHARACTERS.segment(notes)].length <= MAX_NOTES_LENGTH);
+  return isValid ? 'valid' : 'invalid';
+}

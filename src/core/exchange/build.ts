@@ -78,9 +78,13 @@ export function buildSnapshotContent(data: UserData, context: ExportContext): Da
   return { ...envelope(context), scope: { type: 'snapshot' }, data: ordered(data) };
 }
 
-// FA-EI-08: the persons of the groups and the custom games of the matches and of the bindings
-// come along; Catan lives in the code and is never exported (Architecture 8.1).
-function withRequired(
+/**
+ * The chosen groups, matches and custom games with what they need (FA-EI-08): the persons of the
+ * groups and the custom games of the matches and of the bindings; Catan lives in the code and is
+ * never exported (Architecture 8.1). The import selects with the same rule (F6 of I4-E).
+ * Internal to `core/exchange`.
+ */
+export function withRequired(
   data: UserData,
   groups: readonly Group[],
   matches: readonly Match[],
