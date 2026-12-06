@@ -6,7 +6,7 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 
 | Bildschirm / Thema | Gültige Referenz |
 |---|---|
-| Start (Was willst du ansehen?), Navigation | `i3c2-score-pad-final-preview.html` (Start mit der Zeile „Notizblock“, seit K-20 mit Logo aus zwei Karten und tieferem Inhalt); Kartenhand: `k3-card-hand-final-preview.html`, Bewegung beim Ein- und Ausfahren, Logo und Browser-Tab: `k20-start-polish-final-preview.html`; Aufbau Navigation: `d3-start-navigation-final-preview.html`; Kartenhand mit der vierten Karte „Daten“: `i4b-data-export-final-preview.html`; Hinweis zum Datenverlust (Banner auf dem Start, eigene Seite mit Rat je Gerät): `i4c-backup-area-final-preview.html` |
+| Start (Was willst du ansehen?), Navigation | `i3c2-score-pad-final-preview.html` (Start mit der Zeile „Notizblock“, seit K-20 mit Logo aus zwei Karten und tieferem Inhalt); Kartenhand: `k3-card-hand-final-preview.html`, Bewegung beim Ein- und Ausfahren, Logo und Browser-Tab: `k20-start-polish-final-preview.html`; Aufbau Navigation: `d3-start-navigation-final-preview.html`; Kartenhand mit der vierten Karte „Daten“: `i4b-data-export-final-preview.html`; Hinweis zum Datenverlust (eigene Seite mit Rat je Gerät): `i4c-backup-area-final-preview.html`; Hinweise oben (Stapel über dem Logo, „1/2“, laufende Partie am Stapel „Partie“, Meldungen über dem Platz der Hinweise): `k37-start-hints-final-preview.html` |
 | Spielliste, Spielwahl, Tisch, Optionen, Farben | `i3c-result-list-final-preview.html` |
 | Losschritte, Reihenfolge, Platzierung, Startrohstoffe | `i3c-result-list-final-preview.html` |
 | Laufende Partie (Übersicht, Brett, Steine antippen, Uhr in der Zeile) | `i3c-result-list-final-preview.html` |
@@ -26,8 +26,8 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 | Aufblinken und Spannung | `d2-staging-final-preview.html` |
 | Bewegungen der Karten | `i2e-card-moves-final-preview.html` |
 | Druckzustand | `k4-touch-final-preview.html` |
-| Update (Hinweis „Neue Version“ auf dem Start, Blatt vor dem Update, Ladekreis, Sperre, Meldung danach, „Update fehlgeschlagen“, „Daten neuer als App“, Builds in der Diagnose) | `i4d-updates-final-preview.html` |
-| Schwebende Meldungen (Symbol im Kreis, Zeitlinie) | `i4d-updates-final-preview.html`; in „Daten“, „Sicherung“: `i4c-backup-area-final-preview.html` (seit I4-D nachgezogen) |
+| Update (Hinweis „Neue Version“ auf dem Start, seit K-37 im Stapel über dem Logo: `k37-start-hints-final-preview.html`; Blatt vor dem Update, Ladekreis, Sperre, Meldung danach, „Update fehlgeschlagen“, „Daten neuer als App“, Builds in der Diagnose) | `i4d-updates-final-preview.html` |
+| Schwebende Meldungen (Symbol im Kreis, Zeitlinie) | `i4d-updates-final-preview.html`; auf dem Start über dem Platz der Hinweise: `k37-start-hints-final-preview.html`; in „Daten“, „Sicherung“: `i4c-backup-area-final-preview.html` (seit I4-D nachgezogen) |
 | Fehlerbildschirm | `k5-error-screen-final-preview.html`; Wege nach einem Update im selben Aussehen: `i4d-updates-final-preview.html` |
 
 ## Ersetzt (nur Verlauf, nicht mehr gültig)

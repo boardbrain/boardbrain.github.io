@@ -14,11 +14,14 @@ import start from './StartView.module.css';
 const ICON_SIZE = 20;
 const ARROW_SIZE = 14;
 
-// The newer build waiting for the confirmation (US-UP-01 AK-1): asked when the start opens, when
-// the service worker reports a change and when the app comes back to the foreground.
-function useUpdateOffer(): UpdateOffer | null {
+/**
+ * The newer build waiting for the confirmation (US-UP-01 AK-1): asked when the start opens, when
+ * the service worker reports a change and when the app comes back to the foreground. Undefined
+ * until the first answer (K-37: the stack of hints waits for it).
+ */
+export function useUpdateOffer(): UpdateOffer | null | undefined {
   const { updates } = useAppDependencies();
-  const [offer, setOffer] = useState<UpdateOffer | null>(null);
+  const [offer, setOffer] = useState<UpdateOffer | null | undefined>(undefined);
   const look = useEffectEvent(() => {
     updates.offer().then(setOffer, (error: unknown) => {
       // The hint waits for the next look; the start stays usable.
@@ -50,21 +53,20 @@ const WAITING_TEXT = {
 } as const satisfies Record<LockKind, TextKey>;
 
 /**
- * The hint on a new version on the start (US-UP-01 AK-1, AK-2, design I4-D B1): "Neue Version" with
- * the symbol of an update and "Aktualisieren", which opens the sheet (US-UP-02). During a match or
- * a running score pad (`waitingFor`) it has no button and says in a second line what to end first;
- * an open sheet stays and shows the lock then. "Abbrechen" closes the sheet, the hint stays (AK-5
- * of US-UP-02). Hidden while the state is still loading (`isHidden`).
+ * The hint on a new version of `offer` on the start (US-UP-01 AK-1, AK-2, design I4-D B1, in the
+ * stack of K-37): "Neue Version" with the symbol of an update and "Aktualisieren", which opens the
+ * sheet (US-UP-02). During a match or a running score pad (`waitingFor`) it has no button and says
+ * in a second line what to end first; an open sheet stays and shows the lock then. "Abbrechen"
+ * closes the sheet, the hint stays (AK-5 of US-UP-02).
  */
 export function UpdateBanner({
-  isHidden,
+  offer,
   waitingFor,
 }: {
-  readonly isHidden: boolean;
+  readonly offer: UpdateOffer;
   readonly waitingFor: LockKind | null;
 }): React.JSX.Element {
   const { db, session, scorePad } = useAppDependencies();
-  const offer = useUpdateOffer();
   const pad = useCurrentScorePad(db);
   const [isOpen, setIsOpen] = useState(false);
   const [askingEnd, setAskingEnd] = useState<LockKind | null>(null);
@@ -74,7 +76,7 @@ export function UpdateBanner({
   };
   return (
     <>
-      {offer !== null && !isHidden && waitingFor !== null && (
+      {waitingFor !== null && (
         <div className={start.banner}>
           <span className={start.bannerIcon}>
             <ReloadIcon size={ICON_SIZE} />
@@ -85,7 +87,7 @@ export function UpdateBanner({
           </span>
         </div>
       )}
-      {offer !== null && !isHidden && waitingFor === null && (
+      {waitingFor === null && (
         <div className={start.banner}>
           <span className={start.bannerIcon}>
             <ReloadIcon size={ICON_SIZE} />
@@ -106,7 +108,7 @@ export function UpdateBanner({
         </div>
       )}
       {/* The questions lie below sheets, so the sheet gives way while one asks. */}
-      {offer !== null && isOpen && askingEnd === null && (
+      {isOpen && askingEnd === null && (
         <UpdateSheet
           offer={offer}
           onEnd={setAskingEnd}

@@ -574,6 +574,6 @@ test.describe('US-AB-06 AK-2 and US-AB-07 the result of the running match', () =
     await page.getByRole('button', { name: 'Ergebnis speichern' }).click();
 
     await expect(saved(page)).toContainText('Anna gewinnt');
-    await expect(page.getByText('spielt gerade')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^Partie/ })).toHaveText('Partie');
   });
 });

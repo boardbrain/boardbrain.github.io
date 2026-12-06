@@ -53,7 +53,7 @@ describe('US-UP-01 the hint on a new version (design I4-D B1)', () => {
     await db.groups.add(aGroup());
     await db.session.put(aStoredSession({ groupId: aGroup().id }));
 
-    expect(await screen.findByText(/spielt gerade/)).toBeInTheDocument();
+    expect(await screen.findByText(`Catan · ${aGroup().name}`)).toBeInTheDocument();
     expect(await screen.findByText('Zum Aktualisieren Partie beenden')).toBeInTheDocument();
     expect(screen.getByText('Neue Version')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Aktualisieren' })).toBeNull();

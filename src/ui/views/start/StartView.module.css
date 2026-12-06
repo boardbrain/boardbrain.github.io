@@ -23,14 +23,21 @@
   white-space: nowrap;
 }
 
+/* K-37 S5: the place of the logo, exactly as high as it; the stack of hints lies over it and never
+   moves anything, whatever it shows. */
+.place {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: center;
+}
+
 /* Design I2-G, L5: logo and app name at the top in the middle; the spacer below takes up the
    difference, so the pile and the cards keep their place. */
 .brand {
   display: inline-flex;
-  flex: none;
   gap: 12px;
   align-items: center;
-  align-self: center;
   margin: 0;
   font-size: 1.45rem;
   font-weight: 700;
@@ -168,7 +175,7 @@
   color: var(--color-text-muted);
 }
 
-/* A running match (US-AB-04 AK-2, design I2-D): a banner at the top leads back with one tap. */
+/* A lasting hint over the logo (K-37): data loss (I4-C) or a new version (I4-D). */
 .banner {
   display: flex;
   flex: none;
@@ -225,10 +232,10 @@
 }
 
 /* Design I3-B R3: who won, as a card that floats at the top over the page (its own layer, so
-   nothing moves) and covers the banner of a match while it is shown. */
+   nothing moves). K-37 T2: exactly over the place of logo and hints, never over "Notizblock". */
 .savedNote {
   position: absolute;
-  top: 72px;
+  top: 14px;
   right: 0;
   left: 0;
   z-index: 30;
@@ -339,6 +346,13 @@
   gap: 6px;
   align-items: center;
   color: var(--color-accent-text);
+}
+
+/* Long names end in "…"; the line itself is a flex row, which would cut them off hard. */
+.liveText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .liveDot {

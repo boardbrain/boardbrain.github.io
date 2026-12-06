@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.35 |
+| Version | 0.36 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 05.12.2026 |
+| Stand | 06.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -49,6 +49,7 @@
 | 0.34 | 04.12.2026 | Gestaltung von I4-C (Entscheidungen des Product Owners in den Vorschau-Runden): Schaltfläche „Sicherungspunkt anlegen“ (US-DS-03 AK-1); Speicherstatus im Erklärblatt des Bereichs „Sicherung“, oben nur die Warnung, wenn er nicht geschützt ist (US-IS-03 AK-2); Hinweis zum Datenverlust über ein Banner auf dem Start, bis er gelesen ist, als eigene Seite mit Rat für das Gerät, dem Backup mindestens im Download-Ordner und dem Hinweis, dass es für verlorene Daten keine Haftung gibt, erst nach 15 Sekunden zu schließen (US-DS-04 AK-1, AK-2, neu AK-3, AK-4; im Browser-Tab nie als gut); „Rückgängig“ in einer Leiste für 10 Sekunden (US-DS-02 AK-6); Sicherungspunkt „Vor Bearbeiten“ vor dem Speichern eines geänderten Ergebnisses (3.10, neu US-ER-05 AK-5; Anforderungsdokumentation E-71) |
 | 0.33 | 04.12.2026 | Planung von I4-C (Anforderungsdokumentation 0.39, E-68 bis E-70): Sicherungspunkte nach Zeitstaffel, höchstens 29 (3.10, US-DS-01 AK-2); vor dem Wiederherstellen die Folgen je Art, gleicher Stand ohne Wiederherstellen (US-DS-02 AK-2, neu AK-5); „Rückgängig“ direkt danach (neu US-DS-02 AK-6); Sperre auch während eines Notizblocks (US-DS-02 AK-4); Hinweis zum Datenverlust einmalig, sobald Daten da sind (US-DS-04 AK-2); Rückverfolgbarkeit (6) |
 | 0.35 | 05.12.2026 | Planung und Gestaltung von I4-D (Anforderungsdokumentation 0.40, E-72 bis E-74): Hinweis „Neue Version“ mit „Aktualisieren“, während einer Partie oder eines Notizblocks ohne Knopf mit „Zum Aktualisieren … beenden“ (3.12, US-UP-01 AK-1, AK-2; A-06); Dialog mit den Versionen, „Mit Backup aktualisieren“ und „Ohne Backup aktualisieren“, ein nicht erstelltes Backup stoppt das Update (US-UP-02 AK-1, AK-3); neue Abnahmekriterien zu den Wegen nach einem Fehler, zur Datenbankversion, zur Bestätigung danach und zu anderen Fenstern (US-UP-01 neu AK-6 bis AK-11) sowie zu gescheitertem Sicherungspunkt, Sperre und Ladekreis (US-UP-02 neu AK-6 bis AK-8) |
+| 0.36 | 06.12.2026 | K-37 (Anforderungsdokumentation 0.41, E-75): Hinweise auf dem Start verschieben nie den Inhalt; sie liegen als Stapel über dem Logo (neu US-DS-04 AK-5); die laufende Partie zeigt der Stapel „Partie“ mit Spiel und Tisch statt eines Hinweises oben (US-AB-04 AK-2) |
 
 ## Inhaltsverzeichnis
 
@@ -671,7 +672,7 @@ Als bedienende Person möchte ich das Ergebnis der Generierung während der Part
 Bezug: FA-AB-05
 
 - **AK-1:** Gegeben die Generierung ist abgeschlossen, dann zeigt eine Übersicht das Brett mit allen Gebäuden und Straßen, die Ergebnisse von LS-01, LS-03 und LS-04, die Platzierungsreihenfolge mit Platznummern und ggf. die Startrohstoffe. *(geändert in 0.29, K-10)*
-- **AK-2:** Gegeben eine Partie in Generierung oder laufend, wenn ich die Startansicht öffne, dann nennt ein Hinweis „‹Gruppe› spielt gerade“, und ich gelange mit einem Tipp zurück zum aktuellen Schritt bzw. zur Übersicht. *(präzisiert in 0.14)*
+- **AK-2:** Gegeben eine Partie in Generierung oder laufend, wenn ich die Startansicht öffne, dann zeigt der Stapel „Partie“ in der Akzentfarbe Spiel und Tisch („Catan · ‹Tisch›“) wie die Zeile „Notizblock“ bei einem laufenden Notizblock, und ich gelange mit einem Tipp zurück zum aktuellen Schritt bzw. zur Übersicht. *(präzisiert in 0.14, geändert in 0.36: vorher ein Hinweis „‹Gruppe› spielt gerade“ oben, K-37)*
 - **AK-3:** Gegeben die Generierung läuft und ich bin nicht auf der ersten Ansicht, wenn ich „Zurück“ wähle, dann zeigt die App die vorherige Ansicht mit ihren gespeicherten Ergebnissen und dem Hinweis „Rückblick“ mit „Zum aktuellen Schritt“; es wird nichts gelost. Eine Ansicht ist ein Losschritt, die ganze Reihenfolge, die ganze Platzierung oder die Startrohstoffe einer Person. *(neu in 0.13, FA-AB-10, geändert in 0.15)*
 - **AK-4:** Gegeben der Rückblick oder die Wiederholung eines früheren Schritts, dann führt „Blättern“ genau eine Ansicht weiter bis zur neuesten; erst dort lost der Knopf wieder bzw. führt mit „Weiter“ zur nächsten Ansicht. *(neu in 0.13, ergänzt in 0.14, geändert in 0.15)*
 
@@ -1067,6 +1068,7 @@ Bezug: FA-DS-03
 - **AK-2:** Gegeben es sind erstmals Daten gespeichert, dann wird dieser Hinweis einmalig von selbst angeboten (AK-3), auch nach einem Update aus einer Version ohne den Hinweis; die leere App zeigt ihn nicht (E-70). *(geändert in 0.33)*
 - **AK-3:** Gegeben es sind Daten gespeichert und der Hinweis ist noch nicht gelesen, dann bietet ihn ein Banner auf dem Start an, bis er gelesen ist; „Lesen“ öffnet ihn als eigene Seite über dem Start. Oben steht, ob der Speicher auf diesem Gerät geschützt ist, im Browser-Tab auch bei geschütztem Speicher nie als gut, sondern als Hinweis, dass die installierte App sicherer ist, und was hier hilft (z. B. die App installieren, unter Android am besten mit Chrome), darunter, dass auch die installierte App ihre Daten über den Browser verlieren kann, dass nur ein Backup schützt, mindestens im Download-Ordner, besser außerhalb des Geräts, und dass es für verlorene Daten keine Haftung gibt. *(neu in 0.34)*
 - **AK-4:** Gegeben der Hinweis ist geöffnet, dann lassen sich „Verstanden“ und „Zum Backup“ erst nach 15 Sekunden wählen, und bis dahin lässt sich die Seite nicht verlassen; „Zum Backup“ öffnet den Bereich „Daten“. *(neu in 0.34)*
+- **AK-5:** Gegeben dauerhafte Hinweise auf dem Start (dieser Hinweis, „Neue Version“ aus US-UP-01), dann liegen sie in normaler Größe über dem Logo, das an seinem Platz bleibt, und verschieben nichts: „Notizblock“, „Partie“ und die Karten stehen mit und ohne Hinweis an derselben Stelle. Mehrere bilden einen Stapel mit sichtbarer Kante und „1/2“; ein Tipp darauf oder seitliches Wischen zeigt den nächsten. Vorn liegt der Hinweis zum Datenverlust, ein Hinweis, der erscheint, während der Start offen ist, einmal vorn. Kurze Meldungen wie „Aktualisiert auf …“ oder nach dem Speichern eines Ergebnisses schweben genau über diesem Platz. *(neu in 0.36, K-37)*
 
 ### 4.13 Updates (UP)
 

@@ -2,7 +2,8 @@ import { aPerson } from '@tests/support/masterDataFakes';
 import { renderWithApp } from '@tests/support/renderWithApp';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DataLossNotice, NOTICE_WAIT_MS } from './DataLossNotice';
+import { NOTICE_WAIT_MS } from './DataLossNotice';
+import { StartView } from './StartView';
 
 const TITLE = 'Deine Daten liegen nur auf diesem Gerät';
 
@@ -11,7 +12,7 @@ function renderStart(
 ): ReturnType<typeof renderWithApp> {
   return renderWithApp(null, {
     routes: [
-      { path: '/', element: <DataLossNotice /> },
+      { path: '/', element: <StartView /> },
       { path: '/daten', element: <p>Daten</p> },
       { path: '/verwaltung', element: <p>Verwaltung</p> },
     ],

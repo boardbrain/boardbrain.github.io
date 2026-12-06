@@ -417,9 +417,11 @@ test.describe('US-AB-04, US-AB-05 a running match (design I2-D)', () => {
     await startGeneration(page);
     await tapForward(page, 'Losen');
 
+    // K-37 P2: the pile "Partie" names game and table, like a running score pad.
     await page.goto('/#/');
-    await expect(page.getByText('spielt gerade')).toBeVisible();
-    await tap(page.getByRole('link', { name: 'Weiter' }));
+    const pile = page.getByRole('link', { name: /^Partie/ });
+    await expect(pile).toContainText('Catan · Zu zweit');
+    await tap(pile);
     await expect(page.getByText('legt sie aus')).toBeVisible();
 
     await page.goto('/#/partie/neu');
@@ -432,7 +434,7 @@ test.describe('US-AB-04, US-AB-05 a running match (design I2-D)', () => {
     await page.getByRole('alertdialog').getByRole('button', { name: 'Neu beginnen' }).click();
     await expect(page.getByRole('alertdialog')).toHaveCount(0);
     await page.goto('/#/');
-    await expect(page.getByText('spielt gerade')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^Partie/ })).toHaveText('Partie');
   });
 
   test('US-AB-05 AK-1, US-SR-01 AK-6: turned resources stay turned after a restart', async ({

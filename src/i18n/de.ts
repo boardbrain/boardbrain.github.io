@@ -38,8 +38,9 @@ export const de = {
   start: {
     titel: 'Start',
     partie: 'Partie',
-    spieltGerade: ' spielt gerade',
-    weiter: 'Weiter',
+    partieLaeuft: '{spiel} · {tisch}',
+    naechsterHinweis: 'Nächster Hinweis, {nummer} von {anzahl}',
+    hinweisZaehler: '{nummer}/{anzahl}',
   },
   karten: {
     titel: 'Karten',

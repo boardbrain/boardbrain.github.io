@@ -2,7 +2,6 @@ import { m, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useState } from 'react';
 import { useBlocker, useNavigate } from 'react-router';
 import { t, type TextKey } from '@/i18n/t';
-import { useDataLossNoticeDue } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { ChevronIcon, ShieldIcon, WarningIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
@@ -31,18 +30,13 @@ const SECTIONS: readonly (readonly [TextKey, TextKey])[] = [
 
 /**
  * The one-time hint on data loss (US-DS-04, E-70, design I4-C C1, H2, S1, Z15): as soon as there
- * are data, a banner on the start offers it until it is read; "Lesen" opens it on its own page
- * over the start. On top what applies to this device; it is also the notice that there is no
- * liability for lost data. The page cannot be left before "Verstanden" or "Zum Backup", which
- * wait 15 s; the back key does nothing meanwhile.
+ * are data (`useDataLossNoticeDue`), a banner on the start offers it until it is read, in the stack
+ * of K-37; "Lesen" opens it on its own page over the start. On top what applies to this device; it
+ * is also the notice that there is no liability for lost data. The page cannot be left before
+ * "Verstanden" or "Zum Backup", which wait 15 s; the back key does nothing meanwhile.
  */
-export function DataLossNotice(): React.JSX.Element | null {
-  const { db } = useAppDependencies();
-  const isDue = useDataLossNoticeDue(db);
+export function DataLossNotice(): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
-  if (isDue !== true) {
-    return null;
-  }
   return (
     <>
       <div className={start.banner}>

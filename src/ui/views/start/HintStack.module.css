@@ -1,0 +1,53 @@
+/* K-37 S5: the stack lies over the logo, which stays in its place; centred on it, so a hint
+   lower than the logo shows its edge above and below. Nothing on the start moves. */
+.stack {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  translate: 0 -50%;
+}
+
+/* W1: swiping sideways shows the next hint; up and down the page stays as it is. */
+.front {
+  position: relative;
+  z-index: 2;
+  touch-action: pan-y;
+}
+
+/* K1: the edge of the hint behind, like a stack of cards. */
+.edge {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-accent-text);
+  border-radius: 12px;
+  transform: translateY(3px) scaleX(0.965);
+}
+
+/* K1: "1/2" on the edges; a tap there shows the next hint. The area of the tap reaches over the
+   edges, the pressed state stays on the capsule. */
+.count {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  z-index: 3;
+  min-height: 0;
+  height: 17px;
+  padding: 0 7px;
+  font-size: 0.68rem;
+  line-height: 15px;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  translate: -50% 0;
+}
+
+.count::before {
+  position: absolute;
+  inset: -10px -60px;
+  content: '';
+}

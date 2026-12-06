@@ -22,11 +22,14 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 ### Geändert
 
 - Die Statistik zeigt Ø Platz und Ø Punkte mit zwei Nachkommastellen, etwa „1,96“ statt „2,0“.
-- Die Karte nach dem Speichern eines Ergebnisses lässt sich nach oben oder zur Seite wegwischen.
+- Die Karte nach dem Speichern eines Ergebnisses erscheint ganz oben über dem Logo und lässt sich nach oben oder zur Seite wegwischen.
+- Hinweise oben auf dem Start verschieben nichts mehr: Sie liegen über dem Logo, mehrere als Stapel; ein Tipp auf „1/2“ oder seitliches Wischen zeigt den nächsten.
+- Eine laufende Partie zeigt der Start nicht mehr oben als „… spielt gerade“, sondern am Stapel „Partie“ mit Spiel und Tisch, wie beim Notizblock.
 
 ### Behoben
 
 - Die Rangliste der Statistik ordnet nach dem Wert, den sie anzeigt. Zeigen zwei Personen denselben Wert, entscheiden die Siege; vorher konnte eine Person mit weniger Siegen vorn stehen, obwohl beide gleich dastanden. Ebenso beim Paradespiel mit gleicher Siegquote.
+- Lange Namen in der Zeile „Notizblock“ auf dem Start enden mit „…“, statt mitten im Wort abgeschnitten zu werden.
 - In der installierten App unter Android (Brave) bleibt die Kartenhand nach dem Neuladen, etwa über „Zum Start“ nach einem Fehler, sichtbar und sitzt am unteren Rand.
 
 ## [0.3.1] – 2026-12-02
