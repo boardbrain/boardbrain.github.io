@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.37 |
+| Version | 0.38 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
 | Stand | 06.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
@@ -51,6 +51,7 @@
 | 0.35 | 05.12.2026 | Planung und Gestaltung von I4-D (Anforderungsdokumentation 0.40, E-72 bis E-74): Hinweis „Neue Version“ mit „Aktualisieren“, während einer Partie oder eines Notizblocks ohne Knopf mit „Zum Aktualisieren … beenden“ (3.12, US-UP-01 AK-1, AK-2; A-06); Dialog mit den Versionen, „Mit Backup aktualisieren“ und „Ohne Backup aktualisieren“, ein nicht erstelltes Backup stoppt das Update (US-UP-02 AK-1, AK-3); neue Abnahmekriterien zu den Wegen nach einem Fehler, zur Datenbankversion, zur Bestätigung danach und zu anderen Fenstern (US-UP-01 neu AK-6 bis AK-11) sowie zu gescheitertem Sicherungspunkt, Sperre und Ladekreis (US-UP-02 neu AK-6 bis AK-8) |
 | 0.36 | 06.12.2026 | K-37 (Anforderungsdokumentation 0.41, E-75): Hinweise auf dem Start verschieben nie den Inhalt; sie liegen als Stapel über dem Logo (neu US-DS-04 AK-5); die laufende Partie zeigt der Stapel „Partie“ mit Spiel und Tisch statt eines Hinweises oben (US-AB-04 AK-2); ein Tipp auf den ganzen Hinweis öffnet ihn statt der Knöpfe „Lesen“ und „Aktualisieren“, der Hinweis zum Datenverlust heißt „Warum ein Backup?“ (US-DS-04 AK-3, US-UP-01 AK-1, AK-2, US-UP-02 AK-1, 3.12) |
 | 0.37 | 06.12.2026 | Planung von I4-E (Anforderungsdokumentation 0.42, FA-EI-13, E-76 bis E-80): beim Import alles oder ausgewählte Tische, Spiele und einzelne Partien, Benötigtes kommt mit (3.9 Regel 13, neu US-EI-03 AK-11); Tisch zuordnen nur nach Mitgliederzahl, die Spielbindung zählt nicht (3.9 Regel 2, US-EI-05 AK-1); je importierter Person eine Zuordnung für die ganze Datei, bekannte Personen bleiben sie selbst, neuer Tisch mit zugeordneten Personen bekommt eine neue Kennung (3.9 Regel 2, US-EI-05 AK-2); Partien, die nach „Meine behalten“ bei einem Spiel nicht zu dessen Regeln passen, kommen nicht mit (3.9 Regel 9); Zeitpunkte importierter Datensätze, „Zuletzt eingetragen“ (neu 3.9 Regel 14); vollständig in leere Daten übernommene Vollsicherung gilt als letzte Vollsicherung, Einstellungen erst ab I6 (3.9 Regel 10); ein Import ohne Änderung schreibt nichts (3.9 Regel 11, neu US-EI-03 AK-12); Rückverfolgbarkeit (6) |
+| 0.38 | 06.12.2026 | Nach der Planung von I4-E (Anforderungsdokumentation 0.43, E-81 bis E-83): beim Umkehren der Wertung folgen die Sieger den Punkten, Sieger unter den Besten bleiben, vorher „Vor Bearbeiten“, wenn sich ein Sieger ändert (US-VW-07 AK-3, neu AK-5, 3.10); ein geändertes eigenes Spiel wird beim Import je Einstellung entschieden, mit den Regeln von „Spiel bearbeiten“, keine importierte Partie wird weggelassen (3.9 Regel 9, US-EI-04 neu AK-6); die letzten drei Importe zeigen, was sie übernommen haben (US-EI-06 neu AK-3, AK-4); Rückverfolgbarkeit (6) |
 
 ## Inhaltsverzeichnis
 
@@ -400,7 +401,7 @@ Regeln:
 6. Das Exportformat ist versioniert. Exporte älterer Formatversionen werden übernommen; Exporte neuerer Formatversionen werden mit dem Hinweis abgelehnt, die App zu aktualisieren. Eine fehlerhafte oder unvollständige Datei wird vollständig abgelehnt.
 7. Der Archivstatus zählt beim Vergleich nicht zum Inhalt. Bei vorhandenen Datensätzen bleibt der lokale Archivstatus erhalten; neu angelegte Datensätze übernehmen den Status aus der Datei.
 8. Importierte Partien behalten ihre Kennung. Bei einem erneuten Import werden sie nach Anwendung der neu getroffenen Zuordnungen verglichen; bei gleicher Zuordnung ergibt sich K1, bei abweichender K2.
-9. Würde eine Option eine Regel verletzen (z. B. ein schon vergebener Name, Partien, die nicht zu den Regeln eines Spiels passen, etwa Punkte bei einem Spiel ohne Punkte, oder die Zuordnung zweier importierter Personen zu derselben Person), wird sie deaktiviert und mit Begründung angezeigt. Mindestens eine zulässige Option („Meine behalten“ bzw. „Neu anlegen“) bleibt stets verfügbar. Ist der Name einer neu anzulegenden Person, Gruppe oder eines Spiels schon vergeben, verlangt „Neu anlegen“ einen anderen Namen (→ 3.4). Bleibt bei einem geänderten Spiel „Meine behalten“ und passen neue Partien der Datei dann nicht zu seinen Regeln, werden diese Partien nicht übernommen; die Frage nennt vorher ihre Zahl, die Zusammenfassung zählt sie. *(ergänzt in 0.11, geändert in 0.37)*
+9. Würde eine Option eine Regel verletzen (z. B. ein schon vergebener Name, Partien, die nicht zu den Regeln eines Spiels passen, etwa Punkte bei einem Spiel ohne Punkte, oder die Zuordnung zweier importierter Personen zu derselben Person), wird sie deaktiviert und mit Begründung angezeigt. Mindestens eine zulässige Option („Meine behalten“ bzw. „Neu anlegen“) bleibt stets verfügbar. Ist der Name einer neu anzulegenden Person, Gruppe oder eines Spiels schon vergeben, verlangt „Neu anlegen“ einen anderen Namen (→ 3.4). Unterscheidet sich ein eigenes Spiel der Datei von meinem, wird je Einstellung (Name, Punkte) „Meine behalten“ oder „Importierte übernehmen“ gewählt; es gelten die Regeln von „Spiel bearbeiten“ (US-VW-07): „Keine Punkte“ ist gesperrt, solange Partien des Spiels hier oder aus der Datei Punkte hätten, und bei anderer Richtung folgen die Sieger den Punkten (E-81); die Frage nennt vorher, wie viele Ergebnisse neu bestimmt werden. Geänderte Spiele werden vor unbekannten Spielen gefragt, damit eine Zuordnung schon die gewählten Einstellungen kennt. Keine importierte Partie wird weggelassen (E-82). *(ergänzt in 0.11, geändert in 0.37 und 0.38)*
 10. Enthält die Datei Einstellungen, fragt die App einmal, ob sie übernommen werden sollen; Einstellungen gibt es erst ab I6, bis dahin entfällt die Frage. In einen leeren Datenbestand werden alle Datensätze ohne Rückfrage mit ihren Kennungen übernommen. Wird eine Vollsicherung vollständig in einen leeren Datenbestand übernommen, gilt sie als letzte Vollsicherung (mit dem Zeitpunkt der Datei, höchstens jetzt). Den Stand von Hinweisen und Erinnerungen übernimmt ein Import nie (E-79). *(ergänzt in 0.37)*
 11. Der Sicherungspunkt „Vor Import“ wird unmittelbar vor der Übernahme angelegt, nachdem alle Entscheidungen getroffen sind; er trägt den Namen der Datei. Ein abgebrochener Import erzeugt keinen Sicherungspunkt und erscheint nicht in der Liste der letzten Importe, ebenso ein Import, der nichts ändert (E-80). *(ergänzt in 0.37)*
 12. Während einer laufenden Partie ist der Import gesperrt (→ 3.5).
@@ -416,7 +417,7 @@ Regeln:
 | Vor jedem Import | „Vor Import“ |
 | Vor jeder Wiederherstellung eines Sicherungspunkts | „Vor Wiederherstellung“ |
 | Vor jedem Löschen von Person, Gruppe, Spiel oder Ergebnis | „Vor Löschen“ |
-| Vor dem Speichern eines bearbeiteten Ergebnisses, wenn sich etwas ändert *(neu in 0.34, E-71)* | „Vor Bearbeiten“ |
+| Vor dem Speichern eines bearbeiteten Ergebnisses, wenn sich etwas ändert *(neu in 0.34, E-71)*, und vor dem Umkehren der Wertung eines Spiels, wenn sich dabei ein Sieger ändert *(ergänzt in 0.38, E-81)* | „Vor Bearbeiten“ |
 | Vor jedem Update, unmittelbar vor dem Wechsel auf die neue Version | „Vor Update“ |
 | Beim ersten Start oder der ersten Rückkehr der App in den Vordergrund an einem Kalendertag, sofern sich seit dem letzten Sicherungspunkt etwas geändert hat | „Täglich“ |
 | Manuell durch den Nutzer | „Manuell“ |
@@ -614,8 +615,9 @@ Bezug: FA-VW-04, FA-SP-07
 
 - **AK-1:** Gegeben ein eigenes Spiel, dann kann ich es umbenennen (eindeutiger Name wie in US-SP-02). *(bisher US-VW-04 AK-1)*
 - **AK-2:** Gegeben Catan, dann gibt es kein Umbenennen. *(bisher Teil von US-VW-04 AK-5)*
-- **AK-3:** Gegeben ein eigenes Spiel, dann kann ich die Einstellung „Punkte“ ändern (US-SP-02 AK-4). Haben Ergebnisse des Spiels Punkte, warnt die App vor dem Wechsel der Richtung, dass sich Plätze und Statistik dieser Ergebnisse ändern; nach Bestätigung wird gespeichert. *(neu in 0.21)*
+- **AK-3:** Gegeben ein eigenes Spiel, dann kann ich die Einstellung „Punkte“ ändern (US-SP-02 AK-4). Haben Ergebnisse des Spiels Punkte, warnt die App vor dem Wechsel der Richtung, dass Sieger und Plätze dieser Ergebnisse neu bestimmt werden; nach Bestätigung wird gespeichert. *(neu in 0.21, geändert in 0.38)*
 - **AK-4:** Gegeben ein Ergebnis des Spiels hat Punkte, dann ist „Keine“ nicht wählbar, und die App nennt den Grund. *(neu in 0.21)*
+- **AK-5:** Gegeben ich kehre die Richtung um, dann folgen die Sieger jedes Ergebnisses mit vollständigen Punkten der neuen Richtung: Sind alle bisherigen Sieger unter den Besten, bleiben sie, sonst gewinnen alle mit der besten Punktzahl. Ändert sich dabei ein Sieger, wird vorher der Sicherungspunkt „Vor Bearbeiten“ angelegt; stelle ich die Richtung zurück, kommen die alten Sieger wieder, außer einer Wahl von Hand bei Gleichstand (E-81). *(neu in 0.38)*
 
 #### US-VW-08 Letzte Partien · S *(neu in 0.25)*
 Als Nutzer möchte ich alle Partien aller Tische in einer Liste sehen und durchsuchen, damit ich eine Partie finde, ohne zu wissen, an welchem Tisch sie war.
@@ -1007,6 +1009,7 @@ Bezug: FA-EI-03, FA-EI-11 → 3.9
 - **AK-3:** Gegeben mehrere Konflikte, dann wird jeder einzeln entschieden; eine Sammelentscheidung gibt es nicht.
 - **AK-4:** Gegeben zwei Datensätze unterscheiden sich nur im Archivstatus, dann gelten sie als identisch (K1); der lokale Archivstatus bleibt erhalten.
 - **AK-5:** Gegeben eine Option würde eine Regel verletzen (→ 3.9, Regel 9), dann ist sie deaktiviert und nennt den Grund; mindestens eine zulässige Option bleibt verfügbar.
+- **AK-6:** Gegeben ein eigenes Spiel der Datei unterscheidet sich von meinem, dann wähle ich je Einstellung (Name, Punkte) meine oder die importierte, nach den Regeln von „Spiel bearbeiten“; die Frage nennt, wie viele Ergebnisse neu bestimmt werden, und alle importierten Partien kommen mit (E-82). *(neu in 0.38)*
 
 #### US-EI-05 Importierte Daten vorhandenen Daten zuordnen · M
 Als Nutzer möchte ich importierte Partien meiner Freunde meiner eigenen Gruppe mit denselben Personen zuordnen, damit unsere Partien in einer gemeinsamen Statistik landen.
@@ -1026,6 +1029,8 @@ Bezug: FA-EI-04, FA-DS-02 → 3.9
 
 - **AK-1:** Gegeben die letzten 3 Importe, dann werden sie mit Datum und Uhrzeit angezeigt und haben jeweils „Rückgängig“.
 - **AK-2:** Gegeben ich wähle „Rückgängig“, dann warnt die App, dass alle Änderungen seit diesem Import verloren gehen; nach Bestätigung wird der Sicherungspunkt vor dem Import wiederhergestellt.
+- **AK-3:** Gegeben einer der letzten 3 Importe, dann zeigt die App, was er übernommen hat: die neuen und geänderten Partien, die sich öffnen und bearbeiten lassen, und die Zahl neuer Personen, Tische und Spiele (E-83). *(neu in 0.38)*
+- **AK-4:** Gegeben ein Backup, dann enthält es diesen Verlauf nicht; er bleibt auf dem Gerät (E-83). *(neu in 0.38)*
 
 #### US-EI-07 Export-Erinnerung · S
 Als Nutzer möchte ich unaufdringlich an einen Export erinnert werden, damit ich meine Daten nicht verliere.
@@ -1311,7 +1316,7 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-DS-01 | US-DS-01, US-DS-02 |
 | FA-DS-02 | US-DS-01, US-EI-03, US-EI-06 |
 | FA-DS-03 | US-DS-04 |
-| FA-DS-04, FA-DS-05 | US-DS-01, US-DS-02, US-UP-02 |
+| FA-DS-04, FA-DS-05 | US-DS-01, US-DS-02, US-UP-02, US-VW-07 |
 | FA-DS-06 | US-DS-03 |
 | FA-DS-07 | US-DS-01, US-DS-02 |
 | FA-DS-08 | US-DS-02 |

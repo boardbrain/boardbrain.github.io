@@ -13865,7 +13865,7 @@
           };
           // US-VW-07 AK-3: changing the direction of a game with points asks first
           if (g && lockN > 0 && r2.newScoring !== g.scoring) {
-            app.dialog = { title: 'Wertung umkehren?', body: [`Plätze und Statistik von ${lockN} Ergebnissen ändern sich`], confirm: 'Umkehren', onConfirm: apply };
+            app.dialog = { title: 'Wertung umkehren?', body: [`Sieger und Plätze von ${lockN} Ergebnissen werden neu bestimmt`], confirm: 'Umkehren', onConfirm: apply };
             render();
             return;
           }
