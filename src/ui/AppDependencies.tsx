@@ -2,6 +2,7 @@ import { createContext, use, type ReactNode } from 'react';
 import type { BackupService } from '@/app/services/backupService';
 import type { ErrorLogService } from '@/app/services/errorLogService';
 import type { ExportService } from '@/app/services/exportService';
+import type { ImportService } from '@/app/services/importService';
 import type { MasterDataService } from '@/app/services/masterDataService';
 import type { ResultService } from '@/app/services/resultService';
 import type { ScorePadService } from '@/app/services/scorePadService';
@@ -29,6 +30,8 @@ export type AppDependencies = {
   readonly backups: BackupService;
   /** Creating export files (Architecture 8). */
   readonly exports: ExportService;
+  /** Importing export files (Architecture 8.4); the views follow with I4-F. */
+  readonly imports: ImportService;
   /**
    * Decorative chance of the views, e.g. which card is pulled out when mixing (Architecture
    * 13.6, NFA-ZF-01); the same source as for drawing. It never decides a result.

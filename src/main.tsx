@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router/dom';
 import { createBackupService } from '@/app/services/backupService';
 import { createErrorLogService } from '@/app/services/errorLogService';
 import { createExportService } from '@/app/services/exportService';
+import { createImportService } from '@/app/services/importService';
 import { createMasterDataService } from '@/app/services/masterDataService';
 import { createResultService } from '@/app/services/resultService';
 import { createScorePadService } from '@/app/services/scorePadService';
@@ -19,6 +20,7 @@ import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
 import { createDexieResultStore } from '@/infra/db/resultStore';
 import { latestSchemaVersion } from '@/infra/db/schema';
 import { isNewerThanApp, onUpgradeElsewhere, storedSchemaVersion } from '@/infra/db/schemaCheck';
+import { isStorageFullError } from '@/infra/db/storageFull';
 import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
 import { readDiagnostics } from '@/infra/platform/diagnostics';
@@ -151,6 +153,14 @@ const dependencies: AppDependencies = {
     appVersion: __APP_VERSION__,
     delivery: createBrowserFileDelivery(),
     supportedGameNames: new Map(SUPPORTED_GAMES.map((game) => [game.id, t(game.nameKey)])),
+  }),
+  imports: createImportService({
+    store: backupStore,
+    ids: uuidGenerator,
+    clock: systemClock,
+    appVersion: __APP_VERSION__,
+    supportedGameNames: new Map(SUPPORTED_GAMES.map((game) => [game.id, t(game.nameKey)])),
+    isStorageFull: isStorageFullError,
   }),
   scorePad: createScorePadService({ store: createDexieScorePadStore(db), clock: systemClock }),
   rng,

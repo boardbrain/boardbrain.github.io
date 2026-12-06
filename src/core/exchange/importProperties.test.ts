@@ -148,9 +148,21 @@ function free<T>(choices: readonly { readonly record: T; readonly blockedBy?: un
   return choices.filter((choice) => choice.blockedBy === undefined).map((c) => c.record);
 }
 
+// One of the targets, or a new record with a free name.
+function mapOrCreate(
+  key: string,
+  name: string,
+  targets: readonly { readonly id: string }[],
+  pick: number,
+): ImportDecision {
+  const target = targets[pick % (targets.length + 1)];
+  return target === undefined
+    ? { kind: 'create', name: `${name} ${key.slice(-4)}` }
+    : { kind: 'map', to: target.id };
+}
+
 // An allowed answer to the question, picked with `pick`.
 function answer(question: ImportQuestion, pick: number): ImportDecision {
-  const create = { kind: 'create', name: `${question.imported.toString()}` } as const;
   switch (question.kind) {
     case 'game-changed':
     case 'group-changed':
@@ -162,18 +174,14 @@ function answer(question: ImportQuestion, pick: number): ImportDecision {
     case 'match-duplicate':
       return pick % 2 === 1 ? { kind: 'both' } : { kind: 'skip' };
     case 'game-unknown':
-    case 'person-unknown': {
-      const targets = free(question.targets);
-      const target = targets[pick % (targets.length + 1)];
-      return target === undefined
-        ? { ...create, name: `${question.imported.name} ${question.key.slice(-4)}` }
-        : { kind: 'map', to: target.id };
-    }
+      return mapOrCreate(question.key, question.imported.name, free(question.targets), pick);
+    case 'person-unknown':
+      return mapOrCreate(question.key, question.imported.name, free(question.targets), pick);
     case 'group-unknown': {
       const targets = question.targets.filter((target) => target.blockedBy === undefined);
       const target = targets[pick % (targets.length + 1)];
       if (target === undefined) {
-        return { ...create, name: `${question.imported.name} ${question.key.slice(-4)}` };
+        return { kind: 'create', name: `${question.imported.name} ${question.key.slice(-4)}` };
       }
       const used = new Set<string>();
       const persons = new Map<string, string>();
@@ -258,11 +266,10 @@ describe('US-EI-03, US-EI-05: properties of the import', () => {
           const prefix = { persons: 'person', groups: 'group', games: 'game', matches: 'match' }[
             kind
           ];
-          for (const record of records[kind]) {
-            if (local[kind].some((own) => own.id === record.id)) {
-              expect(decisions.get(`${prefix}:${record.id}`)).toEqual({ kind: 'take' });
-            }
-          }
+          const changedHere = records[kind]
+            .filter((record) => local[kind].some((own) => own.id === record.id))
+            .map((record) => decisions.get(`${prefix}:${record.id}`));
+          expect(changedHere).toEqual(changedHere.map(() => ({ kind: 'take' })));
         }
       }),
       { numRuns: 300 },

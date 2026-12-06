@@ -92,14 +92,18 @@ describe('R1 of I4-E: check a stored result without throwing', () => {
   });
 
   it.each<[string, ResultContent, ResultRules]>([
-    ['no winner', { ...RANKING, winnerIds: [], places: undefined }, CUSTOM],
+    ['no winner', { date: RANKING.date, winnerIds: [] }, CUSTOM],
     ['a winner twice', { date: RANKING.date, winnerIds: [ANNA, ANNA] }, CUSTOM],
     ['a winner who did not take part', { date: RANKING.date, winnerIds: [STRANGER] }, CUSTOM],
-    ['two winners in Catan', { ...CATAN, winnerIds: [ANNA, CLARA], scores: undefined }, CATAN_LIKE],
-    ['no edition in Catan', { ...CATAN, edition: undefined }, CATAN_LIKE],
+    [
+      'two winners in Catan',
+      { date: CATAN.date, edition: 'base', mode: 'standard', winnerIds: [ANNA, CLARA] },
+      CATAN_LIKE,
+    ],
+    ['no edition in Catan', { date: CATAN.date, mode: 'standard', winnerIds: [ANNA] }, CATAN_LIKE],
     [
       'points in a game without points',
-      { ...RANKING, places: undefined, scores: PAD.scores },
+      { date: RANKING.date, winnerIds: [BEN], scores: { [ANNA]: 12, [BEN]: -3, [CLARA]: 40 } },
       CUSTOM,
     ],
     ['points for some participants', { ...CATAN, scores: { [ANNA]: 10, [BEN]: 7 } }, CATAN_LIKE],
@@ -131,9 +135,22 @@ describe('R1 of I4-E: check a stored result without throwing', () => {
     ['a place out of range', { ...RANKING, places: { [ANNA]: 1, [BEN]: 4, [CLARA]: 1 } }, CUSTOM],
     ['winners other than place 1', { ...RANKING, winnerIds: [ANNA] }, CUSTOM],
     ['a ranking where the game has none', RANKING, { ...CUSTOM, supportsRanking: false }],
-    ['rounds without points', { ...PAD, scores: undefined }, SKYJO_LIKE],
+    [
+      'rounds without points',
+      { date: PAD.date, winnerIds: [BEN], rounds: [{ [ANNA]: 2, [BEN]: -5, [CLARA]: 20 }] },
+      SKYJO_LIKE,
+    ],
     ['rounds in a game without points', PAD, CUSTOM],
-    ['no rounds', { ...PAD, rounds: [], target: undefined }, SKYJO_LIKE],
+    [
+      'no rounds',
+      {
+        date: PAD.date,
+        winnerIds: [BEN],
+        scores: { [ANNA]: 12, [BEN]: -3, [CLARA]: 40 },
+        rounds: [],
+      },
+      SKYJO_LIKE,
+    ],
     ['a round without a participant', { ...PAD, rounds: [{ [ANNA]: 12, [BEN]: -3 }] }, SKYJO_LIKE],
     [
       'points that are not the sums of the rounds',
@@ -147,7 +164,11 @@ describe('R1 of I4-E: check a stored result without throwing', () => {
     ],
     ['a target without rounds', { ...RANKING, target: { kind: 'points', value: 100 } }, CUSTOM],
     ['a target of 0', { ...PAD, target: { kind: 'points', value: 0 } }, SKYJO_LIKE],
-    ['colours in a game without colours', { ...RANKING, catanColors: CATAN.catanColors }, CUSTOM],
+    [
+      'colours in a game without colours',
+      { ...RANKING, catanColors: { [ANNA]: 'red', [BEN]: 'blue', [CLARA]: 'white' } },
+      CUSTOM,
+    ],
     [
       'a colour twice',
       { ...CATAN, catanColors: { [ANNA]: 'red', [BEN]: 'red', [CLARA]: 'white' } },

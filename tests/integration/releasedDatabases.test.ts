@@ -7,11 +7,13 @@ import { IDBKeyRange } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import { createBackupService } from '@/app/services/backupService';
 import { createExportService } from '@/app/services/exportService';
-import { readExportFile } from '@/core/exchange';
+import { createImportService } from '@/app/services/importService';
+import { NO_DECISIONS, readExportFile, SELECT_ALL } from '@/core/exchange';
 import { SUPPORTED_GAME_IDS } from '@/games/registry';
 import { createDexieBackupStore } from '@/infra/db/backupStore';
 import type { BoardBrainDb } from '@/infra/db/database';
 import { readErrorLog } from '@/infra/db/errorLogStore';
+import { isStorageFullError } from '@/infra/db/storageFull';
 import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
 import { readAllMatches, readMatchesOfGroup } from '@/infra/db/matchQueries';
 import { latestSchemaVersion } from '@/infra/db/schema';
@@ -62,6 +64,14 @@ async function userDataOf(db: BoardBrainDb): Promise<Record<string, unknown[]>> 
     games: await db.games.orderBy('id').toArray(),
     matches: await db.matches.orderBy('id').toArray(),
   };
+}
+
+function withoutUpdatedAt(records: readonly unknown[]): unknown[] {
+  return records.map((record) =>
+    typeof record === 'object' && record !== null
+      ? Object.fromEntries(Object.entries(record).filter(([field]) => field !== 'updatedAt'))
+      : record,
+  );
 }
 
 function recordsOf(fixture: DatabaseFixture, store: string): readonly unknown[] {
@@ -172,6 +182,54 @@ describe('Development Guidelines 8.2 no data lost by updates', () => {
       expect(await backups.restore(id)).toMatchObject({ ok: true });
       // I4-C: a restore brings back every record exactly, field by field.
       expect(await userDataOf(db)).toEqual(before);
+      db.close();
+    });
+
+    it('I4-E: its full backup imports into empty data completely and into itself without change', async () => {
+      const db = await openReleased(fixture);
+      await db.session.clear();
+      await db.scorePad.clear();
+      const file = await createExportService({
+        store: createDexieBackupStore(db),
+        clock: fixedClock('2026-12-03T20:00:00.000Z'),
+        appVersion: TEST_APP_VERSION,
+        delivery: new RecordingDelivery(),
+        supportedGameNames: SUPPORTED_GAME_NAMES,
+      }).fullBackup();
+      const text = JSON.stringify(file);
+      const source = { name: 'backup.json', size: text.length, text: () => Promise.resolve(text) };
+      const importInto = async (target: BoardBrainDb): Promise<unknown> => {
+        const service = createImportService({
+          store: createDexieBackupStore(target),
+          clock: fixedClock('2026-12-06T18:00:00.000Z'),
+          ids: sequentialIds(),
+          appVersion: TEST_APP_VERSION,
+          supportedGameNames: SUPPORTED_GAME_NAMES,
+          isStorageFull: isStorageFullError,
+        });
+        const prepared = await service.open(source);
+        if (!prepared.ok) throw new Error(prepared.error);
+        expect(service.analyze(prepared.value, SELECT_ALL, NO_DECISIONS).questions).toEqual([]);
+        return service.commit(prepared.value, SELECT_ALL, NO_DECISIONS);
+      };
+
+      const before = await userDataOf(db);
+      expect(await importInto(db)).toMatchObject({
+        ok: true,
+        value: { summary: { matches: { added: 0, updated: 0 } } },
+      });
+      expect(await userDataOf(db)).toEqual(before);
+
+      const empty = createTestDb();
+      expect(await importInto(empty)).toMatchObject({ ok: true });
+      const imported = await userDataOf(empty);
+      for (const store of ['persons', 'groups', 'games', 'matches'] as const) {
+        // Taken over with every field; only the moment of the change is the import (R8 of I4-E).
+        expect(withoutUpdatedAt(imported[store] ?? [])).toEqual(
+          withoutUpdatedAt(before[store] ?? []),
+        );
+      }
+      empty.close();
       db.close();
     });
   });

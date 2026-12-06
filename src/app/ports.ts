@@ -192,6 +192,11 @@ export type UserDataRepository = {
    * user data at `at` (restore, Architecture 9.4). The settings stay as they are (FA-DS-07).
    */
   replaceAll(data: UserData, at: IsoTimestamp): Promise<void>;
+  /**
+   * Adds the given records or replaces stored ones with the same id, all in one go, and records
+   * the change of user data once at `at` (import, Architecture 8.4). Removes nothing (FA-EI-07).
+   */
+  putAll(records: UserData, at: IsoTimestamp): Promise<void>;
 };
 
 /**

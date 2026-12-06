@@ -356,7 +356,7 @@ describe('US-EI-05 Assign imported data to data here', () => {
       'game-unknown',
     ]);
     expect(
-      analyze(file, local, { [`game:${F_UNO}`]: FRIENDS_MAPPED[`game:${F_UNO}`] }).questions.map(
+      analyze(file, local, { [`game:${F_UNO}`]: { kind: 'map', to: UNO } }).questions.map(
         (question) => question.kind,
       ),
     ).toEqual(['game-unknown', 'group-unknown']);
@@ -519,7 +519,9 @@ describe('US-EI-05 Assign imported data to data here', () => {
   it('AK-5: Catan is recognised by its id', () => {
     const local = sampleUserData();
     const file = friendsFile();
-    expect(analyze(file, local).questions.every((q) => q.imported !== BUILT_IN_GAME_ID)).toBe(true);
+    expect(analyze(file, local).questions.every((q) => q.imported.id !== BUILT_IN_GAME_ID)).toBe(
+      true,
+    );
     expect(
       plan(file, local, { ...FRIENDS_MAPPED, [`match:${F_UNO_MATCH}`]: { kind: 'skip' } }).records
         .games,

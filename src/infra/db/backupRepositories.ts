@@ -40,6 +40,13 @@ export function userDataRepository(db: BoardBrainDb): UserDataRepository {
           ]),
         )
         .then(() => recordUserDataChange(db, at)),
+    putAll: (records, at) =>
+      Dexie.Promise.all([
+        db.persons.bulkPut([...records.persons]),
+        db.groups.bulkPut([...records.groups]),
+        db.games.bulkPut([...records.games]),
+        db.matches.bulkPut([...records.matches]),
+      ]).then(() => recordUserDataChange(db, at)),
   };
 }
 

@@ -94,6 +94,26 @@ export class InMemoryBackupStore implements BackupStore {
           draft.recordChange(at);
           return Promise.resolve();
         },
+        putAll: (records, at) => {
+          const put = <T extends { readonly id: string }>(
+            current: readonly T[],
+            written: readonly T[],
+          ): T[] => {
+            const ids = new Set(written.map((record) => record.id));
+            return [
+              ...current.filter((record) => !ids.has(record.id)),
+              ...structuredClone(written),
+            ];
+          };
+          data = {
+            persons: put(data.persons, records.persons),
+            groups: put(data.groups, records.groups),
+            games: put(data.games, records.games),
+            matches: put(data.matches, records.matches),
+          };
+          draft.recordChange(at);
+          return Promise.resolve();
+        },
       },
       snapshots: draft.snapshotRepository(),
       appState: draft.appStateRepository(),

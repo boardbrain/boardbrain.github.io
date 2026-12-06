@@ -16,6 +16,8 @@ const SRC = path.join(ROOT, 'src');
 const KEEP_EXPORTS = new Map([
   ['isExportReminderDue', 'I4-G: banner of the export reminder on the start (US-EI-07)'],
   ['snoozeExportReminder', 'I4-G: "Später" at the export reminder (US-EI-07 AK-2)'],
+  ['NO_DECISIONS', 'I4-F: the import view starts without decisions (US-EI-05)'],
+  ['SELECT_ALL', 'I4-F: "Alles importieren" in the import view (FA-EI-13)'],
 ]);
 
 function filesIn(directory) {

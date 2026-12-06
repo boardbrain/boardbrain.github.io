@@ -1,0 +1,468 @@
+import { InMemoryBackupStore, TEST_APP_VERSION } from '@tests/support/backupFakes';
+import { SUPPORTED_GAME_NAMES } from '@tests/support/deliveryFakes';
+import {
+  ANNA,
+  BEN,
+  BUILT_IN_GAME_ID,
+  CLARA,
+  DUO,
+  DUO_UNO,
+  sampleUserData,
+  UNO,
+} from '@tests/support/exchangeFakes';
+import {
+  aCustomGame,
+  aGroup,
+  aPerson,
+  fixedClock,
+  sequentialIds,
+} from '@tests/support/masterDataFakes';
+import { aMatch } from '@tests/support/resultFakes';
+import { aStoredSession } from '@tests/support/sessionFakes';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { BackupRepositories } from '@/app/ports';
+import {
+  buildFullBackup,
+  buildPartialExport,
+  MAX_IMPORT_BYTES,
+  NO_DECISIONS,
+  readExportFile,
+  SELECT_ALL,
+  type ExportFile,
+  type ImportDecision,
+  type ImportDecisions,
+  type UserData,
+} from '@/core/exchange';
+import { toGameId, toGroupId, toMatchId, toPersonId } from '@/core/model';
+import { createScorePad } from '@/core/scorepad';
+import { SUPPORTED_GAME_IDS } from '@/games/registry';
+import {
+  createImportService,
+  importGameCatalog,
+  type ImportFileSource,
+  type ImportService,
+  type PreparedImport,
+} from './importService';
+
+const NOW = '2026-12-06T18:00:00.000Z';
+const EXPORTED_AT = '2026-12-01T20:00:00.000Z';
+const FILE_NAME = 'boardbrain_2026-12-01_vollsicherung.json';
+const EMPTY: UserData = { persons: [], groups: [], games: [], matches: [] };
+
+// The friends' device: their own Anna and Ben with other ids, their table, their Uno.
+const F_ANNA = toPersonId('00000000-0000-4000-8000-0000000000f1');
+const F_BEN = toPersonId('00000000-0000-4000-8000-0000000000f2');
+const F_TABLE = toGroupId('00000000-0000-4000-8000-0000000000f3');
+const F_UNO = toGameId('00000000-0000-4000-8000-0000000000f4');
+const F_UNO_MATCH = toMatchId('00000000-0000-4000-8000-0000000000f5');
+
+function friendsData(): UserData {
+  return {
+    persons: [aPerson({ id: F_ANNA, name: 'Anna' }), aPerson({ id: F_BEN, name: 'Ben' })],
+    games: [aCustomGame({ id: F_UNO, name: 'Uno' })],
+    groups: [
+      aGroup({
+        id: F_TABLE,
+        name: 'Freitagsrunde',
+        members: [
+          { personId: F_ANNA, groupColor: 'green', catanColor: 'white' },
+          { personId: F_BEN, groupColor: 'yellow', catanColor: 'orange' },
+        ],
+      }),
+    ],
+    matches: [aMatch({ id: F_UNO_MATCH, groupId: F_TABLE, gameId: F_UNO, winnerIds: [F_ANNA] })],
+  };
+}
+
+let store: InMemoryBackupStore;
+let isFull: (error: unknown) => boolean;
+
+beforeEach(() => {
+  store = new InMemoryBackupStore();
+  isFull = () => false;
+});
+
+function launch(): ImportService {
+  return createImportService({
+    store,
+    ids: sequentialIds(),
+    clock: fixedClock(NOW),
+    appVersion: TEST_APP_VERSION,
+    supportedGameNames: SUPPORTED_GAME_NAMES,
+    isStorageFull: (error) => isFull(error),
+  });
+}
+
+function fullBackupOf(data: UserData, exportedAt = EXPORTED_AT): ExportFile {
+  return buildFullBackup(data, { appVersion: TEST_APP_VERSION, exportedAt }, {});
+}
+
+function sourceOf(content: unknown, name = FILE_NAME): ImportFileSource {
+  const text = typeof content === 'string' ? content : JSON.stringify(content);
+  return { name, size: text.length, text: () => Promise.resolve(text) };
+}
+
+async function opened(content: unknown, service = launch()): Promise<PreparedImport> {
+  const result = await service.open(sourceOf(content));
+  if (!result.ok) {
+    throw new Error(result.error);
+  }
+  return result.value;
+}
+
+function decisionsOf(entries: Record<string, ImportDecision>): ImportDecisions {
+  return new Map(Object.entries(entries));
+}
+
+// Answers for the friends' file on a device with Anna, Ben and Uno: their Uno is ours, their
+// table is new, their Anna and Ben are ours.
+const FRIENDS_ANSWERS = decisionsOf({
+  [`game:${F_UNO}`]: { kind: 'map', to: UNO },
+  [`group:${F_TABLE}`]: { kind: 'create', name: 'Freitagsrunde' },
+  [`person:${F_ANNA}`]: { kind: 'map', to: ANNA },
+  [`person:${F_BEN}`]: { kind: 'map', to: BEN },
+});
+
+describe('US-EI-03 reading a file for the import (service)', () => {
+  it('AK-10: refuses a file over the limit without reading it', async () => {
+    const source: ImportFileSource = {
+      name: FILE_NAME,
+      size: MAX_IMPORT_BYTES + 1,
+      text: () => Promise.reject(new Error('never read')),
+    };
+
+    await expect(launch().open(source)).resolves.toEqual({ ok: false, error: 'file-too-large' });
+  });
+
+  it('AK-4: refuses a file that is no export, unchanged data', async () => {
+    store.data = sampleUserData();
+
+    await expect(launch().open(sourceOf('Einkaufsliste'))).resolves.toEqual({
+      ok: false,
+      error: 'not-an-export',
+    });
+    await expect(launch().open(sourceOf({ format: 'other' }))).resolves.toEqual({
+      ok: false,
+      error: 'not-an-export',
+    });
+    expect(store.data).toEqual(sampleUserData());
+    expect(store.snapshots).toEqual([]);
+  });
+
+  it('AK-7: is locked while a match runs or a score pad is open', async () => {
+    const file = fullBackupOf(friendsData());
+    store.session = aStoredSession();
+    await expect(launch().open(sourceOf(file))).resolves.toEqual({
+      ok: false,
+      error: 'session-active',
+    });
+
+    store.session = undefined;
+    store.scorePad = createScorePad({
+      gameId: BUILT_IN_GAME_ID,
+      groupId: DUO,
+      participants: [ANNA, BEN],
+      startedAt: NOW,
+      settings: { target: null, calculation: 'app' },
+    });
+    await expect(launch().open(sourceOf(file))).resolves.toEqual({
+      ok: false,
+      error: 'session-active',
+    });
+  });
+
+  it('ADR-036: refuses a table whose persons differ from the table here with the same id', async () => {
+    store.data = sampleUserData();
+    const data = sampleUserData();
+    const file = fullBackupOf({
+      ...data,
+      groups: data.groups.map((group) =>
+        group.id === DUO
+          ? {
+              ...group,
+              members: group.members.map((member) =>
+                member.personId === BEN ? { ...member, personId: CLARA } : member,
+              ),
+            }
+          : group,
+      ),
+      matches: data.matches.filter((match) => match.groupId !== DUO),
+    });
+
+    await expect(launch().open(sourceOf(file))).resolves.toEqual({
+      ok: false,
+      error: 'file-conflicts',
+    });
+  });
+
+  it('keeps the file name, the checked file and the data here', async () => {
+    store.data = sampleUserData();
+    const file = fullBackupOf(friendsData());
+
+    const prepared = await opened(file);
+
+    expect(prepared.fileName).toBe(FILE_NAME);
+    expect(prepared.file).toEqual(JSON.parse(JSON.stringify(file)));
+    expect(prepared.local).toEqual(sampleUserData());
+  });
+
+  it('builds the catalogue of the supported games with their names', () => {
+    const catalog = importGameCatalog(SUPPORTED_GAME_NAMES);
+
+    expect([...catalog.builtIn.keys()]).toEqual([...SUPPORTED_GAME_IDS]);
+    expect(catalog.builtIn.get(BUILT_IN_GAME_ID)?.name).toBe('Catan');
+    expect(() => importGameCatalog(new Map())).toThrow();
+  });
+});
+
+describe('US-EI-03, US-EI-05 the questions (service)', () => {
+  it('asks about the chosen part of the file only and writes nothing', async () => {
+    store.data = sampleUserData();
+    const prepared = await opened(fullBackupOf(friendsData()));
+    const service = launch();
+
+    const all = service.analyze(prepared, SELECT_ALL, NO_DECISIONS);
+    const persons = service.analyze(
+      prepared,
+      { kind: 'some', groupIds: [], gameIds: [F_UNO], matchIds: [] },
+      NO_DECISIONS,
+    );
+
+    expect(all.questions.map((question) => question.key)).toEqual([`game:${F_UNO}`]);
+    expect(all.isComplete).toBe(false);
+    expect(persons.questions.map((question) => question.key)).toEqual([`game:${F_UNO}`]);
+    expect(service.analyze(prepared, SELECT_ALL, FRIENDS_ANSWERS).isComplete).toBe(true);
+    expect(store.data).toEqual(sampleUserData());
+  });
+});
+
+describe('US-EI-03 taking over (service)', () => {
+  it('AK-1, AK-6: writes all records with the snapshot "Vor Import" named after the file', async () => {
+    store.data = sampleUserData();
+    const prepared = await opened(fullBackupOf(friendsData()));
+
+    const result = await launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS);
+
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.summary.matches.added).toBe(1);
+    expect(result.value.summary.groups.added).toBe(1);
+    expect(result.value.snapshot).toEqual({
+      id: '00000000-0000-4000-8000-000000000002',
+      createdAt: NOW,
+      reason: 'before-import',
+    });
+    expect(store.snapshots).toHaveLength(1);
+    expect(store.snapshots[0]).toMatchObject({ reason: 'before-import', label: FILE_NAME });
+    const before = readExportFile(store.snapshots[0]?.payload, {
+      builtInGameIds: SUPPORTED_GAME_IDS,
+    });
+    expect(before.ok && before.value.data.matches).toHaveLength(sampleUserData().matches.length);
+    // ADR-036: the new table with assigned persons gets an id of this device.
+    const table = store.data.groups.find((group) => group.name === 'Freitagsrunde');
+    expect(table?.id).toBe('00000000-0000-4000-8000-000000000001');
+    expect(table?.members.map((member) => member.personId)).toEqual([ANNA, BEN]);
+    expect(store.data.matches.find((match) => match.id === F_UNO_MATCH)).toMatchObject({
+      groupId: table?.id,
+      gameId: UNO,
+      winnerIds: [ANNA],
+    });
+    expect(store.data.persons).toEqual(sampleUserData().persons);
+    expect(store.appState.lastUserDataChangeAt).toBe(NOW);
+    // F4: data here before, so this was no restore of a full backup.
+    expect(store.appState.lastFullBackupAt).toBeUndefined();
+  });
+
+  it('F6: takes over only the chosen part with what it needs', async () => {
+    store.data = sampleUserData();
+    const data = friendsData();
+    const second = aMatch({
+      id: toMatchId('00000000-0000-4000-8000-0000000000f6'),
+      groupId: F_TABLE,
+      gameId: F_UNO,
+      winnerIds: [F_BEN],
+      recordedAt: '2026-10-08T21:00:00.000Z',
+    });
+    const prepared = await opened(fullBackupOf({ ...data, matches: [...data.matches, second] }));
+
+    const result = await launch().commit(
+      prepared,
+      { kind: 'some', groupIds: [], gameIds: [], matchIds: [second.id] },
+      FRIENDS_ANSWERS,
+    );
+
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.summary.matches.added).toBe(1);
+    expect(store.data.matches.map((match) => match.id)).toContain(second.id);
+    expect(store.data.matches.map((match) => match.id)).not.toContain(F_UNO_MATCH);
+  });
+
+  it('F5: an import without changes writes nothing, not even a snapshot', async () => {
+    store.data = sampleUserData();
+    store.appState = { lastUserDataChangeAt: EXPORTED_AT };
+    const prepared = await opened(fullBackupOf(sampleUserData()));
+
+    const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS);
+
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.snapshot).toBeUndefined();
+    expect(result.value.summary.matches).toEqual({
+      added: 0,
+      updated: 0,
+      skipped: sampleUserData().matches.length,
+      mapped: 0,
+      unfit: 0,
+    });
+    expect(store.snapshots).toEqual([]);
+    expect(store.data).toEqual(sampleUserData());
+    expect(store.appState).toEqual({ lastUserDataChangeAt: EXPORTED_AT });
+  });
+
+  it('F4: a full backup taken over completely into empty data counts as the last full backup', async () => {
+    const prepared = await opened(fullBackupOf(sampleUserData()));
+
+    const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS);
+
+    if (!result.ok) throw new Error(result.error);
+    expect(store.data.matches).toHaveLength(sampleUserData().matches.length);
+    expect(store.appState.lastFullBackupAt).toBe(EXPORTED_AT);
+  });
+
+  it('F4: a backup from the future counts from now', async () => {
+    const prepared = await opened(fullBackupOf(sampleUserData(), '2027-01-01T10:00:00.000Z'));
+
+    await launch().commit(prepared, SELECT_ALL, NO_DECISIONS);
+
+    expect(store.appState.lastFullBackupAt).toBe(NOW);
+  });
+
+  it('F4: a part of a full backup or a partial export does not count as a full backup', async () => {
+    const part = await opened(fullBackupOf(sampleUserData()));
+    await launch().commit(
+      part,
+      { kind: 'some', groupIds: [DUO], gameIds: [], matchIds: [] },
+      NO_DECISIONS,
+    );
+    expect(store.data.matches.length).toBeGreaterThan(0);
+    expect(store.appState.lastFullBackupAt).toBeUndefined();
+
+    store = new InMemoryBackupStore();
+    const exported = buildPartialExport(
+      sampleUserData(),
+      { type: 'groups', ids: [DUO] },
+      { appVersion: TEST_APP_VERSION, exportedAt: EXPORTED_AT },
+      SUPPORTED_GAME_IDS,
+    );
+    if (!exported.ok) throw new Error(exported.error);
+    const partial = await opened(exported.value);
+    await launch().commit(partial, SELECT_ALL, NO_DECISIONS);
+    expect(store.data.groups.map((group) => group.id)).toEqual([DUO]);
+    expect(store.appState.lastFullBackupAt).toBeUndefined();
+  });
+
+  it('AK-9: takes over everything into empty data without a question', async () => {
+    const prepared = await opened(fullBackupOf(friendsData()));
+
+    expect(launch().analyze(prepared, SELECT_ALL, NO_DECISIONS)).toEqual({
+      questions: [],
+      isComplete: true,
+    });
+    const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS);
+
+    if (!result.ok) throw new Error(result.error);
+    expect(store.data.groups.map((group) => group.id)).toEqual([F_TABLE]);
+    expect(store.data.persons.map((person) => person.id).toSorted()).toEqual([F_ANNA, F_BEN]);
+  });
+
+  it('refuses incomplete decisions and writes nothing', async () => {
+    store.data = sampleUserData();
+    const prepared = await opened(fullBackupOf(friendsData()));
+
+    await expect(launch().commit(prepared, SELECT_ALL, NO_DECISIONS)).resolves.toEqual({
+      ok: false,
+      error: 'decisions-incomplete',
+    });
+    expect(store.data).toEqual(sampleUserData());
+    expect(store.snapshots).toEqual([]);
+  });
+
+  it('AK-7: checks the lock again when taking over', async () => {
+    store.data = sampleUserData();
+    const prepared = await opened(fullBackupOf(friendsData()));
+    store.session = aStoredSession();
+
+    await expect(launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS)).resolves.toEqual({
+      ok: false,
+      error: 'session-active',
+    });
+    expect(store.data).toEqual(sampleUserData());
+    expect(store.snapshots).toEqual([]);
+  });
+
+  it('R5: refuses when the data changed after reading the file', async () => {
+    store.data = sampleUserData();
+    const prepared = await opened(fullBackupOf(friendsData()));
+    store.data = {
+      ...store.data,
+      matches: store.data.matches.map((match) =>
+        match.id === DUO_UNO ? { ...match, notes: 'Später geändert' } : match,
+      ),
+    };
+    const changed = structuredClone(store.data);
+
+    await expect(launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS)).resolves.toEqual({
+      ok: false,
+      error: 'data-changed',
+    });
+    expect(store.data).toEqual(changed);
+    expect(store.snapshots).toEqual([]);
+  });
+
+  it('R6: reports a full storage and writes nothing', async () => {
+    store.data = sampleUserData();
+    const prepared = await opened(fullBackupOf(friendsData()));
+    const quota = new Error('full');
+    isFull = (error) => error === quota;
+    failPutAll(quota);
+
+    await expect(launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS)).resolves.toEqual({
+      ok: false,
+      error: 'storage-full',
+    });
+    expect(store.data).toEqual(sampleUserData());
+    expect(store.snapshots).toEqual([]);
+  });
+
+  it('passes on any other error and writes nothing', async () => {
+    store.data = sampleUserData();
+    const prepared = await opened(fullBackupOf(friendsData()));
+    const broken = new Error('broken');
+    failPutAll(broken);
+
+    await expect(launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS)).rejects.toBe(broken);
+    expect(store.data).toEqual(sampleUserData());
+    expect(store.snapshots).toEqual([]);
+  });
+
+  it('F5: an empty backup into empty data writes nothing', async () => {
+    const file = fullBackupOf(EMPTY);
+    const prepared = await opened(file);
+
+    const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS);
+
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.snapshot).toBeUndefined();
+    expect(store.appState).toEqual({});
+  });
+});
+
+// Lets the writing of the records fail inside the transaction, after the snapshot.
+function failPutAll(error: Error): void {
+  const transaction = store.transaction.bind(store);
+  store.transaction = <T>(work: (repositories: BackupRepositories) => Promise<T>): Promise<T> =>
+    transaction((repositories) =>
+      work({
+        ...repositories,
+        userData: { ...repositories.userData, putAll: () => Promise.reject(error) },
+      }),
+    );
+}
