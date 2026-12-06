@@ -85,7 +85,10 @@ export function HintStack({
     // W1: the whole stack takes the swipe, also on the buttons and on "1/2"; only the front hint
     // moves, the hint behind and "1/2" stay.
     <div
-      ref={stackRef}
+      ref={(stack) => {
+        stackRef.current = stack;
+        return stack === null ? undefined : keepSwipeFromBrowser(stack);
+      }}
       className={styles.stack}
       onPointerDown={(event) => {
         wasSwiped.current = false;
@@ -153,8 +156,8 @@ export function HintStack({
             }}
             isAlone={count === 1}
             fromHeight={fromHeight}
-            onSwiped={() => {
-              next('swipe');
+            onSwiped={(towards) => {
+              next(towards);
             }}
           >
             {frontHint.node}
@@ -177,14 +180,28 @@ export function HintStack({
   );
 }
 
-// How the front hint went: swiped away, it is already out of sight; tapped, it slides aside.
-type LeaveBy = 'swipe' | 'tap';
+// How the front hint went: swiped to one side, it glides on out of sight; tapped, it slides
+// aside. Either way the next one is in front at once and takes a tap; the one going lets it
+// through.
+type LeaveBy = 'left' | 'right' | 'tap';
+
+const AT_ONCE = { duration: 0 } as const;
 
 const VARIANTS = {
   gone: (by: LeaveBy) =>
-    by === 'swipe'
-      ? { opacity: 0, transition: { duration: 0 } }
-      : { x: -TAP_AWAY_PX, opacity: 0, transition: AWAY },
+    by === 'tap'
+      ? {
+          x: -TAP_AWAY_PX,
+          opacity: 0,
+          pointerEvents: 'none',
+          transition: { ...AWAY, pointerEvents: AT_ONCE },
+        }
+      : {
+          x: by === 'left' ? -AWAY_PX : AWAY_PX,
+          zIndex: 3,
+          pointerEvents: 'none',
+          transition: { ...AWAY, zIndex: AT_ONCE, pointerEvents: AT_ONCE },
+        },
 } as const;
 
 type Start = {
@@ -193,6 +210,41 @@ type Start = {
   /** Started on a button: its own click does the tap. */
   readonly isOnButton: boolean;
 };
+
+/**
+ * W1: a sideways swipe belongs to the stack alone. Left to the browser, a quick one sets off a
+ * fling, and Chrome takes the next tap only to stop it: the hint would not open. Up and down the
+ * page scrolls as before. Returns the cleanup.
+ */
+function keepSwipeFromBrowser(stack: HTMLElement): () => void {
+  let from: { readonly x: number; readonly y: number } | null = null;
+  let isSideways: boolean | null = null;
+  const onStart = (event: TouchEvent): void => {
+    const touch = event.touches[0];
+    from = touch === undefined ? null : { x: touch.clientX, y: touch.clientY };
+    isSideways = null;
+  };
+  const onMove = (event: TouchEvent): void => {
+    const touch = event.touches[0];
+    if (from === null || touch === undefined) {
+      return;
+    }
+    const dx = Math.abs(touch.clientX - from.x);
+    const dy = Math.abs(touch.clientY - from.y);
+    if (isSideways === null && Math.max(dx, dy) >= TAP_PX) {
+      isSideways = dx > dy;
+    }
+    if (isSideways === true && event.cancelable) {
+      event.preventDefault();
+    }
+  };
+  stack.addEventListener('touchstart', onStart, { passive: true });
+  stack.addEventListener('touchmove', onMove, { passive: false });
+  return () => {
+    stack.removeEventListener('touchstart', onStart);
+    stack.removeEventListener('touchmove', onMove);
+  };
+}
 
 function isInButton(target: EventTarget): boolean {
   return target instanceof Element && target.closest('button, a') !== null;
@@ -218,33 +270,23 @@ function FrontHint({
   readonly handle: React.Ref<FrontHandle>;
   readonly isAlone: boolean;
   readonly fromHeight: number | null;
-  readonly onSwiped: () => void;
+  readonly onSwiped: (towards: 'left' | 'right') => void;
   readonly children: React.ReactNode;
   readonly ref?: React.Ref<HTMLDivElement>;
 }): React.JSX.Element {
   const isReduced = useReducedMotion() === true;
   const x = useMotionValue(0);
-  const isLeaving = useRef(false);
   useImperativeHandle(handle, () => ({
     drag(moved) {
-      if (!isLeaving.current) {
-        x.set(isAlone ? moved * SINGLE_GIVE : moved);
-      }
+      x.set(isAlone ? moved * SINGLE_GIVE : moved);
     },
     release(moved) {
-      if (isLeaving.current) {
-        return;
-      }
       if (isAlone || Math.abs(moved) < SIDEWAYS_PX) {
         void animate(x, 0, BACK);
         return;
       }
-      isLeaving.current = true;
-      if (isReduced) {
-        onSwiped();
-        return;
-      }
-      void animate(x, Math.sign(moved) * AWAY_PX, AWAY).then(onSwiped);
+      // The next one comes forward at once; this one glides on out (VARIANTS.gone).
+      onSwiped(moved < 0 ? 'left' : 'right');
     },
   }));
   return (
@@ -260,7 +302,8 @@ function FrontHint({
         y: BACK_Y,
         height: isReduced || fromHeight === null ? 'auto' : fromHeight,
       }}
-      animate={{ opacity: 1, scaleX: 1, y: 0, height: 'auto', transition: COME }}
+      // x: swiped back to the front before it was gone, it returns to its place.
+      animate={{ opacity: 1, x: 0, scaleX: 1, y: 0, height: 'auto', transition: COME }}
       exit="gone"
     >
       {children}
