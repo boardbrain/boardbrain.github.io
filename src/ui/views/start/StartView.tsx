@@ -7,6 +7,7 @@ import {
   useCurrentScorePad,
   useCurrentSession,
   useCustomGame,
+  useDataLossNoticeDue,
   useGroup,
 } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
@@ -21,8 +22,9 @@ import { useAreaCards } from '@/ui/views/areaCards';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import { MiniPaper } from '@/ui/views/scorepad/MiniPaper';
 import { FROM_START } from '@/ui/views/scorepad/padNavigation';
-import { DataLossNotice } from './DataLossNotice';
-import { UpdateBanner } from './UpdateBanner';
+import { DataLossNotice, DataLossNoticePage } from './DataLossNotice';
+import { HintStack, type Hint } from './HintStack';
+import { UpdateBanner, UpdateDialogs, useUpdateOffer } from './UpdateBanner';
 import styles from './StartView.module.css';
 
 const FAN_POSITIONS = [styles.left, styles.middle, styles.right];
@@ -70,19 +72,19 @@ function savedNoteOf(state: unknown): SavedNote | null {
 /**
  * Start view `#/` (Architecture 13.1, design D-3): persons, tables and games as a fan of
  * playing cards right above the card hand; the view never scrolls. Above them the draw pile
- * "Partie" (I2, US-SP-01 AK-1): it starts a new match, or leads to the running one. At the top
- * the logo with the app name, the only place it appears in the app (design I2-G, L5); below it
- * the banner of a running match leads back to it with one tap (US-AB-04 AK-2, design I2-D);
- * the banners of I4 follow there. Above "Partie" the row "Notizblock" starts the score pad or, in
- * the accent colour, leads back to the running one (US-NB-01, design I3-C2 SL4); there is at most
- * one running match, so the other one asks first (E-51). Over everything, once, the hint on data
- * loss (US-DS-04, design I4-C H2).
+ * "Partie" (I2, US-SP-01 AK-1): it starts a new match, or, framed in the accent colour with game
+ * and table, leads back to the running one (US-AB-04 AK-2, K-37 P2). At the top the logo with the
+ * app name, the only place it appears in the app (design I2-G, L5); the lasting hints (data loss,
+ * new version) lie over it as a stack, so nothing ever moves (K-37 S5). Above "Partie" the row
+ * "Notizblock" starts the score pad or, in the accent colour, leads back to the running one
+ * (US-NB-01, design I3-C2 SL4); there is at most one running match, so the other one asks first
+ * (E-51).
  */
 export function StartView(): React.JSX.Element {
   const { db } = useAppDependencies();
   const cards = useAreaCards();
   const current = useCurrentSession(db);
-  // C-W-5: also a match of an unknown version names its table, so the banner leads back to it.
+  // C-W-5: also a match of an unknown version names its table at the pile "Partie".
   const group = useGroup(
     db,
     current?.status === 'active'
@@ -95,9 +97,46 @@ export function StartView(): React.JSX.Element {
   const pad = padState?.status === 'active' ? padState.pad : null;
   const padGame = useCustomGame(db, pad?.gameId ?? null);
   const padGroup = useGroup(db, pad?.groupId ?? null);
+  const isNoticeDue = useDataLossNoticeDue(db);
+  const offer = useUpdateOffer();
   const [asking, setAsking] = useState<'pad' | 'match' | null>(null);
+  // K-37: what a hint opens lies over the whole start, never inside the moving stack.
+  const [opened, setOpened] = useState<'data' | 'update' | null>(null);
   const isPadRunning = padState !== undefined && padState.status !== 'none';
   const isMatchRunning = current !== undefined && current.status !== 'none';
+  // K-37 R2, R3: the stack orders them. US-UP-01 AK-2: during a match or score pad the hint on an
+  // update says what to end first.
+  const hints: Hint[] = [
+    ...(isNoticeDue === true
+      ? [
+          {
+            key: 'data' as const,
+            node: (
+              <DataLossNotice
+                onRead={() => {
+                  setOpened('data');
+                }}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(offer !== null && offer !== undefined
+      ? [
+          {
+            key: 'update' as const,
+            node: (
+              <UpdateBanner
+                waitingFor={isMatchRunning ? 'match' : isPadRunning ? 'score-pad' : null}
+                onOpen={() => {
+                  setOpened('update');
+                }}
+              />
+            ),
+          },
+        ]
+      : []),
+  ];
   const headingId = useId();
   const location = useLocation();
   const navigate = useNavigate();
@@ -144,8 +183,8 @@ export function StartView(): React.JSX.Element {
   }, [noteMs, navigate, location.key]);
   return (
     <main className={styles.start}>
-      {/* R3: after storing a result a card floats at the top, over the banner of a match, and
-          moves nothing; it disappears once it could be read. NB1: a tap opens the result in the
+      {/* R3: after storing a result a card floats at the top, over the logo and its hints (K-37
+          T2), and moves nothing; it disappears once it could be read. NB1: a tap opens the result in the
           list of its table (design I3-C). X1: swiping it up or sideways closes it (I4-C). */}
       <AnimatePresence>
         {saved !== null && (
@@ -160,32 +199,32 @@ export function StartView(): React.JSX.Element {
         )}
       </AnimatePresence>
       <h1 className={styles.hiddenTitle}>{t('start.titel')}</h1>
-      <p className={styles.brand}>
-        <Logo size={LOGO_SIZE} />
-        {t('app.name')}
-      </p>
-      {/* Place for the banners (reminder I4, update I4, running match I2) at the top; they must
-          not push the cards down while there is room. Look and sizes:
-          docs/design/d3-start-navigation-final-preview.html, scope "Mit späteren Funktionen".
-          US-UP-01 AK-2: during a match or score pad the hint on an update says what to end first;
-          none while loading. */}
-      <UpdateBanner
-        isHidden={current === undefined || padState === undefined}
-        waitingFor={isMatchRunning ? 'match' : isPadRunning ? 'score-pad' : null}
-      />
-      {group !== undefined && group !== null && (
-        <div className={styles.banner}>
-          <span className={styles.bannerText}>
-            <b>{group.name}</b>
-            {t('start.spieltGerade')}
-          </span>
-          <PressableLink to="/partie" className={styles.pill}>
-            {t('start.weiter')}
-            <ChevronIcon size={14} />
-          </PressableLink>
-        </div>
+      {/* K-37 S5: the place of the logo; the hints lie over it and move nothing, on any device.
+          Look: docs/design/k37-start-hints-final-preview.html. None while loading. */}
+      <div className={styles.place}>
+        <p className={styles.brand}>
+          <Logo size={LOGO_SIZE} />
+          {t('app.name')}
+        </p>
+        <HintStack
+          hints={hints}
+          isLoading={
+            current === undefined ||
+            padState === undefined ||
+            isNoticeDue === undefined ||
+            offer === undefined
+          }
+        />
+      </div>
+      {opened === 'data' && isNoticeDue === true && <DataLossNoticePage />}
+      {opened === 'update' && offer !== null && offer !== undefined && (
+        <UpdateDialogs
+          offer={offer}
+          onClose={() => {
+            setOpened(null);
+          }}
+        />
       )}
-      <DataLossNotice />
       <div className={styles.spacer} />
       {/* "Partie" as a draw pile right above the cards, together with them in one column with a
           14px gap (same reference, docs/design/i2-match-final-preview.html). */}
@@ -236,9 +275,18 @@ export function StartView(): React.JSX.Element {
           <PressableLink
             to={isMatchRunning ? '/partie' : '/partie/neu'}
             look="card"
-            className={styles.pile}
+            className={cx(styles.pile, isMatchRunning && styles.padRunning)}
           >
-            <PileContent />
+            <PileContent
+              running={
+                isMatchRunning
+                  ? t('start.partieLaeuft', {
+                      spiel: t('spiele.namen.catan'),
+                      tisch: group?.name ?? '',
+                    })
+                  : undefined
+              }
+            />
           </PressableLink>
         )}
         <nav className={styles.cards} aria-labelledby={headingId}>
@@ -309,9 +357,10 @@ export function StartView(): React.JSX.Element {
 }
 
 /**
- * The draw pile "Partie" (design I2-C).
+ * The draw pile "Partie" (design I2-C); with a running match, in the accent colour with a dot, the
+ * game and the table, like the row "Notizblock" (K-37 P2).
  */
-function PileContent(): React.JSX.Element {
+function PileContent({ running }: { readonly running?: string | undefined }): React.JSX.Element {
   return (
     <>
       <span className={styles.pileStack} aria-hidden="true">
@@ -323,7 +372,17 @@ function PileContent(): React.JSX.Element {
           </span>
         </span>
       </span>
-      <strong className={styles.pileTitle}>{t('start.partie')}</strong>
+      {running === undefined ? (
+        <strong className={styles.pileTitle}>{t('start.partie')}</strong>
+      ) : (
+        <span className={styles.padText}>
+          <strong className={styles.pileTitle}>{t('start.partie')}</strong>
+          <small className={styles.live}>
+            <span className={styles.liveDot} aria-hidden="true" />
+            <span className={styles.liveText}>{running}</span>
+          </small>
+        </span>
+      )}
       <span className={styles.pileArrow}>
         <ChevronIcon size={20} />
       </span>
@@ -346,7 +405,7 @@ function PadRowContent({ running }: { readonly running?: string | undefined }): 
         ) : (
           <small className={styles.live}>
             <span className={styles.liveDot} aria-hidden="true" />
-            {running}
+            <span className={styles.liveText}>{running}</span>
           </small>
         )}
       </span>

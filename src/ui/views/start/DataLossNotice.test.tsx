@@ -2,7 +2,8 @@ import { aPerson } from '@tests/support/masterDataFakes';
 import { renderWithApp } from '@tests/support/renderWithApp';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DataLossNotice, NOTICE_WAIT_MS } from './DataLossNotice';
+import { NOTICE_WAIT_MS } from './DataLossNotice';
+import { StartView } from './StartView';
 
 const TITLE = 'Deine Daten liegen nur auf diesem Gerät';
 
@@ -11,7 +12,7 @@ function renderStart(
 ): ReturnType<typeof renderWithApp> {
   return renderWithApp(null, {
     routes: [
-      { path: '/', element: <DataLossNotice /> },
+      { path: '/', element: <StartView /> },
       { path: '/daten', element: <p>Daten</p> },
       { path: '/verwaltung', element: <p>Verwaltung</p> },
     ],
@@ -21,7 +22,7 @@ function renderStart(
 
 // Design I4-C C1: the banner on the start opens the page.
 async function notice(): Promise<HTMLElement> {
-  fireEvent.click(await screen.findByRole('button', { name: 'Lesen' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Warum ein Backup?' }));
   return screen.findByRole('dialog', { name: TITLE });
 }
 
@@ -43,11 +44,11 @@ describe('US-DS-04 the one-time hint on data loss (design I4-C H2, S1)', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('C1: a banner on the start offers it until it is read; it opens only on "Lesen"', async () => {
+  it('C1, K-37 H2: a hint on the start offers it until it is read; only a tap on it opens it', async () => {
     const { db } = renderStart();
     await db.persons.add(aPerson());
 
-    expect(await screen.findByText('zu deinen Daten', { exact: false })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Warum ein Backup?' })).toBeInTheDocument();
     await act(() => vi.advanceTimersByTimeAsync(NOTICE_WAIT_MS));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
@@ -119,7 +120,10 @@ describe('US-DS-04 the one-time hint on data loss (design I4-C H2, S1)', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
-    expect(screen.queryByRole('button', { name: 'Lesen' })).not.toBeInTheDocument();
+    // K-37: the hint slides aside before it goes.
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Warum ein Backup?' })).not.toBeInTheDocument();
+    });
     const state = await db.meta.get('state');
     expect(state?.key === 'state' && state.value.dataLossNoticeSeenAt).toBeTruthy();
   });

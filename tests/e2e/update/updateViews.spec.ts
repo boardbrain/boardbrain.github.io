@@ -40,7 +40,7 @@ test.afterEach(async () => {
 
 // The hint, the sheet and the update without backup, as on a phone.
 async function updateWithoutBackup(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Aktualisieren' }).click();
+  await page.getByRole('button', { name: 'Neue Version' }).click();
   const sheet = page.getByRole('dialog', { name: /^Update / });
   await sheet.getByRole('button', { name: 'Ohne Backup aktualisieren' }).click();
 }
@@ -64,7 +64,7 @@ test('US-UP-01, US-UP-02: hint, sheet, "Abbrechen", update with all data, note',
 
   // AK-1: the hint on the start; the sheet names the versions and the last backup.
   await expect(page.getByText('Neue Version')).toBeVisible();
-  await page.getByRole('button', { name: 'Aktualisieren' }).click();
+  await page.getByRole('button', { name: 'Neue Version' }).click();
   const sheet = page.getByRole('dialog', { name: /^Update .+ → / });
   await expect(sheet.getByText('Letztes Backup')).toBeVisible();
   await expect(sheet.getByText('noch nie')).toBeVisible();
@@ -125,12 +125,12 @@ test('US-UP-01 AK-2: while a score pad runs, the hint says to end it first', asy
 
   await expect(page.getByRole('link', { name: /Notizblock/ })).toBeVisible();
   await expect(page.getByText('Zum Aktualisieren Notizblock beenden')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Aktualisieren', exact: true })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Neue Version', exact: true })).toBeHidden();
   await expectNoProblems(page, 'start with the waiting hint');
 
   await setUnknownScorePad(page, false);
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Aktualisieren', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Neue Version', exact: true })).toBeVisible();
   await expect(page.getByText('Zum Aktualisieren Notizblock beenden')).toBeHidden();
   await context.close();
 });
@@ -224,13 +224,15 @@ test('K-22 boundaries: hint, sheet and the way back on the narrowest phone', asy
 
   await expect(page.getByText('Neue Version')).toBeVisible();
   await expectNoProblems(page, 'start with the hint');
-  await page.getByRole('button', { name: 'Aktualisieren' }).click();
+  await page.getByRole('button', { name: 'Neue Version' }).click();
   // The test builds share their number, so the title is the long one with the moment.
   const sheet = page.getByRole('dialog', { name: /^Update (.+) → \1 · / });
   await expect(sheet).toBeVisible();
   await expectNoProblems(page, 'sheet before the update');
   const box = await sheet.boundingBox();
   expect(box === null ? Infinity : box.y + box.height).toBeLessThanOrEqual(640 + 1);
+  // K-37: the sheet is as wide as the phone, never held by the narrow place of the hint.
+  expect(box?.width).toBe(NARROWEST);
   for (const button of await sheet.getByRole('button').all()) {
     const height = (await button.boundingBox())?.height ?? 0;
     // One line each, also the longest label.

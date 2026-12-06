@@ -82,13 +82,9 @@ describe('US-AB-04 the match pile on the start', () => {
       colors: prepared.value.colors,
     });
 
-    await waitFor(() => {
-      expect(screen.getByRole('link', { name: 'Partie' })).toHaveAttribute('href', '/partie');
-    });
-    // Design I2-D: a banner names the table and leads back as well.
-    expect(await screen.findByText(aGroup().name)).toBeInTheDocument();
-    expect(screen.getByText(/spielt gerade/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Weiter' })).toHaveAttribute('href', '/partie');
+    // K-37 P2: the pile names game and table, like a running score pad, and leads back.
+    const pile = await screen.findByRole('link', { name: new RegExp(`Catan · ${aGroup().name}`) });
+    expect(pile).toHaveAttribute('href', '/partie');
   });
 
   it('C-W-5: a match of an unknown version still names its table and leads back', async () => {
@@ -99,16 +95,15 @@ describe('US-AB-04 the match pile on the start', () => {
       schemaVersion: SESSION_SCHEMA_VERSION + 1,
     });
 
-    expect(await screen.findByText(aGroup().name)).toBeInTheDocument();
-    expect(screen.getByText(/spielt gerade/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Weiter' })).toHaveAttribute('href', '/partie');
+    const pile = await screen.findByRole('link', { name: new RegExp(`Catan · ${aGroup().name}`) });
+    expect(pile).toHaveAttribute('href', '/partie');
   });
 
-  it('shows no banner while no match runs', async () => {
+  it('K-37 P2: shows neither game nor table while no match runs', async () => {
     renderWithApp(<StartView />);
 
     await screen.findByRole('link', { name: 'Partie' });
-    expect(screen.queryByText(/spielt gerade/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Catan ·/)).not.toBeInTheDocument();
   });
 });
 

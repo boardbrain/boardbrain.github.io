@@ -2,9 +2,8 @@ import { m, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useState } from 'react';
 import { useBlocker, useNavigate } from 'react-router';
 import { t, type TextKey } from '@/i18n/t';
-import { useDataLossNoticeDue } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
-import { ChevronIcon, ShieldIcon, WarningIcon } from '@/ui/components/Icons';
+import { ChevronIcon, InfoIcon, ShieldIcon, WarningIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import info from '@/ui/views/statistics/StatsInfoSheet.module.css';
@@ -16,7 +15,9 @@ import start from './StartView.module.css';
 /** Design I4-C Z15: the buttons wait this long, so the text is read. */
 export const NOTICE_WAIT_MS = 15_000;
 const ICON_SIZE = 18;
-const BANNER_ARROW_SIZE = 14;
+const BANNER_ARROW_SIZE = 18;
+// As the symbol of an update in the other hint of the stack.
+const BANNER_ICON_SIZE = 20;
 
 // Design I4-C S1: short sections in whole sentences, by relevance.
 const SECTIONS: readonly (readonly [TextKey, TextKey])[] = [
@@ -30,43 +31,33 @@ const SECTIONS: readonly (readonly [TextKey, TextKey])[] = [
 ];
 
 /**
- * The one-time hint on data loss (US-DS-04, E-70, design I4-C C1, H2, S1, Z15): as soon as there
- * are data, a banner on the start offers it until it is read; "Lesen" opens it on its own page
- * over the start. On top what applies to this device; it is also the notice that there is no
- * liability for lost data. The page cannot be left before "Verstanden" or "Zum Backup", which
- * wait 15 s; the back key does nothing meanwhile.
+ * The banner of the one-time hint on data loss (US-DS-04, E-70, design I4-C C1): as soon as there
+ * are data (`useDataLossNoticeDue`), it offers the hint on the start until it is read, in the stack
+ * of K-37; the whole hint "ⓘ Warum ein Backup? ›" opens `DataLossNoticePage` (`onRead`, K-37 H2).
  */
-export function DataLossNotice(): React.JSX.Element | null {
-  const { db } = useAppDependencies();
-  const isDue = useDataLossNoticeDue(db);
-  const [isOpen, setIsOpen] = useState(false);
-  if (isDue !== true) {
-    return null;
-  }
+export function DataLossNotice({ onRead }: { readonly onRead: () => void }): React.JSX.Element {
   return (
-    <>
-      <div className={start.banner}>
-        <span className={start.bannerText}>
-          <b>{t('datenverlust.bannerWichtig')}</b>
-          {t('datenverlust.bannerText')}
-        </span>
-        <PressableButton
-          type="button"
-          className={start.pill}
-          onClick={() => {
-            setIsOpen(true);
-          }}
-        >
-          {t('datenverlust.lesen')}
-          <ChevronIcon size={BANNER_ARROW_SIZE} />
-        </PressableButton>
-      </div>
-      {isOpen && <NoticePage />}
-    </>
+    <PressableButton type="button" look="card" className={start.banner} onClick={onRead}>
+      {/* K-37: like "ⓘ" everywhere in the app, it opens an explanation. */}
+      <span className={start.bannerIcon}>
+        <InfoIcon size={BANNER_ICON_SIZE} />
+      </span>
+      <b className={start.bannerText}>{t('datenverlust.banner')}</b>
+      <span className={start.bannerArrow}>
+        <ChevronIcon size={BANNER_ARROW_SIZE} />
+      </span>
+    </PressableButton>
   );
 }
 
-function NoticePage(): React.JSX.Element {
+/**
+ * The hint on data loss on its own page over the start and the card hand (US-DS-04, design I4-C
+ * H2, S1, Z15). On top what applies to this device; it is also the notice that there is no
+ * liability for lost data. The page cannot be left before "Verstanden" or "Zum Backup", which wait
+ * 15 s; the back key does nothing meanwhile. Once read, the hint is no longer due and the start
+ * takes the page away. K-37: never inside the stack of hints, whose moves would hold it.
+ */
+export function DataLossNoticePage(): React.JSX.Element {
   const { backups, platform } = useAppDependencies();
   const navigate = useNavigate();
   const storage = useStorageStatus();

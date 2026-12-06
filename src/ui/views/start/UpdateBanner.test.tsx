@@ -17,16 +17,16 @@ function offering(): FakeChannel {
 }
 
 async function openSheet(user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> {
-  await user.click(await screen.findByRole('button', { name: 'Aktualisieren' }));
+  await user.click(await screen.findByRole('button', { name: 'Neue Version' }));
   return screen.findByRole('dialog', { name: TITLE });
 }
 
 describe('US-UP-01 the hint on a new version (design I4-D B1)', () => {
-  it('AK-1: shows "Neue Version" with "Aktualisieren" while a newer build waits', async () => {
+  it('AK-1: shows "Neue Version" as a button while a newer build waits (K-37 H2)', async () => {
     renderWithApp(<StartView />, { updateChannel: offering() });
 
     expect(await screen.findByText('Neue Version')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Aktualisieren' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Neue Version' })).toBeInTheDocument();
   });
 
   it('AK-1: shows nothing without a newer build', async () => {
@@ -53,10 +53,10 @@ describe('US-UP-01 the hint on a new version (design I4-D B1)', () => {
     await db.groups.add(aGroup());
     await db.session.put(aStoredSession({ groupId: aGroup().id }));
 
-    expect(await screen.findByText(/spielt gerade/)).toBeInTheDocument();
+    expect(await screen.findByText(`Catan · ${aGroup().name}`)).toBeInTheDocument();
     expect(await screen.findByText('Zum Aktualisieren Partie beenden')).toBeInTheDocument();
     expect(screen.getByText('Neue Version')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Aktualisieren' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Neue Version' })).toBeNull();
   });
 
   it('AK-2: after the end of the match the hint offers the update again', async () => {
@@ -67,7 +67,7 @@ describe('US-UP-01 the hint on a new version (design I4-D B1)', () => {
 
     await db.session.clear();
 
-    expect(await screen.findByRole('button', { name: 'Aktualisieren' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Neue Version' })).toBeInTheDocument();
     expect(screen.queryByText('Zum Aktualisieren Partie beenden')).toBeNull();
   });
 
@@ -90,7 +90,7 @@ describe('US-UP-01 the hint on a new version (design I4-D B1)', () => {
       );
     });
     expect(await screen.findByText('Zum Aktualisieren Notizblock beenden')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Aktualisieren' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Neue Version' })).toBeNull();
   });
 });
 

@@ -73,6 +73,7 @@ export function AppLayout(): React.JSX.Element {
                   version: updateNote.version,
                 })}
                 durationMs={UPDATE_NOTE_MS}
+                isOverStart={pathname === '/'}
                 onClose={() => {
                   setUpdateNote(null);
                 }}

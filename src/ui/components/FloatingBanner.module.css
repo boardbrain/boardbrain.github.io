@@ -9,6 +9,13 @@
   margin-inline: auto;
 }
 
+/* K-37 T2: on the start exactly over the place of logo and hints (StartView.module.css: padding
+   14px 16px, at most 620px wide, logo 60px high), so it covers them and never "Notizblock". */
+.overStart {
+  top: calc(17px + env(safe-area-inset-top));
+  width: min(100% - 32px, 588px);
+}
+
 /* Like the banner of a running match on the start, with a shadow over the page. */
 .bar {
   position: relative;

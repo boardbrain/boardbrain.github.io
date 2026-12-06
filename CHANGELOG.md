@@ -14,19 +14,22 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 - Die Diagnose nennt das Exportformat, die Sicherungspunkte und die letzte Vollsicherung.
 - Sicherungspunkte: Die App sichert alle Daten von selbst, etwa vor dem Löschen oder Ändern eines Ergebnisses und einmal am Tag. Unter „Daten“, „Sicherung“ lässt sich ein früherer Stand wiederherstellen; vorher zeigt die App, was verloren geht, zurückkommt oder zurückgesetzt wird, danach lässt es sich rückgängig machen. Mit „Sicherungspunkt anlegen“ auch von Hand.
 - Die App bittet den Browser, ihre Daten nicht von selbst zu löschen, und warnt unter „Sicherung“, wenn er das nicht zusagt, mit Abhilfen.
-- Ein Hinweis auf dem Start erklärt einmal, wann Daten verloren gehen können, was auf diesem Gerät hilft und dass nur ein Backup schützt.
-- Updates nur nach Bestätigung: Liegt eine neue Version bereit, steht oben auf dem Start „Neue Version“. „Aktualisieren“ zeigt die Versionen und das letzte Backup und bietet „Mit Backup aktualisieren“ oder „Ohne Backup aktualisieren“. Vorher legt die App den Sicherungspunkt „Vor Update“ an; danach meldet sie kurz die neue Version. Während einer Partie oder eines Notizblocks sagt der Hinweis, dass sie zuerst beendet werden muss.
+- Ein Hinweis auf dem Start („Warum ein Backup?“) erklärt einmal, wann Daten verloren gehen können, was auf diesem Gerät hilft und dass nur ein Backup schützt.
+- Updates nur nach Bestätigung: Liegt eine neue Version bereit, steht oben auf dem Start „Neue Version“. Ein Tipp darauf zeigt die Versionen und das letzte Backup und bietet „Mit Backup aktualisieren“ oder „Ohne Backup aktualisieren“. Vorher legt die App den Sicherungspunkt „Vor Update“ an; danach meldet sie kurz die neue Version. Während einer Partie oder eines Notizblocks sagt der Hinweis, dass sie zuerst beendet werden muss.
 - Startet eine neue Version nicht, führt „Vorige Version starten“ zurück; die Daten bleiben unverändert. Wurden die Daten schon von einer neueren Version geändert, führt „Neueste Version starten“ zu ihr.
 - Die Diagnose nennt die Builds (aktiv, neuester, Rückweg) und einen laufenden Notizblock.
+- Hinweise auf dem Start liegen über dem Logo und verschieben nichts. Mehrere bilden einen Stapel; seitliches Wischen oder ein Tipp auf „1/2“ zeigt den nächsten.
 
 ### Geändert
 
 - Die Statistik zeigt Ø Platz und Ø Punkte mit zwei Nachkommastellen, etwa „1,96“ statt „2,0“.
-- Die Karte nach dem Speichern eines Ergebnisses lässt sich nach oben oder zur Seite wegwischen.
+- Die Karte nach dem Speichern eines Ergebnisses erscheint ganz oben über dem Logo und lässt sich nach oben oder zur Seite wegwischen.
+- Eine laufende Partie zeigt der Start nicht mehr oben als „… spielt gerade“, sondern am Stapel „Partie“ mit Spiel und Tisch, wie beim Notizblock.
 
 ### Behoben
 
 - Die Rangliste der Statistik ordnet nach dem Wert, den sie anzeigt. Zeigen zwei Personen denselben Wert, entscheiden die Siege; vorher konnte eine Person mit weniger Siegen vorn stehen, obwohl beide gleich dastanden. Ebenso beim Paradespiel mit gleicher Siegquote.
+- Lange Namen in der Zeile „Notizblock“ auf dem Start enden mit „…“, statt mitten im Wort abgeschnitten zu werden.
 - In der installierten App unter Android (Brave) bleibt die Kartenhand nach dem Neuladen, etwa über „Zum Start“ nach einem Fehler, sichtbar und sitzt am unteren Rand.
 
 ## [0.3.1] – 2026-12-02

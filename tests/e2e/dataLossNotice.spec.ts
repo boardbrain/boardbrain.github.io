@@ -21,8 +21,8 @@ test.describe('US-DS-04 the one-time hint on data loss (design I4-C C1, H2)', ()
     page,
   }) => {
     const notice = page.getByRole('dialog', { name: TITLE });
-    const read = page.getByRole('button', { name: 'Lesen' });
-    await expect(page.getByText('Wichtig zu deinen Daten')).toBeVisible();
+    const read = page.getByRole('button', { name: 'Warum ein Backup?' });
+    await expect(page.getByRole('button', { name: 'Warum ein Backup?' })).toBeVisible();
     await page.clock.fastForward(15_000);
     await expect(notice).toBeHidden();
     // It stays until it is read.
@@ -40,14 +40,15 @@ test.describe('US-DS-04 the one-time hint on data loss (design I4-C C1, H2)', ()
     await page.clock.fastForward(15_000);
     await understood.click();
     await expect(notice).toBeHidden();
-    await expect(read).toBeHidden();
+    // The hint read slides aside (unit test DataLossNotice); on the clock fast-forwarded here its
+    // fading would wait for the real time, so it is checked after loading again.
     await page.reload();
     await expect(page.getByRole('navigation', { name: 'Karten' })).toBeVisible();
     await expect(read).toBeHidden();
   });
 
   test('AK-2: "Zum Backup" leads to the area "Daten"', async ({ page }) => {
-    await page.getByRole('button', { name: 'Lesen' }).click();
+    await page.getByRole('button', { name: 'Warum ein Backup?' }).click();
     await page.clock.fastForward(15_000);
     await page
       .getByRole('dialog', { name: TITLE })

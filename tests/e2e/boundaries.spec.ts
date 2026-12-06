@@ -6,6 +6,7 @@ import {
   BOUNDARY_TABLE,
   markDataLossNoticeSeen,
   seedBoundary,
+  seedDatabase,
   seedMatch,
   seedResults,
   type SeedResult,
@@ -133,11 +134,51 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await page.goto('/#/verwaltung');
     await markDataLossNoticeSeen(page, false);
     await page.getByRole('link', { name: 'Start' }).click();
-    await expect(page.getByText('Wichtig zu deinen Daten')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Warum ein Backup?' })).toBeVisible();
     await expectNoProblems(page, 'banner of the hint on data loss');
-    await page.getByRole('button', { name: 'Lesen' }).click();
+    await page.getByRole('button', { name: 'Warum ein Backup?' }).click();
     await expect(page.getByRole('dialog', { name: /^Deine Daten/ })).toBeVisible();
     await expectNoProblems(page, 'hint on data loss');
+  });
+
+  test('K-37: a hint and a running match with the longest table move nothing on the start', async ({
+    page,
+  }) => {
+    // Without the score pad of the boundary data: "Partie" leads back instead of asking (E-51).
+    await seedDatabase(page, [BOUNDARY_CATAN_TABLE]);
+    const places = async (): Promise<(number | undefined)[]> => {
+      const boxes = await Promise.all(
+        [
+          // With a running match "Notizblock" asks first, so it is a button (E-51).
+          page
+            .getByRole('link', { name: /^Notizblock/ })
+            .or(page.getByRole('button', { name: /^Notizblock/ })),
+          page.getByRole('link', { name: /^Partie/ }),
+          page.getByRole('navigation', { name: 'Karten' }),
+          page.getByText('BoardBrain', { exact: true }),
+        ].map((element) => element.boundingBox()),
+      );
+      return boxes.flatMap((box) => [box?.y, box?.height]);
+    };
+    const before = await places();
+
+    await seedMatch(page, { table: BOUNDARY_CATAN_TABLE });
+    await markDataLossNoticeSeen(page, false);
+    await page.goto('/#/');
+
+    await expect(page.getByRole('button', { name: 'Warum ein Backup?' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Partie/ })).toContainText(
+      `Catan · ${BOUNDARY_CATAN_TABLE.name}`,
+    );
+    expect(await places()).toEqual(before);
+    await expectNoProblems(page, 'start with a hint and a running match');
+
+    // What a hint opens fills the screen, never the narrow place of the hint.
+    await page.getByRole('button', { name: 'Warum ein Backup?' }).click();
+    const notice = await page.getByRole('dialog', { name: /^Deine Daten/ }).boundingBox();
+    const screen = page.viewportSize();
+    expect(notice?.width).toBe(screen?.width);
+    expect(notice?.height).toBe(screen?.height);
   });
 
   test('K-21: the place bars of 12 persons after 140 matches show every number', async ({
