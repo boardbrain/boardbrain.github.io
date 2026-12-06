@@ -310,7 +310,7 @@ describe('US-EI-03 taking over (service)', () => {
       updated: 0,
       skipped: sampleUserData().matches.length,
       mapped: 0,
-      unfit: 0,
+      redetermined: 0,
     });
     expect(store.snapshots).toEqual([]);
     expect(store.data).toEqual(sampleUserData());

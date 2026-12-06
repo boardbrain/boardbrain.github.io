@@ -160,7 +160,13 @@ describe('US-EI-03 Import data', () => {
     expect(records.persons.map((person) => person.id)).toEqual(file.persons.map((p) => p.id));
     expect(records.groups).toEqual(file.groups.map((group) => ({ ...group, updatedAt: NOW })));
     expect(records.matches).toEqual(file.matches.map((match) => ({ ...match, updatedAt: NOW })));
-    expect(summary.matches).toEqual({ added: 4, updated: 0, skipped: 0, mapped: 0, unfit: 0 });
+    expect(summary.matches).toEqual({
+      added: 4,
+      updated: 0,
+      skipped: 0,
+      mapped: 0,
+      redetermined: 0,
+    });
     expect(summary.persons).toEqual({ added: 4, updated: 0, skipped: 0, mapped: 0 });
   });
 
@@ -334,35 +340,221 @@ describe('US-EI-04 Resolve conflicts one by one', () => {
     ).toBe('option-blocked');
     expect(analyze(file, local, { [`person:${BEN}`]: { kind: 'keep' } }).isComplete).toBe(true);
   });
+});
 
-  it('AK-5: blocks taking a game whose rules my matches would break', () => {
-    const local = sampleUserData();
-    const file = changed(sampleUserData(), ({ games }) => ({
-      games: games.map((g) => (g.id === SKYJO ? { ...g, scoring: 'highest-wins' as const } : g)),
+describe('E-82, K-38 a changed game: each setting mine or theirs, like editing a game', () => {
+  const NEW_SKYJO = toMatchId('00000000-0000-4000-8000-0000000000e9');
+
+  // The friends turned Skyjo to "Meiste gewinnen" and renamed it; their Skyjo results follow.
+  function turnedSkyjo(): UserData {
+    return changed(sampleUserData(), ({ games, matches }) => ({
+      games: games.map((g) =>
+        g.id === SKYJO ? { ...g, name: 'Skyjo!', scoring: 'highest-wins' as const } : g,
+      ),
+      matches: [
+        ...matches.map((m) => (m.id === SKYJO_PAD ? { ...m, winnerIds: [BEN] } : m)),
+        aMatch({
+          id: NEW_SKYJO,
+          groupId: SKYJO_TABLE,
+          gameId: SKYJO,
+          winnerIds: [BEN],
+          scores: { [BEN]: 30, [CLARA]: 12 },
+        }),
+      ],
     }));
-    const question = only(analyze(file, local), 'game-changed');
-    expect(question).toMatchObject({
-      differences: ['scoring'],
-      takeBlockedBy: 'local-matches-do-not-fit',
-    });
+  }
+
+  it('AK-1: asks for every differing setting with the matches that get other winners', () => {
+    const question = only(analyze(turnedSkyjo(), sampleUserData()), 'game-changed');
+    expect(question.differences).toEqual(['name', 'scoring']);
+    expect(question.settings).toEqual([
+      { setting: 'name', keepRedetermines: 0, takeRedetermines: 0 },
+      { setting: 'scoring', keepRedetermines: 2, takeRedetermines: 1 },
+    ]);
+    expect(question.answer).toBeUndefined();
   });
 
-  it('AK-5: keeping my game leaves out the matches of the file that break its rules', () => {
-    const local = changed(sampleUserData(), ({ games, matches }) => ({
-      games: games.map((g) => (g.id === SKYJO ? { ...g, scoring: 'highest-wins' as const } : g)),
-      matches: matches.filter((match) => match.id !== SKYJO_PAD),
-    }));
-    const file = sampleUserData();
-    const question = only(analyze(file, local), 'game-changed');
-    expect(question).toMatchObject({ unfitIfKept: 1 });
-    expect(question.takeBlockedBy).toBeUndefined();
-    const kept = plan(file, local, { [`game:${SKYJO}`]: { kind: 'keep' } });
-    expect(kept.summary.matches).toMatchObject({ added: 0, unfit: 1, skipped: 4 });
-    const taken = plan(file, local, { [`game:${SKYJO}`]: { kind: 'take' } });
-    expect(taken.summary.matches).toMatchObject({ added: 1, unfit: 0 });
-    expect(taken.records.games).toEqual([
-      expect.objectContaining({ id: SKYJO, scoring: 'lowest-wins', updatedAt: NOW }),
+  it('keeping my direction: the matches of the file get the winners of their points here', () => {
+    const local = sampleUserData();
+    const decisions = {
+      [`game:${SKYJO}`]: { kind: 'settings', name: 'take', scoring: 'keep' },
+    } as const;
+    expect(analyze(turnedSkyjo(), local, decisions).questions).toHaveLength(1);
+    const { records, summary } = plan(turnedSkyjo(), local, decisions);
+    expect(records.games).toEqual([
+      { ...aCustomGame({ id: SKYJO, name: 'Skyjo!', scoring: 'lowest-wins' }), updatedAt: NOW },
     ]);
+    // Clara has the fewest points: she won in my Skyjo.
+    expect(records.matches).toEqual([
+      expect.objectContaining({ id: NEW_SKYJO, winnerIds: [CLARA], updatedAt: NOW }),
+    ]);
+    expect(summary.matches).toMatchObject({ added: 1, skipped: 4, redetermined: 0 });
+  });
+
+  it('taking their direction: my matches get the winners of their points (K-38)', () => {
+    const local = sampleUserData();
+    const decisions = {
+      [`game:${SKYJO}`]: { kind: 'settings', name: 'keep', scoring: 'take' },
+    } as const;
+    const { records, summary } = plan(turnedSkyjo(), local, decisions);
+    expect(records.games).toEqual([
+      { ...aCustomGame({ id: SKYJO, name: 'Skyjo', scoring: 'highest-wins' }), updatedAt: NOW },
+    ]);
+    expect(records.matches).toEqual([
+      expect.objectContaining({ id: NEW_SKYJO, winnerIds: [BEN] }),
+      expect.objectContaining({ id: SKYJO_PAD, winnerIds: [BEN], updatedAt: NOW }),
+    ]);
+    expect(summary.matches).toMatchObject({ added: 1, redetermined: 1, skipped: 4 });
+  });
+
+  it('F5: the same file with the same answers changes nothing the second time', () => {
+    const local = sampleUserData();
+    const game = `game:${SKYJO}`;
+    for (const scoring of ['keep', 'take'] as const) {
+      const first = { [game]: { kind: 'settings', name: 'keep', scoring } } as const;
+      const after = merged(local, plan(turnedSkyjo(), local, first).records);
+      // A direction taken the first time is no longer asked.
+      const again = {
+        [game]: { kind: 'settings', name: 'keep', ...(scoring === 'keep' ? { scoring } : {}) },
+      } as const;
+      expect(analyze(turnedSkyjo(), after, again).isComplete).toBe(true);
+      expect(plan(turnedSkyjo(), after, again).hasChanges).toBe(false);
+    }
+  });
+
+  it('AK-5: "mine" without points is blocked while matches of the file have points; theirs is not', () => {
+    const local = sampleUserData();
+    const file = changed(sampleUserData(), ({ games, matches }) => ({
+      games: games.map((g) => (g.id === UNO ? { ...g, scoring: 'highest-wins' as const } : g)),
+      matches: [
+        ...matches,
+        aMatch({
+          id: toMatchId('00000000-0000-4000-8000-0000000000ea'),
+          gameId: UNO,
+          winnerIds: [BEN],
+          scores: { [ANNA]: 2, [BEN]: 9 },
+        }),
+      ],
+    }));
+    const question = only(analyze(file, local), 'game-changed');
+    expect(question.settings).toEqual([
+      {
+        setting: 'scoring',
+        keepBlockedBy: 'matches-do-not-fit',
+        keepRedetermines: 0,
+        takeRedetermines: 0,
+      },
+    ]);
+    const answer = (scoring: 'keep' | 'take'): ImportAnalysis =>
+      analyze(file, local, { [`game:${UNO}`]: { kind: 'settings', scoring } });
+    expect(answer('keep').questions[0]?.answerProblem).toBe('option-blocked');
+    expect(answer('take').isComplete).toBe(true);
+    // My Uno results without points fit Uno with points.
+    expect(
+      plan(file, local, { [`game:${UNO}`]: { kind: 'settings', scoring: 'take' } }).records.games,
+    ).toEqual([expect.objectContaining({ id: UNO, scoring: 'highest-wins' })]);
+  });
+
+  it('AK-5: "theirs" without points is blocked while my matches have points; mine is not', () => {
+    const local = sampleUserData();
+    // Their Skyjo has no points, and they have no Skyjo results.
+    const file = changed(sampleUserData(), ({ games, matches }) => ({
+      games: games.map((g) => (g.id === SKYJO ? aCustomGame({ id: SKYJO, name: 'Skyjo' }) : g)),
+      matches: matches.filter((m) => m.id !== SKYJO_PAD),
+    }));
+    const question = only(analyze(file, local), 'game-changed');
+    expect(question.settings).toEqual([
+      {
+        setting: 'scoring',
+        takeBlockedBy: 'local-matches-do-not-fit',
+        keepRedetermines: 0,
+        takeRedetermines: 0,
+      },
+    ]);
+  });
+
+  it('AK-5: taking a name another game has is blocked', () => {
+    const local = sampleUserData();
+    const file = changed(sampleUserData(), ({ games }) => ({
+      games: games.map((g) => (g.id === SKYJO ? { ...g, name: 'uno' } : g)),
+    }));
+    expect(only(analyze(file, local), 'game-changed').settings).toEqual([
+      { setting: 'name', takeBlockedBy: 'name-taken', keepRedetermines: 0, takeRedetermines: 0 },
+    ]);
+  });
+
+  it('needs a choice for every differing setting and only for those', () => {
+    const local = sampleUserData();
+    const answer = (decision: ImportDecision): ImportQuestion | undefined =>
+      analyze(turnedSkyjo(), local, { [`game:${SKYJO}`]: decision }).questions[0];
+    expect(answer({ kind: 'settings', name: 'keep' })?.answerProblem).toBe('choice-missing');
+    expect(answer({ kind: 'keep' })?.answerProblem).toBe('option-unknown');
+    const nameOnly = changed(sampleUserData(), ({ games }) => ({
+      games: games.map((g) => (g.id === UNO ? { ...g, name: 'Uno!' } : g)),
+    }));
+    expect(
+      analyze(nameOnly, local, {
+        [`game:${UNO}`]: { kind: 'settings', name: 'take', scoring: 'keep' },
+      }).questions[0]?.answerProblem,
+    ).toBe('option-unknown');
+  });
+
+  it('an unknown game is assigned with the settings chosen for a changed game, asked first', () => {
+    const local = sampleUserData();
+    const ass = toGameId('00000000-0000-4000-8000-0000000000eb');
+    const file = changed(turnedSkyjo(), ({ games, matches }) => ({
+      games: [...games, aCustomGame({ id: ass, name: 'Ass', scoring: 'highest-wins' })],
+      matches: [
+        ...matches,
+        aMatch({
+          id: toMatchId('00000000-0000-4000-8000-0000000000ec'),
+          groupId: SKYJO_TABLE,
+          gameId: ass,
+          winnerIds: [BEN],
+          scores: { [BEN]: 30, [CLARA]: 12 },
+        }),
+      ],
+    }));
+    const skyjoTarget = (decisions: Record<string, ImportDecision>): unknown => {
+      const question = analyze(file, local, decisions).questions.find(
+        (q) => q.key === `game:${ass}`,
+      );
+      return question?.kind === 'game-unknown'
+        ? question.targets.find((target) => target.record.id === SKYJO)?.redetermines
+        : undefined;
+    };
+    expect(analyze(file, local).questions.map((q) => q.key)).toEqual([
+      `game:${SKYJO}`,
+      `game:${ass}`,
+    ]);
+    expect(skyjoTarget({})).toBe(1);
+    const taken = {
+      [`game:${SKYJO}`]: { kind: 'settings', name: 'keep', scoring: 'take' },
+    } as const;
+    expect(skyjoTarget(taken)).toBe(0);
+    const { records } = plan(file, local, {
+      ...taken,
+      [`game:${ass}`]: { kind: 'map', to: SKYJO },
+    });
+    expect(records.matches).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          gameId: SKYJO,
+          winnerIds: [BEN],
+          scores: { [BEN]: 30, [CLARA]: 12 },
+        }),
+      ]),
+    );
+  });
+
+  it('keeping every setting changes nothing', () => {
+    const local = sampleUserData();
+    const decisions = {
+      [`game:${SKYJO}`]: { kind: 'settings', name: 'keep', scoring: 'keep' },
+    } as const;
+    const { records, summary } = plan(turnedSkyjo(), local, decisions);
+    expect(records.games).toEqual([]);
+    expect(summary.games).toMatchObject({ skipped: 3, updated: 0 });
   });
 });
 
@@ -516,12 +708,28 @@ describe('US-EI-05 Assign imported data to data here', () => {
     }));
     const question = analyze(file, local).questions.find((q) => q.key === `game:${scored}`);
     expect(
-      question?.kind === 'game-unknown' && question.targets.map((t) => [t.record.id, t.blockedBy]),
+      question?.kind === 'game-unknown' &&
+        question.targets.map((t) => [t.record.id, t.blockedBy, t.redetermines]),
     ).toEqual([
-      [QUIZ, undefined],
-      [SKYJO, 'matches-do-not-fit'],
-      [UNO, 'matches-do-not-fit'],
+      [QUIZ, undefined, 0],
+      // K-38: assigned to Skyjo, the fewest points win: their Ben.
+      [SKYJO, undefined, 1],
+      [UNO, 'matches-do-not-fit', 0],
     ]);
+    const { records } = plan(file, local, {
+      ...FRIENDS_MAPPED,
+      [`game:${scored}`]: { kind: 'map', to: SKYJO },
+      [`match:${F_UNO_MATCH}`]: { kind: 'skip' },
+    });
+    expect(records.matches).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          gameId: SKYJO,
+          winnerIds: [BEN],
+          scores: { [ANNA]: 20, [BEN]: 3 },
+        }),
+      ]),
+    );
   });
 
   it('AK-4: nothing is remembered: the same file asks again', () => {

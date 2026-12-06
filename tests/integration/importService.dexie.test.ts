@@ -1,6 +1,14 @@
 import { TEST_APP_VERSION } from '@tests/support/backupFakes';
 import { SUPPORTED_GAME_NAMES } from '@tests/support/deliveryFakes';
-import { ANNA, BEN, DUO, sampleUserData, UNO } from '@tests/support/exchangeFakes';
+import {
+  ANNA,
+  BEN,
+  DUO,
+  sampleUserData,
+  SKYJO,
+  SKYJO_PAD,
+  UNO,
+} from '@tests/support/exchangeFakes';
 import {
   aCustomGame,
   aGroup,
@@ -13,6 +21,7 @@ import { createTestDb } from '@tests/support/testDatabase';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { BackupStore } from '@/app/ports';
 import { createBackupService } from '@/app/services/backupService';
+import { createMasterDataService } from '@/app/services/masterDataService';
 import {
   createImportService,
   type ImportFileSource,
@@ -37,6 +46,7 @@ import {
 } from '@/core/model';
 import { createDexieBackupStore } from '@/infra/db/backupStore';
 import type { BoardBrainDb } from '@/infra/db/database';
+import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
 import { isStorageFullError } from '@/infra/db/storageFull';
 import formatOne from '../fixtures/exports/format-1.json';
 
@@ -248,6 +258,42 @@ describe('I4-E import on the database (US-EI-03, US-EI-05)', () => {
     expect(result).toMatchObject({ ok: true, value: { summary: { matches: { added: 0 } } } });
     expect({ ...(await userDataOf()), state: await db.meta.get('state') }).toEqual(before);
     expect(await db.snapshots.count()).toBe(0);
+  });
+});
+
+describe('K-38: a full backup after turning the direction of a game', () => {
+  it('imports completely into empty data and into itself without change', async () => {
+    await store(sampleUserData());
+    const masterData = createMasterDataService({
+      store: createDexieMasterDataStore(db),
+      ids: sequentialIds(),
+      clock: fixedClock(NOW),
+      appVersion: TEST_APP_VERSION,
+      supportedGameNames: ['Catan'],
+    });
+    await masterData.changeCustomGameScoring({ gameId: SKYJO, scoring: 'highest-wins' });
+    const turned = await userDataOf();
+    // Ben has the most points in Skyjo: he wins now.
+    expect(turned.matches.find((match) => match.id === SKYJO_PAD)?.winnerIds).toEqual([BEN]);
+    const backup = fileOf(turned);
+
+    expect(await imports().commit(await opened(backup), SELECT_ALL, NO_DECISIONS)).toMatchObject({
+      ok: true,
+      value: { summary: { matches: { added: 0 } } },
+    });
+    expect(await userDataOf()).toEqual(turned);
+
+    db.close();
+    db = createTestDb();
+    const result = await imports().commit(await opened(backup), SELECT_ALL, NO_DECISIONS);
+
+    expect(result).toMatchObject({ ok: true });
+    const restored = await userDataOf();
+    // The import is the last change of every record.
+    expect(restored.matches).toEqual(turned.matches.map((match) => ({ ...match, updatedAt: NOW })));
+    expect(restored.games.map((game) => [game.id, game.scoring])).toEqual(
+      turned.games.map((game) => [game.id, game.scoring]),
+    );
   });
 });
 

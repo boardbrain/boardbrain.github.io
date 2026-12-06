@@ -11,7 +11,7 @@ import {
   type Person,
   type PersonId,
 } from '@/core/model';
-import { checkStoredResult, type ResultRules } from '@/core/results';
+import { checkStoredResult, withWinnersFromScores, type ResultRules } from '@/core/results';
 import { assert, err, ok, type Result } from '@/core/shared';
 import type { UserData } from './format';
 import { differingFields, differingMatchFields, duplicateKey, mapMatch } from './importCompare';
@@ -29,8 +29,20 @@ export type ImportInput = {
 };
 
 /**
+ * A setting of a custom game that can differ between the file and here (E-82).
+ */
+export type GameSetting = 'name' | 'scoring';
+
+/**
+ * Mine (`keep`) or the imported one (`take`).
+ */
+export type SettingChoice = 'keep' | 'take';
+
+/**
  * A decision of the user on one question (Specification 3.9):
  * - `keep` / `take`: "Meine behalten" / "Importierte übernehmen" (K2);
+ * - `settings`: for a changed custom game, mine or the imported value of every setting that
+ *   differs (K2, E-82);
  * - `both` / `skip`: "Beide behalten" / "Importierte überspringen" (K4);
  * - `map`: "Vorhandenem zuordnen" (K3) to the record with the id `to`; for a table also each of
  *   its persons not yet assigned to one member of the target (`persons`, imported id to local id);
@@ -39,6 +51,7 @@ export type ImportInput = {
 export type ImportDecision =
   | { readonly kind: 'keep' }
   | { readonly kind: 'take' }
+  | { readonly kind: 'settings'; readonly name?: SettingChoice; readonly scoring?: SettingChoice }
   | { readonly kind: 'both' }
   | { readonly kind: 'skip' }
   | {
@@ -60,16 +73,15 @@ export type ImportDecisions = ReadonlyMap<string, ImportDecision>;
 export const NO_DECISIONS: ImportDecisions = new Map();
 
 /**
- * Why an option is not allowed (Specification 3.9 rule 9, US-EI-04 AK-5):
+ * Why an option is not allowed (Specification 3.9 rule 9, US-EI-04 AK-5). The rules are those of
+ * editing a game by hand (US-VW-07, E-82):
  * - `name-taken`: another record of this kind has the name (E-31);
- * - `matches-do-not-fit`: matches of the file break the rules of the target game, e.g. points
- *   for a game without points;
- * - `local-matches-do-not-fit`: my matches would break the rules of the imported game;
+ * - `matches-do-not-fit`: matches of the file have points, the game here has none;
+ * - `local-matches-do-not-fit`: my matches have points, the imported game has none;
  * - `person-elsewhere`: a person of the table is already someone who does not sit at the target
  *   table;
  * - `persons-taken`: too many members of the target table are already given to other persons;
- * - `person-taken`: the person is already given to another imported person;
- * - `result-does-not-fit`: the imported result breaks the rules of its game here.
+ * - `person-taken`: the person is already given to another imported person.
  */
 export type BlockReason =
   | 'name-taken'
@@ -77,15 +89,20 @@ export type BlockReason =
   | 'local-matches-do-not-fit'
   | 'person-elsewhere'
   | 'persons-taken'
-  | 'person-taken'
-  | 'result-does-not-fit';
+  | 'person-taken';
 
 /**
- * Why a decision is not taken: a blocked or unknown option, a name for "Neu anlegen" that is
- * empty or taken, or persons of a table that are not each given to a different free member.
+ * Why a decision is not taken: a blocked or unknown option, a setting of a game without a choice,
+ * a name for "Neu anlegen" that is empty or taken, or persons of a table that are not each given
+ * to a different free member.
  */
 export type AnswerProblem =
-  'option-blocked' | 'option-unknown' | 'name-empty' | 'name-taken' | 'persons-invalid';
+  | 'option-blocked'
+  | 'option-unknown'
+  | 'choice-missing'
+  | 'name-empty'
+  | 'name-taken'
+  | 'persons-invalid';
 
 /**
  * A record to assign to, possibly blocked with the reason (US-EI-04 AK-5).
@@ -106,6 +123,25 @@ export type MemberChoice = {
  * A table to assign to, with the choice for each of the imported persons.
  */
 export type GroupChoice = Choice<Group> & { readonly members: readonly MemberChoice[] };
+
+/**
+ * A game here to assign an unknown game to, with how many of its matches get other winners: the
+ * winners follow the points in the direction of the game here (K-38, E-81).
+ */
+export type GameChoice = Choice<CustomGame> & { readonly redetermines: number };
+
+/**
+ * One setting of a changed custom game with its two options (E-82): each may be blocked with the
+ * reason, and each names how many matches get other winners because the direction of the game
+ * changes for them (K-38, E-81): with "mine" matches of the file, with "imported" mine.
+ */
+export type GameSettingQuestion = {
+  readonly setting: GameSetting;
+  readonly keepBlockedBy?: BlockReason;
+  readonly takeBlockedBy?: BlockReason;
+  readonly keepRedetermines: number;
+  readonly takeRedetermines: number;
+};
 
 type QuestionBase<K extends string, R> = {
   /** Key of the decision in {@link ImportDecisions}. */
@@ -136,11 +172,14 @@ type UnknownQuestion<K extends string, R, C> = QuestionBase<K, R> & {
  * persons, the other persons, matches. `*-changed` is K2, `*-unknown` K3, `match-duplicate` K4.
  */
 export type ImportQuestion =
-  | (ChangedQuestion<'game-changed', CustomGame> & {
-      /** Matches of the file that break the rules of my game; "Meine behalten" leaves them out. */
-      readonly unfitIfKept: number;
+  | (QuestionBase<'game-changed', CustomGame> & {
+      readonly local: CustomGame;
+      /** Names of the settings that differ (US-EI-04 AK-1). */
+      readonly differences: readonly GameSetting[];
+      /** One per differing setting, answered with a `settings` decision (E-82). */
+      readonly settings: readonly GameSettingQuestion[];
     })
-  | UnknownQuestion<'game-unknown', CustomGame, Choice<CustomGame>>
+  | UnknownQuestion<'game-unknown', CustomGame, GameChoice>
   | ChangedQuestion<'group-changed', Group>
   | UnknownQuestion<'group-unknown', Group, GroupChoice>
   | ChangedQuestion<'person-changed', Person>
@@ -159,14 +198,21 @@ export type RecordOutcome<Id> =
   | { readonly kind: 'create'; readonly name: string };
 
 /**
+ * What happens to an imported custom game: as with other records, but a changed game here takes
+ * the chosen settings (`game`, E-82).
+ */
+export type GameOutcome =
+  | Exclude<RecordOutcome<GameId>, { readonly kind: 'take' }>
+  | { readonly kind: 'take'; readonly game: CustomGame };
+
+/**
  * What happens to an imported match: nothing (K1, "Meine behalten", "Importierte überspringen"),
- * replaces mine, is added, or is left out because it breaks the rules of my game that was kept.
- * `match` is the match as it would be stored here.
+ * replaces mine, or is added. `match` is the match as it would be stored here, its winners
+ * following the points in the direction of its game here (K-38).
  */
 export type MatchOutcome =
   | { readonly kind: 'unchanged' }
   | { readonly kind: 'skip' }
-  | { readonly kind: 'unfit' }
   | { readonly kind: 'take'; readonly match: Match }
   | { readonly kind: 'new'; readonly match: Match };
 
@@ -174,12 +220,17 @@ export type MatchOutcome =
  * The outcome of every imported record once all questions are answered.
  */
 export type ImportResolution = {
-  readonly games: ReadonlyMap<string, RecordOutcome<GameId>>;
+  readonly games: ReadonlyMap<string, GameOutcome>;
   readonly groups: ReadonlyMap<string, RecordOutcome<GroupId>>;
   readonly persons: ReadonlyMap<string, RecordOutcome<PersonId>>;
   readonly matches: ReadonlyMap<string, MatchOutcome>;
   /** The id here of every imported person. */
   readonly personIds: ReadonlyMap<string, PersonId>;
+  /**
+   * My matches whose winners follow their points anew because their game takes the imported
+   * direction (K-38, E-81), by id.
+   */
+  readonly redetermined: ReadonlyMap<string, Match>;
 };
 
 /**
@@ -243,7 +294,7 @@ class Walk {
   readonly gameNames = new Map<string, string>();
   readonly groupNames = new Map<string, string>();
   readonly personNames = new Map<string, string>();
-  readonly games = new Map<string, RecordOutcome<GameId>>();
+  readonly games = new Map<string, GameOutcome>();
   readonly groups = new Map<string, RecordOutcome<GroupId>>();
   readonly persons = new Map<string, RecordOutcome<PersonId>>();
   readonly matches = new Map<string, MatchOutcome>();
@@ -255,6 +306,8 @@ class Walk {
   readonly personIds = new Map<string, PersonId>();
   /** Persons here already given to an imported person, with that person (US-EI-05 AK-2). */
   readonly occupied = new Map<string, string>();
+  /** Every custom game here as it is after the import, with the chosen settings (E-82). */
+  readonly gamesHere = new Map<string, CustomGame>();
   readonly isLocalEmpty: boolean;
   readonly localGames: ReadonlyMap<string, CustomGame>;
   readonly localGroups: ReadonlyMap<string, Group>;
@@ -280,6 +333,7 @@ class Walk {
     }
     for (const game of local.games) {
       this.gameNames.set(game.id, game.name);
+      this.gamesHere.set(game.id, game);
     }
     for (const group of local.groups) {
       this.groupNames.set(group.id, group.name);
@@ -294,6 +348,20 @@ class Walk {
         this.occupied.set(person.id, person.id);
       }
     }
+  }
+
+  /**
+   * A match here as it is after the import: its winners follow its points in the direction its
+   * game has then (K-38). Matches of supported games stay as they are.
+   */
+  localAfter(match: Match): Match {
+    const group = this.localGroups.get(match.groupId);
+    assert(group !== undefined, `the table ${match.groupId} of a match here exists`);
+    return withWinnersFromScores(
+      match,
+      membersOf(group),
+      this.gamesHere.get(match.gameId)?.scoring ?? null,
+    );
   }
 
   /** The decision for a question if it is valid; otherwise the step stays open. */
@@ -356,22 +424,116 @@ function membersOf(group: Group): PersonId[] {
   return group.members.map((member) => member.personId);
 }
 
-// Whether matches keep the rules of a game; the persons are those of their table in `groups`.
-function fitAll(
+/**
+ * Matches of a custom game under the rules of another one: their winners follow the points in its
+ * direction (K-38), whether they then keep all rules, and how many got other winners. The persons
+ * are those of their table in `groups`.
+ */
+function underRules(
   matches: readonly Match[],
   rules: ResultRules,
   groups: ReadonlyMap<string, Group>,
-): boolean {
-  return matches.every((match) => {
+): { readonly isFit: boolean; readonly redetermines: number } {
+  let isFit = true;
+  let redetermines = 0;
+  for (const match of matches) {
     const group = groups.get(match.groupId);
-    return group !== undefined && checkStoredResult(match, membersOf(group), rules) === 'valid';
-  });
+    assert(group !== undefined, `the table ${match.groupId} of a match is known`);
+    const participants = membersOf(group);
+    const fitted = withWinnersFromScores(match, participants, rules.scoring);
+    if (fitted !== match) {
+      redetermines += 1;
+    }
+    isFit = isFit && checkStoredResult(fitted, participants, rules) === 'valid';
+  }
+  return { isFit, redetermines };
+}
+
+function isGameSetting(field: string): field is GameSetting {
+  return field === 'name' || field === 'scoring';
+}
+
+// E-82: every setting that differs has a choice that is not blocked, and no other setting has one.
+function settingsProblem(
+  decision: ImportDecision,
+  settings: readonly GameSettingQuestion[],
+): AnswerProblem | undefined {
+  if (decision.kind !== 'settings') {
+    return 'option-unknown';
+  }
+  const asked = new Set(settings.map((question) => question.setting));
+  if (
+    (decision.name !== undefined && !asked.has('name')) ||
+    (decision.scoring !== undefined && !asked.has('scoring'))
+  ) {
+    return 'option-unknown';
+  }
+  for (const question of settings) {
+    const choice = decision[question.setting];
+    if (choice === undefined) {
+      return 'choice-missing';
+    }
+    const blockedBy = choice === 'keep' ? question.keepBlockedBy : question.takeBlockedBy;
+    if (blockedBy !== undefined) {
+      return 'option-blocked';
+    }
+  }
+  return undefined;
+}
+
+// E-82: the options of one setting of a changed game, with the rules of editing a game by hand.
+function settingQuestion(
+  walk: Walk,
+  setting: GameSetting,
+  game: { readonly imported: CustomGame; readonly own: CustomGame },
+  matches: { readonly imported: readonly Match[]; readonly own: readonly Match[] },
+): GameSettingQuestion {
+  const { imported, own } = game;
+  if (setting === 'name') {
+    return {
+      setting,
+      ...(isTaken(walk.gameNames, imported.name, own.id) ? { takeBlockedBy: 'name-taken' } : {}),
+      keepRedetermines: 0,
+      takeRedetermines: 0,
+    };
+  }
+  const { catalog } = walk.input;
+  // US-VW-07 AK-4: no game without points while results of it have points.
+  const kept = underRules(matches.imported, catalog.customGameRules(own), walk.fileGroups);
+  const taken = underRules(matches.own, catalog.customGameRules(imported), walk.localGroups);
+  return {
+    setting,
+    ...(kept.isFit ? {} : { keepBlockedBy: 'matches-do-not-fit' }),
+    ...(taken.isFit ? {} : { takeBlockedBy: 'local-matches-do-not-fit' }),
+    keepRedetermines: kept.redetermines,
+    takeRedetermines: taken.redetermines,
+  };
+}
+
+// The game here with the chosen settings (E-82).
+function chosenGame(own: CustomGame, imported: CustomGame, decision: ImportDecision): CustomGame {
+  assert(decision.kind === 'settings', 'a changed game is answered with settings');
+  const name = decision.name === 'take' ? imported.name : own.name;
+  const scoring = decision.scoring === 'take' ? imported.scoring : own.scoring;
+  return {
+    id: own.id,
+    name,
+    archived: own.archived,
+    ...(scoring === undefined ? {} : { scoring }),
+    createdAt: own.createdAt,
+    updatedAt: own.updatedAt,
+  };
 }
 
 function walkGames(walk: Walk): void {
   const { file, local, catalog } = walk.input;
   const fileMatchesOf = (id: string): Match[] => file.matches.filter((m) => m.gameId === id);
-  for (const game of sortByName(file.games)) {
+  // Changed games first: their settings decide what an unknown game can be assigned to (E-82).
+  const ordered = [
+    ...sortByName(file.games.filter((game) => walk.localGames.has(game.id))),
+    ...sortByName(file.games.filter((game) => !walk.localGames.has(game.id))),
+  ];
+  for (const game of ordered) {
     const key = `game:${game.id}`;
     const imported = fileMatchesOf(game.id);
     const importedRules = catalog.customGameRules(game);
@@ -385,43 +547,39 @@ function walkGames(walk: Walk): void {
         walk.gameRules.set(game.id, ownRules);
         continue;
       }
+      // A custom game has no other content than its settings (E-82).
+      const settingNames = differences.filter(isGameSetting);
+      assert(settingNames.length === differences.length, 'only settings of a game differ');
       const ownMatches = local.matches.filter((match) => match.gameId === own.id);
-      let takeBlockedBy: BlockReason | undefined;
-      if (isTaken(walk.gameNames, game.name, own.id)) {
-        takeBlockedBy = 'name-taken';
-      } else if (!fitAll(ownMatches, importedRules, walk.localGroups)) {
-        takeBlockedBy = 'local-matches-do-not-fit';
-      }
-      const unfitIfKept = imported.filter(
-        (match) => !fitAll([match], ownRules, walk.fileGroups),
-      ).length;
-      const answer = walk.decide(key, keepOrTake(takeBlockedBy));
+      const settings = settingNames.map((setting) =>
+        settingQuestion(walk, setting, { imported: game, own }, { imported, own: ownMatches }),
+      );
+      const answer = walk.decide(key, (decision) => settingsProblem(decision, settings));
       walk.questions.push({
         key,
         kind: 'game-changed',
         imported: game,
         local: own,
-        differences,
-        ...(takeBlockedBy === undefined ? {} : { takeBlockedBy }),
-        unfitIfKept,
+        differences: settingNames,
+        settings,
         ...answer,
       });
-      const isTake = answer.answer?.kind === 'take';
-      walk.games.set(game.id, { kind: isTake ? 'take' : 'unchanged' });
-      walk.gameRules.set(game.id, isTake ? importedRules : ownRules);
-      if (isTake) {
-        walk.gameNames.set(own.id, game.name);
-      }
+      const chosen = answer.answer === undefined ? own : chosenGame(own, game, answer.answer);
+      const isUnchanged = differingFields(chosen, own, RECORD_META).length === 0;
+      walk.games.set(game.id, isUnchanged ? { kind: 'unchanged' } : { kind: 'take', game: chosen });
+      walk.gameRules.set(game.id, catalog.customGameRules(chosen));
+      walk.gameNames.set(own.id, chosen.name);
+      walk.gamesHere.set(own.id, chosen);
       continue;
     }
-    const targets = sortByName(local.games).map((target): Choice<CustomGame> => ({
-      record: target,
-      ...blocked(
-        fitAll(imported, catalog.customGameRules(target), walk.fileGroups)
-          ? undefined
-          : 'matches-do-not-fit',
-      ),
-    }));
+    const targets = sortByName([...walk.gamesHere.values()]).map((target): GameChoice => {
+      const under = underRules(imported, catalog.customGameRules(target), walk.fileGroups);
+      return {
+        record: target,
+        ...blocked(under.isFit ? undefined : 'matches-do-not-fit'),
+        redetermines: under.redetermines,
+      };
+    });
     const isNameTaken = isTaken(walk.gameNames, game.name, game.id);
     const create = (name: string): void => {
       walk.games.set(game.id, { kind: 'create', name });
@@ -711,14 +869,27 @@ function walkPersons(walk: Walk): void {
   }
 }
 
+// K-38: my matches whose game takes the imported direction, with their new winners.
+function redeterminedMatches(walk: Walk): Map<string, Match> {
+  const redetermined = new Map<string, Match>();
+  for (const match of walk.input.local.matches) {
+    const after = walk.localAfter(match);
+    if (after !== match) {
+      redetermined.set(match.id, after);
+    }
+  }
+  return redetermined;
+}
+
 function walkMatches(walk: Walk): void {
   const { file, local, catalog } = walk.input;
   const duplicates = new Map<string, Match[]>();
   for (const match of local.matches) {
-    const key = duplicateKey(match);
-    duplicates.set(key, [...(duplicates.get(key) ?? []), match]);
+    const after = walk.localAfter(match);
+    const key = duplicateKey(after);
+    duplicates.set(key, [...(duplicates.get(key) ?? []), after]);
   }
-  const localMatches = new Map(local.matches.map((match) => [match.id, match]));
+  const localMatches = new Map(local.matches.map((match) => [match.id, walk.localAfter(match)]));
   const personOf = (id: PersonId): PersonId => {
     const mapped = walk.personIds.get(id);
     assert(mapped !== undefined, 'every person of the file has an id here');
@@ -730,14 +901,26 @@ function walkMatches(walk: Walk): void {
     const groupId = walk.groupIds.get(match.groupId);
     assert(group !== undefined && groupId !== undefined, 'every table of the file is decided');
     const participants = membersOf(group);
-    const rules = walk.gameRules.get(match.gameId) ?? catalog.builtIn.get(match.gameId)?.rules;
+    const customRules = walk.gameRules.get(match.gameId);
+    const rules = customRules ?? catalog.builtIn.get(match.gameId)?.rules;
     assert(rules !== undefined, 'every game of the file is decided or supported');
-    const mapped = mapMatch(match, participants, {
+    const personsHere = participants.map(personOf);
+    const asFiled = mapMatch(match, participants, {
       groupId,
       gameId: walk.gameIds.get(match.gameId) ?? match.gameId,
       personOf,
     });
-    const isFit = checkStoredResult(mapped, participants.map(personOf), rules) === 'valid';
+    // K-38: the winners follow the points in the direction of the custom game here.
+    const mapped =
+      customRules === undefined
+        ? asFiled
+        : withWinnersFromScores(asFiled, personsHere, customRules.scoring);
+    // Specification 3.9 rule 9: the blocked options of the games leave no match that breaks the
+    // rules of its game here.
+    assert(
+      checkStoredResult(mapped, personsHere, rules) === 'valid',
+      `the match ${match.id} keeps the rules of its game here`,
+    );
     const own = localMatches.get(match.id);
     if (own !== undefined) {
       const differences = differingMatchFields(mapped, own);
@@ -745,27 +928,19 @@ function walkMatches(walk: Walk): void {
         walk.matches.set(match.id, { kind: 'unchanged' });
         continue;
       }
-      const takeBlockedBy = isFit ? undefined : 'result-does-not-fit';
-      const answer = walk.decide(key, keepOrTake(takeBlockedBy));
+      const answer = walk.decide(key, keepOrTake(undefined));
       walk.questions.push({
         key,
         kind: 'match-changed',
         imported: mapped,
         local: own,
         differences,
-        ...(takeBlockedBy === undefined ? {} : { takeBlockedBy }),
         ...answer,
       });
       walk.matches.set(
         match.id,
         answer.answer?.kind === 'take' ? { kind: 'take', match: mapped } : { kind: 'unchanged' },
       );
-      continue;
-    }
-    if (!isFit) {
-      // Only possible after "Meine behalten" for a game whose rules differ; its question names
-      // how many matches stay out (`unfitIfKept`).
-      walk.matches.set(match.id, { kind: 'unfit' });
       continue;
     }
     const similar = duplicates.get(duplicateKey(mapped)) ?? [];
@@ -814,6 +989,7 @@ export function resolveImport(
       persons: walk.persons,
       matches: walk.matches,
       personIds: walk.personIds,
+      redetermined: redeterminedMatches(walk),
     },
   };
 }

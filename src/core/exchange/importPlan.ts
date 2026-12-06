@@ -12,6 +12,7 @@ import { assert, err, ok, type Result } from '@/core/shared';
 import type { UserData } from './format';
 import {
   resolveImport,
+  type GameOutcome,
   type ImportDecisions,
   type ImportInput,
   type ImportResolution,
@@ -40,8 +41,11 @@ export type ImportSummary = {
   readonly groups: KindSummary;
   readonly games: KindSummary;
   readonly matches: KindSummary & {
-    /** Left out because they break the rules of a game kept with "Meine behalten". */
-    readonly unfit: number;
+    /**
+     * My matches whose winners follow their points anew because their game takes the imported
+     * direction (K-38, E-81).
+     */
+    readonly redetermined: number;
   };
 };
 
@@ -82,7 +86,7 @@ function counter(): Counter {
   return { added: 0, updated: 0, skipped: 0, mapped: 0 };
 }
 
-function count<Id>(counts: Counter, outcome: RecordOutcome<Id>): void {
+function count<Id>(counts: Counter, outcome: RecordOutcome<Id> | GameOutcome): void {
   switch (outcome.kind) {
     case 'unchanged':
       counts.skipped += 1;
@@ -98,10 +102,7 @@ function count<Id>(counts: Counter, outcome: RecordOutcome<Id>): void {
   }
 }
 
-function outcomeOf<Id>(
-  outcomes: ReadonlyMap<string, RecordOutcome<Id>>,
-  id: string,
-): RecordOutcome<Id> {
+function outcomeOf<O>(outcomes: ReadonlyMap<string, O>, id: string): O {
   const outcome = outcomes.get(id);
   assert(outcome !== undefined, `record ${id} of the file is decided`);
   return outcome;
@@ -128,18 +129,9 @@ function plannedGames(
       ];
     }
     if (outcome.kind === 'take') {
-      // Specification 3.9 rule 7: the local archive status and creation stay.
-      const local = own(input.local.games, game.id);
-      return [
-        {
-          id: local.id,
-          name: game.name,
-          archived: local.archived,
-          ...(game.scoring === undefined ? {} : { scoring: game.scoring }),
-          createdAt: local.createdAt,
-          updatedAt: now,
-        },
-      ];
+      // E-82: my game with the chosen settings; Specification 3.9 rule 7: the local archive
+      // status and creation stay.
+      return [{ ...outcome.game, updatedAt: now }];
     }
     return [];
   });
@@ -236,7 +228,7 @@ function plannedMatches(
   newGroupIds: ReadonlyMap<string, GroupId>,
   now: IsoTimestamp,
 ): { readonly matches: Match[]; readonly summary: ImportSummary['matches'] } {
-  const counts = { ...counter(), unfit: 0 };
+  const counts = { ...counter(), redetermined: 0 };
   const localMatches = new Map(input.local.matches.map((match) => [match.id, match]));
   const matches = input.file.matches.flatMap((match): Match[] => {
     const outcome = resolution.matches.get(match.id);
@@ -245,10 +237,6 @@ function plannedMatches(
       case 'unchanged':
       case 'skip':
         counts.skipped += 1;
-        return [];
-      case 'unfit':
-        counts.skipped += 1;
-        counts.unfit += 1;
         return [];
       case 'take':
       case 'new': {
@@ -272,6 +260,14 @@ function plannedMatches(
       }
     }
   });
+  // K-38: my matches of a game that takes the imported direction, unless the file replaces them.
+  const replaced = new Set(matches.map((match) => match.id));
+  for (const match of resolution.redetermined.values()) {
+    if (!replaced.has(match.id)) {
+      counts.redetermined += 1;
+      matches.push({ ...match, updatedAt: now });
+    }
+  }
   return { matches, summary: counts };
 }
 

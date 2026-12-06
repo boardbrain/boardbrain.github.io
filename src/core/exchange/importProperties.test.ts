@@ -3,6 +3,8 @@ import {
   BEN,
   DUO_UNO,
   sampleUserData,
+  SKYJO,
+  SKYJO_PAD,
   TEST_CATALOG,
   UNO,
 } from '@tests/support/exchangeFakes';
@@ -45,6 +47,8 @@ type Variant = {
   readonly flipArchived: boolean;
   /** Their Uno counts points, and their first Uno match has some (K2 or blocked assignment). */
   readonly scoredUno: boolean;
+  /** Their Skyjo was turned to "Meiste gewinnen", its winners follow (K-38, E-81). */
+  readonly turnedSkyjo: boolean;
   readonly choices: readonly number[];
 };
 
@@ -61,6 +65,7 @@ const VARIANT: fc.Arbitrary<Variant> = fc.record({
   missingHere: flags(4),
   flipArchived: fc.boolean(),
   scoredUno: fc.boolean(),
+  turnedSkyjo: fc.boolean(),
   choices: fc.array(fc.nat({ max: 1000 }), { minLength: 1, maxLength: 40 }),
 });
 
@@ -115,6 +120,7 @@ function friendsCopy(variant: Variant): UserData {
       ...g,
       id: game(g.id),
       ...(variant.scoredUno && g.id === UNO ? { scoring: 'highest-wins' as const } : {}),
+      ...(variant.turnedSkyjo && g.id === SKYJO ? { scoring: 'highest-wins' as const } : {}),
     })),
     groups: data.groups.map((g) => ({
       ...g,
@@ -135,6 +141,8 @@ function friendsCopy(variant: Variant): UserData {
       ...(m.rounds === undefined ? {} : { rounds: m.rounds.map(keys) }),
       ...(m.catanColors === undefined ? {} : { catanColors: keys(m.catanColors) }),
       ...(variant.scoredUno && m.id === DUO_UNO ? { scores: keys({ [ANNA]: 5, [BEN]: 2 }) } : {}),
+      // Ben has the most points in Skyjo.
+      ...(variant.turnedSkyjo && m.id === SKYJO_PAD ? { winnerIds: [person(BEN)] } : {}),
     })),
   };
 }
@@ -161,10 +169,35 @@ function mapOrCreate(
     : { kind: 'map', to: target.id };
 }
 
+// E-82: for every setting an allowed option, picked with the bits of `pick`; one always is.
+function settingsAnswer(
+  question: Extract<ImportQuestion, { kind: 'game-changed' }>,
+  pick: number,
+): ImportDecision {
+  const choices = new Map<string, 'keep' | 'take'>();
+  question.settings.forEach((setting, index) => {
+    const allowed = [
+      ...(setting.keepBlockedBy === undefined ? (['keep'] as const) : []),
+      ...(setting.takeBlockedBy === undefined ? (['take'] as const) : []),
+    ];
+    const choice = allowed[Math.floor(pick / 2 ** index) % allowed.length];
+    if (choice === undefined) throw new Error('every setting has an allowed option');
+    choices.set(setting.setting, choice);
+  });
+  const name = choices.get('name');
+  const scoring = choices.get('scoring');
+  return {
+    kind: 'settings',
+    ...(name === undefined ? {} : { name }),
+    ...(scoring === undefined ? {} : { scoring }),
+  };
+}
+
 // An allowed answer to the question, picked with `pick`.
 function answer(question: ImportQuestion, pick: number): ImportDecision {
   switch (question.kind) {
     case 'game-changed':
+      return settingsAnswer(question, pick);
     case 'group-changed':
     case 'person-changed':
     case 'match-changed':
@@ -262,15 +295,35 @@ describe('US-EI-03, US-EI-05: properties of the import', () => {
           expect(counts.added + counts.updated + counts.skipped + counts.mapped).toBe(
             file[kind].length,
           );
-          // Only "Importierte übernehmen" changes a record here.
+          // Only "Importierte übernehmen" changes a record here; a game takes a setting of the
+          // file (E-82), and my matches of a game that takes their direction get the winners of
+          // their points (K-38).
           const prefix = { persons: 'person', groups: 'group', games: 'game', matches: 'match' }[
             kind
           ];
-          const changedHere = records[kind]
-            .filter((record) => local[kind].some((own) => own.id === record.id))
-            .map((record) => decisions.get(`${prefix}:${record.id}`));
-          expect(changedHere).toEqual(changedHere.map(() => ({ kind: 'take' })));
+          const takesDirection = (gameId: string): boolean => {
+            const decision = decisions.get(`game:${gameId}`);
+            return decision?.kind === 'settings' && decision.scoring === 'take';
+          };
+          for (const record of records[kind]) {
+            const own = local[kind].find((candidate) => candidate.id === record.id);
+            if (own === undefined) continue;
+            const decision = decisions.get(`${prefix}:${record.id}`);
+            const isTaken =
+              decision?.kind === 'take' ||
+              (decision?.kind === 'settings' &&
+                (decision.name === 'take' || decision.scoring === 'take')) ||
+              ('gameId' in own && takesDirection(own.gameId));
+            expect(isTaken).toBe(true);
+          }
         }
+        expect(summary.matches.redetermined).toBe(
+          records.matches.filter(
+            (match) =>
+              local.matches.some((own) => own.id === match.id) &&
+              decisions.get(`match:${match.id}`)?.kind !== 'take',
+          ).length,
+        );
       }),
       { numRuns: 300 },
     );
@@ -323,13 +376,22 @@ describe('US-EI-03, US-EI-05: properties of the import', () => {
         }
         const second = { file, local: after, catalog: TEST_CATALOG };
         const decisions = new Map(again);
-        // Records changed by the first import ask again whether to keep them: keep them.
+        // Records changed by the first import ask again whether to keep them: keep them. A game
+        // asks again only for the settings it kept.
         for (let round = 0; round < 50; round += 1) {
           const analysis = analyzeImport(second, decisions);
           const open = analysis.questions.find((question) => question.answer === undefined);
           if (open === undefined) break;
           expect(open.kind).toMatch(/-changed$/);
-          decisions.set(open.key, { kind: 'keep' });
+          decisions.set(
+            open.key,
+            open.kind === 'game-changed'
+              ? {
+                  kind: 'settings',
+                  ...Object.fromEntries(open.settings.map((setting) => [setting.setting, 'keep'])),
+                }
+              : { kind: 'keep' },
+          );
         }
         const replanned = planImport(second, decisions, { now: NOW, newGroupId: groupIdsFrom(50) });
         if (!replanned.ok) throw new Error(replanned.error);

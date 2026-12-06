@@ -37,6 +37,9 @@ export {
   type BlockReason,
   type Choice,
   type FileConflictError,
+  type GameChoice,
+  type GameSetting,
+  type GameSettingQuestion,
   type GroupChoice,
   type ImportAnalysis,
   type ImportDecision,
@@ -44,6 +47,7 @@ export {
   type ImportInput,
   type ImportQuestion,
   type MemberChoice,
+  type SettingChoice,
 } from './importAnalysis';
 export { MAX_IMPORT_BYTES, parseImportText, type ImportReadError } from './importFile';
 export {
