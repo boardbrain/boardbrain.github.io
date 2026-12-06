@@ -1,4 +1,5 @@
 import { defined } from '@tests/support/defined';
+import { BUILT_IN_GAME_ID } from '@tests/support/exchangeFakes';
 import { aCustomGame, aGroup, aPerson } from '@tests/support/masterDataFakes';
 import { aMatch } from '@tests/support/resultFakes';
 import { createTestDb, createTestIndexedDb } from '@tests/support/testDatabase';
@@ -7,7 +8,6 @@ import { IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, describe, expect, it } from 'vitest';
 import { toGameId, toMatchId, type Match } from '@/core/model';
 import { assert } from '@/core/shared';
-import { CATAN_GAME_ID } from '@/games/catan';
 import type { BoardBrainDb } from './database';
 import { SCHEMA_VERSIONS } from './schema';
 
@@ -108,7 +108,7 @@ describe('Architecture 7.3 database', () => {
       places: { [anna]: 2, [ben]: 1 },
     });
     const catan = match('d5', {
-      gameId: CATAN_GAME_ID,
+      gameId: BUILT_IN_GAME_ID,
       winnerIds: [ben],
       scores: { [anna]: 3, [ben]: 10 },
     });
