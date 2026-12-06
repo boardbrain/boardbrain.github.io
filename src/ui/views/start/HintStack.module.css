@@ -10,20 +10,24 @@
   translate: 0 -50%;
 }
 
-/* W1: swiping sideways shows the next hint; up and down the page stays as it is. */
+/* W1: swiping sideways shows the next hint; up and down the page stays as it is. While its height
+   changes from one line to two or back, the hint fills it; the text keeps inside the frame. */
 .front {
   position: relative;
   z-index: 2;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
   touch-action: pan-y;
 }
 
 /* K1: the next hint behind, a little narrower and lower, so its edge shows below the front one
-   and a swipe shows what comes; as high as the front one at least. Not to be used (inert). */
+   and a swipe shows what comes; as high as the front one. Not to be used (inert). */
 .back {
   position: absolute;
   inset: 0;
   z-index: 1;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   transform: translateY(3px) scaleX(0.965);
 }
 

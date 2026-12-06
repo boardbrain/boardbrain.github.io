@@ -40,7 +40,8 @@ test.describe('US-DS-04 the one-time hint on data loss (design I4-C C1, H2)', ()
     await page.clock.fastForward(15_000);
     await understood.click();
     await expect(notice).toBeHidden();
-    await expect(read).toBeHidden();
+    // The hint read slides aside (unit test DataLossNotice); on the clock fast-forwarded here its
+    // fading would wait for the real time, so it is checked after loading again.
     await page.reload();
     await expect(page.getByRole('navigation', { name: 'Karten' })).toBeVisible();
     await expect(read).toBeHidden();

@@ -48,6 +48,9 @@ export function HintStack({
   const [fresh, setFresh] = useState<HintKey | null>(null);
   const [front, setFront] = useState(0);
   const [leaveBy, setLeaveBy] = useState<LeaveBy>('tap');
+  // How high the hint was that went; the next one grows or shrinks from there.
+  const [fromHeight, setFromHeight] = useState<number | null>(null);
+  const stackRef = useRef<HTMLDivElement>(null);
   const handles = useRef<Partial<Record<HintKey, FrontHandle | null>>>({});
   const start = useRef<Start | null>(null);
   const wasSwiped = useRef(false);
@@ -59,6 +62,7 @@ export function HintStack({
     setFresh(freshHint(seen, present, fresh));
     setSeen(present);
     setFront(0);
+    setFromHeight(null);
   }
   if (isLoading) {
     return null;
@@ -72,6 +76,7 @@ export function HintStack({
   const backHint = hints.find((hint) => hint.key === backKey);
   const next = (by: LeaveBy): void => {
     setLeaveBy(by);
+    setFromHeight(stackRef.current?.offsetHeight ?? null);
     setFront(index + 1);
   };
   const handleOfFront = (): FrontHandle | null =>
@@ -80,6 +85,7 @@ export function HintStack({
     // W1: the whole stack takes the swipe, also on the buttons and on "1/2"; only the front hint
     // moves, the hint behind and "1/2" stay.
     <div
+      ref={stackRef}
       className={styles.stack}
       onPointerDown={(event) => {
         wasSwiped.current = false;
@@ -146,6 +152,7 @@ export function HintStack({
               handles.current[frontHint.key] = handle;
             }}
             isAlone={count === 1}
+            fromHeight={fromHeight}
             onSwiped={() => {
               next('swipe');
             }}
@@ -174,9 +181,6 @@ export function HintStack({
 type LeaveBy = 'swipe' | 'tap';
 
 const VARIANTS = {
-  // Seen behind already, so it only grows to the front; fading in, the logo would shine through.
-  behind: { opacity: 1, scaleX: BACK_SCALE, y: BACK_Y },
-  front: { opacity: 1, scaleX: 1, y: 0, transition: COME },
   gone: (by: LeaveBy) =>
     by === 'swipe'
       ? { opacity: 0, transition: { duration: 0 } }
@@ -201,16 +205,19 @@ type FrontHandle = {
 };
 
 // W1: the front hint follows the finger; far enough sideways it goes and the next comes, a
-// shorter move springs back. A single hint gives way only a little.
+// shorter move springs back. A single hint gives way only a little. Coming forward, it starts as
+// high as the one that went (`fromHeight`), so one line and two lines change smoothly.
 function FrontHint({
   handle,
   isAlone,
+  fromHeight,
   onSwiped,
   children,
   ref,
 }: {
   readonly handle: React.Ref<FrontHandle>;
   readonly isAlone: boolean;
+  readonly fromHeight: number | null;
   readonly onSwiped: () => void;
   readonly children: React.ReactNode;
   readonly ref?: React.Ref<HTMLDivElement>;
@@ -246,8 +253,14 @@ function FrontHint({
       className={styles.front}
       style={{ x }}
       variants={VARIANTS}
-      initial="behind"
-      animate="front"
+      // Seen behind already, so it only grows to the front; fading in, the logo would shine through.
+      initial={{
+        opacity: 1,
+        scaleX: BACK_SCALE,
+        y: BACK_Y,
+        height: isReduced || fromHeight === null ? 'auto' : fromHeight,
+      }}
+      animate={{ opacity: 1, scaleX: 1, y: 0, height: 'auto', transition: COME }}
       exit="gone"
     >
       {children}
