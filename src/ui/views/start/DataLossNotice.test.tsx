@@ -22,7 +22,7 @@ function renderStart(
 
 // Design I4-C C1: the banner on the start opens the page.
 async function notice(): Promise<HTMLElement> {
-  fireEvent.click(await screen.findByRole('button', { name: 'Lesen' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Warum ein Backup?' }));
   return screen.findByRole('dialog', { name: TITLE });
 }
 
@@ -48,7 +48,7 @@ describe('US-DS-04 the one-time hint on data loss (design I4-C H2, S1)', () => {
     const { db } = renderStart();
     await db.persons.add(aPerson());
 
-    expect(await screen.findByText('zu deinen Daten', { exact: false })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Warum ein Backup?' })).toBeInTheDocument();
     await act(() => vi.advanceTimersByTimeAsync(NOTICE_WAIT_MS));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
@@ -120,7 +120,10 @@ describe('US-DS-04 the one-time hint on data loss (design I4-C H2, S1)', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
-    expect(screen.queryByRole('button', { name: 'Lesen' })).not.toBeInTheDocument();
+    // K-37: the hint slides aside before it goes.
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Warum ein Backup?' })).not.toBeInTheDocument();
+    });
     const state = await db.meta.get('state');
     expect(state?.key === 'state' && state.value.dataLossNoticeSeenAt).toBeTruthy();
   });

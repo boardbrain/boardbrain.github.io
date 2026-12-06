@@ -22,9 +22,9 @@ import { useAreaCards } from '@/ui/views/areaCards';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import { MiniPaper } from '@/ui/views/scorepad/MiniPaper';
 import { FROM_START } from '@/ui/views/scorepad/padNavigation';
-import { DataLossNotice } from './DataLossNotice';
+import { DataLossNotice, DataLossNoticePage } from './DataLossNotice';
 import { HintStack, type Hint } from './HintStack';
-import { UpdateBanner, useUpdateOffer } from './UpdateBanner';
+import { UpdateBanner, UpdateDialogs, useUpdateOffer } from './UpdateBanner';
 import styles from './StartView.module.css';
 
 const FAN_POSITIONS = [styles.left, styles.middle, styles.right];
@@ -100,20 +100,37 @@ export function StartView(): React.JSX.Element {
   const isNoticeDue = useDataLossNoticeDue(db);
   const offer = useUpdateOffer();
   const [asking, setAsking] = useState<'pad' | 'match' | null>(null);
+  // K-37: what a hint opens lies over the whole start, never inside the moving stack.
+  const [opened, setOpened] = useState<'data' | 'update' | null>(null);
   const isPadRunning = padState !== undefined && padState.status !== 'none';
   const isMatchRunning = current !== undefined && current.status !== 'none';
   // K-37 R2, R3: the stack orders them. US-UP-01 AK-2: during a match or score pad the hint on an
   // update says what to end first.
   const hints: Hint[] = [
-    ...(isNoticeDue === true ? [{ key: 'data' as const, node: <DataLossNotice /> }] : []),
+    ...(isNoticeDue === true
+      ? [
+          {
+            key: 'data' as const,
+            node: (
+              <DataLossNotice
+                onRead={() => {
+                  setOpened('data');
+                }}
+              />
+            ),
+          },
+        ]
+      : []),
     ...(offer !== null && offer !== undefined
       ? [
           {
             key: 'update' as const,
             node: (
               <UpdateBanner
-                offer={offer}
                 waitingFor={isMatchRunning ? 'match' : isPadRunning ? 'score-pad' : null}
+                onOpen={() => {
+                  setOpened('update');
+                }}
               />
             ),
           },
@@ -199,6 +216,15 @@ export function StartView(): React.JSX.Element {
           }
         />
       </div>
+      {opened === 'data' && isNoticeDue === true && <DataLossNoticePage />}
+      {opened === 'update' && offer !== null && offer !== undefined && (
+        <UpdateDialogs
+          offer={offer}
+          onClose={() => {
+            setOpened(null);
+          }}
+        />
+      )}
       <div className={styles.spacer} />
       {/* "Partie" as a draw pile right above the cards, together with them in one column with a
           14px gap (same reference, docs/design/i2-match-final-preview.html). */}

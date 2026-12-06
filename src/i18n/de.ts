@@ -963,9 +963,8 @@ export const de = {
   // I4-C: the one-time hint on data loss (US-DS-04, E-70), on its own page over the start.
   datenverlust: {
     titel: 'Deine Daten liegen nur auf diesem Gerät',
-    bannerWichtig: 'Wichtig',
-    bannerText: ' zu deinen Daten',
-    lesen: 'Lesen',
+    // K-37 H2: the whole hint on the start opens the page.
+    banner: 'Warum ein Backup?',
     geraetGut: 'Speicher geschützt',
     geraetSchlecht: 'Speicher nicht geschützt',
     geraetTab: 'Im Browser-Tab',
@@ -1119,7 +1118,6 @@ export const de = {
   // data, "Sicherungspunkt" the state the app keeps itself; never "Sicherung" for a backup.
   update: {
     neueVersion: 'Neue Version',
-    aktualisieren: 'Aktualisieren',
     wartetPartie: 'Zum Aktualisieren Partie beenden',
     wartetNotizblock: 'Zum Aktualisieren Notizblock beenden',
     titel: 'Update {von} → {nach}',

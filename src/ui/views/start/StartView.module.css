@@ -175,17 +175,29 @@
   color: var(--color-text-muted);
 }
 
-/* A lasting hint over the logo (K-37): data loss (I4-C) or a new version (I4-D). */
+/* A lasting hint over the logo (K-37): data loss (I4-C) or a new version (I4-D). H2: the whole
+   hint is the button, an arrow on the right says so; as high as before with its own button. */
 .banner {
   display: flex;
   flex: none;
   gap: 10px;
   align-items: center;
+  width: 100%;
+  min-height: 56px;
   padding: 10px 14px;
   font-size: 0.9rem;
+  color: var(--color-text);
+  text-align: left;
   background: var(--color-surface-raised);
   border: 1px solid var(--color-accent-text);
   border-radius: 12px;
+}
+
+.bannerArrow {
+  display: grid;
+  flex: none;
+  margin-left: auto;
+  color: var(--color-text-muted);
 }
 
 /* Design I4-D B1: the symbol of an update in the accent colour. */
@@ -214,21 +226,6 @@
 .waitingNote {
   font-size: 0.82rem;
   color: var(--color-text-muted);
-}
-
-.pill {
-  display: inline-flex;
-  flex: none;
-  gap: 4px;
-  align-items: center;
-  min-height: 34px;
-  padding: 4px 12px;
-  font-size: 0.85rem;
-  color: var(--color-accent-text);
-  text-decoration: none;
-  background: var(--color-surface-overlay);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
 }
 
 /* Design I3-B R3: who won, as a card that floats at the top over the page (its own layer, so

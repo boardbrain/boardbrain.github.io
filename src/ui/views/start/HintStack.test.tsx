@@ -5,7 +5,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { StartView } from './StartView';
 
-const DATA = 'zu deinen Daten';
+const DATA = 'Warum ein Backup?';
 const UPDATE = 'Neue Version';
 
 function offering(): FakeChannel {
@@ -102,15 +102,29 @@ describe('K-37 the hints on the start lie over the logo as a stack', () => {
     expect(await screen.findByText(UPDATE)).toBeInTheDocument();
   });
 
-  it('W1: a swipe does not start on a button of the hint', async () => {
+  it('W1: a swipe may start on a button of the hint and does not press it', async () => {
     const { db } = renderWithApp(<StartView />, { updateChannel: offering() });
     await db.persons.add(aPerson());
-    const read = await screen.findByRole('button', { name: 'Lesen' });
+    const read = await screen.findByRole('button', { name: 'Warum ein Backup?' });
 
     fireEvent.pointerDown(read, { pointerId: 1, clientX: 100, clientY: 20 });
+    fireEvent.pointerMove(read, { pointerId: 1, clientX: 250, clientY: 20 });
     fireEvent.pointerUp(read, { pointerId: 1, clientX: 250, clientY: 20 });
+    fireEvent.click(read);
 
-    expect(isShown(DATA)).toBe(true);
-    expect(isShown(UPDATE)).toBe(false);
+    expect(await screen.findByText(UPDATE)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('W1: a tap on a button of the hint stays its click', async () => {
+    const { db } = renderWithApp(<StartView />, { updateChannel: offering() });
+    await db.persons.add(aPerson());
+    const read = await screen.findByRole('button', { name: 'Warum ein Backup?' });
+
+    fireEvent.pointerDown(read, { pointerId: 1, clientX: 100, clientY: 20 });
+    fireEvent.pointerUp(read, { pointerId: 1, clientX: 102, clientY: 20 });
+    fireEvent.click(read);
+
+    expect(await screen.findByRole('dialog', { name: /^Deine Daten/ })).toBeInTheDocument();
   });
 });
