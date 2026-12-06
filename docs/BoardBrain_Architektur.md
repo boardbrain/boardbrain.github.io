@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Architektur und Technologieentscheidungen |
-| Version | 0.70 |
+| Version | 0.71 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
 | Stand | 06.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, BoardBrain_Spezifikation.md |
@@ -84,6 +84,7 @@
 | 0.67 | 04.12.2026 | I4-C Sicherung und Speicherschutz (Anforderungsdokumentation 0.39, E-68 bis E-70): Aufbewahrung nach Zeitstaffel mit Tagen nach der Ortszeit des Geräts (9.3); Speicherbedarf neu geschätzt (7.6); Folgen vor dem Wiederherstellen mit `compareUserData`, „Rückgängig“ über den zurückgegebenen Sicherungspunkt (9.4, 9.6); Hinweis zum Datenverlust als eigenes Feld statt `hints` (7.4); persistenter Speicher über `infra/platform/storage.ts`, „Täglich“ beim Start und bei Rückkehr in den Vordergrund verdrahtet (9.2, 12.2) |
 | 0.69 | 05.12.2026 | I4-D Kontrollierte Updates (Anforderungsdokumentation 0.40, E-72 bis E-74; Spezifikation 0.35; Referenz `docs/design/i4d-updates-final-preview.html`): Service Worker mit Zeiger `{ active, previous, confirmed }`, vollständig geprüften Builds, `build-info.json`, Protokoll Version 1 und `cache: 'reload'` für Dateien ohne Prüfsumme (C-G-2) (11.2); Ablauf mit Hinweis (während Partie oder Notizblock ohne Knopf), Blatt, Sicherungspunkt, Umschalten und Bestätigung, Wege nach einem Fehler (11.3); Diagnose nennt die Builds (11.4); Regeln R1 bis R9 (neu 11.5); Tests mit echten Builds (neu 11.6); neue ADR-035 (Rückweg und Wege nach einem Fehler); Sperre beim Update in derselben Transaktion wie der Sicherungspunkt (10.4); alle schwebenden Meldungen mit Symbol im Kreis (13.6); Lesehook der Partie nennt auch bei unbekannter Version den Tisch (C-W-5, 13.2); Diagnose mit laufendem Notizblock (K-26, 13.1) |
 | 0.70 | 06.12.2026 | K-37 Hinweise auf dem Start (Anforderungsdokumentation 0.41, E-75; Spezifikation 0.36; Referenz `docs/design/k37-start-hints-final-preview.html`): Logo in festem Platz, Hinweise als Stapel darüber (`HintStack`, `hintOrder.ts`), laufende Partie am Stapel „Partie“ statt Band oben, vorübergehende Meldungen über dem Platz der Hinweise, ganzer Hinweis als Knopf mit „›“ (H2), Blatt vor dem Update und Seite zum Datenverlust außerhalb des Stapels (11.3, 13.1, 13.6) |
+| 0.71 | 06.12.2026 | I4-E Import: Fachlogik und Dienst (Anforderungsdokumentation 0.42, FA-EI-13, E-76 bis E-80; Spezifikation 0.37): Größenlimit 10 MB und vollständige Prüfung des Inhalts mit `integrityProblems` und `checkStoredResult` (8.2); Auswahl vor den Fragen, Vergleich mit Listen in ihrer Reihenfolge und Siegern als Menge, Eintragszeitpunkt zählt nicht, Umsetzung in `core/exchange` und `ImportService` mit `UserDataRepository.putAll` (8.4); neue ADR-036 (neue Kennung für neue Tische mit zugeordneten Personen) |
 
 ## Inhaltsverzeichnis
 
@@ -818,7 +819,7 @@ export function readExportFile(raw: unknown): ExportFile {
 - **Einstellungen und Erinnerungsstand tolerant:** Unbekannte Felder werden dort ignoriert, damit I6 Einstellungen ergänzen kann, ohne dass ältere Apps die Datei ablehnen.
 - **Bezüge:** Kennungen sind je Art eindeutig, jedes Mitglied hat seine Person, jede Spielbindung und jede Partie ihr Spiel (eigenes in der Datei oder eingebautes), jede Partie ihren Tisch, und Sieger, Punkte, Plätze, Runden und Spielfarben nennen nur Mitglieder. Die Regeln eines Ergebnisses (`core/results`) prüft der Import in I4-E, weil sie die Spielmodule brauchen.
 
-Jedes Schema erfüllt per `satisfies` den Typ seines Datensatzes, und ein Typtest prüft gleiche Felder; Kennungen und lokale Datumswerte laufen über die Prüffunktionen aus `core/model`, ohne `as`. Die Kette ist ein Parameter (`FORMAT_CHAIN`), damit Tests sie mit einer gedachten Version 2 prüfen; ein fehlender Schritt oder ein Schritt, der die Formatversion nicht setzt, ist ein Programmierfehler. Das Größenlimit für Importdateien (Entwicklungsrichtlinien 9) kommt mit dem Lesen der Datei in I4-E. *(neu in 0.63)*
+Jedes Schema erfüllt per `satisfies` den Typ seines Datensatzes, und ein Typtest prüft gleiche Felder; Kennungen und lokale Datumswerte laufen über die Prüffunktionen aus `core/model`, ohne `as`. Die Kette ist ein Parameter (`FORMAT_CHAIN`), damit Tests sie mit einer gedachten Version 2 prüfen; ein fehlender Schritt oder ein Schritt, der die Formatversion nicht setzt, ist ein Programmierfehler. Das Größenlimit für Importdateien (Entwicklungsrichtlinien 9) kommt mit dem Lesen der Datei in I4-E. *(neu in 0.63)* *Umgesetzt in I4-E: höchstens 10 MB, danach die Prüfung des ganzen Inhalts auf die Regeln der App (8.4).* *(ergänzt in 0.71)*
 
 ### 8.3 Weitergabe
 
@@ -850,31 +851,40 @@ Der Import läuft in vier Phasen. Erst die letzte schreibt etwas.
 
 | Phase | Was passiert | Schreibt? |
 |---|---|---|
-| 1. Lesen und prüfen | Datei lesen, Formatversion prüfen, migrieren, Schema prüfen; Sperre bei laufender Partie prüfen | nein |
-| 2. Analysieren | Jeden Datensatz einordnen: neu, K1, K2, K3, K4; benötigte Entscheidungen ermitteln | nein |
+| 1. Lesen und prüfen | Datei lesen (höchstens 10 MB), Formatversion prüfen, migrieren, Schema und Regeln prüfen; Sperre bei laufender Partie oder laufendem Notizblock prüfen | nein |
+| 2. Analysieren | Gewählten Teil der Datei bestimmen (FA-EI-13); jeden Datensatz einordnen: neu, K1, K2, K3, K4; benötigte Entscheidungen ermitteln | nein |
 | 3. Entscheiden | Nutzer entscheidet jeden Fall einzeln; Zuordnungen nur im Arbeitsspeicher; unzulässige Optionen deaktiviert | nein |
-| 4. Übernehmen | Eine Transaktion: Sicherungspunkt „Vor Import“ anlegen, alle Entscheidungen anwenden, Aufbewahrung anwenden, Zeitstempel setzen | ja |
+| 4. Übernehmen | Eine Transaktion: Sperre und unveränderten Bestand prüfen, Sicherungspunkt „Vor Import“ anlegen, alle Entscheidungen anwenden, Aufbewahrung anwenden, Zeitstempel setzen; ändert der Import nichts, schreibt er nichts (E-80) | ja |
 
 Bricht der Nutzer in Phase 1 bis 3 ab, ist nichts geändert, und es entsteht kein Sicherungspunkt (3.9, Regeln 5 und 11).
 
-**Reihenfolge der Entscheidungen in Phase 3:** eigene Spiele, dann Gruppen (mit Zuordnung der Personen), dann Personen außerhalb von Gruppenzuordnungen, zuletzt Partien. Jede Entscheidung kann die folgenden beeinflussen; die Analyse der Partien läuft deshalb erst, wenn alle Zuordnungen feststehen.
+**Reihenfolge der Entscheidungen in Phase 3:** eigene Spiele, dann Gruppen (mit Zuordnung der Personen), dann Personen außerhalb von Gruppenzuordnungen, zuletzt Partien. Jede Entscheidung kann die folgenden beeinflussen; die Fragen eines Schritts erscheinen deshalb erst, wenn alle Fragen der Schritte davor eine gültige Antwort haben, und die Analyse der Partien läuft erst, wenn alle Zuordnungen feststehen. *(ergänzt in 0.71)*
 
 **Erkennung der Konfliktfälle:**
 
 | Fall | Erkennung |
 |---|---|
-| K1 | Kennung vorhanden und Inhalt nach Anwendung der Zuordnungen gleich (ohne `archived`, `createdAt`, `updatedAt`) |
+| K1 | Kennung vorhanden und Inhalt nach Anwendung der Zuordnungen gleich (ohne `archived`, `createdAt`, `updatedAt`, bei Partien ohne `recordedAt`) |
 | K2 | Kennung vorhanden, Inhalt verschieden; Unterschiede werden feldweise angezeigt |
 | K3 | Kennung unbekannt bei Gruppe, Person oder eigenem Spiel |
 | K4 | Kennung der Partie unbekannt, aber zugeordnete Gruppe, Spiel, Datum und Menge der Sieger stimmen mit einer vorhandenen Partie überein |
 
-Der Inhaltsvergleich nutzt eine kanonische Darstellung (sortierte Schlüssel und Listen), damit die Reihenfolge von Feldern keine Rolle spielt.
+Der Inhaltsvergleich nutzt eine kanonische Darstellung (sortierte Schlüssel), damit die Reihenfolge von Feldern keine Rolle spielt. Listen behalten ihre Reihenfolge, weil die Reihenfolge der Runden und der Mitglieder etwas bedeutet; nur die Sieger zählen als Menge. *(geändert in 0.71)*
 
-**Zulässigkeit von Optionen (3.9, Regel 9):** Für jede Option berechnet `core/exchange` den Zustand, der nach ihrer Wahl entstünde, und prüft ihn mit den Invarianten aus `core/model`. Verletzt er eine Invariante, wird die Option mit dem Grund deaktiviert. „Meine behalten“ bzw. „Neu anlegen“ sind stets zulässig, weil sie den lokalen Bestand nicht verändern bzw. eine in sich gültige importierte Struktur übernehmen.
+**Zulässigkeit von Optionen (3.9, Regel 9):** Für jede Option prüft `core/exchange` die Regeln, die sie verletzen könnte: Namen je Art eindeutig (E-31), Partien passend zu den Regeln des Spiels (`checkStoredResult`), Personen nur einmal zugeordnet und am Zieltisch (E-77). Verletzt sie eine, wird die Option mit dem Grund deaktiviert. „Meine behalten“ bzw. „Neu anlegen“ sind stets zulässig, weil sie den lokalen Bestand nicht verändern bzw. eine in sich gültige importierte Struktur übernehmen; passen nach „Meine behalten“ bei einem Spiel neue Partien nicht zu dessen Regeln, bleiben sie draußen, und die Frage nennt ihre Zahl. *(geändert in 0.71)*
 
-**Einstellungen:** Enthält die Datei Einstellungen, fragt die App am Ende von Phase 3 einmal, ob sie übernommen werden sollen (FA-EI-10). Ist der Datenbestand leer, entfallen alle Konfliktfragen.
+**Einstellungen:** Enthält die Datei Einstellungen, fragt die App am Ende von Phase 3 einmal, ob sie übernommen werden sollen (FA-EI-10); Einstellungen gibt es erst ab I6, bis dahin entfällt die Frage. Ist der Datenbestand leer, entfallen alle Konfliktfragen; eine vollständig übernommene Vollsicherung setzt dann `lastFullBackupAt` auf ihren Zeitpunkt, höchstens jetzt. Den Stand von Hinweisen übernimmt der Import nie (E-79). *(ergänzt in 0.71)*
 
 **Zusammenfassung:** Nach Phase 4 zeigt die App die Anzahl neuer, aktualisierter und übersprungener Datensätze (US-EI-03 AK-6).
+
+**Umsetzung (I4-E):** *(neu in 0.71)*
+
+- **Lesen (`core/exchange/importFile.ts`):** `parseImportText` lehnt mehr als 10 MB ab (`MAX_IMPORT_BYTES`, Entwicklungsrichtlinien 9; der Dienst prüft die Größe schon vor dem Lesen), duldet eine Byte-Reihenfolge-Markierung am Anfang, liest JSON und ruft `readExportFile` (8.2). Danach prüft `integrityProblems` (`integrity.ts`) den ganzen Inhalt auf die Regeln der App: Namen bereinigt und je Art eindeutig, kein eigenes Spiel mit dem Namen eines eingebauten, Mitgliederzahl, Farben und Bindung je Tisch, Spielerzahl eingebauter Spiele und die Regeln jedes Ergebnisses über `checkStoredResult` aus `core/results` (wirft nicht, anders als die Prüfung des Formulars). Eine unbekannte Edition oder ein unbekannter Modus stammt von einer neueren App und ergibt `format-newer`, jede andere Verletzung `file-invalid`. Spiele kennt `core` nicht (ADR-028): Der Dienst übergibt einen `GameCatalog` mit Namen, Regeln und Spielerzahl der eingebauten Spiele und den Regeln eigener Spiele.
+- **Auswahl (`importSelection.ts`, FA-EI-13):** `selectImportData` nimmt alles oder die gewählten Tische, Spiele und Partien mit derselben Regel für Benötigtes wie der Teilexport (`withRequired`).
+- **Fragen (`importAnalysis.ts`):** `analyzeImport(input, decisions)` gibt die Fragen in ihrer Reihenfolge mit Schlüssel (`game:‹id›`, `group:‹id›`, `person:‹id›`, `match:‹id›`), Unterschieden, Zielen und Gründen gesperrter Optionen (`BlockReason`) zurück. Die Entscheidungen sind eine `ReadonlyMap` im Arbeitsspeicher der Oberfläche; eine ungültige Antwort wird nicht übernommen und nennt ihr Problem (`answerProblem`). Ohne mögliches Ziel und mit freiem Namen sowie in leere Daten legt die Analyse ohne Frage neu an (US-EI-03 AK-9). `checkImportConflicts` lehnt eine Datei mit einem Tisch ab, den es hier mit gleicher Kennung und anderen Personen gibt (ADR-036).
+- **Plan (`importPlan.ts`):** `planImport` liefert die zu schreibenden Datensätze und die Zusammenfassung (neu, aktualisiert, übersprungen, zugeordnet; bei Partien zusätzlich nicht passend). Neue Datensätze behalten Anlage- und Eintragszeitpunkt aus der Datei, höchstens jetzt; „Importierte übernehmen“ behält Archivstatus, Anlage und Eintrag von hier; geändert ist alles zum Zeitpunkt des Imports (E-78). Zum Schluss prüft er den künftigen Bestand mit `integrityProblems`: Eine Verletzung, die es vorher nicht gab, ist ein Programmierfehler (`InvariantError`), und nichts wird geschrieben.
+- **Dienst (`app/services/importService.ts`):** `open` (Phase 1 mit Sperre und dem Bestand dieses Moments), `analyze` (rein) und `commit`. `commit` prüft in einer Transaktion die Sperre erneut und ob der Bestand seit `open` gleich ist (sonst `data-changed`, etwa nach einer Änderung in einem anderen Fenster), plant, schreibt ohne Änderung nichts, sonst „Vor Import“ mit dem Dateinamen als Beschriftung (9.1) und alle Datensätze über `UserDataRepository.putAll`: Es fügt hinzu oder ersetzt, löscht nie und vermerkt die Änderung einmal (7.4). Ein voller Speicher (`QuotaExceededError`, erkannt in `infra/db/storageFull.ts`) ergibt `storage-full` statt des Fehlerbildschirms; die Transaktion hat dann nichts geschrieben.
+- **Tests:** Beispiele je Abnahmekriterium; Eigenschaftstests mit fast-check über zufällige Dateien und Antworten (nie löschen, alle Regeln halten, jede Zählung stimmt, dieselbe Datei mit derselben Zuordnung ergibt K1); auf der echten Datenbank: ein Fehler mitten im Schreiben ändert nichts, Wiederherstellen von „Vor Import“ bringt jeden Datensatz feldgenau zurück, die Formatdatei 1 und die Release-Datenbank 0.3.0 importieren vollständig, 5000 Partien und 5000 Fragen nach Dubletten in wenigen Sekunden.
 
 ---
 
@@ -1702,6 +1712,7 @@ Alle ADRs haben, sofern nicht anders angegeben, den Status **Angenommen**, das D
 | ADR-033 | Exportdateien enden auf `.json.txt` | Angenommen |
 | ADR-034 | In der installierten App auf iPhone und iPad speichert das Teilen-Menü | Angenommen |
 | ADR-035 | Rückweg nach dem Update und Wege nach einem Fehler | Angenommen |
+| ADR-036 | Neue Kennung für neue Tische mit zugeordneten Personen | Angenommen |
 
 ---
 
@@ -2227,6 +2238,20 @@ In `core` liegt, was auch Personen, Gruppen, Ergebnisse oder andere Spiele betri
 **Betrachtete Optionen:** Alten Build sofort entfernen wie bisher (kein Rückweg); Rückweg auch nach der Bestätigung (die vorige Version könnte Daten im neuen Format nicht lesen); Rückweg über ein Backup (setzt eines voraus und verliert alles danach).
 
 **Konsequenzen:** Bis zur Bestätigung belegt ein weiterer Build rund 2,4 MB. Der Service Worker bekommt die Nachrichten `confirm` und `rollback`; das Protokoll ist als Vertrag festgehalten (R7). Die Wege nach einem Fehler sind in Ende-zu-Ende-Tests mit echten Builds nachgewiesen, darunter ein Build mit scheiterndem Umbau (11.6). Abweichung von ADR-015 nur im Aufräumen; die kontrollierte Umschaltung bleibt.
+
+---
+
+### ADR-036: Neue Kennung für neue Tische mit zugeordneten Personen
+
+**Status:** Angenommen (Bündel I4-E, 06.12.2026; Entscheidung des Product Owners in der Planung, F1)
+
+**Kontext:** Eine Kennung bezeichnet überall denselben Datensatz (Spezifikation 3.9), und die Personen eines Tischs ändern sich nie. Beim Import kann ein unbekannter Tisch neu angelegt werden, während seine Personen Personen hier zugeordnet werden, etwa „Anna“ der Freunde der eigenen „Anna“. Behielte der neue Tisch seine Kennung, gäbe es ihn auf zwei Geräten mit verschiedenen Personen. Ein Import in die Gegenrichtung fände dann einen bekannten Tisch mit anderen Mitgliedern, und das ließe sich durch keine Entscheidung auflösen.
+
+**Entscheidung:** Ein beim Import neu angelegter Tisch behält seine Kennung nur, wenn alle seine Personen mit ihren Kennungen übernommen werden. Sobald eine Person zugeordnet ist, bekommt er eine neue Kennung, und seine Partien zeigen auf sie. Jede importierte Person hat für die ganze Datei genau eine Zuordnung, keine Person hier wird zwei importierten zugeordnet, und eine Person mit bekannter Kennung bleibt sie selbst (Anforderungsdokumentation E-77). Eine Datei mit einem Tisch, den es hier mit gleicher Kennung und anderen Personen gibt, kann BoardBrain nicht schreiben; sie wird vollständig abgelehnt (`file-conflicts`).
+
+**Betrachtete Optionen:** Kennung behalten und Mitglieder ersetzen (derselbe Tisch mit verschiedenen Personen auf zwei Geräten); Zuordnung von Personen nur zusammen mit der Zuordnung des Tischs (Freunde, die einen Tisch neu anlegen und dabei bekannte Personen meinen, fänden keinen Weg); die Datei vor dem Import umschreiben lassen (nicht zumutbar).
+
+**Konsequenzen:** Wird dieselbe Datei erneut importiert, ist der Tisch der Datei wieder unbekannt; ordnet man ihn dem damals angelegten Tisch und dieselben Personen zu, erkennt der Import die Partien als gleich (K1, US-EI-05 AK-7), weil Partien ihre Kennung behalten. Das prüft ein Eigenschaftstest. Die neue Kennung vergibt wie jede andere nur `infra` (`crypto.randomUUID()` über den Dienst).
 
 ---
 

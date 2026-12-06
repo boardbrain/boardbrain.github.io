@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.36 |
+| Version | 0.37 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
 | Stand | 06.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
@@ -50,6 +50,7 @@
 | 0.33 | 04.12.2026 | Planung von I4-C (Anforderungsdokumentation 0.39, E-68 bis E-70): Sicherungspunkte nach Zeitstaffel, höchstens 29 (3.10, US-DS-01 AK-2); vor dem Wiederherstellen die Folgen je Art, gleicher Stand ohne Wiederherstellen (US-DS-02 AK-2, neu AK-5); „Rückgängig“ direkt danach (neu US-DS-02 AK-6); Sperre auch während eines Notizblocks (US-DS-02 AK-4); Hinweis zum Datenverlust einmalig, sobald Daten da sind (US-DS-04 AK-2); Rückverfolgbarkeit (6) |
 | 0.35 | 05.12.2026 | Planung und Gestaltung von I4-D (Anforderungsdokumentation 0.40, E-72 bis E-74): Hinweis „Neue Version“ mit „Aktualisieren“, während einer Partie oder eines Notizblocks ohne Knopf mit „Zum Aktualisieren … beenden“ (3.12, US-UP-01 AK-1, AK-2; A-06); Dialog mit den Versionen, „Mit Backup aktualisieren“ und „Ohne Backup aktualisieren“, ein nicht erstelltes Backup stoppt das Update (US-UP-02 AK-1, AK-3); neue Abnahmekriterien zu den Wegen nach einem Fehler, zur Datenbankversion, zur Bestätigung danach und zu anderen Fenstern (US-UP-01 neu AK-6 bis AK-11) sowie zu gescheitertem Sicherungspunkt, Sperre und Ladekreis (US-UP-02 neu AK-6 bis AK-8) |
 | 0.36 | 06.12.2026 | K-37 (Anforderungsdokumentation 0.41, E-75): Hinweise auf dem Start verschieben nie den Inhalt; sie liegen als Stapel über dem Logo (neu US-DS-04 AK-5); die laufende Partie zeigt der Stapel „Partie“ mit Spiel und Tisch statt eines Hinweises oben (US-AB-04 AK-2); ein Tipp auf den ganzen Hinweis öffnet ihn statt der Knöpfe „Lesen“ und „Aktualisieren“, der Hinweis zum Datenverlust heißt „Warum ein Backup?“ (US-DS-04 AK-3, US-UP-01 AK-1, AK-2, US-UP-02 AK-1, 3.12) |
+| 0.37 | 06.12.2026 | Planung von I4-E (Anforderungsdokumentation 0.42, FA-EI-13, E-76 bis E-80): beim Import alles oder ausgewählte Tische, Spiele und einzelne Partien, Benötigtes kommt mit (3.9 Regel 13, neu US-EI-03 AK-11); Tisch zuordnen nur nach Mitgliederzahl, die Spielbindung zählt nicht (3.9 Regel 2, US-EI-05 AK-1); je importierter Person eine Zuordnung für die ganze Datei, bekannte Personen bleiben sie selbst, neuer Tisch mit zugeordneten Personen bekommt eine neue Kennung (3.9 Regel 2, US-EI-05 AK-2); Partien, die nach „Meine behalten“ bei einem Spiel nicht zu dessen Regeln passen, kommen nicht mit (3.9 Regel 9); Zeitpunkte importierter Datensätze, „Zuletzt eingetragen“ (neu 3.9 Regel 14); vollständig in leere Daten übernommene Vollsicherung gilt als letzte Vollsicherung, Einstellungen erst ab I6 (3.9 Regel 10); ein Import ohne Änderung schreibt nichts (3.9 Regel 11, neu US-EI-03 AK-12); Rückverfolgbarkeit (6) |
 
 ## Inhaltsverzeichnis
 
@@ -392,17 +393,19 @@ Niederlagen und Unentschieden beenden eine Siegesserie. Mit einem Sieg endet die
 Regeln:
 
 1. Jeder Konflikt wird einzeln entschieden; eine Sammelentscheidung wird nicht angeboten.
-2. Bei K3 für eine Gruppe ist eine Zuordnung nur zu einer Gruppe mit gleicher Mitgliederzahl und verträglicher Spielbindung möglich. Anschließend wird jede importierte Person genau einem Mitglied der Zielgruppe zugeordnet.
+2. Bei K3 für eine Gruppe ist eine Zuordnung nur zu einer Gruppe mit gleicher Mitgliederzahl möglich; die Spielbindung zählt nicht, wie bei Ergebnissen, deren Spiel nicht mehr zur Bindung passt (E-48). Anschließend wird jede importierte Person genau einem Mitglied der Zielgruppe zugeordnet. Jede importierte Person hat für die ganze Datei genau eine Zuordnung, und keine Person hier wird zwei importierten Personen zugeordnet; eine Person, deren Kennung es hier schon gibt, bleibt sie selbst. Über die Personen eines neu angelegten Tischs wird bei den übrigen Personen entschieden. Ein neu angelegter Tisch, dessen Personen ganz oder teilweise zugeordnet wurden, erhält eine neue Kennung, weil derselbe Tisch sonst auf zwei Geräten verschiedene Personen hätte; eine Datei mit einem Tisch, den es hier mit gleicher Kennung, aber anderen Personen gibt, wird vollständig abgelehnt (E-77). *(geändert in 0.37)*
 3. Zuordnungen werden bei jedem Import manuell getroffen. Die App belegt keine Auswahl vor, weder aus früheren Importen noch aufgrund gleicher Namen, und speichert keine Zuordnungen. Eine fehlerhafte Zuordnung wird behoben, indem der Import rückgängig gemacht wird (Sicherungspunkt vor dem Import).
 4. Ein Import fügt nur hinzu oder aktualisiert. Er löscht nie lokale Daten.
 5. Wird der Import vor Abschluss abgebrochen, bleibt der Datenbestand unverändert.
 6. Das Exportformat ist versioniert. Exporte älterer Formatversionen werden übernommen; Exporte neuerer Formatversionen werden mit dem Hinweis abgelehnt, die App zu aktualisieren. Eine fehlerhafte oder unvollständige Datei wird vollständig abgelehnt.
 7. Der Archivstatus zählt beim Vergleich nicht zum Inhalt. Bei vorhandenen Datensätzen bleibt der lokale Archivstatus erhalten; neu angelegte Datensätze übernehmen den Status aus der Datei.
 8. Importierte Partien behalten ihre Kennung. Bei einem erneuten Import werden sie nach Anwendung der neu getroffenen Zuordnungen verglichen; bei gleicher Zuordnung ergibt sich K1, bei abweichender K2.
-9. Würde eine Option eine Regel verletzen (z. B. doppelte Personennamen in einer Gruppe, eine Spielbindung, die nicht zu den Partien passt, oder die Zuordnung zweier importierter Personen zu gleichnamigen Personen), wird sie deaktiviert und mit Begründung angezeigt. Mindestens eine zulässige Option („Meine behalten“ bzw. „Neu anlegen“) bleibt stets verfügbar. Ist der Name einer neu anzulegenden Person oder Gruppe schon vergeben, verlangt „Neu anlegen“ einen anderen Namen (→ 3.4). *(ergänzt in 0.11)*
-10. Enthält die Datei Einstellungen, fragt die App einmal, ob sie übernommen werden sollen. In einen leeren Datenbestand werden alle Datensätze ohne Rückfrage mit ihren Kennungen übernommen.
-11. Der Sicherungspunkt „Vor Import“ wird unmittelbar vor der Übernahme angelegt, nachdem alle Entscheidungen getroffen sind. Ein abgebrochener Import erzeugt keinen Sicherungspunkt und erscheint nicht in der Liste der letzten Importe.
+9. Würde eine Option eine Regel verletzen (z. B. ein schon vergebener Name, Partien, die nicht zu den Regeln eines Spiels passen, etwa Punkte bei einem Spiel ohne Punkte, oder die Zuordnung zweier importierter Personen zu derselben Person), wird sie deaktiviert und mit Begründung angezeigt. Mindestens eine zulässige Option („Meine behalten“ bzw. „Neu anlegen“) bleibt stets verfügbar. Ist der Name einer neu anzulegenden Person, Gruppe oder eines Spiels schon vergeben, verlangt „Neu anlegen“ einen anderen Namen (→ 3.4). Bleibt bei einem geänderten Spiel „Meine behalten“ und passen neue Partien der Datei dann nicht zu seinen Regeln, werden diese Partien nicht übernommen; die Frage nennt vorher ihre Zahl, die Zusammenfassung zählt sie. *(ergänzt in 0.11, geändert in 0.37)*
+10. Enthält die Datei Einstellungen, fragt die App einmal, ob sie übernommen werden sollen; Einstellungen gibt es erst ab I6, bis dahin entfällt die Frage. In einen leeren Datenbestand werden alle Datensätze ohne Rückfrage mit ihren Kennungen übernommen. Wird eine Vollsicherung vollständig in einen leeren Datenbestand übernommen, gilt sie als letzte Vollsicherung (mit dem Zeitpunkt der Datei, höchstens jetzt). Den Stand von Hinweisen und Erinnerungen übernimmt ein Import nie (E-79). *(ergänzt in 0.37)*
+11. Der Sicherungspunkt „Vor Import“ wird unmittelbar vor der Übernahme angelegt, nachdem alle Entscheidungen getroffen sind; er trägt den Namen der Datei. Ein abgebrochener Import erzeugt keinen Sicherungspunkt und erscheint nicht in der Liste der letzten Importe, ebenso ein Import, der nichts ändert (E-80). *(ergänzt in 0.37)*
 12. Während einer laufenden Partie ist der Import gesperrt (→ 3.5).
+13. Vor den Fragen wird gewählt, was importiert wird: alles oder ausgewählte Tische, Spiele und einzelne Partien der Datei. Benötigte Personen, Tische und Spiele kommen wie beim Teilexport automatisch mit; gefragt wird nur zum gewählten Teil (FA-EI-13, E-76). *(neu in 0.37)*
+14. Importierte Datensätze behalten den Zeitpunkt ihrer Anlage und ihres Eintrags aus der Datei, höchstens jetzt; als zuletzt geändert gilt der Import. Importierte Partien zählen deshalb für „Zuletzt eingetragen“ (US-EI-02 AK-5) nach ihrem Eintrag auf dem anderen Gerät (E-78). *(neu in 0.37)*
 
 **Rückgängig:** Ein Import wird rückgängig gemacht, indem der vor ihm angelegte Sicherungspunkt wiederhergestellt wird. Möglich für die letzten 3 Importe. Alle Änderungen nach dem Import gehen dabei verloren; darauf wird vorher gewarnt.
 
@@ -980,7 +983,7 @@ Bezug: FA-EI-02, FA-EI-08 → 3.9
 
 #### US-EI-03 Daten importieren · M
 Als Nutzer möchte ich eine Exportdatei importieren, damit ich Daten von einem anderen Gerät übernehmen kann.
-Bezug: FA-EI-01, FA-EI-07, FA-EI-10, FA-EI-12, FA-DS-02, FA-AB-09, NFA-DH-04 → 3.9
+Bezug: FA-EI-01, FA-EI-07, FA-EI-10, FA-EI-12, FA-EI-13, FA-DS-02, FA-AB-09, NFA-DH-04 → 3.9
 
 - **AK-1:** Gegeben alle Entscheidungen zu Konflikten und Zuordnungen sind getroffen, wenn die Übernahme beginnt, dann wird zuerst der Sicherungspunkt „Vor Import“ angelegt; Sicherungspunkt und Übernahme erfolgen gemeinsam oder gar nicht.
 - **AK-2:** Gegeben Datensätze, die bereits identisch vorhanden sind (K1), dann werden sie ohne Rückfrage übersprungen.
@@ -992,6 +995,8 @@ Bezug: FA-EI-01, FA-EI-07, FA-EI-10, FA-EI-12, FA-DS-02, FA-AB-09, NFA-DH-04 →
 - **AK-8:** Gegeben die Datei enthält Einstellungen, dann fragt die App einmal, ob sie übernommen werden sollen.
 - **AK-9:** Gegeben der Datenbestand ist leer, wenn ich eine Vollsicherung importiere, dann werden alle Datensätze ohne Rückfrage mit ihren Kennungen übernommen.
 - **AK-10:** Gegeben eine fehlerhafte oder unvollständige Datei, dann lehnt die App sie vollständig ab und ändert nichts.
+- **AK-11:** Gegeben eine Datei, wenn ich importiere, dann wähle ich alles oder einzelne Tische, Spiele und Partien daraus; benötigte Personen, Tische und Spiele kommen mit, und die App fragt nur zum gewählten Teil (FA-EI-13). *(neu in 0.37)*
+- **AK-12:** Gegeben der Import würde nichts ändern, wenn ich ihn abschließe, dann schreibt die App nichts: kein Sicherungspunkt, kein Eintrag in der Liste der letzten Importe; die Zusammenfassung zeigt alles als übersprungen. *(neu in 0.37)*
 
 #### US-EI-04 Konflikte beim Import im Einzelfall lösen · M
 Als Nutzer möchte ich bei jedem Konflikt selbst entscheiden, damit nichts ungewollt überschrieben wird.
@@ -1007,8 +1012,8 @@ Bezug: FA-EI-03, FA-EI-11 → 3.9
 Als Nutzer möchte ich importierte Partien meiner Freunde meiner eigenen Gruppe mit denselben Personen zuordnen, damit unsere Partien in einer gemeinsamen Statistik landen.
 Bezug: FA-EI-06 → 3.9
 
-- **AK-1:** Gegeben eine importierte Gruppe mit unbekannter Kennung (K3), dann kann ich sie einer vorhandenen Gruppe mit gleicher Mitgliederzahl und verträglicher Spielbindung zuordnen oder neu anlegen; die Auswahl ist nicht vorbelegt.
-- **AK-2:** Gegeben ich ordne eine Gruppe zu, dann ordne ich jede importierte Person genau einem Mitglied der Zielgruppe zu; die Auswahl ist nicht vorbelegt, und keine Person darf doppelt zugeordnet werden.
+- **AK-1:** Gegeben eine importierte Gruppe mit unbekannter Kennung (K3), dann kann ich sie einer vorhandenen Gruppe mit gleicher Mitgliederzahl zuordnen, gleich mit welcher Spielbindung, oder neu anlegen; die Auswahl ist nicht vorbelegt. *(geändert in 0.37)*
+- **AK-2:** Gegeben ich ordne eine Gruppe zu, dann ordne ich jede importierte Person genau einem Mitglied der Zielgruppe zu; die Auswahl ist nicht vorbelegt, und keine Person darf doppelt zugeordnet werden. Eine Person, die es hier schon gibt oder die ich schon zugeordnet habe, steht fest; sitzt sie nicht am Zieltisch, ist dieser gesperrt. *(ergänzt in 0.37)*
 - **AK-3:** Gegeben eine unbekannte Person außerhalb einer Gruppenzuordnung oder ein unbekanntes eigenes Spiel, dann kann ich es einem vorhandenen Datensatz zuordnen oder neu anlegen.
 - **AK-4:** Gegeben Daten mit denselben Kennungen wurden bei einem früheren Import bereits zugeordnet, wenn sie erneut importiert werden, dann muss die Zuordnung erneut manuell getroffen werden; die App merkt sich keine Zuordnungen.
 - **AK-5:** Gegeben Catan, dann wird es immer automatisch erkannt.
@@ -1302,6 +1307,7 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-EI-10 | US-EI-03 |
 | FA-EI-11 | US-EI-04 |
 | FA-EI-12 | US-EI-01, US-EI-03 |
+| FA-EI-13 | US-EI-03 |
 | FA-DS-01 | US-DS-01, US-DS-02 |
 | FA-DS-02 | US-DS-01, US-EI-03, US-EI-06 |
 | FA-DS-03 | US-DS-04 |
