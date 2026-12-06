@@ -106,6 +106,7 @@ export function renderWithApp(
       ids: sequentialIds(),
       clock: fixedClock(),
       supportedGameNames: ['Catan'],
+      appVersion: '0.1.0',
     }),
   );
   // Results and snapshots share the store of snapshots, so they share one source of ids.

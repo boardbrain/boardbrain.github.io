@@ -14,6 +14,7 @@ export {
   plausibilityWarnings,
   type PlausibilityWarning,
   type ResultOutcome,
+  withWinnersFromScores,
 } from './evaluation';
 export {
   LAST_ENTERED_GAP_HOURS,

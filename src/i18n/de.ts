@@ -467,7 +467,7 @@ export const de = {
     anlegen: 'Spiel anlegen',
     aenderungenSpeichern: 'Änderungen speichern',
     umkehrenFrage: 'Wertung umkehren?',
-    umkehrenText: 'Plätze und Statistik von {ergebnisse} ändern sich',
+    umkehrenText: 'Sieger und Plätze von {ergebnisse} werden neu bestimmt',
     einemErgebnis: '1 Ergebnis',
     ergebnissen: '{anzahl} Ergebnissen',
     umkehren: 'Umkehren',

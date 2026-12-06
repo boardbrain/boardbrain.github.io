@@ -136,17 +136,22 @@ export type SessionStore = {
 export type MatchFacts = {
   /** Whether a match of this game has points (US-VW-07 AK-4, FA-SP-07). */
   hasScores(gameId: GameId): Promise<boolean>;
+  /** The matches of this game: their winners follow the points after a new direction (K-38). */
+  listByGame(gameId: GameId): Promise<Match[]>;
 };
 
 /**
  * Repositories available inside a master data transaction.
  */
-export type MasterDataRepositories = {
+export type MasterDataRepositories = SnapshotRepositories & {
   readonly persons: PersonRepository;
   readonly customGames: CustomGameRepository;
   readonly groups: GroupRepository;
-  /** Matches are only read: whether points of a game may be switched off (FA-SP-07). */
-  readonly matches: MatchFacts;
+  /**
+   * Matches: whether points of a game may be switched off (FA-SP-07), and new winners after a
+   * new direction (K-38), with the snapshot "Vor Bearbeiten" before (FA-DS-04).
+   */
+  readonly matches: MatchFacts & Pick<MatchRepository, 'update'>;
   /** The session is only read, to check the locks during a match (FA-AB-09, Architecture 10.4). */
   readonly session: Pick<SessionRepository, 'get'>;
   /** The score pad is only read: it locks like a match (FA-NB-02, Architecture 10.4). */

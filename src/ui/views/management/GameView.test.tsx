@@ -6,6 +6,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { toGameId, toGroupId } from '@/core/model';
+import { assert } from '@/core/shared';
 import { CATAN_GAME_ID } from '@/games/catan';
 
 const UNO = toGameId('00000000-0000-4000-8000-0000000000b1');
@@ -83,22 +84,29 @@ describe('US-VW-07 Edit a custom game (game page)', () => {
     expect((await db.games.get(UNO))?.name).toBe('Uno');
   });
 
-  it('AK-3: a new direction of a game with points asks before saving', async () => {
+  it('AK-3, K-38: a new direction of a game with points asks, then the winners follow the points', async () => {
     const user = userEvent.setup();
     const { db } = renderWithApp(<OverviewRoutes />, { path: `${PATH}/bearbeiten` });
+    const [anna, ben] = aGroup().members.map((member) => member.personId);
+    assert(anna !== undefined && ben !== undefined, 'the table has two members');
     await db.games.add(aCustomGame({ id: UNO, name: 'Skyjo', scoring: 'lowest-wins' }));
+    await db.groups.add(aGroup());
     await db.matches.add(
-      aMatch({ gameId: UNO, scores: { [aGroup().members[0]?.personId ?? '']: 3 } }),
+      aMatch({ gameId: UNO, winnerIds: [anna], scores: { [anna]: 3, [ben]: 5 } }),
     );
 
     await user.click(await screen.findByRole('radio', { name: /Meiste Punkte gewinnen/ }));
     await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }));
     const question = await screen.findByRole('alertdialog', { name: 'Wertung umkehren?' });
-    expect(question).toHaveTextContent('Plätze und Statistik von 1 Ergebnis ändern sich');
+    expect(question).toHaveTextContent('Sieger und Plätze von 1 Ergebnis werden neu bestimmt');
     await user.click(within(question).getByRole('button', { name: 'Umkehren' }));
 
     await screen.findByRole('heading', { name: 'Skyjo', level: 1 });
     expect((await db.games.get(UNO))?.scoring).toBe('highest-wins');
+    expect((await db.matches.toArray()).map((match) => match.winnerIds)).toEqual([[ben]]);
+    expect((await db.snapshots.toArray()).map((snapshot) => snapshot.reason)).toEqual([
+      'before-edit',
+    ]);
   });
 
   it('AK-4: "Keine" is locked while a result has points, with the reason', async () => {

@@ -129,6 +129,7 @@ const dependencies: AppDependencies = {
     ids: uuidGenerator,
     clock: systemClock,
     supportedGameNames: SUPPORTED_GAMES.map((game) => t(game.nameKey)),
+    appVersion: __APP_VERSION__,
   }),
   session: createSessionService({
     store: createDexieSessionStore(db),

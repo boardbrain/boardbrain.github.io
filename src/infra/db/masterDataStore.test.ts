@@ -172,3 +172,53 @@ describe('US-VW-07 AK-4 matches with points of a game', () => {
     expect(await hasScores(otherId)).toBe(true);
   });
 });
+
+describe('K-38 new winners after a new direction', () => {
+  const unoId = toGameId('00000000-0000-4000-8000-0000000000b1');
+  const otherId = toGameId('00000000-0000-4000-8000-0000000000b2');
+  const anna = toPersonId('00000000-0000-4000-8000-0000000000a1');
+  const ben = toPersonId('00000000-0000-4000-8000-0000000000a2');
+  const ofUno = aMatch({ gameId: unoId, scores: { [anna]: 3, [ben]: 5 } });
+  const ofOther = aMatch({
+    id: toMatchId('00000000-0000-4000-8000-0000000000d2'),
+    gameId: otherId,
+  });
+
+  it('lists the matches of a game', async () => {
+    await db.matches.bulkAdd([ofUno, ofOther]);
+
+    expect(await store.transaction(({ matches }) => matches.listByGame(unoId))).toEqual([ofUno]);
+  });
+
+  it('replaces a stored match and records the change', async () => {
+    await db.matches.add(ofUno);
+    const changed = { ...ofUno, winnerIds: [ben], updatedAt: LATER };
+
+    await store.transaction(({ matches }) => matches.update(changed));
+
+    expect(await db.matches.toArray()).toEqual([changed]);
+    expect(await db.meta.get('state')).toMatchObject({
+      value: { lastUserDataChangeAt: LATER },
+    });
+  });
+
+  it('throws for a match that does not exist', async () => {
+    await expect(store.transaction(({ matches }) => matches.update(ofUno))).rejects.toThrow(
+      InvariantError,
+    );
+  });
+
+  it('adds a snapshot in the same transaction', async () => {
+    await store.transaction(({ snapshots }) =>
+      snapshots.add({
+        id: 'snapshot-1',
+        createdAt: LATER,
+        reason: 'before-edit',
+        sizeBytes: 2,
+        payload: {},
+      }),
+    );
+
+    expect(await db.snapshots.count()).toBe(1);
+  });
+});
