@@ -45,6 +45,11 @@
   letter-spacing: 0.01em;
 }
 
+/* K-40: keeps its height while the app loads, so nothing moves once it shows. */
+.waiting {
+  visibility: hidden;
+}
+
 .spacer {
   flex: 1;
   min-height: 0;

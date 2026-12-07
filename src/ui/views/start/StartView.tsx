@@ -3,14 +3,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { parseGroupId, parseMatchId, type GroupId, type MatchId } from '@/core/model';
 import { t } from '@/i18n/t';
-import {
-  useCurrentScorePad,
-  useCurrentSession,
-  useCustomGame,
-  useDataLossNoticeDue,
-  useGroup,
-} from '@/infra/db/readHooks';
-import { useAppDependencies } from '@/ui/AppDependencies';
 import { ChevronIcon, PlayIcon, TrophyIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
@@ -18,13 +10,13 @@ import { Logo } from '@/ui/components/Logo';
 import { PlayingCard } from '@/ui/components/PlayingCard';
 import { PressableLink } from '@/ui/components/Pressable';
 import { useSwipeAway } from '@/ui/components/useSwipeAway';
-import { useAreaCards } from '@/ui/views/areaCards';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import { MiniPaper } from '@/ui/views/scorepad/MiniPaper';
 import { FROM_START } from '@/ui/views/scorepad/padNavigation';
 import { DataLossNotice, DataLossNoticePage } from './DataLossNotice';
 import { HintStack, type Hint } from './HintStack';
-import { UpdateBanner, UpdateDialogs, useUpdateOffer } from './UpdateBanner';
+import { useStartData } from './StartDataProvider';
+import { UpdateBanner, UpdateDialogs } from './UpdateBanner';
 import styles from './StartView.module.css';
 
 const FAN_POSITIONS = [styles.left, styles.middle, styles.right];
@@ -81,24 +73,9 @@ function savedNoteOf(state: unknown): SavedNote | null {
  * (E-51).
  */
 export function StartView(): React.JSX.Element {
-  const { db } = useAppDependencies();
-  const cards = useAreaCards();
-  const current = useCurrentSession(db);
-  // C-W-5: also a match of an unknown version names its table at the pile "Partie".
-  const group = useGroup(
-    db,
-    current?.status === 'active'
-      ? current.session.groupId
-      : current?.status === 'unsupported'
-        ? current.groupId
-        : null,
-  );
-  const padState = useCurrentScorePad(db);
+  // K-40: kept loaded on every page, so the start is complete in its first frame.
+  const { cards, current, group, padState, padGame, padGroup, isNoticeDue, offer } = useStartData();
   const pad = padState?.status === 'active' ? padState.pad : null;
-  const padGame = useCustomGame(db, pad?.gameId ?? null);
-  const padGroup = useGroup(db, pad?.groupId ?? null);
-  const isNoticeDue = useDataLossNoticeDue(db);
-  const offer = useUpdateOffer();
   const [asking, setAsking] = useState<'pad' | 'match' | null>(null);
   // K-37: what a hint opens lies over the whole start, never inside the moving stack.
   const [opened, setOpened] = useState<'data' | 'update' | null>(null);
@@ -137,6 +114,11 @@ export function StartView(): React.JSX.Element {
         ]
       : []),
   ];
+  const isLoading =
+    current === undefined ||
+    padState === undefined ||
+    isNoticeDue === undefined ||
+    offer === undefined;
   const headingId = useId();
   const location = useLocation();
   const navigate = useNavigate();
@@ -200,21 +182,14 @@ export function StartView(): React.JSX.Element {
       </AnimatePresence>
       <h1 className={styles.hiddenTitle}>{t('start.titel')}</h1>
       {/* K-37 S5: the place of the logo; the hints lie over it and move nothing, on any device.
-          Look: docs/design/k37-start-hints-final-preview.html. None while loading. */}
+          Look: docs/design/k37-start-hints-final-preview.html. K-40: while the app loads, neither
+          logo nor hint, so the logo never shows bare for a moment before a hint lies over it. */}
       <div className={styles.place}>
-        <p className={styles.brand}>
+        <p className={cx(styles.brand, isLoading && styles.waiting)}>
           <Logo size={LOGO_SIZE} />
           {t('app.name')}
         </p>
-        <HintStack
-          hints={hints}
-          isLoading={
-            current === undefined ||
-            padState === undefined ||
-            isNoticeDue === undefined ||
-            offer === undefined
-          }
-        />
+        <HintStack hints={hints} isLoading={isLoading} />
       </div>
       {opened === 'data' && isNoticeDue === true && <DataLossNoticePage />}
       {opened === 'update' && offer !== null && offer !== undefined && (
