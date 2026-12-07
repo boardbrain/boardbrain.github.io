@@ -28,6 +28,7 @@ import { isStorageFullError } from '@/infra/db/storageFull';
 import type { PlatformInfo } from '@/infra/platform/platform';
 import { createStorageProtection, type StorageManagerLike } from '@/infra/platform/storage';
 import { AppDependenciesProvider } from '@/ui/AppDependencies';
+import { StartDataProvider } from '@/ui/views/start/StartDataProvider';
 import { RecordingDelivery, SUPPORTED_GAME_NAMES } from './deliveryFakes';
 import { fixedClock, sequentialIds } from './masterDataFakes';
 import { SeededRandomSource } from './seededRandomSource';
@@ -179,7 +180,9 @@ export function renderWithApp(
         updateNote,
       }}
     >
-      <RouterProvider router={router} />
+      <StartDataProvider>
+        <RouterProvider router={router} />
+      </StartDataProvider>
     </AppDependenciesProvider>,
   );
   return { db, session, scorePad, router, backups };

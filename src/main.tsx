@@ -55,6 +55,7 @@ import { PersonsView } from '@/ui/views/management/PersonsView';
 import { RecentMatchesView } from '@/ui/views/management/RecentMatchesView';
 import { PersonView } from '@/ui/views/management/PersonView';
 import type * as MatchViews from '@/ui/views/match/matchViews';
+import { StartDataProvider } from '@/ui/views/start/StartDataProvider';
 import { StartView } from '@/ui/views/start/StartView';
 import { StatsTablesView } from '@/ui/views/statistics/StatsTablesView';
 
@@ -386,7 +387,10 @@ async function start(): Promise<void> {
   root.render(
     <StrictMode>
       <AppDependenciesProvider dependencies={{ ...dependencies, updateNote: updates.takeNote() }}>
-        <RouterProvider router={router} />
+        {/* K-40: the data of the start stay loaded on every page. */}
+        <StartDataProvider>
+          <RouterProvider router={router} />
+        </StartDataProvider>
       </AppDependenciesProvider>
     </StrictMode>,
   );

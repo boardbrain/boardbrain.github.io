@@ -270,7 +270,8 @@ describe('US-NB-03 target and calculation', () => {
     await user.type(field(), '3{Enter}');
 
     const sheet = await screen.findByRole('dialog', { name: 'Ziel erreicht' });
-    expect(within(sheet).getByText('Anna hat 12 Punkte')).toBeInTheDocument();
+    // The standings come with the stored round, maybe a moment after the sheet.
+    expect(await within(sheet).findByText('Anna hat 12 Punkte')).toBeInTheDocument();
     await user.click(within(sheet).getByRole('button', { name: 'Weiterspielen' }));
     expect(screen.queryByRole('dialog', { name: 'Ziel erreicht' })).not.toBeInTheDocument();
     expect((await db.scorePad.get('current'))?.isTargetNoticed).toBe(true);
