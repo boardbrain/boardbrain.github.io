@@ -204,8 +204,13 @@ function answer(question: ImportQuestion, pick: number): ImportDecision {
       return question.takeBlockedBy === undefined && pick % 2 === 1
         ? { kind: 'take' }
         : { kind: 'keep' };
-    case 'match-duplicate':
-      return pick % 2 === 1 ? { kind: 'both' } : { kind: 'skip' };
+    case 'match-duplicate': {
+      // E-87: only a match of mine that no other answer took.
+      const mine = question.local.find((choice) => choice.blockedBy === undefined);
+      return pick % 2 === 1 || mine === undefined
+        ? { kind: 'both' }
+        : { kind: 'skip', with: mine.record.id };
+    }
     case 'game-unknown':
       return mapOrCreate(question.key, question.imported.name, free(question.targets), pick);
     case 'person-unknown':

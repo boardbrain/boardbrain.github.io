@@ -362,8 +362,10 @@ describe('US-EI-03 taking over (service)', () => {
   it('AK-9: takes over everything into empty data without a question', async () => {
     const prepared = await opened(fullBackupOf(friendsData()));
 
+    // F1 of I4-F: into empty data nothing is named as settled, everything is new.
     expect(launch().analyze(prepared, SELECT_ALL, NO_DECISIONS)).toEqual({
       questions: [],
+      settled: [],
       isComplete: true,
     });
     const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS);
@@ -383,6 +385,32 @@ describe('US-EI-03 taking over (service)', () => {
     });
     expect(store.data).toEqual(sampleUserData());
     expect(store.snapshots).toEqual([]);
+  });
+
+  it('B5 of I4-F: the preview shows what taking over does and writes nothing', async () => {
+    store.data = sampleUserData();
+    const prepared = await opened(fullBackupOf(friendsData()));
+
+    const preview = launch().preview(prepared, SELECT_ALL, FRIENDS_ANSWERS);
+
+    if (!preview.ok) throw new Error(preview.error);
+    expect(preview.value.hasChanges).toBe(true);
+    expect(preview.value.adopted).toEqual([]);
+    expect(store.data).toEqual(sampleUserData());
+    expect(store.snapshots).toEqual([]);
+    const committed = await launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS);
+    if (!committed.ok) throw new Error(committed.error);
+    expect(preview.value.summary).toEqual(committed.value.summary);
+  });
+
+  it('B5 of I4-F: the preview needs all answers', async () => {
+    store.data = sampleUserData();
+    const prepared = await opened(fullBackupOf(friendsData()));
+
+    expect(launch().preview(prepared, SELECT_ALL, NO_DECISIONS)).toEqual({
+      ok: false,
+      error: 'decisions-incomplete',
+    });
   });
 
   it('AK-7: checks the lock again when taking over', async () => {

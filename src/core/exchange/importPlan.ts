@@ -56,6 +56,11 @@ export type ImportPlan = {
   /** Records to add or to replace; never fewer records than before (US-EI-03 AK-3). */
   readonly records: UserData;
   readonly summary: ImportSummary;
+  /**
+   * My games without points that count points from now on (E-84), as they are after the import;
+   * they are among `records` too. The UI names them first on "Das passiert" (E1 of I4-F).
+   */
+  readonly adopted: readonly CustomGame[];
   /** Whether the import changes anything; without changes it writes nothing (F5 of I4-E). */
   readonly hasChanges: boolean;
 };
@@ -135,6 +140,26 @@ function plannedGames(
     }
     return [];
   });
+}
+
+// E-84: my games that take the points of a game of the file. A game the file changes as well is
+// written once, with both.
+function withAdopted(
+  games: readonly CustomGame[],
+  resolution: ImportResolution,
+  now: IsoTimestamp,
+): { readonly games: CustomGame[]; readonly adopted: CustomGame[] } {
+  const adopted = [...resolution.adopted.values()].map((game) => ({ ...game, updatedAt: now }));
+  const written = new Map(games.map((game) => [game.id, game]));
+  for (const game of adopted) {
+    const taken = written.get(game.id);
+    const { scoring } = game;
+    written.set(
+      game.id,
+      taken === undefined || scoring === undefined ? game : { ...taken, scoring },
+    );
+  }
+  return { games: [...written.values()], adopted };
 }
 
 function plannedPersons(
@@ -308,7 +333,11 @@ export function planImport(
   }
   const { now } = context;
   const counts = { persons: counter(), groups: counter(), games: counter() };
-  const games = plannedGames(input, resolution, now, counts.games);
+  const { games, adopted } = withAdopted(
+    plannedGames(input, resolution, now, counts.games),
+    resolution,
+    now,
+  );
   const persons = plannedPersons(input, resolution, now, counts.persons);
   const { groups, newIds } = plannedGroups(input, resolution, context, counts.groups);
   const planned = plannedMatches(input, resolution, newIds, now);
@@ -326,6 +355,7 @@ export function planImport(
   return ok({
     records,
     summary: { ...counts, matches: planned.summary },
+    adopted,
     hasChanges: [persons, groups, games, planned.matches].some((list) => list.length > 0),
   });
 }

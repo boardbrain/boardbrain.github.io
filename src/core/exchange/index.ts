@@ -48,7 +48,22 @@ export {
   type ImportQuestion,
   type MemberChoice,
   type SettingChoice,
+  type SettledRecord,
 } from './importAnalysis';
+export {
+  NO_ANSWERS,
+  questionPrint,
+  settleAnswers,
+  withAnswer,
+  type ImportAnswers,
+} from './importAnswers';
+export {
+  duplicateHint,
+  suggestedDuplicate,
+  SUGGESTION_MINUTES,
+  type DuplicateHint,
+  type PointsComparison,
+} from './importDuplicates';
 export { MAX_IMPORT_BYTES, parseImportText, type ImportReadError } from './importFile';
 export {
   planImport,

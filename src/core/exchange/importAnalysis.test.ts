@@ -6,6 +6,7 @@ import {
   BUILT_IN_GAME_ID,
   CLARA,
   DUO,
+  DUO_CATAN,
   DUO_UNO,
   OLD_TABLE,
   QUIZ,
@@ -17,12 +18,21 @@ import {
   UNO,
 } from '@tests/support/exchangeFakes';
 import { describe, expect, it } from 'vitest';
-import { toGameId, toGroupId, toMatchId, toPersonId, type GroupId, type Match } from '@/core/model';
+import {
+  sortByName,
+  toGameId,
+  toGroupId,
+  toMatchId,
+  toPersonId,
+  type GroupId,
+  type Match,
+} from '@/core/model';
 import {
   analyzeImport,
   checkImportConflicts,
   NO_DECISIONS,
   planImport,
+  type Choice,
   type ImportAnalysis,
   type ImportDecision,
   type ImportPlan,
@@ -154,7 +164,7 @@ const FRIENDS_MAPPED = {
 describe('US-EI-03 Import data', () => {
   it('AK-9: takes everything into empty data without asking, with its ids', () => {
     const file = sampleUserData();
-    expect(analyze(file, EMPTY)).toEqual({ questions: [], isComplete: true });
+    expect(analyze(file, EMPTY)).toEqual({ questions: [], settled: [], isComplete: true });
     const { records, summary, hasChanges } = plan(file, EMPTY);
     expect(hasChanges).toBe(true);
     expect(records.persons.map((person) => person.id)).toEqual(file.persons.map((p) => p.id));
@@ -172,7 +182,11 @@ describe('US-EI-03 Import data', () => {
 
   it('AK-2: skips records that are already here without asking (K1)', () => {
     const local = sampleUserData();
-    expect(analyze(sampleUserData(), local)).toEqual({ questions: [], isComplete: true });
+    expect(analyze(sampleUserData(), local)).toEqual({
+      questions: [],
+      settled: [],
+      isComplete: true,
+    });
     const { hasChanges, summary } = plan(sampleUserData(), local);
     expect(hasChanges).toBe(false);
     expect(summary.groups).toEqual({ added: 0, updated: 0, skipped: 3, mapped: 0 });
@@ -288,7 +302,7 @@ describe('US-EI-04 Resolve conflicts one by one', () => {
       groups: groups.map((g) => ({ ...g, archived: !g.archived })),
       games: games.map((g) => ({ ...g, archived: !g.archived })),
     }));
-    expect(analyze(file, local)).toEqual({ questions: [], isComplete: true });
+    expect(analyze(file, local)).toEqual({ questions: [], settled: [], isComplete: true });
     expect(plan(file, local).hasChanges).toBe(false);
   });
 
@@ -312,7 +326,7 @@ describe('US-EI-04 Resolve conflicts one by one', () => {
     const file = friendsFile();
     const analysis = analyze(file, local, FRIENDS_MAPPED);
     const question = only(analysis, 'match-duplicate');
-    expect(question.local.map((match) => match.id)).toEqual([DUO_UNO]);
+    expect(question.local.map((choice) => choice.record.id)).toEqual([DUO_UNO]);
     expect(question.imported).toMatchObject({ groupId: DUO, gameId: UNO, winnerIds: [ANNA] });
 
     const both = plan(file, local, {
@@ -322,7 +336,7 @@ describe('US-EI-04 Resolve conflicts one by one', () => {
     expect(both.summary.matches).toMatchObject({ added: 2, skipped: 0 });
     const skipped = plan(file, local, {
       ...FRIENDS_MAPPED,
-      [`match:${F_UNO_MATCH}`]: { kind: 'skip' },
+      [`match:${F_UNO_MATCH}`]: { kind: 'skip', with: DUO_UNO },
     });
     expect(skipped.summary.matches).toMatchObject({ added: 1, skipped: 1 });
     expect(skipped.records.matches.map((match) => match.id)).toEqual([F_CATAN_MATCH]);
@@ -684,8 +698,10 @@ describe('US-EI-05 Assign imported data to data here', () => {
       matches: [],
       games: games.map((game) => ({ ...game })),
     }));
+    // F1 of I4-F: created without a question, and shown so.
     expect(analyze(file, { ...EMPTY, persons: local.persons })).toEqual({
       questions: [],
+      settled: sortByName(file.games).map((record) => ({ kind: 'game', record })),
       isComplete: true,
     });
   });
@@ -719,7 +735,7 @@ describe('US-EI-05 Assign imported data to data here', () => {
     const { records } = plan(file, local, {
       ...FRIENDS_MAPPED,
       [`game:${scored}`]: { kind: 'map', to: SKYJO },
-      [`match:${F_UNO_MATCH}`]: { kind: 'skip' },
+      [`match:${F_UNO_MATCH}`]: { kind: 'skip', with: DUO_UNO },
     });
     expect(records.matches).toEqual(
       expect.arrayContaining([
@@ -735,7 +751,10 @@ describe('US-EI-05 Assign imported data to data here', () => {
   it('AK-4: nothing is remembered: the same file asks again', () => {
     const local = sampleUserData();
     const file = friendsFile();
-    const decisions = { ...FRIENDS_MAPPED, [`match:${F_UNO_MATCH}`]: { kind: 'skip' } } as const;
+    const decisions = {
+      ...FRIENDS_MAPPED,
+      [`match:${F_UNO_MATCH}`]: { kind: 'skip', with: DUO_UNO },
+    } as const;
     const after = merged(local, plan(file, local, decisions).records);
     expect(analyze(file, after).questions.map((question) => question.kind)).toEqual([
       'game-unknown',
@@ -749,8 +768,10 @@ describe('US-EI-05 Assign imported data to data here', () => {
       true,
     );
     expect(
-      plan(file, local, { ...FRIENDS_MAPPED, [`match:${F_UNO_MATCH}`]: { kind: 'skip' } }).records
-        .games,
+      plan(file, local, {
+        ...FRIENDS_MAPPED,
+        [`match:${F_UNO_MATCH}`]: { kind: 'skip', with: DUO_UNO },
+      }).records.games,
     ).toEqual([]);
   });
 
@@ -832,7 +853,8 @@ describe('F1 of I4-E: one assignment per person, ADR-036', () => {
       [F_CLARA, undefined],
     ]);
     expect(target?.members[1]?.choices).toEqual([
-      { record: ANNA, blockedBy: 'person-taken' },
+      // B6 of I4-F: taken by Anna of the file.
+      { record: ANNA, blockedBy: 'person-taken', takenBy: F_ANNA },
       { record: CLARA },
     ]);
     const decided = analyze(twoTables(), local, {
@@ -842,7 +864,7 @@ describe('F1 of I4-E: one assignment per person, ADR-036', () => {
         to: annaAndClara.id,
         persons: new Map([[F_CLARA, CLARA]]),
       },
-      [`match:${F_UNO_MATCH}`]: { kind: 'skip' },
+      [`match:${F_UNO_MATCH}`]: { kind: 'skip', with: DUO_UNO },
     });
     expect(decided.isComplete).toBe(true);
   });
@@ -991,5 +1013,155 @@ describe('Decisions', () => {
       [`person:${second}`]: { kind: 'create', name: 'neu' },
     });
     expect(analysis.questions.map((q) => q.answerProblem)).toEqual([undefined, 'name-taken']);
+  });
+});
+
+describe('E-84 a game without points takes the points of the file only when asked', () => {
+  const DICE = toGameId('00000000-0000-4000-8000-0000000000e7');
+  const F_DICE = toGameId('00000000-0000-4000-8000-0000000000f7');
+  const F_DICE_MATCH = toMatchId('00000000-0000-4000-8000-0000000000f8');
+  const DICE_MATCH = toMatchId('00000000-0000-4000-8000-0000000000e8');
+  const local = changed(sampleUserData(), ({ games, matches }) => ({
+    games: [...games, aCustomGame({ id: DICE, name: 'Würfeln' })],
+    matches: [...matches, aMatch({ id: DICE_MATCH, groupId: DUO, gameId: DICE, winnerIds: [BEN] })],
+  }));
+  const file = changed(friendsFile(), ({ games, matches }) => ({
+    games: [...games, aCustomGame({ id: F_DICE, name: 'Würfeln', scoring: 'highest-wins' })],
+    matches: [
+      ...matches,
+      aMatch({
+        id: F_DICE_MATCH,
+        groupId: F_TABLE,
+        gameId: F_DICE,
+        winnerIds: [F_ANNA],
+        scores: { [F_ANNA]: 20, [F_BEN]: 3 },
+      }),
+    ],
+  }));
+  const question = (
+    decisions: Record<string, ImportDecision> = {},
+  ): Extract<ImportQuestion, { kind: 'game-unknown' }> => {
+    const found = analyze(file, local, decisions).questions.find((q) => q.key === `game:${F_DICE}`);
+    if (found?.kind !== 'game-unknown') throw new Error('a question for the game');
+    return found;
+  };
+
+  it('names the game that could take the points, still blocked', () => {
+    const target = question().targets.find((t) => t.record.id === DICE);
+    expect(target).toMatchObject({ blockedBy: 'matches-do-not-fit', adoptable: 'highest-wins' });
+    // Skyjo counts points the other way round: assigning works, nothing to take.
+    expect(question().targets.find((t) => t.record.id === SKYJO)?.adoptable).toBeUndefined();
+  });
+
+  it('only with adoptScoring, and only where it is offered', () => {
+    expect(question({ [`game:${F_DICE}`]: { kind: 'map', to: DICE } }).answerProblem).toBe(
+      'option-blocked',
+    );
+    expect(
+      question({ [`game:${F_DICE}`]: { kind: 'map', to: SKYJO, adoptScoring: true } })
+        .answerProblem,
+    ).toBe('option-unknown');
+    expect(
+      question({ [`game:${F_DICE}`]: { kind: 'map', to: DICE, adoptScoring: true } }).answer,
+    ).toEqual({ kind: 'map', to: DICE, adoptScoring: true });
+  });
+
+  it('my game counts points from now on; my matches keep their winners', () => {
+    const planned = plan(file, local, {
+      ...FRIENDS_MAPPED,
+      [`game:${F_DICE}`]: { kind: 'map', to: DICE, adoptScoring: true },
+      [`match:${F_UNO_MATCH}`]: { kind: 'skip', with: DUO_UNO },
+    });
+    const adopted = { ...aCustomGame({ id: DICE, name: 'Würfeln' }), scoring: 'highest-wins' };
+    expect(planned.adopted).toEqual([{ ...adopted, updatedAt: NOW }]);
+    expect(planned.records.games).toEqual([{ ...adopted, updatedAt: NOW }]);
+    expect(planned.records.matches.find((m) => m.id === F_DICE_MATCH)).toMatchObject({
+      gameId: DICE,
+      winnerIds: [ANNA],
+      scores: { [ANNA]: 20, [BEN]: 3 },
+    });
+    expect(planned.records.matches.some((m) => m.id === DICE_MATCH)).toBe(false);
+    expect(planned.hasChanges).toBe(true);
+  });
+});
+
+describe('E-87 a possible duplicate is one of my matches, each of mine once', () => {
+  const DUO_UNO_2 = toMatchId('00000000-0000-4000-8000-0000000000d9');
+  const F_UNO_MATCH_2 = toMatchId('00000000-0000-4000-8000-0000000000f9');
+  const local = changed(sampleUserData(), ({ matches }) => ({
+    matches: [...matches, aMatch({ id: DUO_UNO_2, groupId: DUO, gameId: UNO, winnerIds: [ANNA] })],
+  }));
+  const file = changed(friendsFile(), ({ matches }) => ({
+    matches: [
+      ...matches,
+      aMatch({ id: F_UNO_MATCH_2, groupId: F_TABLE, gameId: F_UNO, winnerIds: [F_ANNA] }),
+    ],
+  }));
+  const duplicates = (
+    decisions: Record<string, ImportDecision>,
+  ): Extract<ImportQuestion, { kind: 'match-duplicate' }>[] =>
+    analyze(file, local, { ...FRIENDS_MAPPED, ...decisions }).questions.filter(
+      (q): q is Extract<ImportQuestion, { kind: 'match-duplicate' }> =>
+        q.kind === 'match-duplicate',
+    );
+
+  it('a match of mine taken by one answer is blocked for the other, with the match', () => {
+    const [first, second] = duplicates({
+      [`match:${F_UNO_MATCH}`]: { kind: 'skip', with: DUO_UNO },
+    });
+    const shape = (choices: readonly Choice<Match>[] | undefined): unknown =>
+      choices?.map(({ record, ...rest }) => ({ id: record.id, ...rest }));
+    expect(shape(first?.local)).toEqual([{ id: DUO_UNO }, { id: DUO_UNO_2 }]);
+    expect(shape(second?.local)).toEqual([
+      { id: DUO_UNO, blockedBy: 'match-taken', takenBy: F_UNO_MATCH },
+      { id: DUO_UNO_2 },
+    ]);
+  });
+
+  it('two answers never claim the same match, whatever the order', () => {
+    const both = duplicates({
+      [`match:${F_UNO_MATCH}`]: { kind: 'skip', with: DUO_UNO },
+      [`match:${F_UNO_MATCH_2}`]: { kind: 'skip', with: DUO_UNO },
+    });
+    expect(both.map((q) => q.answerProblem)).toEqual(['option-blocked', 'option-blocked']);
+    const unknown = duplicates({ [`match:${F_UNO_MATCH}`]: { kind: 'skip', with: DUO_CATAN } });
+    expect(unknown[0]?.answerProblem).toBe('option-unknown');
+  });
+
+  it('each one paired with its own match: both skipped, nothing lost', () => {
+    const planned = plan(file, local, {
+      ...FRIENDS_MAPPED,
+      [`match:${F_UNO_MATCH}`]: { kind: 'skip', with: DUO_UNO },
+      [`match:${F_UNO_MATCH_2}`]: { kind: 'skip', with: DUO_UNO_2 },
+    });
+    expect(planned.summary.matches).toMatchObject({ added: 1, skipped: 2 });
+    const added = plan(file, local, {
+      ...FRIENDS_MAPPED,
+      [`match:${F_UNO_MATCH}`]: { kind: 'skip', with: DUO_UNO },
+      [`match:${F_UNO_MATCH_2}`]: { kind: 'both' },
+    });
+    expect(added.summary.matches).toMatchObject({ added: 2, skipped: 1 });
+  });
+});
+
+describe('F1 of I4-F: what is created without a question is named', () => {
+  it('a table with more persons than any table here', () => {
+    const F_EMIL = toPersonId('00000000-0000-4000-8000-0000000000fa');
+    const THREE = toGroupId('00000000-0000-4000-8000-0000000000fb');
+    const three = aGroup({
+      id: THREE,
+      name: 'Zu dritt',
+      members: [
+        { personId: F_ANNA, groupColor: 'green' },
+        { personId: F_BEN, groupColor: 'yellow' },
+        { personId: F_EMIL, groupColor: 'teal' },
+      ],
+    });
+    const file = changed(friendsFile(), ({ persons, groups }) => ({
+      persons: [...persons, aPerson({ id: F_EMIL, name: 'Emil' })],
+      groups: [...groups, three],
+    }));
+    const analysis = analyze(file, sampleUserData(), FRIENDS_MAPPED);
+    expect(analysis.settled).toEqual([{ kind: 'group', record: three }]);
   });
 });

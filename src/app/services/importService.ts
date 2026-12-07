@@ -20,7 +20,7 @@ import {
   type ImportSummary,
   type UserData,
 } from '@/core/exchange';
-import { toGroupId, type GameId, type IsoTimestamp } from '@/core/model';
+import { toGroupId, type CustomGame, type GameId, type IsoTimestamp } from '@/core/model';
 import { assert, err, ok, type Result } from '@/core/shared';
 import { gameCapabilities, SUPPORTED_GAMES } from '@/games/registry';
 import type { SessionActiveError } from './sessionService';
@@ -80,6 +80,16 @@ export type ImportResult = {
 };
 
 /**
+ * What the import will do, shown before "Importieren" (B5 of I4-F): the summary and my games that
+ * count points from now on (E-84). `commit` with the same answers does exactly this.
+ */
+export type ImportPreview = {
+  readonly summary: ImportSummary;
+  readonly adopted: readonly CustomGame[];
+  readonly hasChanges: boolean;
+};
+
+/**
  * Importing an export file in the four phases of Architecture 8.4. Only `commit` writes.
  */
 export type ImportService = {
@@ -98,6 +108,14 @@ export type ImportService = {
     selection: ImportSelection,
     decisions: ImportDecisions,
   ): ImportAnalysis;
+  /**
+   * What phase 4 would do with these answers, without writing (B5 of I4-F, US-EI-03 AK-6).
+   */
+  preview(
+    prepared: PreparedImport,
+    selection: ImportSelection,
+    decisions: ImportDecisions,
+  ): Result<ImportPreview, DecisionsIncompleteError>;
   /**
    * Phase 4 in one transaction (US-EI-03 AK-1): checks the lock again (AK-7) and that the data did
    * not change since `open` (R5), takes the snapshot "Vor Import" with the file name and writes
@@ -189,6 +207,18 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
 
     analyze(prepared, selection, decisions) {
       return analyzeImport(inputOf(prepared, selection, prepared.local), decisions);
+    },
+
+    preview(prepared, selection, decisions) {
+      const plan = planImport(inputOf(prepared, selection, prepared.local), decisions, {
+        now: clock.now(),
+        newGroupId: () => toGroupId(ids.newId()),
+      });
+      if (!plan.ok) {
+        return plan;
+      }
+      const { summary, adopted, hasChanges: isChanging } = plan.value;
+      return ok({ summary, adopted, hasChanges: isChanging });
     },
 
     commit(prepared, selection, decisions) {
