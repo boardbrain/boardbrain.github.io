@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { StoredSession } from '@/app/ports';
+import { buildFullBackup } from '@/core/exchange';
 import {
   CURRENT_SESSION_ID,
   SESSION_SCHEMA_VERSION,
@@ -10,6 +11,7 @@ import {
 import {
   CATAN_COLOR_KEYS,
   GROUP_COLOR_KEYS,
+  GROUP_MAX_PLAYERS_WITH_COLORS,
   matchColorsOf,
   parseLocalDate,
   toGameId,
@@ -50,8 +52,9 @@ export type SeedTable = {
   readonly members: readonly string[];
 };
 
-function uuid(number: number): string {
-  return `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
+// `space` gives the records of an import file other ids than the seeded ones with the same names.
+function uuid(number: number, space = 0): string {
+  return `00000000-0000-4000-8000-${String(space * 10_000 + number).padStart(12, '0')}`;
 }
 
 type SeedRecords = {
@@ -65,10 +68,13 @@ type SeedRecords = {
 
 // Persons and global tables; members get the group and Catan colours in the order the app gives
 // them.
-function recordsOf(tables: readonly SeedTable[]): { persons: Person[]; groups: Group[] } {
+function recordsOf(
+  tables: readonly SeedTable[],
+  space = 0,
+): { persons: Person[]; groups: Group[] } {
   const names = [...new Set(tables.flatMap((table) => table.members))];
   const persons: Person[] = names.map((name, index) => ({
-    id: toPersonId(uuid(index + 1)),
+    id: toPersonId(uuid(index + 1, space)),
     name,
     archived: false,
     createdAt: NOW,
@@ -76,14 +82,16 @@ function recordsOf(tables: readonly SeedTable[]): { persons: Person[]; groups: G
   }));
   const idOf = new Map(persons.map((person) => [person.name, person.id]));
   const groups: Group[] = tables.map((table, tableIndex) => ({
-    id: toGroupId(uuid(101 + tableIndex)),
+    id: toGroupId(uuid(101 + tableIndex, space)),
     name: table.name,
     archived: false,
     binding: { kind: 'global' },
     members: table.members.map((name, seat) => {
       const personId = idOf.get(name);
       const groupColor = GROUP_COLOR_KEYS[seat];
-      const catanColor = CATAN_COLOR_KEYS[seat];
+      // As in the app: a table too large for Catan has group colours only (FA-PG-10).
+      const catanColor =
+        table.members.length > GROUP_MAX_PLAYERS_WITH_COLORS ? undefined : CATAN_COLOR_KEYS[seat];
       if (personId === undefined || groupColor === undefined) {
         throw new Error(`no person or colour for ${name}`);
       }
@@ -274,6 +282,7 @@ function matchOf(
   group: Group,
   persons: readonly Person[],
   games: readonly CustomGame[],
+  space = 0,
 ): Match {
   const participants = group.members.map((member) => member.personId);
   const idOf = (name: string): PersonId => {
@@ -319,7 +328,7 @@ function matchOf(
   // Recorded one minute apart in the given order (Specification 3.7).
   const recordedAt = new Date(Date.parse(NOW) + index * 60_000).toISOString();
   return {
-    id: toMatchId(uuid(1001 + index)),
+    id: toMatchId(uuid(1001 + index, space)),
     groupId: group.id,
     gameId,
     ...checked.value,
@@ -342,22 +351,55 @@ export async function seedResults(
   /** Custom games that count points, by name (FA-SP-07); the others count none. */
   scoring: Readonly<Record<string, ScoringDirection>> = {},
 ): Promise<void> {
-  const { persons, groups } = recordsOf([table]);
+  await writeRecords(page, resultRecords(table, results, scoring, 0));
+}
+
+function resultRecords(
+  table: SeedTable,
+  results: readonly SeedResult[],
+  scoring: Readonly<Record<string, ScoringDirection>>,
+  space: number,
+): Required<Pick<SeedRecords, 'persons' | 'groups' | 'games' | 'matches'>> {
+  const { persons, groups } = recordsOf([table], space);
   const [group] = groups;
   if (group === undefined) {
     throw new Error('no table for the results');
   }
   const names = [...new Set(results.flatMap((result) => result.game ?? []))];
   const games: CustomGame[] = names.map((name, index) => ({
-    id: toGameId(uuid(201 + index)),
+    id: toGameId(uuid(201 + index, space)),
     name,
     archived: false,
     ...(scoring[name] === undefined ? {} : { scoring: scoring[name] }),
     createdAt: NOW,
     updatedAt: NOW,
   }));
-  const matches = results.map((result, index) => matchOf(result, index, group, persons, games));
-  await writeRecords(page, { persons, groups, games, matches });
+  const matches = results.map((result, index) =>
+    matchOf(result, index, group, persons, games, space),
+  );
+  return { persons, groups, games, matches };
+}
+
+/**
+ * A full backup of a table with its custom games and results, as a file to choose on the import
+ * tab (US-EI-03). Its records get other ids than the seeded ones, so persons, tables and games
+ * with the same name are asked about as on a second device.
+ */
+export function importFileOf(
+  table: SeedTable,
+  results: readonly SeedResult[],
+  scoring: Readonly<Record<string, ScoringDirection>> = {},
+): { name: string; mimeType: string; buffer: Buffer } {
+  const file = buildFullBackup(
+    resultRecords(table, results, scoring, 1),
+    { appVersion: '0.3.1', exportedAt: '2026-11-20T20:00:00.000Z' },
+    {},
+  );
+  return {
+    name: 'boardbrain_2026-11-20_2000_backup.json.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(JSON.stringify(file)),
+  };
 }
 
 /**
