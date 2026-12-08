@@ -1291,6 +1291,9 @@ export const de = {
       keinePunkteAb: 'Zählt ab jetzt keine Punkte',
       siegerNeuBestimmt: 'Bei {partien} werden Sieger und Plätze neu bestimmt',
       punkteUebernehmen: 'Punkte übernehmen',
+      // "Wer ist wer?": the seats of my table are fixed, a new person needs a new table.
+      neuePersonFrage: 'Neue Person?',
+      tischNeuAnlegen: 'Tisch neu anlegen',
       lieberNeu: 'Lieber neu anlegen …',
       tauschenFrage: 'Tauschen?',
       schonGewaehlt: '{ziel} ist schon für {name} gewählt',

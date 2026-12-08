@@ -896,6 +896,9 @@ function SheetOf({
         onNew={() => {
           onPush({ kind: 'name', key: question.key });
         }}
+        onNewTable={() => {
+          onReplace({ kind: 'name', key: question.key });
+        }}
         onClose={onPop}
       />
     );

@@ -287,6 +287,7 @@ export function ChooseSheet({
   onChoose,
   onAsk,
   onNew,
+  onNewTable,
   onClose,
 }: {
   readonly item: ImportItem;
@@ -297,6 +298,8 @@ export function ChooseSheet({
   readonly onChoose: (id: string) => void;
   readonly onAsk: (sheet: ImportSheet) => void;
   readonly onNew: () => void;
+  /** A person of "Wer ist wer?" can only be new at a new table. */
+  readonly onNewTable: () => void;
   readonly onClose: () => void;
 }): React.JSX.Element {
   const [query, setQuery] = useState('');
@@ -373,6 +376,14 @@ export function ChooseSheet({
       </ul>
       {needle !== '' && options.length === 0 && (
         <p className={styles.context}>{t('daten.importieren.nichtsGefunden')}</p>
+      )}
+      {item.kind === 'member' && (
+        <p className={styles.newTable}>
+          <span>{t('daten.importieren.neuePersonFrage')}</span>
+          <PressableButton type="button" className={styles.textButton} onClick={onNewTable}>
+            {t('daten.importieren.tischNeuAnlegen')}
+          </PressableButton>
+        </p>
       )}
     </BottomSheet>
   );

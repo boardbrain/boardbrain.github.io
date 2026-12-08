@@ -123,6 +123,23 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     await expect(page.getByRole('button', { name: /^Vor Import/u })).toHaveCount(0);
   });
 
+  test('US-EI-05: a new person of "Wer ist wer?" leads to a new table', async ({ page }) => {
+    await chooseFile(page);
+    await page.getByRole('radio', { name: 'Skyjo: Skyjo' }).click();
+    await page.getByRole('button', { name: 'Punkte einschalten' }).click();
+    await page.getByRole('button', { name: /^(Weiter|Noch \d+ offen)/u }).click();
+    await page.getByRole('radio', { name: 'Freitagsrunde: Freitagsrunde' }).click();
+    await page.getByRole('button', { name: 'Emil: Wählen …' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Emil zuordnen' });
+    await expect(sheet.getByText('Neue Person?')).toBeVisible();
+    await sheet.getByRole('button', { name: 'Tisch neu anlegen' }).click();
+    const create = page.getByRole('dialog', { name: 'Neuer Tisch' });
+    await create.getByRole('button', { name: 'Tisch anlegen' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    // The table is answered; its persons are asked in their own step.
+    await expect(page.getByRole('button', { name: 'Weiter' })).toBeEnabled();
+  });
+
   test('US-EI-04 AK-6, AK-7: taking the points of the file for your own game asks first', async ({
     page,
   }) => {
