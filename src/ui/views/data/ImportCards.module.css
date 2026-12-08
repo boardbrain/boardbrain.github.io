@@ -264,17 +264,19 @@
   color: var(--color-status-warning);
 }
 
-/* A hint below an answer, like "passt am besten" in the sheets (PO 08.12.2026). */
-.tag {
-  width: fit-content;
-  margin-top: 4px;
-  padding: 1px 6px;
-  font-size: 0.62rem;
-  font-weight: 600;
-  color: var(--color-accent-text);
+/* K1 of round 6: Catan colours as small coins in the line of the values. */
+.seatCoins {
+  margin-left: 4px;
   white-space: nowrap;
-  border: 1px solid var(--color-accent-text);
-  border-radius: 999px;
+}
+
+/* As high as the letters of the line, so the two lines of a value keep their height. */
+.seatCoin {
+  margin-right: 2px;
+  font-size: 0.4rem;
+  vertical-align: -0.3em;
+  border-width: 1px;
+  box-shadow: none;
 }
 
 /* A value of a comparison stays two lines at most; "Vergleichen" shows it whole (I4-F). */

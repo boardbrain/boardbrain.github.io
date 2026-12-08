@@ -141,10 +141,46 @@
   border-radius: 999px;
 }
 
-.same.below {
-  display: block;
-  width: fit-content;
-  margin-top: 4px;
+/* H5 of I4-F round 6: the best fitting match is framed like a suggestion in a card. */
+.best {
+  position: relative;
+}
+
+.best::after {
+  position: absolute;
+  inset: 4px;
+  pointer-events: none;
+  content: '';
+  border: 1px dashed var(--color-accent-text);
+  border-radius: 10px;
+}
+
+/* F1 of round 6: coins with names, wrapping like words. */
+.seats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.seat {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.seatCoin {
+  font-size: 12px;
+}
+
+/* Read aloud only; the frame or the coin shows it. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
 .card > .same {

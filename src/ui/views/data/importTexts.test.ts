@@ -1,17 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { ImportAnalysis, ImportQuestion, ImportSummary, KindSummary } from '@/core/exchange';
 import { toGameId, type Group } from '@/core/model';
-import { ANNA, BEN } from '@tests/support/exchangeFakes';
+import { ANNA, BEN, CLARA } from '@tests/support/exchangeFakes';
 import { aCustomGame, aGroup, aPerson } from '@tests/support/masterDataFakes';
 import { aMatch } from '@tests/support/resultFakes';
 import {
   blockText,
+  colorSeats,
   comparisonOf,
   differencesText,
   groupValuesText,
   hintParts,
   hintText,
   answerLines,
+  matchValueParts,
   matchValuesText,
   openerSide,
   ruleChanges,
@@ -379,5 +381,63 @@ describe('US-EI-04 AK-1 the answer that leaves a table more open (PO 08.12.2026)
 describe('US-EI-04 AK-1 the name comes first in a list of fields', () => {
   it('names the name before what a table plays', () => {
     expect(differencesText(['binding', 'name'])).toBe('Bei dir anders: Name, Was gespielt wird');
+  });
+});
+
+describe('US-EI-04 AK-1 Catan colours as coins (PO 08.12.2026, F1 and K1 of round 6)', () => {
+  const names = new Map<string, string>([
+    [ANNA, 'Anna'],
+    [BEN, 'Ben'],
+    [CLARA, 'Clara'],
+  ]);
+  const nameOf = (id: string): string => names.get(id) ?? '';
+  const dayOf = (): string => 'Di, 10.11.';
+  const mine = aMatch({ catanColors: { [ANNA]: 'red', [BEN]: 'blue' } });
+  const theirs = aMatch({
+    catanColors: { [BEN]: 'red', [CLARA]: 'white', [ANNA]: 'blue' },
+    durationMinutes: 95,
+  });
+
+  it('both versions list the persons in my order, persons only of the file last', () => {
+    expect(colorSeats(mine, mine, nameOf)).toEqual([
+      { id: ANNA, name: 'Anna', color: 'red' },
+      { id: BEN, name: 'Ben', color: 'blue' },
+    ]);
+    expect(colorSeats(theirs, mine, nameOf)).toEqual([
+      { id: ANNA, name: 'Anna', color: 'blue' },
+      { id: BEN, name: 'Ben', color: 'red' },
+      { id: CLARA, name: 'Clara', color: 'white' },
+    ]);
+    expect(colorSeats(aMatch({}), mine, nameOf)).toEqual([]);
+  });
+
+  it('a card shows the colours as coins after "Farben:", the rest as text', () => {
+    const parts = matchValueParts(theirs, mine, ['catanColors', 'durationMinutes'], nameOf, dayOf);
+    expect(parts.map((part) => part.text)).toEqual(['Farben:', 'Dauer: 1 Std. 35 Min.']);
+    expect(parts[0]?.seats?.map((seat) => seat.color)).toEqual(['blue', 'red', 'white']);
+    expect(parts[1]?.seats).toBeUndefined();
+    // Alone, only the coins; without colours the word "keine".
+    expect(matchValueParts(theirs, mine, ['catanColors'], nameOf, dayOf)[0]?.text).toBe('');
+    expect(matchValueParts(aMatch({}), mine, ['catanColors'], nameOf, dayOf)).toEqual([
+      { text: 'keine', isWarn: false },
+    ]);
+  });
+
+  it('"Vergleichen" gets the coins of both sides and keeps the words', () => {
+    const [colors] = comparisonOf(
+      {
+        key: 'm',
+        kind: 'match-changed',
+        local: mine,
+        imported: theirs,
+        differences: ['catanColors'],
+      },
+      nameOf,
+      dayOf,
+      [],
+    );
+    expect(colors?.mine).toBe('Anna Rot, Ben Blau');
+    expect(colors?.seats?.mine.map((seat) => seat.name)).toEqual(['Anna', 'Ben']);
+    expect(colors?.seats?.theirs.map((seat) => seat.name)).toEqual(['Anna', 'Ben', 'Clara']);
   });
 });

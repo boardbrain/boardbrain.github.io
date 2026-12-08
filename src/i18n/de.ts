@@ -1208,6 +1208,8 @@ export const de = {
       vergleichDatei: 'In der Datei',
       werte: {
         feld: '{feld}: {wert}',
+        feldOhneWert: '{feld}:',
+        farbeWort: ' {farbe}',
         ohneNotiz: 'ohne Notiz',
         zitat: '„{text}“',
         keine: 'keine',

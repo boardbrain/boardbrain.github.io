@@ -21,6 +21,7 @@ import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import { useIsClamped } from '@/ui/components/useIsClamped';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
+import { Coin as CatanCoin } from '@/ui/views/match/Coin';
 import {
   chosenId,
   chosenSetting,
@@ -37,11 +38,13 @@ import {
 import type { ImportLookup } from './importLookup';
 import {
   blockText,
+  type ColorSeat,
   differencesText,
   groupValuesText,
   hintParts,
   hintText,
   type HintPart,
+  matchValueParts,
   matchValuesText,
   openerSide,
   scoringText,
@@ -164,8 +167,6 @@ type Slot = {
   readonly isWarn?: boolean;
   /** The sub in parts, a warning part stands out (P3, PO 08.12.2026); replaces `sub` if given. */
   readonly subParts?: readonly HintPart[];
-  /** A hint below, e.g. "lässt mehr offen"; it chooses nothing. */
-  readonly tag?: string;
 };
 
 function RadioDot({ isOn }: { readonly isOn: boolean }): React.JSX.Element {
@@ -177,6 +178,18 @@ function RadioDot({ isOn }: { readonly isOn: boolean }): React.JSX.Element {
         animate={{ scale: isOn ? 1 : 0 }}
         transition={POP}
       />
+    </span>
+  );
+}
+
+// K1 of round 6 (PO 08.12.2026): Catan colours in a card as small coins without names; the
+// order is the same in both answers, so a swap shows at a glance.
+function SeatCoins({ seats }: { readonly seats: readonly ColorSeat[] }): React.JSX.Element {
+  return (
+    <span className={styles.seatCoins}>
+      {seats.map((seat) => (
+        <CatanCoin key={seat.id} name={seat.name} color={seat.color} className={styles.seatCoin} />
+      ))}
     </span>
   );
 }
@@ -209,11 +222,11 @@ function SlotText({
                 <span key={part.text}>
                   {index > 0 && t('daten.trenner')}
                   <span className={cx(part.isWarn && styles.warnPart)}>{part.text}</span>
+                  {part.seats !== undefined && <SeatCoins seats={part.seats} />}
                 </span>
               ))}
         </small>
       )}
-      {slot.tag !== undefined && <span className={styles.tag}>{slot.tag}</span>}
     </span>
   );
 }
@@ -329,12 +342,18 @@ function AnswerRow({
   );
 }
 
-/** A row with two fixed answers, mine and the file's (K2, US-EI-04 AK-1). */
+/**
+ * A row with two fixed answers, mine and the file's (K2, US-EI-04 AK-1). Unanswered, both invite
+ * with the dashed frame; with a suggestion only it does, the other one looks like "Andere …" next
+ * to a suggestion (PO 08.12.2026, H5 of round 6).
+ */
 function TwoWayRow({
   label,
   keep,
   take,
   chosen,
+  suggested,
+  suggestedWhy = '',
   isKeepBlocked,
   isTakeBlocked,
   onChoose,
@@ -343,22 +362,31 @@ function TwoWayRow({
   readonly keep: Slot;
   readonly take: Slot;
   readonly chosen: SettingChoice | undefined;
+  /** The answer drawn like a suggestion; it chooses nothing (Specification 3.9 rule 3). */
+  readonly suggested?: SettingChoice | null;
+  /** Why, for screen readers; the frame alone says it to the eye. */
+  readonly suggestedWhy?: string;
   readonly isKeepBlocked: boolean;
   readonly isTakeBlocked: boolean;
   readonly onChoose: (choice: SettingChoice) => void;
 }): React.JSX.Element {
+  const isInviting = (choice: SettingChoice): boolean =>
+    suggested === undefined || suggested === null || suggested === choice;
   const option = (choice: SettingChoice, slot: Slot, isBlocked: boolean): React.JSX.Element => (
     <PressableButton
       type="button"
       role="radio"
       aria-checked={chosen === choice}
-      aria-label={t('daten.importieren.wahl', { name: label, wahl: slot.name })}
+      aria-label={
+        t('daten.importieren.wahl', { name: label, wahl: slot.name }) +
+        (suggested === choice && suggestedWhy !== '' ? t('daten.trenner') + suggestedWhy : '')
+      }
       disabled={isBlocked}
       className={cx(
         styles.slot,
         styles.half,
         chosen === choice && styles.on,
-        chosen === undefined && !isBlocked && styles.offer,
+        chosen === undefined && !isBlocked && isInviting(choice) && styles.offer,
       )}
       onClick={() => {
         onChoose(choice);
@@ -912,12 +940,27 @@ function ChangedCard({ item, flow, lookup, actions }: CardProps): React.JSX.Elem
       question.kind === 'group-changed' && question.takeBlockedBy === undefined
         ? openerSide(question)
         : null;
-    const openerTag = { tag: t('daten.importieren.laesstMehrOffen') };
     // A match or table shows its differing values on both sides, so the choice needs no guessing
     // (PO 08.12.2026: also what a table plays).
     let mineSub: string;
     let theirSub: string;
+    let mineParts: readonly HintPart[] | undefined;
+    let theirParts: readonly HintPart[] | undefined;
     if (question.kind === 'match-changed') {
+      mineParts = matchValueParts(
+        question.local,
+        question.local,
+        question.differences,
+        lookup.personName,
+        lookup.day,
+      );
+      theirParts = matchValueParts(
+        question.imported,
+        question.local,
+        question.differences,
+        lookup.personName,
+        lookup.day,
+      );
       mineSub = matchValuesText(
         question.local,
         question.differences,
@@ -943,17 +986,21 @@ function ChangedCard({ item, flow, lookup, actions }: CardProps): React.JSX.Elem
         keep={{
           name: t('daten.importieren.meineBehalten'),
           sub: mineSub,
+          ...(mineParts === undefined ? {} : { subParts: mineParts }),
           picture: null,
-          ...(opener === 'keep' ? openerTag : {}),
         }}
         take={{
           name: t('daten.importieren.uebernehmen'),
           sub:
             question.takeBlockedBy === undefined ? theirSub : blockText(question.takeBlockedBy, ''),
+          ...(theirParts === undefined || question.takeBlockedBy !== undefined
+            ? {}
+            : { subParts: theirParts }),
           picture: null,
-          ...(opener === 'take' ? openerTag : {}),
         }}
         chosen={decision?.kind === 'keep' ? 'keep' : decision?.kind === 'take' ? 'take' : undefined}
+        suggested={opener}
+        suggestedWhy={t('daten.importieren.laesstMehrOffen')}
         isKeepBlocked={false}
         isTakeBlocked={question.takeBlockedBy !== undefined}
         onChoose={(choice) => {

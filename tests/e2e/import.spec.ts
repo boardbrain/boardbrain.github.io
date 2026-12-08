@@ -155,7 +155,7 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     await expect(page.getByText('Schritt 1 von 4 · Spiele')).toBeVisible();
   });
 
-  test('PO 08.12.2026: a changed table names its values, the more open one, and turns blue', async ({
+  test('PO 08.12.2026: a changed table names its values, frames the more open one, and turns blue', async ({
     page,
   }) => {
     const pair = { name: 'Zu zweit', members: ['Anna', 'Ben'] };
@@ -188,12 +188,15 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     await page.getByRole('button', { name: 'Alles übernehmen' }).click();
 
     await expect(page.getByText('Bei dir anders: Was gespielt wird')).toBeVisible();
-    const keep = page.getByRole('radio', { name: 'Zu zweit: Meine behalten' });
-    const take = page.getByRole('radio', { name: 'Zu zweit: Übernehmen' });
+    // H5 of round 6: the more open answer is framed like a suggestion, the other one is not.
+    const keep = page.getByRole('radio', { name: 'Zu zweit: Meine behalten · lässt mehr offen' });
+    const take = page.getByRole('radio', { name: 'Zu zweit: Übernehmen', exact: true });
     await expect(keep).toContainText('Alle Spiele');
-    await expect(keep).toContainText('lässt mehr offen');
     await expect(take).toContainText('Nur Kniffel');
-    await expect(take).not.toContainText('lässt mehr offen');
+    const frame = (radio: typeof keep): Promise<string> =>
+      radio.evaluate((box) => getComputedStyle(box).borderTopStyle);
+    expect(await frame(keep)).toBe('dashed');
+    expect(await frame(take)).toBe('solid');
     await expect(keep).not.toBeChecked();
 
     await take.click();

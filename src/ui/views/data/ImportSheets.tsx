@@ -11,6 +11,7 @@ import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
 import editor from '@/ui/views/games/GameEditor.module.css';
+import { Coin as CatanCoin } from '@/ui/views/match/Coin';
 import { Coin, TablePicture, WinnerStack, itemName } from './ImportCards';
 import {
   chosenId,
@@ -26,6 +27,7 @@ import {
   hintParts,
   hintText,
   scoringText,
+  type ColorSeat,
   type ComparedField,
   type HintPart,
 } from './importTexts';
@@ -491,7 +493,10 @@ export function MatchSheet({
             role="radio"
             aria-checked={decision?.kind === 'skip' && decision.with === choice.record.id}
             disabled={choice.blockedBy !== undefined}
-            className={editor.radioRow}
+            className={cx(
+              editor.radioRow,
+              decision === undefined && best?.id === choice.record.id && styles.best,
+            )}
             onClick={() => {
               onSkip(choice.record.id);
             }}
@@ -502,9 +507,10 @@ export function MatchSheet({
               <span className={editor.sub}>
                 {choice.blockedBy === undefined ? <Hint parts={hint} /> : takenText(choice.takenBy)}
               </span>
-              {/* Below the hint, so title and hint keep their lines on a small phone. */}
-              {best?.id === choice.record.id && (
-                <span className={cx(styles.same, styles.below)}>
+              {/* PO 08.12.2026 (H5): the frame of a suggestion says it to the eye, nothing moves. */}
+              {decision === undefined && best?.id === choice.record.id && (
+                <span className={styles.hidden}>
+                  {t('daten.trenner')}
                   {t('daten.importieren.passtAmBesten')}
                 </span>
               )}
@@ -696,6 +702,24 @@ function Hint({ parts }: { readonly parts: readonly HintPart[] }): React.JSX.Ele
   );
 }
 
+// F1 of round 6 (PO 08.12.2026): Catan colours as coins with names, in the same order on both
+// sides; the colour word is read aloud.
+function SeatList({ seats }: { readonly seats: readonly ColorSeat[] }): React.JSX.Element {
+  return (
+    <span className={styles.seats}>
+      {seats.map((seat) => (
+        <span key={seat.id} className={styles.seat}>
+          <CatanCoin name={seat.name} color={seat.color} className={styles.seatCoin} />
+          {seat.name}
+          <span className={styles.hidden}>
+            {t('daten.importieren.werte.farbeWort', { farbe: t(`farben.${seat.color}`) })}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /**
  * K2 of I4-F: both versions of a changed record whole (US-EI-04 AK-1); the card cuts a value after
  * two lines, e.g. a long note or the points of twelve persons. Only to read, so it closes like the
@@ -710,16 +734,29 @@ export function CompareSheet({
   readonly fields: readonly ComparedField[];
   readonly onClose: () => void;
 }): React.JSX.Element {
-  const side = (title: string, valueOf: (field: ComparedField) => string): React.JSX.Element => (
+  const side = (title: string, isMine: boolean): React.JSX.Element => (
     <section className={styles.compareSide}>
       <h3 className={styles.compareHead}>{title}</h3>
       <dl className={styles.compareFields}>
-        {fields.map((field) => (
-          <div key={field.label}>
-            <dt>{field.label}</dt>
-            <dd>{valueOf(field)}</dd>
-          </div>
-        ))}
+        {fields.map((field) => {
+          const seats = isMine ? field.seats?.mine : field.seats?.theirs;
+          return (
+            <div key={field.label}>
+              <dt>{field.label}</dt>
+              <dd>
+                {seats === undefined || seats.length === 0 ? (
+                  isMine ? (
+                    field.mine
+                  ) : (
+                    field.theirs
+                  )
+                ) : (
+                  <SeatList seats={seats} />
+                )}
+              </dd>
+            </div>
+          );
+        })}
       </dl>
     </section>
   );
@@ -729,8 +766,8 @@ export function CompareSheet({
       title={name}
       onClose={onClose}
     >
-      {side(t('daten.importieren.vergleichBeiDir'), (field) => field.mine)}
-      {side(t('daten.importieren.vergleichDatei'), (field) => field.theirs)}
+      {side(t('daten.importieren.vergleichBeiDir'), true)}
+      {side(t('daten.importieren.vergleichDatei'), false)}
     </BottomSheet>
   );
 }

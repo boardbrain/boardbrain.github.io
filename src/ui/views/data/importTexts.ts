@@ -75,8 +75,22 @@ const POINTS_TEXT: Readonly<Record<DuplicateHint['points'], TextKey | null>> = {
   none: null,
 };
 
-/** One part of a hint; different points speak against the same match and stand out. */
-export type HintPart = { readonly text: string; readonly isWarn: boolean };
+/** A person with their Catan colour, drawn as a coin (PO 08.12.2026, F1 and K1 of round 6). */
+export type ColorSeat = {
+  readonly id: string;
+  readonly name: string;
+  readonly color: CatanColorKey;
+};
+
+/**
+ * One part of a hint or of the values of a card; different points speak against the same match
+ * and stand out. With `seats` the colours follow the text as coins.
+ */
+export type HintPart = {
+  readonly text: string;
+  readonly isWarn: boolean;
+  readonly seats?: readonly ColorSeat[];
+};
 
 /**
  * How close one of my matches is to the match of the file (P3 of I4-F), naming both sides, e.g.
@@ -279,6 +293,60 @@ export function openerSide(question: {
 }
 
 /**
+ * The Catan colours of a match as coins, empty without colours. Both versions list the persons
+ * in my order, persons only of the file last, so the coins line up.
+ * @param mine My version of the match, for the order.
+ */
+export function colorSeats(
+  match: Match,
+  mine: Match,
+  nameOf: (id: string) => string,
+): readonly ColorSeat[] {
+  const colors = new Map<string, CatanColorKey>(Object.entries(match.catanColors ?? {}));
+  const order = new Set([...Object.keys(mine.catanColors ?? {}), ...colors.keys()]);
+  return [...order].flatMap((id) => {
+    const color = colors.get(id);
+    return color === undefined ? [] : [{ id, name: nameOf(id), color }];
+  });
+}
+
+/**
+ * The values of a match like `matchValuesText` in parts for a card: the colours as coins after
+ * "Farben:" (K1 of round 6, PO 08.12.2026), the rest as text.
+ * @param mine My version of the match, so both list the persons in the same order.
+ */
+export function matchValueParts(
+  match: Match,
+  mine: Match,
+  fields: readonly string[],
+  nameOf: (id: string) => string,
+  dayOf: (date: Match['date']) => string,
+): readonly HintPart[] {
+  const shown = [...new Set(fields)];
+  return shown.map((field) => {
+    const seats = field === 'catanColors' ? colorSeats(match, mine, nameOf) : [];
+    if (seats.length > 0) {
+      return {
+        text:
+          shown.length === 1
+            ? ''
+            : t('daten.importieren.werte.feldOhneWert', { feld: fieldText(field) }),
+        isWarn: false,
+        seats,
+      };
+    }
+    const value = matchFieldValue(match, field, nameOf, dayOf);
+    return {
+      text:
+        shown.length === 1
+          ? value
+          : t('daten.importieren.werte.feld', { feld: fieldText(field), wert: value }),
+      isWarn: false,
+    };
+  });
+}
+
+/**
  * The values of a match that differ from the other one (US-EI-04 AK-1), e.g. "Notiz: Revanche
  * folgt" or "Sieger: Ben · ohne Notiz"; with one difference only the value. Persons are named by
  * `nameOf`, both matches use the ids here.
@@ -308,6 +376,8 @@ export type ComparedField = {
   readonly label: string;
   readonly mine: string;
   readonly theirs: string;
+  /** Catan colours as coins with names (F1 of round 6); the text stays for an empty side. */
+  readonly seats?: { readonly mine: readonly ColorSeat[]; readonly theirs: readonly ColorSeat[] };
 };
 
 /**
@@ -335,6 +405,14 @@ export function comparisonOf(
       label: fieldText(field),
       mine: matchFieldValue(question.local, field, nameOf, dayOf),
       theirs: matchFieldValue(question.imported, field, nameOf, dayOf),
+      ...(field === 'catanColors'
+        ? {
+            seats: {
+              mine: colorSeats(question.local, question.local, nameOf),
+              theirs: colorSeats(question.imported, question.local, nameOf),
+            },
+          }
+        : {}),
     }));
   }
   if (question.kind === 'group-changed') {
