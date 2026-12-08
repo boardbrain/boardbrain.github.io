@@ -1099,7 +1099,14 @@ function Parts({ parts }: { readonly parts: readonly SummaryPart[] }): React.JSX
   return (
     <div className={restore.consequences}>
       {parts.map((part) => (
-        <div key={part.label} className={cx(restore.part, part.isNew && restore.back)}>
+        <div
+          key={part.label}
+          className={cx(
+            restore.part,
+            part.tone === 'new' && restore.back,
+            part.tone === 'changed' && restore.changed,
+          )}
+        >
           <p className={restore.partLabel}>{part.label}</p>
           {part.counts !== '' && <p className={restore.partSummary}>{part.counts}</p>}
           {part.lines.map((line) => (

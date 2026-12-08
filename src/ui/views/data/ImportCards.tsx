@@ -43,6 +43,7 @@ import {
   hintText,
   type HintPart,
   matchValuesText,
+  openerSide,
   scoringText,
 } from './importTexts';
 import styles from './ImportCards.module.css';
@@ -163,6 +164,8 @@ type Slot = {
   readonly isWarn?: boolean;
   /** The sub in parts, a warning part stands out (P3, PO 08.12.2026); replaces `sub` if given. */
   readonly subParts?: readonly HintPart[];
+  /** A hint below, e.g. "lässt mehr offen"; it chooses nothing. */
+  readonly tag?: string;
 };
 
 function RadioDot({ isOn }: { readonly isOn: boolean }): React.JSX.Element {
@@ -210,6 +213,7 @@ function SlotText({
               ))}
         </small>
       )}
+      {slot.tag !== undefined && <span className={styles.tag}>{slot.tag}</span>}
     </span>
   );
 }
@@ -904,6 +908,11 @@ function ChangedCard({ item, flow, lookup, actions }: CardProps): React.JSX.Elem
         />
       );
     const decision = question.answer;
+    const opener =
+      question.kind === 'group-changed' && question.takeBlockedBy === undefined
+        ? openerSide(question)
+        : null;
+    const openerTag = { tag: t('daten.importieren.laesstMehrOffen') };
     // A match or table shows its differing values on both sides, so the choice needs no guessing
     // (PO 08.12.2026: also what a table plays).
     let mineSub: string;
@@ -935,12 +944,14 @@ function ChangedCard({ item, flow, lookup, actions }: CardProps): React.JSX.Elem
           name: t('daten.importieren.meineBehalten'),
           sub: mineSub,
           picture: null,
+          ...(opener === 'keep' ? openerTag : {}),
         }}
         take={{
           name: t('daten.importieren.uebernehmen'),
           sub:
             question.takeBlockedBy === undefined ? theirSub : blockText(question.takeBlockedBy, ''),
           picture: null,
+          ...(opener === 'take' ? openerTag : {}),
         }}
         chosen={decision?.kind === 'keep' ? 'keep' : decision?.kind === 'take' ? 'take' : undefined}
         isKeepBlocked={false}

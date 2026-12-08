@@ -135,6 +135,11 @@
   border-left-color: var(--color-status-ok);
 }
 
+/* A change of my data in the summary of an import (PO 08.12.2026). */
+.changed {
+  border-left-color: var(--color-status-info);
+}
+
 .reset {
   border-left-color: var(--color-accent-text);
 }

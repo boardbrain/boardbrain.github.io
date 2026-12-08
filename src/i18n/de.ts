@@ -1250,6 +1250,7 @@ export const de = {
       zugeordnetTauschen: 'schon zugeordnet\u00a0· tauschen',
       vergebenTauschen: 'vergeben an {name}\u00a0· tauschen',
       passtAmBesten: 'passt am besten',
+      laesstMehrOffen: 'lässt mehr offen',
       keineDavon: 'Keine davon · neue Partie',
       kommtDazu: 'kommt dazu',
       gesperrt: {

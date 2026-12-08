@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ImportAnalysis, ImportQuestion, ImportSummary, KindSummary } from '@/core/exchange';
+import { toGameId, type Group } from '@/core/model';
 import { ANNA, BEN } from '@tests/support/exchangeFakes';
 import { aCustomGame, aGroup, aPerson } from '@tests/support/masterDataFakes';
 import { aMatch } from '@tests/support/resultFakes';
@@ -12,6 +13,7 @@ import {
   hintText,
   answerLines,
   matchValuesText,
+  openerSide,
   ruleChanges,
   scoringText,
   summaryParts,
@@ -82,9 +84,27 @@ describe('I4-F texts of the import', () => {
         label: 'Partien',
         counts: '2 neu · 1 schon da',
         lines: ['3 Sieger neu bestimmt'],
-        isNew: true,
+        tone: 'changed',
       },
-      { label: 'Personen', counts: '4 zugeordnet', lines: [], isNew: false },
+      { label: 'Personen', counts: '4 zugeordnet', lines: [], tone: 'same' },
+    ]);
+  });
+
+  it('PO 08.12.2026: new is green, a change of my data blue, only what stays grey', () => {
+    const parts = summaryParts(
+      summary({
+        matches: { ...NONE, added: 1, redetermined: 0 },
+        persons: { ...NONE, mapped: 2 },
+        groups: { ...NONE, added: 1, updated: 1 },
+        games: { ...NONE, skipped: 1 },
+      }),
+      null,
+    );
+    expect(parts.map((part) => [part.label, part.tone])).toEqual([
+      ['Partien', 'new'],
+      ['Personen', 'same'],
+      ['Tische', 'changed'],
+      ['Spiele', 'same'],
     ]);
   });
 
@@ -318,5 +338,46 @@ describe('I4-F texts of the import', () => {
     expect(
       answerLines({ questions: [kept], settled: [], isComplete: true }, () => '', []).games.changed,
     ).toEqual([]);
+  });
+});
+
+describe('US-EI-04 AK-1 the answer that leaves a table more open (PO 08.12.2026)', () => {
+  const table = (binding: Group['binding']): Group => aGroup({ binding });
+  const all: Group['binding'] = { kind: 'global' };
+  const noCatan: Group['binding'] = { kind: 'global', excludesCatan: true };
+  const kniffel: Group['binding'] = {
+    kind: 'game',
+    gameId: toGameId('00000000-0000-4000-8000-0000000000a7'),
+  };
+
+  it('marks the side that allows more games', () => {
+    expect(
+      openerSide({ local: table(all), imported: table(kniffel), differences: ['binding'] }),
+    ).toBe('keep');
+    expect(
+      openerSide({ local: table(kniffel), imported: table(noCatan), differences: ['binding'] }),
+    ).toBe('take');
+    expect(
+      openerSide({ local: table(noCatan), imported: table(all), differences: ['binding'] }),
+    ).toBe('take');
+  });
+
+  it('marks nothing when both allow as much or more than the binding differs', () => {
+    const uno: Group['binding'] = {
+      kind: 'game',
+      gameId: toGameId('00000000-0000-4000-8000-0000000000a8'),
+    };
+    expect(
+      openerSide({ local: table(uno), imported: table(kniffel), differences: ['binding'] }),
+    ).toBeNull();
+    expect(
+      openerSide({ local: table(all), imported: table(kniffel), differences: ['name', 'binding'] }),
+    ).toBeNull();
+  });
+});
+
+describe('US-EI-04 AK-1 the name comes first in a list of fields', () => {
+  it('names the name before what a table plays', () => {
+    expect(differencesText(['binding', 'name'])).toBe('Bei dir anders: Name, Was gespielt wird');
   });
 });

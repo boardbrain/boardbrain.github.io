@@ -134,8 +134,15 @@ function fieldText(field: string): string {
  * What differs between my record and the one of the file (US-EI-04 AK-1), e.g. "Bei dir anders:
  * Name, Farben"; a word appears once.
  */
+// The name comes first wherever fields are listed, e.g. "Name, Was gespielt wird".
+function nameFirst(fields: readonly string[]): string[] {
+  return [...new Set(fields)].sort(
+    (one, other) => Number(other === 'name') - Number(one === 'name'),
+  );
+}
+
 export function differencesText(fields: readonly string[]): string {
-  const words = [...new Set(fields.map(fieldText))];
+  const words = [...new Set(nameFirst(fields).map(fieldText))];
   return t('daten.importieren.bisherAnders', { felder: words.join(', ') });
 }
 
@@ -228,7 +235,7 @@ export function groupValuesText(
   fields: readonly string[],
   games: readonly CustomGame[],
 ): string {
-  const shown = [...new Set(fields)];
+  const shown = nameFirst(fields);
   if (shown.length === 1 && shown[0] !== undefined) {
     return groupFieldValue(group, shown[0], games);
   }
@@ -240,6 +247,35 @@ export function groupValuesText(
       }),
     )
     .join(t('daten.trenner'));
+}
+
+// How many games a binding allows: all, all but Catan, one.
+function openness(binding: Group['binding']): number {
+  if (binding.kind === 'game') {
+    return 0;
+  }
+  return binding.excludesCatan === true ? 1 : 2;
+}
+
+/**
+ * The answer that leaves a table open to more games when only what it plays differs, e.g. "Alle
+ * Spiele" against "Nur Kniffel" (PO 08.12.2026: "lässt mehr offen"); `null` if it is not only
+ * that or both allow as much. Only a hint: nothing is chosen (Specification 3.9 rule 3).
+ */
+export function openerSide(question: {
+  readonly local: Group;
+  readonly imported: Group;
+  readonly differences: readonly string[];
+}): 'keep' | 'take' | null {
+  if (question.differences.some((field) => field !== 'binding')) {
+    return null;
+  }
+  const mine = openness(question.local.binding);
+  const theirs = openness(question.imported.binding);
+  if (mine === theirs) {
+    return null;
+  }
+  return mine > theirs ? 'keep' : 'take';
 }
 
 /**
@@ -302,7 +338,7 @@ export function comparisonOf(
     }));
   }
   if (question.kind === 'group-changed') {
-    return [...new Set(question.differences)].map((field) => ({
+    return nameFirst(question.differences).map((field) => ({
       label: fieldText(field),
       mine: groupFieldValue(question.local, field, games),
       theirs: groupFieldValue(question.imported, field, games),
@@ -335,8 +371,19 @@ export type SummaryPart = {
   readonly counts: string;
   /** Lines with names, e.g. "Frieda · neu" or "Fritz → Fred". */
   readonly lines: readonly string[];
-  readonly isNew: boolean;
+  /** PO 08.12.2026: new is green, a change of my data blue, only what stays is grey. */
+  readonly tone: PartTone;
 };
+
+/** What a part of the summary does to my data; a change outweighs something new. */
+export type PartTone = 'changed' | 'new' | 'same';
+
+function toneOf(added: number, changed: number): PartTone {
+  if (changed > 0) {
+    return 'changed';
+  }
+  return added > 0 ? 'new' : 'same';
+}
 
 function counts(
   summary: KindSummary,
@@ -562,7 +609,7 @@ export function summaryParts(
       summary.matches.redetermined > 0
         ? [t('daten.importieren.zahl.neuBestimmt', { anzahl: summary.matches.redetermined })]
         : [],
-    isNew: summary.matches.added > 0,
+    tone: toneOf(summary.matches.added, summary.matches.updated + summary.matches.redetermined),
   };
   const part = (label: TextKey, kind: Exclude<keyof ImportSummary, 'matches'>): SummaryPart => ({
     label: t(label),
@@ -577,7 +624,7 @@ export function summaryParts(
               lines[kind].changed.length === 0 &&
               summary[kind].added + summary[kind].updated + summary[kind].skipped === 0,
           ),
-    isNew: summary[kind].added > 0,
+    tone: toneOf(summary[kind].added, summary[kind].updated),
   });
   return [
     matches,

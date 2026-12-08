@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { fingerOn } from './fingers';
 import { expect, test } from './fixtures';
-import { importFileOf, seedResults } from './seedDatabase';
+import { importFileOf, ownFileOf, seedResults } from './seedDatabase';
 
 // Your table and a friend's file of the same evening: Emil is your David, Skyjo has points there.
 const LOCAL = { name: 'Freitagsrunde', members: ['Anna', 'Ben', 'Clara', 'David'] };
@@ -153,6 +153,64 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     // One back leads to the games again, not to a copy of the tables.
     await page.goBack();
     await expect(page.getByText('Schritt 1 von 4 · Spiele')).toBeVisible();
+  });
+
+  test('PO 08.12.2026: a changed table names its values, the more open one, and turns blue', async ({
+    page,
+  }) => {
+    const pair = { name: 'Zu zweit', members: ['Anna', 'Ben'] };
+    const results = [
+      { date: '2026-11-16', time: '19:00', game: 'Kniffel', winners: ['Ben'], scores: [212, 245] },
+    ];
+    await seedResults(page, pair, results, { Kniffel: 'highest-wins' });
+    await page.goto('/#/daten?reiter=import');
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Datei wählen' }).click();
+    // On your tablet the table plays only Kniffel and has other colours; colours never count.
+    const file = ownFileOf(pair, results, { Kniffel: 'highest-wins' }, (records) => {
+      const [kniffel] = records.games;
+      if (kniffel === undefined) {
+        throw new Error('no Kniffel');
+      }
+      return {
+        ...records,
+        groups: records.groups.map((group) => ({
+          ...group,
+          binding: { kind: 'game', gameId: kniffel.id },
+          members: [...group.members].reverse().map(({ personId }, seat) => ({
+            personId,
+            groupColor: group.members[seat]?.groupColor ?? 'red',
+          })),
+        })),
+      };
+    });
+    await (await chooser).setFiles(file);
+    await page.getByRole('button', { name: 'Alles übernehmen' }).click();
+
+    await expect(page.getByText('Bei dir anders: Was gespielt wird')).toBeVisible();
+    const keep = page.getByRole('radio', { name: 'Zu zweit: Meine behalten' });
+    const take = page.getByRole('radio', { name: 'Zu zweit: Übernehmen' });
+    await expect(keep).toContainText('Alle Spiele');
+    await expect(keep).toContainText('lässt mehr offen');
+    await expect(take).toContainText('Nur Kniffel');
+    await expect(take).not.toContainText('lässt mehr offen');
+    await expect(keep).not.toBeChecked();
+
+    await take.click();
+    await page.getByRole('button', { name: 'Weiter' }).click();
+    await expect(page.getByRole('heading', { name: 'Das passiert' })).toBeVisible();
+    const tables = page.getByText('Tische', { exact: true }).locator('..');
+    await expect(tables).toContainText('Zu zweit · Nur Kniffel');
+    const stripe = await tables.evaluate((part) => getComputedStyle(part).borderLeftColor);
+    const info = await page.evaluate(() => {
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--color-status-info)';
+      document.body.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    });
+    expect(stripe).toBe(info);
   });
 
   test('US-EI-05: a new person of "Wer ist wer?" leads to a new table', async ({ page }) => {

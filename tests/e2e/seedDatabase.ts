@@ -390,8 +390,27 @@ export function importFileOf(
   results: readonly SeedResult[],
   scoring: Readonly<Record<string, ScoringDirection>> = {},
 ): { name: string; mimeType: string; buffer: Buffer } {
+  return fileOf(resultRecords(table, results, scoring, 1));
+}
+
+type FileRecords = ReturnType<typeof resultRecords>;
+
+/**
+ * A full backup of your own other device (K2): the records keep the ids of the seeded ones and
+ * `change` alters them, e.g. what a table plays.
+ */
+export function ownFileOf(
+  table: SeedTable,
+  results: readonly SeedResult[],
+  scoring: Readonly<Record<string, ScoringDirection>>,
+  change: (records: FileRecords) => FileRecords,
+): { name: string; mimeType: string; buffer: Buffer } {
+  return fileOf(change(resultRecords(table, results, scoring, 0)));
+}
+
+function fileOf(records: FileRecords): { name: string; mimeType: string; buffer: Buffer } {
   const file = buildFullBackup(
-    resultRecords(table, results, scoring, 1),
+    records,
     { appVersion: '0.3.1', exportedAt: '2026-11-20T20:00:00.000Z' },
     {},
   );
