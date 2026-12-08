@@ -13,6 +13,7 @@ import { toGameId, toGroupId, toMatchId, toPersonId } from '@/core/model';
 import {
   answered,
   askedSteps,
+  assignedHere,
   chooseMember,
   chooseSetting,
   chooseTable,
@@ -154,6 +155,9 @@ describe('US-EI-05 AK-1/AK-2 of I4-F: a table and "Wer ist wer?"', () => {
     flow = chooseMember(flow, question, F_ANNA, ANNA);
     flow = chooseMember(flow, question, F_BEN, BEN);
     const settled = settleFlow(flow, analyze);
+    // L7 of PO 08.12.2026: who a person of the file is here, named on the persons step.
+    expect(assignedHere(settled.analysis, F_ANNA)).toBe(ANNA);
+    expect(assignedHere(current(withTable()), F_ANNA)).toBeUndefined();
     expect(table(settled.analysis).answer).toEqual({
       kind: 'map',
       to: DUO,

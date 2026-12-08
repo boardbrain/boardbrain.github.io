@@ -33,6 +33,7 @@ import {
 import {
   answered,
   askedSteps,
+  assignedHere,
   chooseMember,
   chooseSetting,
   chosenSetting,
@@ -690,6 +691,7 @@ function AskPage({
           lookup={lookup}
           actions={actions}
           settledIds={new Set(settled.map((record) => record.record.id))}
+          hereOf={(personId) => assignedHere(analysis, personId)}
         />
         {settled.length > 0 && (
           <>
@@ -733,6 +735,7 @@ function StepLists({
   lookup,
   actions,
   settledIds,
+  hereOf,
 }: {
   readonly items: readonly ImportItem[];
   readonly step: ImportStep;
@@ -740,6 +743,8 @@ function StepLists({
   readonly lookup: ImportLookup;
   readonly actions: CardActions;
   readonly settledIds: ReadonlySet<string>;
+  /** Who a person of the file is here, given at an assigned table. */
+  readonly hereOf: (personId: string) => string | undefined;
 }): React.JSX.Element {
   const card = (item: ImportItem): React.JSX.Element => (
     <ImportCard key={item.key} item={item} flow={flow} lookup={lookup} actions={actions} />
@@ -799,10 +804,15 @@ function StepLists({
       byTable.set(key, { ...entry, items: [...entry.items, item] });
     }
     // PO 08.12.2026: the other persons of the table stay visible, e.g. one known here by id.
-    const knownOf = (table: Group | undefined): string[] =>
-      (table?.members ?? [])
-        .map((member) => member.personId)
-        .filter((id) => !asked.has(id) && !settledIds.has(id));
+    const knownOf = (table: Group | undefined): { id: string; hereId: string }[] =>
+      (table?.members ?? []).flatMap(({ personId }) => {
+        if (asked.has(personId) || settledIds.has(personId)) {
+          return [];
+        }
+        const isHere = lookup.local.persons.some((person) => person.id === personId);
+        const hereId = isHere ? personId : hereOf(personId);
+        return hereId === undefined ? [] : [{ id: personId, hereId }];
+      });
     return (
       <>
         {[...byTable].map(([key, { table, items: tableItems }]) => (
@@ -814,8 +824,8 @@ function StepLists({
             </h3>
             <ul className={styles.cards}>
               {tableItems.map(card)}
-              {knownOf(table).map((id) => (
-                <KnownCard key={id} personId={id} lookup={lookup} />
+              {knownOf(table).map(({ id, hereId }) => (
+                <KnownCard key={id} personId={id} hereId={hereId} lookup={lookup} />
               ))}
             </ul>
           </div>

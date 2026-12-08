@@ -350,6 +350,26 @@ export function memberHolder(
 }
 
 /**
+ * The person here a person of the file is given to at an assigned table ("Wer ist wer?"), or
+ * `undefined` if none (L7 of PO 08.12.2026).
+ */
+export function assignedHere(analysis: ImportAnalysis, personId: string): string | undefined {
+  for (const question of analysis.questions) {
+    const decision = question.answer;
+    if (question.kind !== 'group-unknown' || decision?.kind !== 'map') {
+      continue;
+    }
+    const member = question.targets
+      .find((target) => target.record.id === decision.to)
+      ?.members.find((each) => each.person.id === personId);
+    if (member !== undefined) {
+      return member.fixedTo ?? decision.persons?.get(personId);
+    }
+  }
+  return undefined;
+}
+
+/**
  * One card of a step: a question, or a person of a table assigned here ("Wer ist wer?").
  */
 export type ImportItem =

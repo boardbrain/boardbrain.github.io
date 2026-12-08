@@ -1063,13 +1063,16 @@ export function SettledCard({
  */
 export function KnownCard({
   personId,
+  hereId,
   lookup,
 }: {
   readonly personId: string;
+  /** Who the person is here; the same id if known here by id (L7 of PO 08.12.2026). */
+  readonly hereId: string;
   readonly lookup: ImportLookup;
 }): React.JSX.Element {
   const name = lookup.personName(personId);
-  const isHere = lookup.local.persons.some((person) => person.id === personId);
+  const hereName = lookup.personName(hereId);
   return (
     <li className={cx(styles.card, styles.cardDone)} data-item={`known:${personId}`}>
       <DoneMark isDone />
@@ -1077,9 +1080,13 @@ export function KnownCard({
       <strong className={styles.cardName}>{name}</strong>
       <Down />
       <FixedRow
-        picture={<Coin name={name} color={lookup.localColor(personId)} />}
-        name={name}
-        sub={isHere ? t('daten.importieren.schonBeiDir') : t('daten.importieren.stehtFest')}
+        picture={<Coin name={hereName} color={lookup.localColor(hereId)} />}
+        name={hereName}
+        sub={
+          hereId === personId
+            ? t('daten.importieren.schonBeiDir')
+            : t('daten.importieren.stehtFest')
+        }
       />
     </li>
   );

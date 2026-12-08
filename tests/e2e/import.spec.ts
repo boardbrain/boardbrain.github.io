@@ -126,6 +126,35 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     await expect(page.getByRole('button', { name: /^Vor Import/u })).toHaveCount(0);
   });
 
+  test('L6 of PO 08.12.2026: forward after a changed answer stays at the change', async ({
+    page,
+  }) => {
+    await chooseFile(page);
+    await page.getByRole('radio', { name: 'Skyjo: Skyjo' }).click();
+    await page.getByRole('button', { name: 'Punkte einschalten' }).click();
+    await page.getByRole('button', { name: 'Weiter' }).click();
+    await expect(page.getByText('Schritt 2 von 4 · Tische')).toBeVisible();
+
+    // Back, Skyjo anew: the tables may ask anew, so forward does not pass them.
+    await page.goBack();
+    await expect(page.getByText('Schritt 1 von 4 · Spiele')).toBeVisible();
+    await page.getByRole('button', { name: 'Skyjo: Andere …' }).click();
+    await page.getByRole('button', { name: /^Neu anlegen/u }).click();
+    await page
+      .getByRole('dialog', { name: 'Neues Spiel' })
+      .getByRole('button', { name: 'Spiel anlegen' })
+      .click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await page.goForward();
+    await expect(page.getByText('Schritt 1 von 4 · Spiele')).toBeVisible();
+    await expect(page.getByText('Schritt 2 von 4 · Tische')).toBeHidden();
+    await page.getByRole('button', { name: 'Weiter' }).click();
+    await expect(page.getByText('Schritt 2 von 4 · Tische')).toBeVisible();
+    // One back leads to the games again, not to a copy of the tables.
+    await page.goBack();
+    await expect(page.getByText('Schritt 1 von 4 · Spiele')).toBeVisible();
+  });
+
   test('US-EI-05: a new person of "Wer ist wer?" leads to a new table', async ({ page }) => {
     await chooseFile(page);
     await page.getByRole('radio', { name: 'Skyjo: Skyjo' }).click();
