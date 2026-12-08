@@ -21,7 +21,14 @@ import {
   type ImportItem,
 } from './importFlow';
 import type { ImportLookup } from './importLookup';
-import { blockText, hintText, scoringText, type ComparedField } from './importTexts';
+import {
+  blockText,
+  hintParts,
+  hintText,
+  scoringText,
+  type ComparedField,
+  type HintPart,
+} from './importTexts';
 import styles from './ImportSheets.module.css';
 
 /** A sheet over the questions; only the top one is shown. */
@@ -415,10 +422,12 @@ export function MatchSheet({
     .map((choice) => ({
       choice,
       title: label(choice.record.time),
-      hint: hintText(duplicateHint(match, choice.record)),
+      hint: hintParts(duplicateHint(match, choice.record)),
+      hintLine: hintText(duplicateHint(match, choice.record)),
     }))
     .filter(
-      (row) => needle === '' || `${row.title} ${row.hint}`.toLocaleLowerCase('de').includes(needle),
+      (row) =>
+        needle === '' || `${row.title} ${row.hintLine}`.toLocaleLowerCase('de').includes(needle),
     );
   const takenText = (takenBy: string | undefined): string => {
     const other = lookup.chosen.matches.find((each) => each.id === takenBy);
@@ -466,7 +475,7 @@ export function MatchSheet({
             <span className={editor.text}>
               {rowTitle}
               <span className={editor.sub}>
-                {choice.blockedBy === undefined ? hint : takenText(choice.takenBy)}
+                {choice.blockedBy === undefined ? <Hint parts={hint} /> : takenText(choice.takenBy)}
               </span>
             </span>
             {best?.id === choice.record.id && (
@@ -641,6 +650,20 @@ export function AdoptSheet({
         </PressableButton>
       </div>
     </BottomSheet>
+  );
+}
+
+// The parts of a hint in one line; different points in the warning colour.
+function Hint({ parts }: { readonly parts: readonly HintPart[] }): React.JSX.Element {
+  return (
+    <>
+      {parts.map((part, index) => (
+        <span key={part.text}>
+          {index > 0 && t('daten.trenner')}
+          <span className={cx(part.isWarn && styles.warn)}>{part.text}</span>
+        </span>
+      ))}
+    </>
   );
 }
 

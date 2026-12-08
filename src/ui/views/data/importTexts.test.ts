@@ -7,6 +7,7 @@ import {
   blockText,
   comparisonOf,
   differencesText,
+  hintParts,
   hintText,
   matchValuesText,
   scoringText,
@@ -40,13 +41,23 @@ describe('I4-F texts of the import', () => {
   });
 
   it('P3: how close a match of mine is', () => {
-    expect(hintText({ minutes: 0, points: 'same' })).toBe('gleiche Uhrzeit · Punkte gleich');
-    expect(hintText({ minutes: 7, points: 'none' })).toBe('7 Min. später');
-    expect(hintText({ minutes: -60, points: 'different' })).toBe('1 Std. früher · Punkte anders');
-    expect(hintText({ minutes: 95, points: 'file-only' })).toBe(
-      '1 Std. 35 Min. später · Punkte nur in der Datei',
+    expect(hintText({ minutes: 0, points: 'same' })).toBe('gleiche Uhrzeit · gleiche Punkte');
+    expect(hintText({ minutes: 7, points: 'none' })).toBe('7 Min. auseinander');
+    expect(hintText({ minutes: -60, points: 'different' })).toBe(
+      '1 Std. auseinander · andere Punkte',
     );
-    expect(hintText({ points: 'here-only' })).toBe('ohne Uhrzeit · Punkte nur bei dir');
+    expect(hintText({ minutes: 95, points: 'file-only' })).toBe(
+      '1 Std. 35 Min. auseinander · Datei mit Punkten, deine ohne',
+    );
+    expect(hintText({ points: 'here-only' })).toBe(
+      'eine ohne Uhrzeit · deine mit Punkten, Datei ohne',
+    );
+    // PO 08.12.2026: different points speak against the same match and stand out.
+    expect(hintParts({ minutes: 7, points: 'different' })).toEqual([
+      { text: '7 Min. auseinander', isWarn: false },
+      { text: 'andere Punkte', isWarn: true },
+    ]);
+    expect(hintParts({ minutes: 7, points: 'file-only' }).some((part) => part.isWarn)).toBe(false);
   });
 
   it('US-EI-04 AK-1: each differing word once', () => {

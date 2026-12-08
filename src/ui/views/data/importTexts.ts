@@ -65,27 +65,36 @@ const POINTS_TEXT: Readonly<Record<DuplicateHint['points'], TextKey | null>> = {
   none: null,
 };
 
+/** One part of a hint; different points speak against the same match and stand out. */
+export type HintPart = { readonly text: string; readonly isWarn: boolean };
+
 /**
- * How close one of my matches is to the match of the file (P3 of I4-F), e.g. "7 Min. später ·
- * Punkte gleich"; the time helps, it never decides.
+ * How close one of my matches is to the match of the file (P3 of I4-F), naming both sides, e.g.
+ * "7 Min. auseinander · Datei mit Punkten, deine ohne"; both times stand in the card, so the
+ * direction is left out. The time helps, it never decides; different points are marked as a
+ * warning (PO 08.12.2026).
  */
-export function hintText(hint: DuplicateHint): string {
-  const parts: string[] = [];
-  if (hint.minutes === undefined) {
-    parts.push(t('daten.importieren.ohneUhrzeit'));
-  } else if (hint.minutes === 0) {
-    parts.push(t('daten.importieren.gleicheZeit'));
-  } else {
-    const dauer = durationText(Math.abs(hint.minutes));
-    parts.push(
-      t(hint.minutes > 0 ? 'daten.importieren.spaeter' : 'daten.importieren.frueher', { dauer }),
-    );
-  }
+export function hintParts(hint: DuplicateHint): readonly HintPart[] {
+  const parts: HintPart[] = [];
+  const time =
+    hint.minutes === undefined
+      ? t('daten.importieren.eineOhneUhrzeit')
+      : hint.minutes === 0
+        ? t('daten.importieren.gleicheZeit')
+        : t('daten.importieren.abstand', { dauer: durationText(Math.abs(hint.minutes)) });
+  parts.push({ text: time, isWarn: false });
   const points = POINTS_TEXT[hint.points];
   if (points !== null) {
-    parts.push(t(points));
+    parts.push({ text: t(points), isWarn: hint.points === 'different' });
   }
-  return parts.join(t('daten.trenner'));
+  return parts;
+}
+
+/** The hint of `hintParts` as one line, e.g. for the search. */
+export function hintText(hint: DuplicateHint): string {
+  return hintParts(hint)
+    .map((part) => part.text)
+    .join(t('daten.trenner'));
 }
 
 const FIELD_TEXT: Readonly<Record<string, TextKey>> = {
