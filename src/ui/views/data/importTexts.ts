@@ -7,8 +7,19 @@ import type {
   KindSummary,
   UserData,
 } from '@/core/exchange';
-import { isSameName, type Match, type ScoringDirection } from '@/core/model';
+import {
+  isSameName,
+  type CatanColorKey,
+  type CustomGame,
+  type Group,
+  type GroupColorKey,
+  type Match,
+  type ScoringDirection,
+} from '@/core/model';
+import { CATAN_EDITIONS } from '@/games/catan';
 import { t, type TextKey } from '@/i18n/t';
+import { bindingLongLabel } from '@/ui/views/management/groupBinding';
+import { editionName } from '@/ui/views/match/matchTexts';
 import { countText } from './dataModel';
 
 /**
@@ -161,9 +172,106 @@ function matchFieldValue(
       return match.durationMinutes === undefined
         ? t('daten.importieren.werte.keine')
         : durationText(match.durationMinutes);
+    case 'catanColors':
+      return match.catanColors === undefined
+        ? t('daten.importieren.werte.keine')
+        : Object.entries(match.catanColors)
+            .map(([id, color]) =>
+              t('daten.importieren.werte.farbe', { name: nameOf(id), farbe: colorName(color) }),
+            )
+            .join(', ');
+    case 'edition': {
+      const edition = CATAN_EDITIONS.find((each) => each === match.edition);
+      return edition === undefined ? t('daten.importieren.werte.anders') : editionName(edition);
+    }
+    case 'rounds':
+      return match.rounds === undefined
+        ? t('daten.importieren.werte.keine')
+        : t('daten.importieren.werte.runden', { anzahl: match.rounds.length });
+    case 'target':
+      return match.target === undefined
+        ? t('daten.importieren.werte.keine')
+        : t(
+            match.target.kind === 'points'
+              ? 'daten.importieren.werte.zielPunkte'
+              : 'daten.importieren.werte.zielRunden',
+            { wert: match.target.value },
+          );
     default:
       return t('daten.importieren.werte.anders');
   }
+}
+
+function colorName(color: GroupColorKey | CatanColorKey): string {
+  return t(`farben.${color}`);
+}
+
+// The colours of the members of a table whose colours differ at the other version.
+function colorsText(group: Group, other: Group, nameOf: (id: string) => string): string {
+  return group.members
+    .filter((member) => {
+      const there = other.members.find((each) => each.personId === member.personId);
+      return there?.groupColor !== member.groupColor || there.catanColor !== member.catanColor;
+    })
+    .map((member) =>
+      member.catanColor === undefined || member.catanColor === member.groupColor
+        ? t('daten.importieren.werte.farbe', {
+            name: nameOf(member.personId),
+            farbe: colorName(member.groupColor),
+          })
+        : t('daten.importieren.werte.farbeCatan', {
+            name: nameOf(member.personId),
+            farbe: colorName(member.groupColor),
+            catan: colorName(member.catanColor),
+          }),
+    )
+    .join(', ');
+}
+
+// The value of one field of a table; `other` is the other version, for the colours.
+function groupFieldValue(
+  group: Group,
+  other: Group,
+  field: string,
+  nameOf: (id: string) => string,
+  games: readonly CustomGame[],
+): string {
+  switch (field) {
+    case 'name':
+      return group.name;
+    case 'binding':
+      return bindingLongLabel(group, games);
+    case 'members':
+      return colorsText(group, other, nameOf);
+    default:
+      return t('daten.importieren.werte.anders');
+  }
+}
+
+/**
+ * The values of a table that differ from the other version (US-EI-04 AK-1, PO 08.12.2026), e.g.
+ * "Nur Kniffel" or "Farben: Anna Blau, Ben Rot"; with one difference only the value.
+ * @param games The games here and of the file, for the name of a bound game.
+ */
+export function groupValuesText(
+  group: Group,
+  other: Group,
+  fields: readonly string[],
+  nameOf: (id: string) => string,
+  games: readonly CustomGame[],
+): string {
+  const shown = [...new Set(fields)];
+  if (shown.length === 1 && shown[0] !== undefined) {
+    return groupFieldValue(group, other, shown[0], nameOf, games);
+  }
+  return shown
+    .map((field) =>
+      t('daten.importieren.werte.feld', {
+        feld: fieldText(field),
+        wert: groupFieldValue(group, other, field, nameOf, games),
+      }),
+    )
+    .join(t('daten.trenner'));
 }
 
 /**
@@ -201,13 +309,15 @@ export type ComparedField = {
 /**
  * Both versions of a changed record field by field, for the sheet "Vergleichen" (US-EI-04 AK-1,
  * I4-F): the cards show a value in two lines at most, the sheet every value whole, also a long
- * note. Games compare their differing settings, tables and persons their name, matches every
+ * note. Games compare their differing settings, persons their name, tables and matches every
  * differing field; other questions compare nothing.
+ * @param games The games here and of the file, for the name of a game a table is bound to.
  */
 export function comparisonOf(
   question: ImportQuestion,
   nameOf: (id: string) => string,
   dayOf: (date: Match['date']) => string,
+  games: readonly CustomGame[],
 ): readonly ComparedField[] {
   if (question.kind === 'game-changed') {
     return question.differences.map((setting) => ({
@@ -223,10 +333,14 @@ export function comparisonOf(
       theirs: matchFieldValue(question.imported, field, nameOf, dayOf),
     }));
   }
-  if (
-    (question.kind === 'group-changed' || question.kind === 'person-changed') &&
-    question.differences.includes('name')
-  ) {
+  if (question.kind === 'group-changed') {
+    return [...new Set(question.differences)].map((field) => ({
+      label: fieldText(field),
+      mine: groupFieldValue(question.local, question.imported, field, nameOf, games),
+      theirs: groupFieldValue(question.imported, question.local, field, nameOf, games),
+    }));
+  }
+  if (question.kind === 'person-changed' && question.differences.includes('name')) {
     return [
       { label: fieldText('name'), mine: question.local.name, theirs: question.imported.name },
     ];
@@ -274,19 +388,127 @@ function counts(
 
 const SAME_NAMES_SHOWN = 3;
 
-type NameLines = { readonly create: string[]; readonly to: string[]; readonly same: string[] };
+type NameLines = {
+  readonly create: string[];
+  readonly to: string[];
+  /** Records of mine that take something of the file (K2), e.g. "Azul → Azul Sommerpavillon". */
+  readonly changed: string[];
+  readonly same: string[];
+};
 
 function emptyLines(): NameLines {
-  return { create: [], to: [], same: [] };
+  return { create: [], to: [], changed: [], same: [] };
+}
+
+// K2 taken: what changes at a record of mine, named (L2, PO 08.12.2026).
+function changedLine(question: ImportQuestion, games: readonly CustomGame[]): string | null {
+  switch (question.kind) {
+    case 'game-changed': {
+      const decision = question.answer;
+      if (decision?.kind !== 'settings') {
+        return null;
+      }
+      const { local, imported } = question;
+      const name =
+        decision.name === 'take'
+          ? t('daten.importieren.zeileZu', { name: local.name, ziel: imported.name })
+          : local.name;
+      return decision.scoring === 'take'
+        ? t('daten.importieren.zeileGeaendert', { name, was: scoringText(imported.scoring) })
+        : decision.name === 'take'
+          ? name
+          : null;
+    }
+    case 'group-changed':
+    case 'person-changed': {
+      if (question.answer?.kind !== 'take') {
+        return null;
+      }
+      const { local, imported, differences } = question;
+      const name = differences.includes('name')
+        ? t('daten.importieren.zeileZu', { name: local.name, ziel: imported.name })
+        : local.name;
+      if (question.kind === 'person-changed') {
+        return name;
+      }
+      const group = question.imported;
+      const what = [
+        ...(differences.includes('binding') ? [bindingLongLabel(group, games)] : []),
+        ...(differences.includes('members') ? [t('daten.importieren.neueFarben')] : []),
+      ];
+      return what.length === 0
+        ? name
+        : t('daten.importieren.zeileGeaendert', { name, was: what.join(t('daten.trenner')) });
+    }
+    case 'game-unknown':
+    case 'group-unknown':
+    case 'person-unknown':
+    case 'match-changed':
+    case 'match-duplicate':
+      return null;
+  }
+}
+
+/** A rule of a game of mine that changes with the import (E-84, K2; L1 of PO 08.12.2026). */
+export type RuleChange = { readonly title: string; readonly note: string };
+
+/**
+ * What "Das ändert sich bei dir" lists: my games that count points from now on (E-84) and my games
+ * that take the points of the file (K2), with what happens to my matches.
+ * @param adopted My games without points that take the points of a game of the file.
+ */
+export function ruleChanges(
+  adopted: readonly CustomGame[],
+  analysis: ImportAnalysis,
+): RuleChange[] {
+  const kept = (scoring: ScoringDirection | undefined): string =>
+    t('daten.importieren.spielZaehltNotiz', { wertung: scoringText(scoring) });
+  const changes: RuleChange[] = adopted.map((game) => ({
+    title: t('daten.importieren.spielZaehlt', { name: game.name }),
+    note: kept(game.scoring),
+  }));
+  for (const question of analysis.questions) {
+    if (
+      question.kind !== 'game-changed' ||
+      question.answer?.kind !== 'settings' ||
+      question.answer.scoring !== 'take'
+    ) {
+      continue;
+    }
+    const before = question.local.scoring;
+    const after = question.imported.scoring;
+    const name = question.local.name;
+    const redetermines =
+      question.settings.find((setting) => setting.setting === 'scoring')?.takeRedetermines ?? 0;
+    changes.push({
+      title:
+        before === undefined
+          ? t('daten.importieren.spielZaehlt', { name })
+          : after === undefined
+            ? t('daten.importieren.spielZaehltNicht', { name })
+            : t('daten.importieren.spielZaehltAnders', { name }),
+      note:
+        redetermines > 0
+          ? t('daten.importieren.spielZaehltNeuBestimmt', {
+              wertung: scoringText(after),
+              partien: countText('partien', redetermines),
+            })
+          : kept(after),
+    });
+  }
+  return changes;
 }
 
 /**
- * The names on "Das passiert": what is created, under which name, and what is assigned to whom.
+ * The names on "Das passiert" and after the import: what is created, under which name, what is
+ * assigned to whom and what changes at mine.
  * @param nameHere The name of a record here by its id.
+ * @param games The games here and of the file, for the game a table is bound to.
  */
 export function answerLines(
   analysis: ImportAnalysis,
   nameHere: (id: string) => string,
+  games: readonly CustomGame[],
 ): { readonly games: NameLines; readonly groups: NameLines; readonly persons: NameLines } {
   const lines = { games: emptyLines(), groups: emptyLines(), persons: emptyLines() };
   for (const record of analysis.settled) {
@@ -294,6 +516,16 @@ export function answerLines(
     lines[kind].create.push(t('daten.importieren.zeileNeu', { name: record.record.name }));
   }
   for (const question of analysis.questions) {
+    const changed = changedLine(question, games);
+    if (changed !== null) {
+      const kind =
+        question.kind === 'game-changed'
+          ? 'games'
+          : question.kind === 'group-changed'
+            ? 'groups'
+            : 'persons';
+      lines[kind].changed.push(changed);
+    }
     if (
       question.kind !== 'game-unknown' &&
       question.kind !== 'group-unknown' &&
@@ -332,7 +564,7 @@ export function answerLines(
  *   already says "zugeordnet" and the names stand alone.
  */
 function nameRows(lines: NameLines, isOnlySame: boolean): string[] {
-  const rows = [...lines.create, ...lines.to];
+  const rows = [...lines.create, ...lines.to, ...lines.changed];
   if (lines.same.length > 0) {
     const shown = lines.same.slice(0, SAME_NAMES_SHOWN).join(', ');
     const namen =
@@ -374,6 +606,7 @@ export function summaryParts(
             lines[kind],
             lines[kind].create.length === 0 &&
               lines[kind].to.length === 0 &&
+              lines[kind].changed.length === 0 &&
               summary[kind].added + summary[kind].updated + summary[kind].skipped === 0,
           ),
     isNew: summary[kind].added > 0,

@@ -1,7 +1,7 @@
 import { AnimatePresence, m } from 'motion/react';
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from 'react';
 import { Navigate, useBlocker, useNavigate, useSearchParams } from 'react-router';
-import type { ImportCommitError, ImportPreview } from '@/app/services/importService';
+import type { ImportCommitError } from '@/app/services/importService';
 import {
   SELECT_ALL,
   type ImportAnalysis,
@@ -80,7 +80,9 @@ import {
   answerLines,
   comparisonOf,
   contentText,
+  ruleChanges,
   summaryParts,
+  type RuleChange,
   type SummaryPart,
 } from './importTexts';
 import { IconBox, MarkRow } from './MarkRow';
@@ -232,7 +234,7 @@ function Flow({
       />
     );
   } else {
-    content = <DonePage session={session} onDone={leave} />;
+    content = <DonePage session={session} lookup={lookup} analyze={analyze} onDone={leave} />;
   }
   return (
     <>
@@ -958,7 +960,7 @@ function SheetOf({
       <CompareSheet
         key={`compare:${sheet.key}`}
         name={itemName(item, lookup)}
-        fields={comparisonOf(question, lookup.personName, lookup.day)}
+        fields={comparisonOf(question, lookup.personName, lookup.day, lookup.games)}
         onClose={onPop}
       />
     );
@@ -1104,13 +1106,8 @@ function SummaryPage({
     return <Navigate to={TAB} replace />;
   }
   const analysis = imports.analyze(prepared, selection, decisions);
-  const nameHere = (id: string): string =>
-    [
-      lookup.personName(id),
-      lookup.tableName(id),
-      lookup.local.games.find((game) => game.id === id)?.name ?? '',
-    ].find((name) => name !== '') ?? '';
-  const parts = summaryParts(preview.value.summary, answerLines(analysis, nameHere));
+  const parts = summaryParts(preview.value.summary, linesOf(analysis, lookup));
+  const changes = ruleChanges(preview.value.adopted, analysis);
   const hasChanges = preview.value.hasChanges && !isNothing;
 
   function run(): void {
@@ -1137,7 +1134,7 @@ function SummaryPage({
     >
       {isNothing && <FileBox session={session} />}
       {!hasChanges && <p className={page.status}>{t('daten.importieren.allesSchonDa')}</p>}
-      {hasChanges && preview.value.adopted.length > 0 && <Changes preview={preview.value} />}
+      {hasChanges && changes.length > 0 && <Changes changes={changes} />}
       <Parts parts={parts} />
       {hasChanges && <p className={page.status}>{t('daten.importieren.vorher')}</p>}
       <div className={page.footer}>
@@ -1173,29 +1170,21 @@ function SummaryPage({
   );
 }
 
-function Changes({ preview }: { readonly preview: ImportPreview }): React.JSX.Element {
+// L1 of PO 08.12.2026: every rule of a game of mine that changes, also one taken by K2.
+function Changes({ changes }: { readonly changes: readonly RuleChange[] }): React.JSX.Element {
   return (
     <section className={styles.changes}>
       <h2 className={styles.changesHead}>{t('daten.importieren.aendertSichBeiDir')}</h2>
       <ul className={overview.rows}>
-        {preview.adopted.map((game) => (
-          <li key={game.id}>
+        {changes.map((change) => (
+          <li key={change.title}>
             <div className={overview.row}>
               <span className={styles.warnBox} aria-hidden="true">
                 <WarningIcon size={20} />
               </span>
               <span className={overview.rowText}>
-                <strong className={cx(overview.rowTitle, page.wrap)}>
-                  {t('daten.importieren.spielZaehlt', { name: game.name })}
-                </strong>
-                <span className={cx(overview.rowNote, page.wrap)}>
-                  {t('daten.importieren.spielZaehltNotiz', {
-                    wertung:
-                      game.scoring === 'highest-wins'
-                        ? t('spiele.wertung.meiste')
-                        : t('spiele.wertung.wenigste'),
-                  })}
-                </span>
+                <strong className={cx(overview.rowTitle, page.wrap)}>{change.title}</strong>
+                <span className={cx(overview.rowNote, page.wrap)}>{change.note}</span>
               </span>
             </div>
           </li>
@@ -1205,16 +1194,35 @@ function Changes({ preview }: { readonly preview: ImportPreview }): React.JSX.El
   );
 }
 
+// The names of "Das passiert" and of the end: records here are named by their name here.
+function linesOf(analysis: ImportAnalysis, lookup: ImportLookup): ReturnType<typeof answerLines> {
+  const nameHere = (id: string): string =>
+    [
+      lookup.personName(id),
+      lookup.tableName(id),
+      lookup.local.games.find((game) => game.id === id)?.name ?? '',
+    ].find((name) => name !== '') ?? '';
+  return answerLines(analysis, nameHere, lookup.games);
+}
+
 // D1: after importing, what was taken over; "Fertig" leads back to the tab.
 function DonePage({
   session,
+  lookup,
+  analyze,
   onDone,
 }: {
   readonly session: ImportSession;
+  readonly lookup: ImportLookup;
+  readonly analyze: (decisions: ImportDecisions) => ImportAnalysis;
   readonly onDone: () => void;
 }): React.JSX.Element {
   const result = session.result;
-  const parts = result === null ? [] : summaryParts(result.summary, null);
+  // L8 of PO 08.12.2026: the names as on "Das passiert", not only the numbers.
+  const parts =
+    result === null
+      ? []
+      : summaryParts(result.summary, linesOf(analyze(session.flow.answers.decisions), lookup));
   return (
     <Page title={t('daten.importieren.fertig')} subtitle={fileMoment(session.prepared)} hasFooter>
       {/* PO 08.12.2026: the import itself is the news, the snapshot only a note below. */}

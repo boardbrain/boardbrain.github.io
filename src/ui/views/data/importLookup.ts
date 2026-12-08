@@ -1,6 +1,6 @@
 import type { PreparedImport } from '@/app/services/importService';
 import { selectImportData, type ImportSelection, type UserData } from '@/core/exchange';
-import type { GameId, Group, GroupColorKey, LocalDate } from '@/core/model';
+import type { CustomGame, GameId, Group, GroupColorKey, LocalDate } from '@/core/model';
 import { t } from '@/i18n/t';
 import { gameNameOf } from '@/ui/views/management/GroupResults';
 import { dayHeading } from '@/ui/views/management/resultList';
@@ -12,6 +12,8 @@ export type ImportLookup = {
   /** The chosen part of the file (F6 of I4-E). */
   readonly chosen: UserData;
   readonly local: UserData;
+  /** The custom games here and of the file, e.g. for the game a table is bound to. */
+  readonly games: readonly CustomGame[];
   /** A person by id, here or in the file. */
   readonly personName: (id: string) => string;
   /** A game by id: supported, here or in the file. */
@@ -66,6 +68,7 @@ export function importLookup(
   return {
     chosen,
     local,
+    games: [...local.games, ...file.games],
     personName: (id) => byId([local.persons, file.persons], id),
     gameName: (id) => {
       const name = gameNameOf(id, [...local.games, ...file.games]);

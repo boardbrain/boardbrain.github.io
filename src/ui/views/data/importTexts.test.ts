@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ImportSummary, KindSummary } from '@/core/exchange';
+import type { ImportAnalysis, ImportQuestion, ImportSummary, KindSummary } from '@/core/exchange';
 import { ANNA, BEN } from '@tests/support/exchangeFakes';
 import { aCustomGame, aGroup, aPerson } from '@tests/support/masterDataFakes';
 import { aMatch } from '@tests/support/resultFakes';
@@ -7,9 +7,12 @@ import {
   blockText,
   comparisonOf,
   differencesText,
+  groupValuesText,
   hintParts,
   hintText,
+  answerLines,
   matchValuesText,
+  ruleChanges,
   scoringText,
   summaryParts,
 } from './importTexts';
@@ -86,13 +89,13 @@ describe('I4-F texts of the import', () => {
   });
 
   it('names assigned by the same name repeat "zugeordnet" only beside other kinds', () => {
-    const none = { create: [], to: [], same: [] };
+    const none = { create: [], to: [], changed: [], same: [] };
     const parts = summaryParts(
       summary({ groups: { ...NONE, mapped: 1 }, games: { ...NONE, added: 1, mapped: 2 } }),
       {
         persons: none,
         groups: { ...none, same: ['Freitagsrunde'] },
-        games: { create: ['Uno · neu'], to: [], same: ['Skyjo', 'Wizard'] },
+        games: { create: ['Uno · neu'], to: [], changed: [], same: ['Skyjo', 'Wizard'] },
       },
     );
     expect(parts.map((part) => part.lines)).toEqual([
@@ -120,7 +123,47 @@ describe('I4-F texts of the import', () => {
       'Sieger: Ben · Punkte: Anna 3, Ben 5 · Datum: Sa, 22.11.',
     );
     expect(matchValuesText(mine, ['scores', 'catanColors'], nameOf, dayOf)).toBe(
-      'Punkte: keine · Farben: anders',
+      'Punkte: keine · Farben: keine',
+    );
+    // PO 08.12.2026: Catan colours, edition, rounds and target say their values, too.
+    const catan = aMatch({
+      catanColors: { [ANNA]: 'red', [BEN]: 'blue' },
+      edition: 'cities-and-knights',
+      rounds: [{ [ANNA]: 1 }, { [ANNA]: 2 }],
+      target: { kind: 'points', value: 10 },
+    });
+    expect(matchValuesText(catan, ['catanColors'], nameOf, dayOf)).toBe('Anna Rot, Ben Blau');
+    expect(matchValuesText(catan, ['edition', 'rounds', 'target'], nameOf, dayOf)).toBe(
+      'Ausgabe: Städte & Ritter · Runden: 2 Runden · Ziel: bis 10 Punkte',
+    );
+    expect(matchValuesText({ ...catan, edition: 'other' }, ['edition'], nameOf, dayOf)).toBe(
+      'anders',
+    );
+  });
+
+  it('US-EI-04 AK-1: a changed table names its game and the colours that differ', () => {
+    const nameOf = (id: string): string => (id === ANNA ? 'Anna' : 'Ben');
+    const kniffel = aCustomGame({ name: 'Kniffel' });
+    const mine = aGroup({
+      name: 'Zu zweit',
+      members: [
+        { personId: ANNA, groupColor: 'red', catanColor: 'red' },
+        { personId: BEN, groupColor: 'blue', catanColor: 'blue' },
+      ],
+    });
+    const theirs = aGroup({
+      name: 'Zu zweit',
+      binding: { kind: 'game', gameId: kniffel.id },
+      members: [
+        { personId: ANNA, groupColor: 'green', catanColor: 'orange' },
+        { personId: BEN, groupColor: 'blue', catanColor: 'blue' },
+      ],
+    });
+    expect(groupValuesText(mine, theirs, ['binding'], nameOf, [kniffel])).toBe('Alle Spiele');
+    expect(groupValuesText(theirs, mine, ['binding'], nameOf, [kniffel])).toBe('Nur Kniffel');
+    expect(groupValuesText(mine, theirs, ['members'], nameOf, [])).toBe('Anna Rot');
+    expect(groupValuesText(theirs, mine, ['binding', 'members'], nameOf, [kniffel])).toBe(
+      'Spiel: Nur Kniffel · Farben: Anna Grün, Catan Orange',
     );
   });
 
@@ -141,6 +184,7 @@ describe('I4-F texts of the import', () => {
         },
         nameOf,
         dayOf,
+        [],
       ),
     ).toEqual([
       { label: 'Notiz', mine: 'ohne Notiz', theirs: `„${long}“` },
@@ -159,6 +203,7 @@ describe('I4-F texts of the import', () => {
         },
         nameOf,
         dayOf,
+        [],
       ),
     ).toEqual([
       { label: 'Name', mine: 'Uno', theirs: 'Uno Flip' },
@@ -176,6 +221,7 @@ describe('I4-F texts of the import', () => {
         },
         nameOf,
         dayOf,
+        [],
       ),
     ).toEqual([{ label: 'Name', mine: 'Anna', theirs: 'Anna Maria' }]);
     const table = aGroup({ name: 'Freitagsrunde' });
@@ -185,12 +231,92 @@ describe('I4-F texts of the import', () => {
           key: 't',
           kind: 'group-changed',
           local: table,
-          imported: table,
-          differences: ['members'],
+          imported: { ...table, name: 'Freitag' },
+          differences: ['name'],
         },
         nameOf,
         dayOf,
+        [],
       ),
+    ).toEqual([{ label: 'Name', mine: 'Freitagsrunde', theirs: 'Freitag' }]);
+  });
+
+  it('L1, L2 of PO 08.12.2026: changes of my records are named and rules stand out', () => {
+    const azul = aCustomGame({ name: 'Azul' });
+    const kniffel = aCustomGame({ name: 'Kniffel' });
+    const table = aGroup({ name: 'Zu zweit' });
+    const anna = aPerson({ name: 'Mila' });
+    const questions: ImportQuestion[] = [
+      {
+        key: 'g',
+        kind: 'game-changed',
+        local: azul,
+        imported: { ...azul, name: 'Azul Sommerpavillon', scoring: 'highest-wins' },
+        differences: ['name', 'scoring'],
+        settings: [
+          { setting: 'name', keepRedetermines: 0, takeRedetermines: 0 },
+          { setting: 'scoring', keepRedetermines: 0, takeRedetermines: 0 },
+        ],
+        answer: { kind: 'settings', name: 'take', scoring: 'take' },
+      },
+      {
+        key: 't',
+        kind: 'group-changed',
+        local: table,
+        imported: { ...table, binding: { kind: 'game', gameId: kniffel.id } },
+        differences: ['binding', 'members'],
+        answer: { kind: 'take' },
+      },
+      {
+        key: 'p',
+        kind: 'person-changed',
+        local: anna,
+        imported: { ...anna, name: 'Mila S.' },
+        differences: ['name'],
+        answer: { kind: 'take' },
+      },
+    ];
+    const analysis: ImportAnalysis = { questions, settled: [], isComplete: true };
+    const lines = answerLines(analysis, () => '', [kniffel]);
+    expect(lines.games.changed).toEqual(['Azul → Azul Sommerpavillon · Meiste Punkte gewinnen']);
+    expect(lines.groups.changed).toEqual(['Zu zweit · Nur Kniffel · neue Farben']);
+    expect(lines.persons.changed).toEqual(['Mila → Mila S.']);
+    expect(ruleChanges([], analysis)).toEqual([
+      {
+        title: 'Spiel „Azul“ zählt ab jetzt Punkte',
+        note: 'Meiste Punkte gewinnen · deine Partien behalten ihre Sieger',
+      },
+    ]);
+    const flipped: ImportQuestion = {
+      key: 'g',
+      kind: 'game-changed',
+      local: { ...azul, scoring: 'lowest-wins' },
+      imported: { ...azul, scoring: 'highest-wins' },
+      differences: ['scoring'],
+      settings: [{ setting: 'scoring', keepRedetermines: 0, takeRedetermines: 2 }],
+      answer: { kind: 'settings', scoring: 'take' },
+    };
+    expect(
+      ruleChanges([{ ...kniffel, scoring: 'lowest-wins' }], {
+        questions: [flipped],
+        settled: [],
+        isComplete: true,
+      }),
+    ).toEqual([
+      {
+        title: 'Spiel „Kniffel“ zählt ab jetzt Punkte',
+        note: 'Wenigste Punkte gewinnen · deine Partien behalten ihre Sieger',
+      },
+      {
+        title: 'Spiel „Azul“ zählt Punkte ab jetzt anders',
+        note: 'Meiste Punkte gewinnen · bei 2 Partien Sieger neu bestimmt',
+      },
+    ]);
+    // Kept settings change nothing at mine.
+    const kept: ImportQuestion = { ...flipped, answer: { kind: 'settings', scoring: 'keep' } };
+    expect(ruleChanges([], { questions: [kept], settled: [], isComplete: true })).toEqual([]);
+    expect(
+      answerLines({ questions: [kept], settled: [], isComplete: true }, () => '', []).games.changed,
     ).toEqual([]);
   });
 });

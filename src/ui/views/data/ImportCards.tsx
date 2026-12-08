@@ -35,7 +35,16 @@ import {
   type Proposal,
 } from './importFlow';
 import type { ImportLookup } from './importLookup';
-import { blockText, differencesText, hintText, matchValuesText, scoringText } from './importTexts';
+import {
+  blockText,
+  differencesText,
+  groupValuesText,
+  hintParts,
+  hintText,
+  type HintPart,
+  matchValuesText,
+  scoringText,
+} from './importTexts';
 import styles from './ImportCards.module.css';
 
 const COINS_SHOWN = 5;
@@ -152,6 +161,8 @@ type Slot = {
   readonly sub: string;
   readonly picture: ReactNode;
   readonly isWarn?: boolean;
+  /** The sub in parts, a warning part stands out (P3, PO 08.12.2026); replaces `sub` if given. */
+  readonly subParts?: readonly HintPart[];
 };
 
 function RadioDot({ isOn }: { readonly isOn: boolean }): React.JSX.Element {
@@ -189,7 +200,14 @@ function SlotText({
           className={cx(slot.isWarn === true && styles.warn, isClamped && styles.clamp)}
           data-clamp={isClamped ? true : undefined}
         >
-          {slot.sub}
+          {slot.subParts === undefined
+            ? slot.sub
+            : slot.subParts.map((part, index) => (
+                <span key={part.text}>
+                  {index > 0 && t('daten.trenner')}
+                  <span className={cx(part.isWarn && styles.warnPart)}>{part.text}</span>
+                </span>
+              ))}
         </small>
       )}
     </span>
@@ -464,15 +482,18 @@ function proposalSlot(item: ImportItem, proposal: Proposal, lookup: ImportLookup
           : undefined;
       return { name, sub: same, picture: <Coin name={name} color={color} /> };
     }
-    case 'match':
+    case 'match': {
+      if (item.kind !== 'question' || item.question.kind !== 'match-duplicate') {
+        return { name: matchLabel(proposal.match), sub: '', picture: null };
+      }
+      const hint = duplicateHint(item.question.imported, proposal.match);
       return {
         name: matchLabel(proposal.match),
-        sub:
-          item.kind === 'question' && item.question.kind === 'match-duplicate'
-            ? hintText(duplicateHint(item.question.imported, proposal.match))
-            : '',
+        sub: hintText(hint),
+        subParts: hintParts(hint),
         picture: null,
       };
+    }
   }
 }
 
@@ -858,13 +879,31 @@ function ChangedCard({ item, flow, lookup, actions }: CardProps): React.JSX.Elem
         />
       );
     const decision = question.answer;
-    // A match shows its differing values on both sides, so the choice needs no guessing.
-    const values = (match: Match): string =>
-      matchValuesText(match, question.differences, lookup.personName, lookup.day);
-    const mineSub =
-      question.kind === 'match-changed' ? values(question.local) : isName ? mineName : here;
-    const theirSub =
-      question.kind === 'match-changed' ? values(question.imported) : isName ? theirName : fromFile;
+    // A match or table shows its differing values on both sides, so the choice needs no guessing
+    // (PO 08.12.2026: also colours and the game of a table).
+    let mineSub: string;
+    let theirSub: string;
+    if (question.kind === 'match-changed') {
+      mineSub = matchValuesText(
+        question.local,
+        question.differences,
+        lookup.personName,
+        lookup.day,
+      );
+      theirSub = matchValuesText(
+        question.imported,
+        question.differences,
+        lookup.personName,
+        lookup.day,
+      );
+    } else if (question.kind === 'group-changed') {
+      const { local, imported, differences } = question;
+      mineSub = groupValuesText(local, imported, differences, lookup.personName, lookup.games);
+      theirSub = groupValuesText(imported, local, differences, lookup.personName, lookup.games);
+    } else {
+      mineSub = isName ? mineName : here;
+      theirSub = isName ? theirName : fromFile;
+    }
     rows = (
       <TwoWayRow
         label={name}

@@ -259,7 +259,8 @@
   color: var(--color-text-muted);
 }
 
-.slotText small.warn {
+.slotText small.warn,
+.slotText .warnPart {
   color: var(--color-status-warning);
 }
 
