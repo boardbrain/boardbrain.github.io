@@ -72,11 +72,13 @@ export type ImportPlan = {
 
 /**
  * What planning needs besides the input: the moment of the import and new ids for tables created
- * with assigned persons (ADR-036).
+ * with assigned persons (ADR-036) and for games split from mine (US-EI-04 AK-8).
  */
 export type PlanContext = {
   readonly now: IsoTimestamp;
   readonly newGroupId: () => GroupId;
+  /** For a game of the file with the id of mine that is another game (US-EI-04 AK-8). */
+  readonly newGameId: () => GameId;
 };
 
 /**
@@ -108,6 +110,7 @@ function count<Id>(counts: Counter, outcome: RecordOutcome<Id> | GameOutcome): v
       counts.mapped += 1;
       return;
     case 'create':
+    case 'split':
       counts.added += 1;
   }
 }
@@ -127,16 +130,24 @@ function own<T extends { readonly id: string }>(records: readonly T[], id: strin
 function plannedGames(
   input: ImportInput,
   resolution: ImportResolution,
-  now: IsoTimestamp,
+  context: PlanContext,
   counts: Counter,
-): CustomGame[] {
-  return input.file.games.flatMap((game): CustomGame[] => {
+): { readonly games: CustomGame[]; readonly newIds: ReadonlyMap<string, GameId> } {
+  const { now } = context;
+  const newIds = new Map<string, GameId>();
+  const games = input.file.games.flatMap((game): CustomGame[] => {
     const outcome = outcomeOf(resolution.games, game.id);
     count(counts, outcome);
     if (outcome.kind === 'create') {
       return [
         { ...game, name: outcome.name, createdAt: notAfter(game.createdAt, now), updatedAt: now },
       ];
+    }
+    if (outcome.kind === 'split') {
+      // US-EI-04 AK-8: another game than mine with the same id gets a new id.
+      const id = context.newGameId();
+      newIds.set(game.id, id);
+      return [{ ...game, id, name: outcome.name, archived: false, createdAt: now, updatedAt: now }];
     }
     if (outcome.kind === 'take') {
       // E-82: my game with the chosen settings; Specification 3.9 rule 7: the local archive
@@ -145,6 +156,7 @@ function plannedGames(
     }
     return [];
   });
+  return { games, newIds };
 }
 
 // E-84: my games that take the points of a game of the file. A game the file changes as well is
@@ -217,7 +229,7 @@ function keptColors(input: ImportInput, local: Group, binding: GroupBinding): Gr
 function plannedGroups(
   input: ImportInput,
   resolution: ImportResolution,
-  context: PlanContext,
+  context: PlanContext & { readonly newGameIds: ReadonlyMap<string, GameId> },
   counts: Counter,
 ): { readonly groups: Group[]; readonly newIds: ReadonlyMap<string, GroupId> } {
   const { now } = context;
@@ -229,7 +241,7 @@ function plannedGroups(
   };
   const gameOf = (id: GameId): GameId => {
     const outcome = resolution.games.get(id);
-    return outcome?.kind === 'map' ? outcome.to : id;
+    return outcome?.kind === 'map' ? outcome.to : (context.newGameIds.get(id) ?? id);
   };
   const groups = input.file.groups.flatMap((group): Group[] => {
     const outcome = outcomeOf(resolution.groups, group.id);
@@ -284,7 +296,10 @@ function plannedGroups(
 function plannedMatches(
   input: ImportInput,
   resolution: ImportResolution,
-  newGroupIds: ReadonlyMap<string, GroupId>,
+  newIds: {
+    readonly groups: ReadonlyMap<string, GroupId>;
+    readonly games: ReadonlyMap<string, GameId>;
+  },
   now: IsoTimestamp,
 ): { readonly matches: Match[]; readonly summary: ImportSummary['matches'] } {
   const counts = { ...counter(), redetermined: 0 };
@@ -308,10 +323,13 @@ function plannedMatches(
         // "Importierte übernehmen" keeps when the match was entered here, like `createdAt`.
         const recordedAt =
           localMatches.get(mapped.id)?.recordedAt ?? notAfter(mapped.recordedAt, now);
+        // US-EI-04 AK-8: a match new here of a game split from mine goes to the new game.
+        const newGame = outcome.kind === 'new' ? newIds.games.get(match.gameId) : undefined;
         return [
           {
             ...mapped,
-            groupId: newGroupIds.get(mapped.groupId) ?? mapped.groupId,
+            groupId: newIds.groups.get(mapped.groupId) ?? mapped.groupId,
+            ...(newGame === undefined ? {} : { gameId: newGame }),
             recordedAt,
             updatedAt: now,
           },
@@ -367,14 +385,21 @@ export function planImport(
   }
   const { now } = context;
   const counts = { persons: counter(), groups: counter(), games: counter() };
-  const { games, adopted } = withAdopted(
-    plannedGames(input, resolution, now, counts.games),
+  const plannedGameList = plannedGames(input, resolution, context, counts.games);
+  const { games, adopted } = withAdopted(plannedGameList.games, resolution, now);
+  const persons = plannedPersons(input, resolution, now, counts.persons);
+  const { groups, newIds } = plannedGroups(
+    input,
     resolution,
+    { ...context, newGameIds: plannedGameList.newIds },
+    counts.groups,
+  );
+  const planned = plannedMatches(
+    input,
+    resolution,
+    { groups: newIds, games: plannedGameList.newIds },
     now,
   );
-  const persons = plannedPersons(input, resolution, now, counts.persons);
-  const { groups, newIds } = plannedGroups(input, resolution, context, counts.groups);
-  const planned = plannedMatches(input, resolution, newIds, now);
   const records: UserData = { persons, groups, games, matches: planned.matches };
   const before = new Set(
     integrityProblems(input.local, input.catalog).map((problem) => problem.key),

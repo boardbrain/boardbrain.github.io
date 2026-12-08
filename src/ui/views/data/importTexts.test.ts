@@ -185,6 +185,8 @@ describe('I4-F texts of the import', () => {
           imported: { ...uno, name: 'Uno Flip', scoring: 'lowest-wins' },
           differences: ['name', 'scoring'],
           settings: [],
+          targets: [],
+          isNameTaken: false,
         },
         nameOf,
         dayOf,
@@ -242,6 +244,8 @@ describe('I4-F texts of the import', () => {
           { setting: 'name', keepRedetermines: 0, takeRedetermines: 0 },
           { setting: 'scoring', keepRedetermines: 0, takeRedetermines: 0 },
         ],
+        targets: [],
+        isNameTaken: false,
         answer: { kind: 'settings', name: 'take', scoring: 'take' },
       },
       {
@@ -279,6 +283,8 @@ describe('I4-F texts of the import', () => {
       imported: { ...azul, scoring: 'highest-wins' },
       differences: ['scoring'],
       settings: [{ setting: 'scoring', keepRedetermines: 0, takeRedetermines: 2 }],
+      targets: [],
+      isNameTaken: false,
       answer: { kind: 'settings', scoring: 'take' },
     };
     expect(

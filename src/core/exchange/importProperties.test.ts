@@ -11,6 +11,7 @@ import {
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
+  cleanName,
   toGameId,
   toGroupId,
   toMatchId,
@@ -197,7 +198,10 @@ function settingsAnswer(
 function answer(question: ImportQuestion, pick: number): ImportDecision {
   switch (question.kind) {
     case 'game-changed':
-      return settingsAnswer(question, pick);
+      // US-EI-04 AK-8: now and then the game of the file is another game.
+      return pick % 3 === 2
+        ? mapOrCreate(question.key, question.imported.name, free(question.targets), pick >> 2)
+        : settingsAnswer(question, pick);
     case 'group-changed':
     case 'person-changed':
     case 'match-changed':
@@ -280,6 +284,14 @@ function groupIdsFrom(start: number): () => GroupId {
   };
 }
 
+function gameIdsFrom(start: number): () => GameId {
+  let counter = start;
+  return () => {
+    counter += 1;
+    return toGameId(`00000000-0000-4000-8000-0000000007${String(counter).padStart(2, '0')}`);
+  };
+}
+
 describe('US-EI-03, US-EI-05: properties of the import', () => {
   it('AK-3: an import never deletes, keeps every rule, and counts every record', () => {
     fc.assert(
@@ -289,7 +301,11 @@ describe('US-EI-03, US-EI-05: properties of the import', () => {
         expect(checkImportConflicts(file, local).ok).toBe(true);
         const input = { file, local, catalog: TEST_CATALOG };
         const decisions = answerAll(input, variant.choices);
-        const planned = planImport(input, decisions, { now: NOW, newGroupId: groupIdsFrom(0) });
+        const planned = planImport(input, decisions, {
+          now: NOW,
+          newGroupId: groupIdsFrom(0),
+          newGameId: gameIdsFrom(0),
+        });
         if (!planned.ok) throw new Error(planned.error);
         const { records, summary } = planned.value;
         const after = merged(local, records);
@@ -341,7 +357,11 @@ describe('US-EI-03, US-EI-05: properties of the import', () => {
         const local = localOf(variant);
         const input = { file, local, catalog: TEST_CATALOG };
         const first = answerAll(input, variant.choices);
-        const planned = planImport(input, first, { now: NOW, newGroupId: groupIdsFrom(0) });
+        const planned = planImport(input, first, {
+          now: NOW,
+          newGroupId: groupIdsFrom(0),
+          newGameId: gameIdsFrom(0),
+        });
         if (!planned.ok) throw new Error(planned.error);
         const after = merged(local, planned.value.records);
 
@@ -365,6 +385,15 @@ describe('US-EI-03, US-EI-05: properties of the import', () => {
         for (const [key, decision] of first) {
           if (decision.kind === 'map' || decision.kind === 'skip') again.set(key, decision);
           if (decision.kind === 'keep') again.set(key, decision);
+        }
+        // US-EI-04 AK-8: a game of mine that was another game goes to the game created for it.
+        for (const game of file.games) {
+          const decision = first.get(`game:${game.id}`);
+          if (decision?.kind !== 'create') continue;
+          const written = planned.value.records.games.find(
+            (candidate) => candidate.name === cleanName(decision.name) && candidate.id !== game.id,
+          );
+          if (written !== undefined) again.set(`game:${game.id}`, { kind: 'map', to: written.id });
         }
         for (const [groupId, tableId] of createdTables) {
           const group = file.groups.find((candidate) => candidate.id === groupId);
@@ -398,7 +427,11 @@ describe('US-EI-03, US-EI-05: properties of the import', () => {
               : { kind: 'keep' },
           );
         }
-        const replanned = planImport(second, decisions, { now: NOW, newGroupId: groupIdsFrom(50) });
+        const replanned = planImport(second, decisions, {
+          now: NOW,
+          newGroupId: groupIdsFrom(50),
+          newGameId: gameIdsFrom(50),
+        });
         if (!replanned.ok) throw new Error(replanned.error);
         expect(replanned.value.hasChanges).toBe(false);
       }),

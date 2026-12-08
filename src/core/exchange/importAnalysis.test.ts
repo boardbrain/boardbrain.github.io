@@ -24,6 +24,7 @@ import {
   toGroupId,
   toMatchId,
   toPersonId,
+  type GameId,
   type Group,
   type GroupId,
   type Match,
@@ -97,6 +98,14 @@ function groupIds(): () => GroupId {
   };
 }
 
+function gameIds(): () => GameId {
+  let counter = 0;
+  return () => {
+    counter += 1;
+    return toGameId(`00000000-0000-4000-8000-0000000006${String(counter).padStart(2, '0')}`);
+  };
+}
+
 function plan(
   file: UserData,
   local: UserData,
@@ -105,7 +114,7 @@ function plan(
   const planned = planImport(
     { file, local, catalog: TEST_CATALOG },
     new Map(Object.entries(decisions)),
-    { now: NOW, newGroupId: groupIds() },
+    { now: NOW, newGroupId: groupIds(), newGameId: gameIds() },
   );
   if (!planned.ok) {
     throw new Error(planned.error);
@@ -324,6 +333,57 @@ describe('US-EI-04 Resolve conflicts one by one', () => {
     expect(taken?.members).toEqual([
       { personId: ANNA, groupColor: 'red' },
       { personId: BEN, groupColor: 'blue' },
+    ]);
+  });
+
+  it('AK-8: my game in the file may be another game; only its matches new here go there', () => {
+    const NEW_UNO = toMatchId('00000000-0000-4000-8000-0000000000e1');
+    const local = sampleUserData();
+    // Uno there is "Uno Flip" with points; the match of mine got a note, one match is new.
+    const file = changed(withMatch(sampleUserData(), DUO_UNO, { notes: 'Revanche' }), (data) => ({
+      games: data.games.map((game) =>
+        game.id === UNO ? { ...game, name: 'Uno Flip', scoring: 'highest-wins' as const } : game,
+      ),
+      matches: [
+        ...data.matches,
+        aMatch({
+          id: NEW_UNO,
+          groupId: DUO,
+          gameId: UNO,
+          winnerIds: [BEN],
+          scores: { [ANNA]: 3, [BEN]: 9 },
+        }),
+      ],
+    }));
+    const question = only(analyze(file, local), 'game-changed');
+    expect(question.targets.map((choice) => choice.record.id)).not.toContain(UNO);
+    expect(question.isNameTaken).toBe(false);
+    // Mine stays "Uno"; the name of mine is taken for the new game.
+    expect(
+      analyze(file, local, { [`game:${UNO}`]: { kind: 'create', name: 'uno' } }).questions[0]
+        ?.answerProblem,
+    ).toBe('name-taken');
+
+    const created = { [`game:${UNO}`]: { kind: 'create', name: 'Uno Flip' } } as const;
+    const asked = analyze(file, local, created);
+    // My match stays at my Uno: only the note differs, not the game.
+    expect(only(asked, 'match-changed').differences).toEqual(['notes']);
+    const planned = plan(file, local, { ...created, [`match:${DUO_UNO}`]: { kind: 'take' } });
+    const [flip] = planned.records.games;
+    expect(flip).toMatchObject({ name: 'Uno Flip', scoring: 'highest-wins' });
+    expect(flip?.id).not.toBe(UNO);
+    expect(planned.records.matches.find((match) => match.id === NEW_UNO)?.gameId).toBe(flip?.id);
+    expect(planned.records.matches.find((match) => match.id === DUO_UNO)?.gameId).toBe(UNO);
+    expect(planned.summary.games.added).toBe(1);
+
+    // Or one of my other games, as with an unknown game.
+    const mapped = plan(file, local, {
+      [`game:${UNO}`]: { kind: 'map', to: SKYJO },
+      [`match:${DUO_UNO}`]: { kind: 'keep' },
+    });
+    expect(mapped.records.games).toEqual([]);
+    expect(mapped.records.matches.map((match) => [match.id, match.gameId])).toEqual([
+      [NEW_UNO, SKYJO],
     ]);
   });
 
@@ -1040,6 +1100,7 @@ describe('Decisions', () => {
         {
           now: NOW,
           newGroupId: groupIds(),
+          newGameId: gameIds(),
         },
       ),
     ).toEqual({ ok: false, error: 'decisions-incomplete' });

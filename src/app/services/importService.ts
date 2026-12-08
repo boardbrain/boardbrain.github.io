@@ -20,7 +20,7 @@ import {
   type ImportSummary,
   type UserData,
 } from '@/core/exchange';
-import { toGroupId, type CustomGame, type GameId, type IsoTimestamp } from '@/core/model';
+import { toGameId, toGroupId, type CustomGame, type GameId, type IsoTimestamp } from '@/core/model';
 import { assert, err, ok, type Result } from '@/core/shared';
 import { gameCapabilities, SUPPORTED_GAMES } from '@/games/registry';
 import type { SessionActiveError } from './sessionService';
@@ -213,6 +213,7 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
       const plan = planImport(inputOf(prepared, selection, prepared.local), decisions, {
         now: clock.now(),
         newGroupId: () => toGroupId(ids.newId()),
+        newGameId: () => toGameId(ids.newId()),
       });
       if (!plan.ok) {
         return plan;
@@ -239,6 +240,7 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
           const plan = planImport(inputOf(prepared, selection, local), decisions, {
             now,
             newGroupId: () => toGroupId(ids.newId()),
+            newGameId: () => toGameId(ids.newId()),
           });
           if (!plan.ok) {
             return plan;

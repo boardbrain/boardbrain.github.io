@@ -197,6 +197,13 @@ export type ImportQuestion =
       readonly differences: readonly GameSetting[];
       /** One per differing setting, answered with a `settings` decision (E-82). */
       readonly settings: readonly GameSettingQuestion[];
+      /**
+       * The game of the file may be another game than mine (US-EI-04 AK-8): my other games for
+       * its matches new here, answered with `map`; "Neu anlegen" with `create`.
+       */
+      readonly targets: readonly GameChoice[];
+      /** "Neu anlegen" needs another name than the one of the file. */
+      readonly isNameTaken: boolean;
     })
   | UnknownQuestion<'game-unknown', CustomGame, GameChoice>
   | ChangedQuestion<'group-changed', Group>
@@ -235,7 +242,12 @@ export type RecordOutcome<Id> =
  */
 export type GameOutcome =
   | Exclude<RecordOutcome<GameId>, { readonly kind: 'take' }>
-  | { readonly kind: 'take'; readonly game: CustomGame };
+  | { readonly kind: 'take'; readonly game: CustomGame }
+  /**
+   * A game of the file with the id of a game of mine that is another game (US-EI-04 AK-8): created
+   * with a new id; only its matches new here go to it.
+   */
+  | { readonly kind: 'split'; readonly name: string };
 
 /**
  * What happens to an imported match: nothing (K1, "Meine behalten", "Importierte überspringen"),
@@ -347,6 +359,8 @@ class Walk {
   readonly occupied = new Map<string, string>();
   /** Every custom game here as it is after the import, with the chosen settings (E-82). */
   readonly gamesHere = new Map<string, CustomGame>();
+  /** Games of the file with the id of mine that are another game (US-EI-04 AK-8). */
+  readonly split = new Set<string>();
   readonly isLocalEmpty: boolean;
   readonly localGames: ReadonlyMap<string, CustomGame>;
   readonly localGroups: ReadonlyMap<string, Group>;
@@ -591,8 +605,135 @@ function adoptionOf(
   return { scoring, redetermines: theirs.redetermines };
 }
 
+// The games here a game of the file can be assigned to, each with whether its matches fit (K3).
+function gameTargets(walk: Walk, game: CustomGame, matches: readonly Match[]): GameChoice[] {
+  const { catalog } = walk.input;
+  return sortByName([...walk.gamesHere.values()]).map((target): GameChoice => {
+    const under = underRules(matches, catalog.customGameRules(target), walk.fileGroups);
+    if (under.isFit) {
+      return { record: target, redetermines: under.redetermines };
+    }
+    const adoption = adoptionOf(walk, game, target, matches);
+    return {
+      record: target,
+      blockedBy: 'matches-do-not-fit',
+      redetermines: adoption?.redetermines ?? under.redetermines,
+      ...(adoption === undefined ? {} : { adoptable: adoption.scoring }),
+    };
+  });
+}
+
+// "Neu anlegen" or one of my games (K3, US-EI-04 AK-8); `nameKey` is the key of the new game among
+// the names.
+function assignProblem(
+  walk: Walk,
+  decision: ImportDecision,
+  targets: readonly GameChoice[],
+  nameKey: string,
+): AnswerProblem | undefined {
+  if (decision.kind === 'create') {
+    return newNameProblem(walk.gameNames, decision.name, nameKey);
+  }
+  if (decision.kind !== 'map') {
+    return 'option-unknown';
+  }
+  const target = targets.find((choice) => choice.record.id === decision.to);
+  if (target === undefined) {
+    return 'option-unknown';
+  }
+  // E-84: a game without points takes them only when asked to, and only if that is all.
+  if (decision.adoptScoring === true) {
+    return target.adoptable === undefined ? 'option-unknown' : undefined;
+  }
+  return target.blockedBy === undefined ? undefined : 'option-blocked';
+}
+
+// The game here the matches of a game of the file go to, adopting the points if asked (E-84).
+function assigned(
+  walk: Walk,
+  decision: Extract<ImportDecision, { readonly kind: 'map' }>,
+  targets: readonly GameChoice[],
+): CustomGame {
+  const target = targets.find((choice) => choice.record.id === decision.to);
+  assert(target !== undefined, 'the target game was checked');
+  if (decision.adoptScoring === true && target.adoptable !== undefined) {
+    const here = { ...target.record, scoring: target.adoptable };
+    walk.adopted.set(here.id, here);
+    walk.gamesHere.set(here.id, here);
+    return here;
+  }
+  return target.record;
+}
+
+// K2 of a game (E-82): mine with the same id; its settings are chosen one by one, or the game of
+// the file is another game (US-EI-04 AK-8, PO 08.12.2026).
+function walkChangedGame(walk: Walk, game: CustomGame, own: CustomGame): void {
+  const { local, catalog } = walk.input;
+  const key = `game:${game.id}`;
+  const imported = walk.input.file.matches.filter((match) => match.gameId === game.id);
+  walk.gameIds.set(game.id, own.id);
+  const differences = differingFields(game, own, RECORD_META);
+  if (differences.length === 0) {
+    walk.games.set(game.id, { kind: 'unchanged' });
+    walk.gameRules.set(game.id, catalog.customGameRules(own));
+    return;
+  }
+  // A custom game has no other content than its settings (E-82).
+  const settingNames = differences.filter(isGameSetting);
+  assert(settingNames.length === differences.length, 'only settings of a game differ');
+  const ownMatches = local.matches.filter((match) => match.gameId === own.id);
+  const settings = settingNames.map((setting) =>
+    settingQuestion(walk, setting, { imported: game, own }, { imported, own: ownMatches }),
+  );
+  // Only the matches new here go to another game; mine stay with my game.
+  const localIds = new Set(local.matches.map((match) => match.id));
+  const newHere = imported.filter((match) => !localIds.has(match.id));
+  const targets = gameTargets(walk, game, newHere).filter((choice) => choice.record.id !== own.id);
+  const nameKey = `other:${game.id}`;
+  const isNameTaken = isTaken(walk.gameNames, game.name, nameKey);
+  const answer = walk.decide(key, (decision) =>
+    decision.kind === 'settings'
+      ? settingsProblem(decision, settings)
+      : assignProblem(walk, decision, targets, nameKey),
+  );
+  walk.questions.push({
+    key,
+    kind: 'game-changed',
+    imported: game,
+    local: own,
+    differences: settingNames,
+    settings,
+    targets,
+    isNameTaken,
+    ...answer,
+  });
+  const decision = answer.answer;
+  if (decision?.kind === 'create') {
+    const name = cleanName(decision.name);
+    walk.split.add(game.id);
+    walk.games.set(game.id, { kind: 'split', name });
+    walk.gameNames.set(nameKey, name);
+    walk.gameRules.set(game.id, catalog.customGameRules(game));
+    return;
+  }
+  if (decision?.kind === 'map') {
+    const here = assigned(walk, decision, targets);
+    walk.split.add(game.id);
+    walk.games.set(game.id, { kind: 'map', to: here.id });
+    walk.gameIds.set(game.id, here.id);
+    walk.gameRules.set(game.id, catalog.customGameRules(here));
+    return;
+  }
+  const chosen = decision === undefined ? own : chosenGame(own, game, decision);
+  const isUnchanged = differingFields(chosen, own, RECORD_META).length === 0;
+  walk.games.set(game.id, isUnchanged ? { kind: 'unchanged' } : { kind: 'take', game: chosen });
+  walk.gameRules.set(game.id, catalog.customGameRules(chosen));
+  walk.gameNames.set(own.id, chosen.name);
+  walk.gamesHere.set(own.id, chosen);
+}
+
 function walkGames(walk: Walk): void {
-  const { file, local, catalog } = walk.input;
+  const { file, catalog } = walk.input;
   const fileMatchesOf = (id: string): Match[] => file.matches.filter((m) => m.gameId === id);
   // Changed games first: their settings decide what an unknown game can be assigned to (E-82).
   const ordered = [
@@ -600,63 +741,20 @@ function walkGames(walk: Walk): void {
     ...sortByName(file.games.filter((game) => !walk.localGames.has(game.id))),
   ];
   for (const game of ordered) {
-    const key = `game:${game.id}`;
-    const imported = fileMatchesOf(game.id);
-    const importedRules = catalog.customGameRules(game);
     const own = walk.localGames.get(game.id);
     if (own !== undefined) {
-      walk.gameIds.set(game.id, own.id);
-      const ownRules = catalog.customGameRules(own);
-      const differences = differingFields(game, own, RECORD_META);
-      if (differences.length === 0) {
-        walk.games.set(game.id, { kind: 'unchanged' });
-        walk.gameRules.set(game.id, ownRules);
-        continue;
-      }
-      // A custom game has no other content than its settings (E-82).
-      const settingNames = differences.filter(isGameSetting);
-      assert(settingNames.length === differences.length, 'only settings of a game differ');
-      const ownMatches = local.matches.filter((match) => match.gameId === own.id);
-      const settings = settingNames.map((setting) =>
-        settingQuestion(walk, setting, { imported: game, own }, { imported, own: ownMatches }),
-      );
-      const answer = walk.decide(key, (decision) => settingsProblem(decision, settings));
-      walk.questions.push({
-        key,
-        kind: 'game-changed',
-        imported: game,
-        local: own,
-        differences: settingNames,
-        settings,
-        ...answer,
-      });
-      const chosen = answer.answer === undefined ? own : chosenGame(own, game, answer.answer);
-      const isUnchanged = differingFields(chosen, own, RECORD_META).length === 0;
-      walk.games.set(game.id, isUnchanged ? { kind: 'unchanged' } : { kind: 'take', game: chosen });
-      walk.gameRules.set(game.id, catalog.customGameRules(chosen));
-      walk.gameNames.set(own.id, chosen.name);
-      walk.gamesHere.set(own.id, chosen);
+      walkChangedGame(walk, game, own);
       continue;
     }
-    const targets = sortByName([...walk.gamesHere.values()]).map((target): GameChoice => {
-      const under = underRules(imported, catalog.customGameRules(target), walk.fileGroups);
-      if (under.isFit) {
-        return { record: target, redetermines: under.redetermines };
-      }
-      const adoption = adoptionOf(walk, game, target, imported);
-      return {
-        record: target,
-        blockedBy: 'matches-do-not-fit',
-        redetermines: adoption?.redetermines ?? under.redetermines,
-        ...(adoption === undefined ? {} : { adoptable: adoption.scoring }),
-      };
-    });
+    const key = `game:${game.id}`;
+    const imported = fileMatchesOf(game.id);
+    const targets = gameTargets(walk, game, imported);
     const isNameTaken = isTaken(walk.gameNames, game.name, game.id);
     const create = (name: string): void => {
       walk.games.set(game.id, { kind: 'create', name });
       walk.gameNames.set(game.id, name);
       walk.gameIds.set(game.id, game.id);
-      walk.gameRules.set(game.id, importedRules);
+      walk.gameRules.set(game.id, catalog.customGameRules(game));
     };
     // US-EI-03 AK-9: into empty data without asking; nothing to assign to and a free name: new.
     if (walk.isLocalEmpty || (targets.length === 0 && !isNameTaken)) {
@@ -666,23 +764,7 @@ function walkGames(walk: Walk): void {
       }
       continue;
     }
-    const answer = walk.decide(key, (decision) => {
-      if (decision.kind === 'create') {
-        return newNameProblem(walk.gameNames, decision.name, game.id);
-      }
-      if (decision.kind !== 'map') {
-        return 'option-unknown';
-      }
-      const target = targets.find((choice) => choice.record.id === decision.to);
-      if (target === undefined) {
-        return 'option-unknown';
-      }
-      // E-84: a game without points takes them only when asked to, and only if that is all.
-      if (decision.adoptScoring === true) {
-        return target.adoptable === undefined ? 'option-unknown' : undefined;
-      }
-      return target.blockedBy === undefined ? undefined : 'option-blocked';
-    });
+    const answer = walk.decide(key, (decision) => assignProblem(walk, decision, targets, game.id));
     walk.questions.push({
       key,
       kind: 'game-unknown',
@@ -695,14 +777,7 @@ function walkGames(walk: Walk): void {
     if (decision?.kind === 'create') {
       create(cleanName(decision.name));
     } else if (decision?.kind === 'map') {
-      const target = targets.find((choice) => choice.record.id === decision.to);
-      assert(target !== undefined, 'the target game was checked');
-      let here = target.record;
-      if (decision.adoptScoring === true && target.adoptable !== undefined) {
-        here = { ...target.record, scoring: target.adoptable };
-        walk.adopted.set(here.id, here);
-        walk.gamesHere.set(here.id, here);
-      }
+      const here = assigned(walk, decision, targets);
       walk.games.set(game.id, { kind: 'map', to: here.id });
       walk.gameIds.set(game.id, here.id);
       walk.gameRules.set(game.id, catalog.customGameRules(here));
@@ -999,40 +1074,45 @@ function walkMatches(walk: Walk): void {
     const groupId = walk.groupIds.get(match.groupId);
     assert(group !== undefined && groupId !== undefined, 'every table of the file is decided');
     const participants = membersOf(group);
-    const customRules = walk.gameRules.get(match.gameId);
-    const rules = customRules ?? catalog.builtIn.get(match.gameId)?.rules;
+    const own = localMatches.get(match.id);
+    // US-EI-04 AK-8: a match here of a game of the file that is another game stays at its game.
+    const kept = walk.split.has(match.gameId) ? own?.gameId : undefined;
+    const gameId = kept ?? walk.gameIds.get(match.gameId) ?? match.gameId;
+    const keptGame = kept === undefined ? undefined : walk.gamesHere.get(kept);
+    const customRules =
+      kept === undefined
+        ? walk.gameRules.get(match.gameId)
+        : keptGame === undefined
+          ? undefined
+          : catalog.customGameRules(keptGame);
+    const rules = customRules ?? catalog.builtIn.get(gameId)?.rules;
     assert(rules !== undefined, 'every game of the file is decided or supported');
     const personsHere = participants.map(personOf);
-    const asFiled = mapMatch(match, participants, {
-      groupId,
-      gameId: walk.gameIds.get(match.gameId) ?? match.gameId,
-      personOf,
-    });
+    const asFiled = mapMatch(match, participants, { groupId, gameId, personOf });
     // K-38: the winners follow the points in the direction of the custom game here.
     const mapped =
       customRules === undefined
         ? asFiled
         : withWinnersFromScores(asFiled, personsHere, customRules.scoring);
     // Specification 3.9 rule 9: the blocked options of the games leave no match that breaks the
-    // rules of its game here.
-    assert(
-      checkStoredResult(mapped, personsHere, rules) === 'valid',
-      `the match ${match.id} keeps the rules of its game here`,
-    );
-    const own = localMatches.get(match.id);
+    // rules of its game here; a match kept at my game may not fit it, then it cannot be taken.
+    const isFit = checkStoredResult(mapped, personsHere, rules) === 'valid';
+    assert(isFit || kept !== undefined, `the match ${match.id} keeps the rules of its game here`);
     if (own !== undefined) {
       const differences = differingMatchFields(mapped, own);
       if (differences.length === 0) {
         walk.matches.set(match.id, { kind: 'unchanged' });
         continue;
       }
-      const answer = walk.decide(key, keepOrTake(undefined));
+      const takeBlockedBy = isFit ? undefined : 'matches-do-not-fit';
+      const answer = walk.decide(key, keepOrTake(takeBlockedBy));
       walk.questions.push({
         key,
         kind: 'match-changed',
         imported: mapped,
         local: own,
         differences,
+        ...(takeBlockedBy === undefined ? {} : { takeBlockedBy }),
         ...answer,
       });
       walk.matches.set(
@@ -1041,7 +1121,11 @@ function walkMatches(walk: Walk): void {
       );
       continue;
     }
-    const similar = duplicates.get(duplicateKey(mapped)) ?? [];
+    // A game created by the import has no matches here to be the same as.
+    const similar =
+      walk.games.get(match.gameId)?.kind === 'split'
+        ? []
+        : (duplicates.get(duplicateKey(mapped)) ?? []);
     if (similar.length === 0) {
       walk.matches.set(match.id, { kind: 'new', match: mapped });
       continue;
