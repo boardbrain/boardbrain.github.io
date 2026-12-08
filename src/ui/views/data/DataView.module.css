@@ -144,13 +144,6 @@
   opacity: 0.55;
 }
 
-/* H2: snapshots and import come with I4-C and I4-F; until then their place is dimmed. */
-.soon {
-  display: grid;
-  gap: 12px;
-  opacity: 0.45;
-}
-
 .pill {
   position: relative;
   display: inline-flex;

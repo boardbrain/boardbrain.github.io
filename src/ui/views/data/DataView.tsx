@@ -15,7 +15,6 @@ import {
   CardsFanIcon,
   ChevronIcon,
   DiceIcon,
-  FileIcon,
   InfoIcon,
   SortRecentIcon,
   TableIcon,
@@ -28,6 +27,9 @@ import { localToday } from '@/ui/views/games/dates';
 import overview from '@/ui/views/management/Overview.module.css';
 import { backupWhen, countText, gameChoices, lastEnteredRow, sinceBackup } from './dataModel';
 import { DeliverButtons } from './DeliverButtons';
+import { ImportFlowView } from './ImportFlowView';
+import { ImportPanel } from './ImportPanel';
+import { screenOf, type ImportSession } from './importSession';
 import { ExportInfoSheet, exportInfoTitle, type ExportInfoTopic } from './ExportInfoSheet';
 import { IconBox } from './MarkRow';
 import { SnapshotsPanel } from './SnapshotsPanel';
@@ -42,7 +44,6 @@ function tabOf(value: string | null): DataTab {
 
 const ROW_ICON_SIZE = 22;
 const CHEVRON_SIZE = 18;
-const BUTTON_ICON_SIZE = 20;
 // How often the moment of the last backup is written anew.
 const CLOCK_TICK_MS = 15_000;
 // Design I4-B R1: the box of the last backup lights up once.
@@ -53,15 +54,21 @@ export type MarkedMatchesState = { readonly marked: readonly string[] };
 
 /**
  * The area "Daten" `#/daten` (US-EI-01, US-EI-02, design I4-B): the tabs "Export", "Sicherung"
- * (US-DS-02, design I4-C) and "Import"; the import follows with I4-F and stays dimmed until then
- * (H2). The tab stays in the address, e.g. `#/daten?reiter=sicherung`.
+ * (US-DS-02, design I4-C) and "Import" (US-EI-03, design I4-F). The tab stays in the address,
+ * e.g. `#/daten?reiter=sicherung`; an import shows its pages with `&schritt=…` and is held here
+ * while they change.
  */
 export function DataView(): React.JSX.Element {
   const tabsId = useId();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [importing, setImporting] = useState<ImportSession | null>(null);
   const tab = tabOf(searchParams.get('reiter'));
+  const screen = screenOf(searchParams.get('schritt'));
   function setTab(key: DataTab): void {
     setSearchParams(key === 'export' ? {} : { reiter: key }, { replace: true });
+  }
+  if (screen !== null) {
+    return <ImportFlowView session={importing} screen={screen} onSession={setImporting} />;
   }
   return (
     <main className={styles.page}>
@@ -72,7 +79,7 @@ export function DataView(): React.JSX.Element {
         tabs={[
           { key: 'export', label: t('daten.export') },
           { key: 'sicherung', label: t('daten.sicherung') },
-          { key: 'import', label: t('daten.import'), isDimmed: true },
+          { key: 'import', label: t('daten.import') },
         ]}
         selected={tab}
         onSelect={setTab}
@@ -86,7 +93,14 @@ export function DataView(): React.JSX.Element {
             }}
           />
         )}
-        {tab === 'import' && <ImportSoon />}
+        {tab === 'import' && (
+          <ImportPanel
+            onOpened={(session, first) => {
+              setImporting(session);
+              setSearchParams({ reiter: 'import', schritt: first });
+            }}
+          />
+        )}
       </TabPanel>
     </main>
   );
@@ -306,20 +320,5 @@ function KindRow({
         </PressableLink>
       )}
     </li>
-  );
-}
-
-// H2: the place of the import (I4-F), dimmed until then.
-function ImportSoon(): React.JSX.Element {
-  return (
-    <>
-      <p className={styles.status}>{t('daten.kommtBald')}</p>
-      <div className={styles.soon}>
-        <PressableButton type="button" className={styles.choose} disabled>
-          <FileIcon size={BUTTON_ICON_SIZE} />
-          {t('daten.dateiWaehlen')}
-        </PressableButton>
-      </div>
-    </>
   );
 }

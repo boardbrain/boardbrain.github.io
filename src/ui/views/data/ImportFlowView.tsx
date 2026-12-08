@@ -1,0 +1,1103 @@
+import { AnimatePresence, m } from 'motion/react';
+import { useEffect, useEffectEvent, useState, useTransition } from 'react';
+import { Navigate, useBlocker, useNavigate, useSearchParams } from 'react-router';
+import type { ImportCommitError, ImportPreview } from '@/app/services/importService';
+import {
+  SELECT_ALL,
+  type ImportAnalysis,
+  type ImportDecision,
+  type ImportDecisions,
+  type ImportSelection,
+} from '@/core/exchange';
+import { t, type TextKey } from '@/i18n/t';
+import { useAppDependencies } from '@/ui/AppDependencies';
+import { CheckIcon, FileIcon, WarningIcon } from '@/ui/components/Icons';
+import { Page } from '@/ui/components/Page';
+import { PressableButton } from '@/ui/components/Pressable';
+import { cx } from '@/ui/components/classNames';
+import { GameSymbol } from '@/ui/views/games/GameSymbol';
+import { useToday } from '@/ui/views/games/useToday';
+import { MatchDialog } from '@/ui/views/match/MatchDialog';
+import overview from '@/ui/views/management/Overview.module.css';
+import { countText } from './dataModel';
+import {
+  ImportCard,
+  SettledCard,
+  TablePicture,
+  WinnerStack,
+  type CardActions,
+} from './ImportCards';
+import {
+  answered,
+  askedSteps,
+  chooseMember,
+  chooseSetting,
+  chooseTable,
+  chosenTable,
+  freeName,
+  isItemDone,
+  memberHolder,
+  nextStep,
+  settledStep,
+  settleFlow,
+  stepItems,
+  stepStates,
+  type FlowAnswers,
+  type ImportItem,
+  type ImportStep,
+  type Proposal,
+} from './importFlow';
+import { importLookup, type ImportLookup } from './importLookup';
+import {
+  hasAnswers,
+  markChoices,
+  markedMatches,
+  screenStep,
+  selectionOf,
+  stepScreen,
+  toggleMarks,
+  type ImportScreen,
+  type ImportSession,
+} from './importSession';
+import {
+  AdoptSheet,
+  ChooseSheet,
+  MatchSheet,
+  NameSheet,
+  SwapSheet,
+  type ImportSheet,
+} from './ImportSheets';
+import { answerLines, contentText, summaryParts, type SummaryPart } from './importTexts';
+import { IconBox, MarkRow } from './MarkRow';
+import { snapshotMoment } from './snapshotsModel';
+import page from './DataView.module.css';
+import restore from './SnapshotsPanel.module.css';
+import styles from './ImportFlow.module.css';
+
+const TAB = '/daten?reiter=import';
+const BAR = { type: 'spring', stiffness: 260, damping: 30 } as const;
+const POP = { type: 'spring', stiffness: 420, damping: 22 } as const;
+
+type FlowProps = {
+  readonly session: ImportSession | null;
+  readonly screen: ImportScreen;
+  readonly onSession: (session: ImportSession | null) => void;
+};
+
+/**
+ * The pages of an import (US-EI-03 to US-EI-05, design I4-F): what to take over, the questions
+ * step by step, what happens, and the end. Every page is an entry in the history, so the back key
+ * goes one page back; leaving with answers asks first (B10). After a reload nothing is left, the
+ * tab "Import" opens again (Specification 3.9 rule 3).
+ */
+export function ImportFlowView({ session, screen, onSession }: FlowProps): React.JSX.Element {
+  // Right after "Importieren" the address may still name the page it came from for one render;
+  // that page is replaced by "Import fertig".
+  const shown =
+    session !== null && session.result !== null && (screen === 'vorschau' || screen === 'nichts')
+      ? 'fertig'
+      : screen;
+  const at = session === null ? -1 : session.trail.lastIndexOf(shown);
+  if (session === null || at === -1) {
+    return <Navigate to={TAB} replace />;
+  }
+  return <Flow session={session} screen={shown} at={at} onSession={onSession} />;
+}
+
+function Flow({
+  session,
+  screen,
+  at,
+  onSession,
+}: Required<FlowProps> & {
+  readonly session: ImportSession;
+  readonly at: number;
+}): React.JSX.Element {
+  const { imports } = useAppDependencies();
+  const navigate = useNavigate();
+  const [, setSearchParams] = useSearchParams();
+  const today = useToday();
+  const isDone = session.result !== null;
+  const blocker = useBlocker(({ nextLocation }) => {
+    const isInside =
+      nextLocation.pathname === '/daten' && new URLSearchParams(nextLocation.search).has('schritt');
+    return !isInside && !isDone && hasAnswers(session);
+  });
+  const { prepared, selection } = session;
+  const lookup = importLookup(prepared, selection, today);
+  const analyze = (decisions: ImportDecisions): ImportAnalysis =>
+    imports.analyze(prepared, selection, decisions);
+
+  function go(next: ImportScreen, change: Partial<ImportSession> = {}): void {
+    onSession({ ...session, ...change, trail: [...session.trail.slice(0, at + 1), next] });
+    setSearchParams({ reiter: 'import', schritt: next });
+  }
+  // Out of the import to the tab: back over every page of it.
+  function leave(): void {
+    void navigate(-(at + 1));
+  }
+  const onLeaveDone = useEffectEvent(leave);
+  // A page before "Import fertig" reached with the back key: the import is written, so out.
+  useEffect(() => {
+    if (isDone && screen !== 'fertig') {
+      onLeaveDone();
+    }
+  }, [isDone, screen]);
+
+  function start(chosen: ImportSelection, marks = session.marks): void {
+    const settled = settleFlow(session.flow, (decisions) =>
+      imports.analyze(prepared, chosen, decisions),
+    );
+    const first = askedSteps(settled.analysis)[0];
+    go(first === undefined ? 'vorschau' : stepScreen(first), {
+      selection: chosen,
+      marks,
+      flow: settled.flow,
+    });
+  }
+
+  const step = screenStep(screen);
+  let content: React.JSX.Element;
+  if (screen === 'datei') {
+    content = (
+      <FilePage
+        session={session}
+        onAll={() => {
+          start(SELECT_ALL);
+        }}
+        onChoose={() => {
+          go('auswahl');
+        }}
+      />
+    );
+  } else if (screen === 'auswahl') {
+    content = (
+      <PickPage
+        session={session}
+        lookup={importLookup(prepared, SELECT_ALL, today)}
+        onMarks={(marks) => {
+          onSession({ ...session, marks });
+        }}
+        onNext={() => {
+          start(selectionOf(prepared, session.marks));
+        }}
+      />
+    );
+  } else if (step !== null) {
+    content = (
+      <AskPage
+        session={session}
+        step={step}
+        lookup={lookup}
+        analyze={analyze}
+        onFlow={(flow) => {
+          onSession({ ...session, flow });
+        }}
+        onNext={(next) => {
+          go(next === null ? 'vorschau' : stepScreen(next));
+        }}
+      />
+    );
+  } else if (screen === 'vorschau' || screen === 'nichts') {
+    content = (
+      <SummaryPage
+        session={session}
+        lookup={lookup}
+        isNothing={screen === 'nichts'}
+        onClose={leave}
+        onDone={(result) => {
+          onSession({
+            ...session,
+            result,
+            trail: [...session.trail.slice(0, at), 'fertig'],
+          });
+          setSearchParams({ reiter: 'import', schritt: 'fertig' }, { replace: true });
+        }}
+      />
+    );
+  } else {
+    content = <DonePage session={session} onDone={leave} />;
+  }
+  return (
+    <>
+      {content}
+      {blocker.state === 'blocked' && (
+        <MatchDialog
+          title={t('daten.importieren.abbrechenFrage')}
+          lines={[t('daten.importieren.abbrechenText')]}
+          cancelLabel={t('daten.importieren.weiterImportieren')}
+          onCancel={() => {
+            blocker.reset();
+          }}
+          confirmLabel={t('daten.importieren.importAbbrechen')}
+          isDanger
+          onConfirm={() => {
+            blocker.proceed();
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+/**
+ * The file chosen: kind, moment and content (design I4-F A1).
+ */
+function FileBox({ session }: { readonly session: ImportSession }): React.JSX.Element {
+  const { file, fileName } = session.prepared;
+  const moment = snapshotMoment(file.exportedAt, new Date());
+  const games = new Set(file.data.matches.map((match) => match.gameId)).size;
+  return (
+    <div className={styles.fileBox}>
+      <IconBox>
+        <FileIcon size={22} />
+      </IconBox>
+      <div className={styles.fileText}>
+        <strong>{fileName}</strong>
+        <span>
+          {t(
+            file.scope.type === 'full'
+              ? 'daten.importieren.backupVom'
+              : 'daten.importieren.teilexportVom',
+            { zeitpunkt: moment },
+          )}
+        </span>
+        <span>{contentText(file.data, games)}</span>
+      </div>
+    </div>
+  );
+}
+
+function FilePage({
+  session,
+  onAll,
+  onChoose,
+}: {
+  readonly session: ImportSession;
+  readonly onAll: () => void;
+  readonly onChoose: () => void;
+}): React.JSX.Element {
+  return (
+    <Page
+      title={t('daten.importieren.titel')}
+      subtitle={t('daten.importieren.wasUebernehmen')}
+      backFallback={TAB}
+      hasFooter
+    >
+      <FileBox session={session} />
+      <p className={styles.note}>{t('daten.importieren.erstDanach')}</p>
+      <div className={cx(page.footer, styles.footer)}>
+        <PressableButton type="button" className={styles.secondary} onClick={onChoose}>
+          {t('daten.importieren.auswaehlen')}
+        </PressableButton>
+        <PressableButton type="button" className={styles.primary} onClick={onAll}>
+          {t('daten.importieren.allesUebernehmen')}
+        </PressableButton>
+      </div>
+    </Page>
+  );
+}
+
+function PickPage({
+  session,
+  lookup,
+  onMarks,
+  onNext,
+}: {
+  readonly session: ImportSession;
+  readonly lookup: ImportLookup;
+  readonly onMarks: (marks: ReadonlySet<string>) => void;
+  readonly onNext: () => void;
+}): React.JSX.Element {
+  const { prepared, marks } = session;
+  const choices = markChoices(prepared);
+  const count = markedMatches(prepared, marks);
+  const isAny = count > 0 || prepared.file.data.groups.some((group) => marks.has(group.id));
+  const toggle = (ids: readonly string[]): void => {
+    onMarks(toggleMarks(marks, ids));
+  };
+  const noteOf = (ids: readonly string[]): string => {
+    const marked = ids.filter((id) => marks.has(id)).length;
+    return marked > 0 && marked < ids.length
+      ? t('daten.importieren.vonPartien', {
+          teil: marked,
+          partien: countText('partien', ids.length),
+        })
+      : countText('partien', ids.length);
+  };
+  return (
+    <Page
+      title={t('daten.importieren.auswaehlen')}
+      subtitle={prepared.fileName}
+      backFallback={TAB}
+      hasFooter
+    >
+      {choices.tables.length > 0 && (
+        <section className={overview.section}>
+          <h2 className={styles.sectionTitle}>{t('daten.importieren.schrittName.groups')}</h2>
+          <ul className={overview.rows}>
+            {choices.tables.map(({ group, matchIds }) => {
+              const ids = matchIds.length === 0 ? [group.id] : matchIds;
+              return (
+                <li key={group.id}>
+                  <MarkRow
+                    markId={group.id}
+                    label={group.name}
+                    title={group.name}
+                    note={`${countText('personen', group.members.length)}${t('daten.trenner')}${noteOf(matchIds)}`}
+                    picture={
+                      <IconBox>
+                        <TablePicture />
+                      </IconBox>
+                    }
+                    isMarked={ids.every((id) => marks.has(id))}
+                    onToggle={() => {
+                      toggle(ids);
+                    }}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      {choices.games.length > 0 && (
+        <section className={overview.section}>
+          <h2 className={styles.sectionTitle}>{t('daten.importieren.schrittName.games')}</h2>
+          <ul className={overview.rows}>
+            {choices.games.map(({ gameId, matchIds }) => (
+              <li key={gameId}>
+                <MarkRow
+                  markId={gameId}
+                  label={lookup.gameName(gameId)}
+                  title={lookup.gameName(gameId)}
+                  note={noteOf(matchIds)}
+                  picture={<GameSymbol gameId={gameId} name={lookup.gameName(gameId)} size={40} />}
+                  isMarked={matchIds.every((id) => marks.has(id))}
+                  onToggle={() => {
+                    toggle(matchIds);
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {choices.matches.length > 0 && (
+        <section className={overview.section}>
+          <h2 className={styles.sectionTitle}>{t('daten.importieren.schrittName.matches')}</h2>
+          <ul className={overview.rows}>
+            {choices.matches.map((match) => {
+              const name = lookup.gameName(match.gameId);
+              const note = [
+                `${lookup.day(match.date)}${match.time === undefined ? '' : `, ${match.time}`}`,
+                lookup.tableName(match.groupId),
+              ].join(t('daten.trenner'));
+              return (
+                <li key={match.id}>
+                  <MarkRow
+                    markId={match.id}
+                    label={`${name}, ${note}`}
+                    title={name}
+                    note={note}
+                    picture={<GameSymbol gameId={match.gameId} name={name} size={40} />}
+                    extra={<WinnerStack match={match} lookup={lookup} />}
+                    isMarked={marks.has(match.id)}
+                    onToggle={() => {
+                      toggle([match.id]);
+                    }}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      <div className={page.footer}>
+        <PressableButton
+          type="button"
+          className={styles.primary}
+          disabled={!isAny}
+          onClick={onNext}
+        >
+          {count === 0
+            ? t('daten.importieren.weiter')
+            : t('daten.importieren.weiterAnzahl', { anzahl: countText('partien', count) })}
+        </PressableButton>
+      </div>
+    </Page>
+  );
+}
+
+/** The bar of the steps (round 5: no ✓; the coloured bar fills with the answers). */
+function StepBar({
+  analysis,
+  flow,
+  step,
+}: {
+  readonly analysis: ImportAnalysis;
+  readonly flow: FlowAnswers;
+  readonly step: ImportStep;
+}): React.JSX.Element {
+  return (
+    <ol className={styles.steps} aria-label={t('daten.importieren.schritte')}>
+      {stepStates(analysis, flow, step).map((state) => {
+        const share =
+          state.place === 'past'
+            ? 1
+            : state.count === null || state.place === 'later'
+              ? 0
+              : state.count.done / state.count.all;
+        return (
+          <li
+            key={state.step}
+            className={cx(styles.stepItem, state.place === 'now' && styles.stepNow)}
+            aria-current={state.place === 'now' ? 'step' : undefined}
+          >
+            <span className={styles.stepTrack}>
+              <m.span
+                className={cx(styles.stepFill, state.place === 'past' && styles.stepPast)}
+                initial={false}
+                animate={{ scaleX: share }}
+                transition={BAR}
+              />
+            </span>
+            <span>
+              {t(`daten.importieren.schrittName.${state.step}`)}
+              {state.count !== null && (
+                <b>
+                  {t('daten.importieren.zaehler', {
+                    fertig: state.count.done,
+                    alle: state.count.all,
+                  })}
+                </b>
+              )}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function AskPage({
+  session,
+  step,
+  lookup,
+  analyze,
+  onFlow,
+  onNext,
+}: {
+  readonly session: ImportSession;
+  readonly step: ImportStep;
+  readonly lookup: ImportLookup;
+  readonly analyze: (decisions: ImportDecisions) => ImportAnalysis;
+  readonly onFlow: (flow: FlowAnswers) => void;
+  readonly onNext: (next: ImportStep | null) => void;
+}): React.JSX.Element {
+  const [sheets, setSheets] = useState<readonly ImportSheet[]>([]);
+  const { flow } = session;
+  const analysis = analyze(flow.answers.decisions);
+  const items = stepItems(analysis, flow, step);
+  const open = items.filter((item) => !isItemDone(item, flow)).length;
+  const isDone = analysis.questions
+    .filter((question) => items.some((item) => item.key === question.key))
+    .every((question) => question.answer !== undefined);
+  const next = nextStep(analysis, step);
+  const number = ['games', 'groups', 'persons', 'matches'].indexOf(step) + 1;
+
+  // Every change of an answer settles the others (B1): what it changed is asked again.
+  function change(nextFlow: FlowAnswers): void {
+    onFlow(settleFlow(nextFlow, analyze).flow);
+  }
+  function decide(key: string, decision: ImportDecision): void {
+    change(answered(flow, key, decision));
+  }
+  function push(sheet: ImportSheet): void {
+    setSheets([...sheets, sheet]);
+  }
+  function closeAll(): void {
+    setSheets([]);
+  }
+  const findItem = (key: string, person?: string): ImportItem | undefined =>
+    items.find((item) =>
+      person === undefined
+        ? item.kind === 'question' && item.key === key
+        : item.kind === 'member' && item.question.key === key && item.member.person.id === person,
+    );
+
+  function take(item: ImportItem, proposal: Proposal): void {
+    switch (proposal.kind) {
+      case 'game':
+        if (proposal.target.adoptable !== undefined && item.kind === 'question') {
+          push({ kind: 'adopt', key: item.key, to: proposal.target.record.id });
+        } else {
+          decide(item.key, { kind: 'map', to: proposal.target.record.id });
+        }
+        break;
+      case 'table':
+        if (item.kind === 'question' && item.question.kind === 'group-unknown') {
+          change(chooseTable(flow, item.question, proposal.target));
+        }
+        break;
+      case 'person':
+        decide(item.key, { kind: 'map', to: proposal.target.record.id });
+        break;
+      case 'member':
+        if (item.kind === 'member') {
+          change(chooseMember(flow, item.question, item.member.person.id, proposal.localId));
+        }
+        break;
+      case 'match':
+        decide(item.key, { kind: 'skip', with: proposal.match.id });
+        break;
+    }
+  }
+
+  const actions: CardActions = {
+    onPropose: take,
+    onChoose: (item) => {
+      push(
+        item.kind === 'member'
+          ? { kind: 'choose', key: `${item.question.key}|${item.member.person.id}` }
+          : { kind: 'choose', key: item.key },
+      );
+    },
+    onKeepOrTake: (question, choice) => {
+      decide(question.key, { kind: choice });
+    },
+    onSetting: (question, setting, choice) => {
+      change(chooseSetting(flow, question, setting, choice));
+    },
+  };
+
+  const settled = analysis.settled.filter((record) => settledStep(record) === step);
+  let footer: React.JSX.Element;
+  if (open > 0 || !isDone) {
+    footer = (
+      <PressableButton type="button" className={styles.primary} disabled>
+        {t('daten.importieren.nochOffen', { anzahl: Math.max(open, 1) })}
+      </PressableButton>
+    );
+  } else {
+    footer = (
+      <PressableButton
+        type="button"
+        className={styles.primary}
+        onClick={() => {
+          onNext(next);
+        }}
+      >
+        {t('daten.importieren.weiter')}
+      </PressableButton>
+    );
+  }
+
+  return (
+    <Page
+      title={t('daten.importieren.titel')}
+      subtitle={t('daten.importieren.schritt', {
+        nummer: number,
+        name: t(`daten.importieren.schrittName.${step}`),
+      })}
+      backFallback={TAB}
+      hasFooter
+    >
+      <StepBar analysis={analysis} flow={flow} step={step} />
+      {step === 'matches' && (
+        <p className={styles.note}>{t('daten.importieren.vielleichtSchonDa')}</p>
+      )}
+      <div className={styles.lists}>
+        <StepLists items={items} step={step} flow={flow} lookup={lookup} actions={actions} />
+        {settled.length > 0 && (
+          <>
+            <h3 className={styles.listHead}>{t('daten.importieren.ohneFrage')}</h3>
+            <ul className={styles.cards}>
+              {settled.map((record) => (
+                <SettledCard key={record.record.id} record={record} lookup={lookup} />
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+      <div className={page.footer}>{footer}</div>
+      <SheetOf
+        sheet={sheets.at(-1)}
+        session={session}
+        analyze={analyze}
+        lookup={lookup}
+        findItem={findItem}
+        onPush={push}
+        onPop={() => {
+          setSheets(sheets.slice(0, -1));
+        }}
+        onReplace={(sheet) => {
+          setSheets([...sheets.slice(0, -1), sheet]);
+        }}
+        onFlow={(nextFlow) => {
+          change(nextFlow);
+          closeAll();
+        }}
+      />
+    </Page>
+  );
+}
+
+// The cards of a step: tables with "Wer ist wer?" below them, persons under their table.
+function StepLists({
+  items,
+  step,
+  flow,
+  lookup,
+  actions,
+}: {
+  readonly items: readonly ImportItem[];
+  readonly step: ImportStep;
+  readonly flow: FlowAnswers;
+  readonly lookup: ImportLookup;
+  readonly actions: CardActions;
+}): React.JSX.Element {
+  const card = (item: ImportItem): React.JSX.Element => (
+    <ImportCard key={item.key} item={item} flow={flow} lookup={lookup} actions={actions} />
+  );
+  if (step === 'groups') {
+    return (
+      <>
+        {items
+          .filter((item) => item.kind === 'question')
+          .map((tableItem) => {
+            const members = items.filter(
+              (item) => item.kind === 'member' && item.question.key === tableItem.key,
+            );
+            const openMembers = members.filter((item) => !isItemDone(item, flow)).length;
+            return (
+              <div key={tableItem.key} className={styles.lists}>
+                <ul className={styles.cards}>{card(tableItem)}</ul>
+                <AnimatePresence initial={false}>
+                  {members.length > 0 && (
+                    <m.div
+                      key="who"
+                      className={styles.lists}
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.22, ease: 'easeOut' }}
+                    >
+                      <h3 className={styles.listHead}>
+                        {t('daten.importieren.werIstWer')}
+                        <span className={styles.listCount}>
+                          {openMembers === 0
+                            ? t('daten.importieren.alleZugeordnet')
+                            : t('daten.importieren.offen', { anzahl: openMembers })}
+                        </span>
+                      </h3>
+                      <ul className={styles.cards}>{members.map(card)}</ul>
+                    </m.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+      </>
+    );
+  }
+  if (step === 'persons') {
+    const byTable = new Map<string, ImportItem[]>();
+    for (const item of items) {
+      const first =
+        item.kind === 'question'
+          ? (lookup.fileTables(item.question.imported.id)[0]?.name ?? '')
+          : '';
+      byTable.set(first, [...(byTable.get(first) ?? []), item]);
+    }
+    return (
+      <>
+        {[...byTable].map(([table, tableItems]) => (
+          <div key={table} className={styles.lists}>
+            <h3 className={styles.listHead}>
+              {table === ''
+                ? t('daten.importieren.anKeinemTischKopf')
+                : t('daten.importieren.amTischKopf', { name: table })}
+            </h3>
+            <ul className={styles.cards}>{tableItems.map(card)}</ul>
+          </div>
+        ))}
+      </>
+    );
+  }
+  return (
+    <ul className={cx(styles.cards, step === 'matches' && styles.matchCards)}>{items.map(card)}</ul>
+  );
+}
+
+// The top sheet of the questions with what it needs.
+function SheetOf({
+  sheet,
+  session,
+  analyze,
+  lookup,
+  findItem,
+  onPush,
+  onPop,
+  onReplace,
+  onFlow,
+}: {
+  readonly sheet: ImportSheet | undefined;
+  readonly session: ImportSession;
+  readonly analyze: (decisions: ImportDecisions) => ImportAnalysis;
+  readonly lookup: ImportLookup;
+  readonly findItem: (key: string, person?: string) => ImportItem | undefined;
+  readonly onPush: (sheet: ImportSheet) => void;
+  readonly onPop: () => void;
+  readonly onReplace: (sheet: ImportSheet) => void;
+  readonly onFlow: (flow: FlowAnswers) => void;
+}): React.JSX.Element | null {
+  if (sheet === undefined || sheet.kind === 'info') {
+    return null;
+  }
+  const { flow } = session;
+  const [key, person] = sheet.kind === 'choose' ? sheet.key.split('|') : [sheet.key];
+  const item = findItem(key ?? '', person);
+  if (item === undefined) {
+    return null;
+  }
+  const question = item.question;
+  const problemOf = (name: string): 'name-empty' | 'name-taken' | undefined => {
+    const decisions = new Map(flow.answers.decisions);
+    decisions.set(question.key, { kind: 'create', name });
+    const problem = analyze(decisions).questions.find(
+      (each) => each.key === question.key,
+    )?.answerProblem;
+    return problem === 'name-empty' || problem === 'name-taken' ? problem : undefined;
+  };
+  const nameOfFile = item.kind === 'question' && 'imported' in question ? question.imported : null;
+  const proposedName = (): string =>
+    question.answer?.kind === 'create'
+      ? question.answer.name
+      : freeName(nameOfFile !== null && 'name' in nameOfFile ? nameOfFile.name : '', problemOf);
+
+  if (sheet.kind === 'choose') {
+    if (item.kind === 'question' && question.kind === 'match-duplicate') {
+      return (
+        <MatchSheet
+          key={sheet.key}
+          question={question}
+          lookup={lookup}
+          onSkip={(id) => {
+            onFlow(answered(flow, question.key, { kind: 'skip', with: id }));
+          }}
+          onBoth={() => {
+            onFlow(answered(flow, question.key, { kind: 'both' }));
+          }}
+          onClose={onPop}
+        />
+      );
+    }
+    const isNameTaken =
+      question.kind === 'game-unknown' ||
+      question.kind === 'group-unknown' ||
+      question.kind === 'person-unknown'
+        ? question.isNameTaken
+        : false;
+    return (
+      <ChooseSheet
+        key={sheet.key}
+        item={item}
+        flow={flow}
+        lookup={lookup}
+        newName={item.kind === 'question' && isNameTaken ? proposedName() : null}
+        onChoose={(id) => {
+          if (item.kind === 'member') {
+            onFlow(chooseMember(flow, item.question, item.member.person.id, id));
+          } else if (question.kind === 'group-unknown') {
+            const target = question.targets.find((choice) => choice.record.id === id);
+            if (target !== undefined) {
+              onFlow(chooseTable(flow, question, target));
+            }
+          } else {
+            onFlow(answered(flow, question.key, { kind: 'map', to: id }));
+          }
+        }}
+        onAsk={onPush}
+        onNew={() => {
+          onPush({ kind: 'name', key: question.key });
+        }}
+        onClose={onPop}
+      />
+    );
+  }
+  if (sheet.kind === 'name') {
+    if (
+      question.kind !== 'game-unknown' &&
+      question.kind !== 'group-unknown' &&
+      question.kind !== 'person-unknown'
+    ) {
+      return null;
+    }
+    return (
+      <NameSheet
+        key={`name:${sheet.key}`}
+        kind={question.kind}
+        item={item}
+        lookup={lookup}
+        proposed={proposedName()}
+        isNameTaken={question.isNameTaken}
+        problemOf={problemOf}
+        onCreate={(name) => {
+          onFlow(answered(flow, question.key, { kind: 'create', name }));
+        }}
+        onClose={onPop}
+      />
+    );
+  }
+  if (sheet.kind === 'adopt') {
+    if (question.kind !== 'game-unknown') {
+      return null;
+    }
+    const target = question.targets.find((choice) => choice.record.id === sheet.to);
+    if (target === undefined) {
+      return null;
+    }
+    return (
+      <AdoptSheet
+        key={`adopt:${sheet.key}`}
+        target={target}
+        mine={lookup.local.matches.filter((match) => match.gameId === target.record.id).length}
+        theirs={
+          lookup.chosen.matches.filter((match) => match.gameId === question.imported.id).length
+        }
+        onAdopt={() => {
+          onFlow(
+            answered(flow, question.key, {
+              kind: 'map',
+              to: target.record.id,
+              adoptScoring: true,
+            }),
+          );
+        }}
+        onNew={() => {
+          onReplace({ kind: 'name', key: question.key });
+        }}
+        onClose={onPop}
+      />
+    );
+  }
+  // E1: swapping two persons of a table.
+  if (question.kind !== 'group-unknown') {
+    return null;
+  }
+  const target = chosenTable(flow, question);
+  const member = target?.members.find((each) => each.person.id === sheet.person);
+  const before =
+    member === undefined
+      ? undefined
+      : (member.fixedTo ??
+        (question.answer?.kind === 'map'
+          ? question.answer.persons?.get(sheet.person)
+          : flow.drafts.get(question.key)?.persons.get(sheet.person)));
+  return (
+    <SwapSheet
+      key={`swap:${sheet.key}:${sheet.person}`}
+      person={sheet.person}
+      to={sheet.to}
+      holder={memberHolder(flow, question, sheet.person, sheet.to) ?? sheet.holder}
+      before={before}
+      lookup={lookup}
+      onSwap={() => {
+        onFlow(chooseMember(flow, question, sheet.person, sheet.to));
+      }}
+      onClose={onPop}
+    />
+  );
+}
+
+function Parts({ parts }: { readonly parts: readonly SummaryPart[] }): React.JSX.Element {
+  return (
+    <div className={restore.consequences}>
+      {parts.map((part) => (
+        <div key={part.label} className={cx(restore.part, part.isNew && restore.back)}>
+          <p className={restore.partLabel}>{part.label}</p>
+          {part.counts !== '' && <p className={restore.partSummary}>{part.counts}</p>}
+          {part.lines.map((line) => (
+            <p key={line} className={restore.item}>
+              {line}
+            </p>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const COMMIT_ERROR: Readonly<
+  Record<Exclude<ImportCommitError, 'decisions-incomplete'>, readonly [TextKey, TextKey]>
+> = {
+  'data-changed': ['daten.importieren.fehler.geaendert', 'daten.importieren.fehler.geaendertText'],
+  'storage-full': ['daten.importieren.fehler.voll', 'daten.importieren.fehler.vollText'],
+  'session-active': ['daten.importieren.fehler.laeuft', 'daten.importieren.fehler.laeuftText'],
+};
+
+// B5: what the import will do, the changes of my data on top (E1); "Nichts Neues" if nothing.
+function SummaryPage({
+  session,
+  lookup,
+  isNothing,
+  onClose,
+  onDone,
+}: {
+  readonly session: ImportSession;
+  readonly lookup: ImportLookup;
+  readonly isNothing: boolean;
+  readonly onClose: () => void;
+  readonly onDone: (result: NonNullable<ImportSession['result']>) => void;
+}): React.JSX.Element {
+  const { imports } = useAppDependencies();
+  const [failure, setFailure] = useState<Exclude<ImportCommitError, 'decisions-incomplete'> | null>(
+    null,
+  );
+  const [error, setError] = useState<{ readonly error: unknown } | null>(null);
+  const [isPending, startTransition] = useTransition();
+  if (error !== null) {
+    throw error.error;
+  }
+  const { prepared, selection, flow } = session;
+  const decisions = flow.answers.decisions;
+  const preview = imports.preview(prepared, selection, decisions);
+  if (!preview.ok) {
+    return <Navigate to={TAB} replace />;
+  }
+  const analysis = imports.analyze(prepared, selection, decisions);
+  const nameHere = (id: string): string =>
+    [
+      lookup.personName(id),
+      lookup.tableName(id),
+      lookup.local.games.find((game) => game.id === id)?.name ?? '',
+    ].find((name) => name !== '') ?? '';
+  const parts = summaryParts(preview.value.summary, answerLines(analysis, nameHere));
+  const hasChanges = preview.value.hasChanges && !isNothing;
+
+  function run(): void {
+    startTransition(async () => {
+      try {
+        const result = await imports.commit(prepared, selection, decisions);
+        if (result.ok) {
+          onDone(result.value);
+        } else if (result.error !== 'decisions-incomplete') {
+          setFailure(result.error);
+        }
+      } catch (caught: unknown) {
+        setError({ error: caught });
+      }
+    });
+  }
+  const failureText = failure === null ? null : COMMIT_ERROR[failure];
+  return (
+    <Page
+      title={t(hasChanges ? 'daten.importieren.dasPassiert' : 'daten.importieren.nichtsNeues')}
+      subtitle={prepared.fileName}
+      backFallback={TAB}
+      hasFooter
+    >
+      {isNothing && <FileBox session={session} />}
+      {!hasChanges && <p className={page.status}>{t('daten.importieren.allesSchonDa')}</p>}
+      {hasChanges && preview.value.adopted.length > 0 && <Changes preview={preview.value} />}
+      <Parts parts={parts} />
+      {hasChanges && <p className={page.status}>{t('daten.importieren.vorher')}</p>}
+      <div className={page.footer}>
+        {hasChanges ? (
+          <PressableButton
+            type="button"
+            className={styles.primary}
+            disabled={isPending}
+            onClick={run}
+          >
+            {t('daten.importieren.importieren')}
+          </PressableButton>
+        ) : (
+          <PressableButton type="button" className={styles.primary} onClick={onClose}>
+            {t('daten.importieren.schliessen')}
+          </PressableButton>
+        )}
+      </div>
+      {failureText !== null && (
+        <MatchDialog
+          title={t(failureText[0])}
+          lines={[t(failureText[1])]}
+          cancelLabel={t('daten.importieren.fehler.ok')}
+          onCancel={() => {
+            setFailure(null);
+            if (failure === 'data-changed') {
+              onClose();
+            }
+          }}
+        />
+      )}
+    </Page>
+  );
+}
+
+function Changes({ preview }: { readonly preview: ImportPreview }): React.JSX.Element {
+  return (
+    <section className={styles.changes}>
+      <h2 className={styles.changesHead}>{t('daten.importieren.aendertSichBeiDir')}</h2>
+      <ul className={overview.rows}>
+        {preview.adopted.map((game) => (
+          <li key={game.id}>
+            <div className={overview.row}>
+              <span className={styles.warnBox} aria-hidden="true">
+                <WarningIcon size={20} />
+              </span>
+              <span className={overview.rowText}>
+                <strong className={cx(overview.rowTitle, page.wrap)}>
+                  {t('daten.importieren.spielZaehlt', { name: game.name })}
+                </strong>
+                <span className={cx(overview.rowNote, page.wrap)}>
+                  {t('daten.importieren.spielZaehltNotiz', {
+                    wertung:
+                      game.scoring === 'highest-wins'
+                        ? t('spiele.wertung.meiste')
+                        : t('spiele.wertung.wenigste'),
+                  })}
+                </span>
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// D1: after importing, what was taken over; "Fertig" leads back to the tab.
+function DonePage({
+  session,
+  onDone,
+}: {
+  readonly session: ImportSession;
+  readonly onDone: () => void;
+}): React.JSX.Element {
+  const result = session.result;
+  const parts = result === null ? [] : summaryParts(result.summary, null);
+  return (
+    <Page title={t('daten.importieren.fertig')} subtitle={session.prepared.fileName} hasFooter>
+      <p className={styles.okLine}>
+        <m.span
+          className={styles.okMark}
+          initial={{ scale: 0.3, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={POP}
+        >
+          <CheckIcon size={18} />
+        </m.span>
+        <span>{t('daten.importieren.punktAngelegt')}</span>
+      </p>
+      <Parts parts={parts} />
+      <p className={page.status}>{t('daten.importieren.rueckgaengigUnter')}</p>
+      <div className={page.footer}>
+        <PressableButton type="button" className={styles.primary} onClick={onDone}>
+          {t('daten.importieren.fertigKnopf')}
+        </PressableButton>
+      </div>
+    </Page>
+  );
+}

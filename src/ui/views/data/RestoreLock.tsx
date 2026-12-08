@@ -15,6 +15,10 @@ const TEXT = {
     'score-pad': 'sicherungspunkte.notizblockLaeuft',
   },
   update: { match: 'update.partieLaeuft', 'score-pad': 'update.notizblockLaeuft' },
+  import: {
+    match: 'daten.importieren.partieLaeuft',
+    'score-pad': 'daten.importieren.notizblockLaeuft',
+  },
 } as const;
 
 /**
@@ -29,7 +33,7 @@ export function RestoreLock({
   onEnd,
 }: {
   readonly kind: LockKind;
-  readonly purpose?: 'restore' | 'update';
+  readonly purpose?: 'restore' | 'update' | 'import';
   readonly className?: string | undefined;
   readonly onEnd: () => void;
 }): React.JSX.Element {
