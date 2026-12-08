@@ -24,6 +24,7 @@ import {
   toGroupId,
   toMatchId,
   toPersonId,
+  type Group,
   type GroupId,
   type Match,
 } from '@/core/model';
@@ -279,6 +280,50 @@ describe('US-EI-04 Resolve conflicts one by one', () => {
     const { records } = plan(file, local, { [`person:${BEN}`]: { kind: 'take' } });
     expect(records.persons).toEqual([
       { ...aPerson({ id: BEN, name: 'Benjamin', archived: true }), updatedAt: NOW },
+    ]);
+  });
+
+  it('PO 08.12.2026: the colours of a table stay mine and never count as a difference', () => {
+    const recoloured = (binding: Group['binding']): UserData =>
+      changed(sampleUserData(), ({ groups }) => ({
+        groups: groups.map((group) =>
+          group.id === DUO
+            ? {
+                ...group,
+                binding,
+                members: [
+                  { personId: ANNA, groupColor: 'green' },
+                  { personId: BEN, groupColor: 'teal' },
+                ],
+              }
+            : group,
+        ),
+      }));
+    const local = sampleUserData();
+    // Only other colours: nothing to ask, nothing changes.
+    const onlyColours = changed(recoloured({ kind: 'global' }), ({ groups }) => ({
+      groups: groups.map((group) =>
+        group.id === DUO
+          ? {
+              ...group,
+              members: [
+                { personId: ANNA, groupColor: 'green', catanColor: 'white' },
+                { personId: BEN, groupColor: 'teal', catanColor: 'orange' },
+              ],
+            }
+          : group,
+      ),
+    }));
+    expect(analyze(onlyColours, local).questions).toEqual([]);
+    expect(plan(onlyColours, local).hasChanges).toBe(false);
+    // Bound to Uno there: asked for the binding only; taken, my colours stay without Catan.
+    const bound = recoloured({ kind: 'game', gameId: UNO });
+    expect(only(analyze(bound, local), 'group-changed').differences).toEqual(['binding']);
+    const [taken] = plan(bound, local, { [`group:${DUO}`]: { kind: 'take' } }).records.groups;
+    expect(taken?.binding).toEqual({ kind: 'game', gameId: UNO });
+    expect(taken?.members).toEqual([
+      { personId: ANNA, groupColor: 'red' },
+      { personId: BEN, groupColor: 'blue' },
     ]);
   });
 

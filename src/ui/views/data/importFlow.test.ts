@@ -110,6 +110,17 @@ describe('I4-F import pages: steps', () => {
     expect(nextStep(analysis, 'groups')).toBeNull();
   });
 
+  it('L5 of PO 08.12.2026: a step with only records created without a question is shown', () => {
+    const only: ImportAnalysis = {
+      questions: [],
+      settled: [{ kind: 'group', record: aGroup({ name: 'Große Runde' }) }],
+      isComplete: true,
+    };
+    expect(askedSteps(only)).toEqual(['groups']);
+    expect(nextStep(only, 'games')).toBe('groups');
+    expect(nextStep(only, 'groups')).toBeNull();
+  });
+
   it('the bar counts done and all cards of the current and later steps', () => {
     const states = stepStates(current(), GAMES_DONE, 'groups');
     expect(states).toEqual([

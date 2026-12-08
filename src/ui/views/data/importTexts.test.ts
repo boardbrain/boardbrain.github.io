@@ -141,29 +141,14 @@ describe('I4-F texts of the import', () => {
     );
   });
 
-  it('US-EI-04 AK-1: a changed table names its game and the colours that differ', () => {
-    const nameOf = (id: string): string => (id === ANNA ? 'Anna' : 'Ben');
+  it('US-EI-04 AK-1: a changed table names what it plays on each side', () => {
     const kniffel = aCustomGame({ name: 'Kniffel' });
-    const mine = aGroup({
-      name: 'Zu zweit',
-      members: [
-        { personId: ANNA, groupColor: 'red', catanColor: 'red' },
-        { personId: BEN, groupColor: 'blue', catanColor: 'blue' },
-      ],
-    });
-    const theirs = aGroup({
-      name: 'Zu zweit',
-      binding: { kind: 'game', gameId: kniffel.id },
-      members: [
-        { personId: ANNA, groupColor: 'green', catanColor: 'orange' },
-        { personId: BEN, groupColor: 'blue', catanColor: 'blue' },
-      ],
-    });
-    expect(groupValuesText(mine, theirs, ['binding'], nameOf, [kniffel])).toBe('Alle Spiele');
-    expect(groupValuesText(theirs, mine, ['binding'], nameOf, [kniffel])).toBe('Nur Kniffel');
-    expect(groupValuesText(mine, theirs, ['members'], nameOf, [])).toBe('Anna Rot');
-    expect(groupValuesText(theirs, mine, ['binding', 'members'], nameOf, [kniffel])).toBe(
-      'Spiel: Nur Kniffel · Farben: Anna Grün, Catan Orange',
+    const mine = aGroup({ name: 'Zu zweit' });
+    const theirs = aGroup({ name: 'Zu zweit', binding: { kind: 'game', gameId: kniffel.id } });
+    expect(groupValuesText(mine, ['binding'], [kniffel])).toBe('Alle Spiele');
+    expect(groupValuesText(theirs, ['binding'], [kniffel])).toBe('Nur Kniffel');
+    expect(groupValuesText({ ...theirs, name: 'Zwei' }, ['name', 'binding'], [kniffel])).toBe(
+      'Name: Zwei · Was gespielt wird: Nur Kniffel',
     );
   });
 
@@ -264,7 +249,7 @@ describe('I4-F texts of the import', () => {
         kind: 'group-changed',
         local: table,
         imported: { ...table, binding: { kind: 'game', gameId: kniffel.id } },
-        differences: ['binding', 'members'],
+        differences: ['binding'],
         answer: { kind: 'take' },
       },
       {
@@ -279,7 +264,7 @@ describe('I4-F texts of the import', () => {
     const analysis: ImportAnalysis = { questions, settled: [], isComplete: true };
     const lines = answerLines(analysis, () => '', [kniffel]);
     expect(lines.games.changed).toEqual(['Azul → Azul Sommerpavillon · Meiste Punkte gewinnen']);
-    expect(lines.groups.changed).toEqual(['Zu zweit · Nur Kniffel · neue Farben']);
+    expect(lines.groups.changed).toEqual(['Zu zweit · Nur Kniffel']);
     expect(lines.persons.changed).toEqual(['Mila → Mila S.']);
     expect(ruleChanges([], analysis)).toEqual([
       {

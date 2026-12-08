@@ -12,7 +12,6 @@ import {
   type CatanColorKey,
   type CustomGame,
   type Group,
-  type GroupColorKey,
   type Match,
   type ScoringDirection,
 } from '@/core/model';
@@ -202,47 +201,17 @@ function matchFieldValue(
   }
 }
 
-function colorName(color: GroupColorKey | CatanColorKey): string {
+function colorName(color: CatanColorKey): string {
   return t(`farben.${color}`);
 }
 
-// The colours of the members of a table whose colours differ at the other version.
-function colorsText(group: Group, other: Group, nameOf: (id: string) => string): string {
-  return group.members
-    .filter((member) => {
-      const there = other.members.find((each) => each.personId === member.personId);
-      return there?.groupColor !== member.groupColor || there.catanColor !== member.catanColor;
-    })
-    .map((member) =>
-      member.catanColor === undefined || member.catanColor === member.groupColor
-        ? t('daten.importieren.werte.farbe', {
-            name: nameOf(member.personId),
-            farbe: colorName(member.groupColor),
-          })
-        : t('daten.importieren.werte.farbeCatan', {
-            name: nameOf(member.personId),
-            farbe: colorName(member.groupColor),
-            catan: colorName(member.catanColor),
-          }),
-    )
-    .join(', ');
-}
-
-// The value of one field of a table; `other` is the other version, for the colours.
-function groupFieldValue(
-  group: Group,
-  other: Group,
-  field: string,
-  nameOf: (id: string) => string,
-  games: readonly CustomGame[],
-): string {
+// The value of one field of a table; its colours never differ (PO 08.12.2026, they stay mine).
+function groupFieldValue(group: Group, field: string, games: readonly CustomGame[]): string {
   switch (field) {
     case 'name':
       return group.name;
     case 'binding':
       return bindingLongLabel(group, games);
-    case 'members':
-      return colorsText(group, other, nameOf);
     default:
       return t('daten.importieren.werte.anders');
   }
@@ -250,25 +219,24 @@ function groupFieldValue(
 
 /**
  * The values of a table that differ from the other version (US-EI-04 AK-1, PO 08.12.2026), e.g.
- * "Nur Kniffel" or "Farben: Anna Blau, Ben Rot"; with one difference only the value.
+ * "Nur Kniffel" or "Name: Zu zweit · Was gespielt wird: Alle Spiele"; with one difference only
+ * the value.
  * @param games The games here and of the file, for the name of a bound game.
  */
 export function groupValuesText(
   group: Group,
-  other: Group,
   fields: readonly string[],
-  nameOf: (id: string) => string,
   games: readonly CustomGame[],
 ): string {
   const shown = [...new Set(fields)];
   if (shown.length === 1 && shown[0] !== undefined) {
-    return groupFieldValue(group, other, shown[0], nameOf, games);
+    return groupFieldValue(group, shown[0], games);
   }
   return shown
     .map((field) =>
       t('daten.importieren.werte.feld', {
         feld: fieldText(field),
-        wert: groupFieldValue(group, other, field, nameOf, games),
+        wert: groupFieldValue(group, field, games),
       }),
     )
     .join(t('daten.trenner'));
@@ -336,8 +304,8 @@ export function comparisonOf(
   if (question.kind === 'group-changed') {
     return [...new Set(question.differences)].map((field) => ({
       label: fieldText(field),
-      mine: groupFieldValue(question.local, question.imported, field, nameOf, games),
-      theirs: groupFieldValue(question.imported, question.local, field, nameOf, games),
+      mine: groupFieldValue(question.local, field, games),
+      theirs: groupFieldValue(question.imported, field, games),
     }));
   }
   if (question.kind === 'person-changed' && question.differences.includes('name')) {
@@ -431,14 +399,12 @@ function changedLine(question: ImportQuestion, games: readonly CustomGame[]): st
       if (question.kind === 'person-changed') {
         return name;
       }
-      const group = question.imported;
-      const what = [
-        ...(differences.includes('binding') ? [bindingLongLabel(group, games)] : []),
-        ...(differences.includes('members') ? [t('daten.importieren.neueFarben')] : []),
-      ];
-      return what.length === 0
-        ? name
-        : t('daten.importieren.zeileGeaendert', { name, was: what.join(t('daten.trenner')) });
+      return differences.includes('binding')
+        ? t('daten.importieren.zeileGeaendert', {
+            name,
+            was: bindingLongLabel(question.imported, games),
+          })
+        : name;
     }
     case 'game-unknown':
     case 'group-unknown':

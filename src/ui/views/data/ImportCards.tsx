@@ -880,7 +880,7 @@ function ChangedCard({ item, flow, lookup, actions }: CardProps): React.JSX.Elem
       );
     const decision = question.answer;
     // A match or table shows its differing values on both sides, so the choice needs no guessing
-    // (PO 08.12.2026: also colours and the game of a table).
+    // (PO 08.12.2026: also what a table plays).
     let mineSub: string;
     let theirSub: string;
     if (question.kind === 'match-changed') {
@@ -897,9 +897,8 @@ function ChangedCard({ item, flow, lookup, actions }: CardProps): React.JSX.Elem
         lookup.day,
       );
     } else if (question.kind === 'group-changed') {
-      const { local, imported, differences } = question;
-      mineSub = groupValuesText(local, imported, differences, lookup.personName, lookup.games);
-      theirSub = groupValuesText(imported, local, differences, lookup.personName, lookup.games);
+      mineSub = groupValuesText(question.local, question.differences, lookup.games);
+      theirSub = groupValuesText(question.imported, question.differences, lookup.games);
     } else {
       mineSub = isName ? mineName : here;
       theirSub = isName ? theirName : fromFile;

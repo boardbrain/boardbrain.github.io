@@ -1,12 +1,17 @@
-import type {
-  CustomGame,
-  GameId,
-  Group,
-  GroupId,
-  IsoTimestamp,
-  Match,
-  Person,
-  PersonId,
+import {
+  colorSchemeOf,
+  GROUP_MAX_PLAYERS_WITH_COLORS,
+  normalizeColors,
+  type CustomGame,
+  type GameId,
+  type Group,
+  type GroupBinding,
+  type GroupId,
+  type GroupMember,
+  type IsoTimestamp,
+  type Match,
+  type Person,
+  type PersonId,
 } from '@/core/model';
 import { assert, err, ok, type Result } from '@/core/shared';
 import type { UserData } from './format';
@@ -188,6 +193,27 @@ function plannedPersons(
   });
 }
 
+// PO 08.12.2026: the colours of a table here are never taken from a file; with another binding
+// they only change where they no longer fit its colour scheme (Specification 3.3).
+function keptColors(input: ImportInput, local: Group, binding: GroupBinding): GroupMember[] {
+  const builtIn = binding.kind === 'game' ? input.catalog.builtIn.get(binding.gameId) : undefined;
+  const scheme = colorSchemeOf({
+    memberCount: local.members.length,
+    boundGame:
+      binding.kind === 'game'
+        ? { hasPlayerColors: builtIn !== undefined && builtIn.rules.playerColors !== null }
+        : null,
+    maxPlayersWithColors: GROUP_MAX_PLAYERS_WITH_COLORS,
+    excludesCatan: binding.kind === 'global' && binding.excludesCatan === true,
+  });
+  const colors = normalizeColors(local.members, scheme);
+  return local.members.map((member, index): GroupMember => {
+    const fitted = colors[index];
+    assert(fitted !== undefined, 'one colour entry per member');
+    return { personId: member.personId, ...fitted };
+  });
+}
+
 function plannedGroups(
   input: ImportInput,
   resolution: ImportResolution,
@@ -221,7 +247,15 @@ function plannedGroups(
     }));
     if (outcome.kind === 'take') {
       const local = own(input.local.groups, group.id);
-      return [{ ...local, name: group.name, binding, members, updatedAt: now }];
+      return [
+        {
+          ...local,
+          name: group.name,
+          binding,
+          members: keptColors(input, local, binding),
+          updatedAt: now,
+        },
+      ];
     }
     // ADR-036: a table with persons assigned to others here gets a new id, so the same id never
     // stands for tables with different persons on two devices.

@@ -426,12 +426,15 @@ export function isItemDone(item: ImportItem, flow: FlowAnswers): boolean {
 }
 
 /**
- * The steps that ask something so far, in their order; a later step shows once the steps before
- * are answered (Architecture 8.4).
+ * The steps that ask or show something so far, in their order; a later step shows once the steps
+ * before are answered (Architecture 8.4). A step with only records created without a question
+ * shows them, too, so that nothing happens unseen (F1, L5 of PO 08.12.2026).
  */
 export function askedSteps(analysis: ImportAnalysis): ImportStep[] {
-  return IMPORT_STEPS.filter((step) =>
-    analysis.questions.some((question) => stepOf(question) === step),
+  return IMPORT_STEPS.filter(
+    (step) =>
+      analysis.questions.some((question) => stepOf(question) === step) ||
+      analysis.settled.some((record) => settledStep(record) === step),
   );
 }
 

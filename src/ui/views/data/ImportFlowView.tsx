@@ -115,11 +115,26 @@ export function ImportFlowView({ session, screen, onSession }: FlowProps): React
     session !== null && session.result !== null && (screen === 'vorschau' || screen === 'nichts')
       ? 'fertig'
       : screen;
-  const at = session === null ? -1 : session.trail.lastIndexOf(shown);
-  if (session === null || at === -1) {
+  if (session === null) {
     return <Navigate to={TAB} replace />;
   }
+  const at = session.trail.lastIndexOf(shown);
+  if (at === -1) {
+    return <BackToChange />;
+  }
   return <Flow session={session} screen={shown} at={at} onSession={onSession} />;
+}
+
+/**
+ * L6 of PO 08.12.2026: forward to a page left behind by a changed answer goes back to the page of
+ * the change, so no open question is passed; its "Weiter" leads on.
+ */
+function BackToChange(): null {
+  const navigate = useNavigate();
+  useEffect(() => {
+    void navigate(-1);
+  }, [navigate]);
+  return null;
 }
 
 function Flow({
@@ -174,6 +189,8 @@ function Flow({
     });
   }
 
+  // L6 of PO 08.12.2026: a change drops the pages after this one, they may ask anew.
+  const here = session.trail.slice(0, at + 1);
   const step = screenStep(screen);
   let content: React.JSX.Element;
   if (screen === 'datei') {
@@ -194,7 +211,7 @@ function Flow({
         session={session}
         lookup={importLookup(prepared, SELECT_ALL, today)}
         onMarks={(marks) => {
-          onSession({ ...session, marks });
+          onSession({ ...session, marks, trail: here });
         }}
         onNext={() => {
           start(selectionOf(prepared, session.marks));
@@ -209,7 +226,7 @@ function Flow({
         lookup={lookup}
         analyze={analyze}
         onFlow={(flow) => {
-          onSession({ ...session, flow });
+          onSession({ ...session, flow, trail: here });
         }}
         onNext={(next) => {
           go(next === null ? 'vorschau' : stepScreen(next));

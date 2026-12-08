@@ -781,7 +781,8 @@ function walkGroups(walk: Walk): void {
     if (own !== undefined) {
       walk.groupIds.set(group.id, own.id);
       const mapped: Group = { ...group, binding: mappedBinding(walk, group.binding) };
-      const differences = differingFields(mapped, own, RECORD_META);
+      // PO 08.12.2026: the colours of a table are mine; they never count as a difference.
+      const differences = differingFields(mapped, own, [...RECORD_META, 'members']);
       if (differences.length === 0) {
         walk.groups.set(group.id, { kind: 'unchanged' });
         continue;
