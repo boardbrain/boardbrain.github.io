@@ -1287,6 +1287,10 @@ export const de = {
       nochKeinePartien: 'Bei dir noch keine Partien',
       dateiPartien: '{partien} aus der Datei mit Punkten',
       punkteEinschalten: 'Punkte einschalten',
+      // E-82: taking the points of the file for my own game asks first, like E1.
+      keinePunkteAb: 'Zählt ab jetzt keine Punkte',
+      siegerNeuBestimmt: 'Bei {partien} werden Sieger und Plätze neu bestimmt',
+      punkteUebernehmen: 'Punkte übernehmen',
       lieberNeu: 'Lieber neu anlegen …',
       tauschenFrage: 'Tauschen?',
       schonGewaehlt: '{ziel} ist schon für {name} gewählt',

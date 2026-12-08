@@ -33,6 +33,7 @@ import {
   askedSteps,
   chooseMember,
   chooseSetting,
+  chosenSetting,
   chooseTable,
   chosenTable,
   freeName,
@@ -67,6 +68,7 @@ import {
   AdoptSheet,
   ChooseSheet,
   CompareSheet,
+  ScoringSheet,
   MatchSheet,
   NameSheet,
   SwapSheet,
@@ -605,6 +607,15 @@ function AskPage({
       decide(question.key, { kind: choice });
     },
     onSetting: (question, setting, choice) => {
+      // E-82: the points of the file change my game, so they ask first (PO 08.12.2026).
+      if (
+        setting === 'scoring' &&
+        choice === 'take' &&
+        chosenSetting(flow, question, setting) !== 'take'
+      ) {
+        push({ kind: 'scoring', key: question.key });
+        return;
+      }
       change(chooseSetting(flow, question, setting, choice));
     },
     onCompare: (question) => {
@@ -884,6 +895,26 @@ function SheetOf({
         onAsk={onPush}
         onNew={() => {
           onPush({ kind: 'name', key: question.key });
+        }}
+        onClose={onPop}
+      />
+    );
+  }
+  if (sheet.kind === 'scoring') {
+    if (question.kind !== 'game-changed') {
+      return null;
+    }
+    const setting = question.settings.find((each) => each.setting === 'scoring');
+    return (
+      <ScoringSheet
+        key={`scoring:${sheet.key}`}
+        name={question.local.name}
+        scoring={question.imported.scoring}
+        hasHadScoring={question.local.scoring !== undefined}
+        mine={lookup.local.matches.filter((match) => match.gameId === question.local.id).length}
+        redetermines={setting?.takeRedetermines ?? 0}
+        onTake={() => {
+          onFlow(chooseSetting(flow, question, 'scoring', 'take'));
         }}
         onClose={onPop}
       />

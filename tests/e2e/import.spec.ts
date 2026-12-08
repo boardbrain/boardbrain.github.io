@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { fingerOn } from './fingers';
 import { expect, test } from './fixtures';
@@ -120,6 +121,43 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     await expect(page.getByRole('heading', { name: 'Import', exact: true })).toBeHidden();
     await page.goto('/#/daten?reiter=sicherung');
     await expect(page.getByRole('button', { name: /^Vor Import/u })).toHaveCount(0);
+  });
+
+  test('US-EI-04 AK-6, AK-7: taking the points of the file for your own game asks first', async ({
+    page,
+  }) => {
+    // Your own backup, changed on another device: Skyjo counts points there.
+    await seedResults(page, LOCAL, [
+      { date: '2026-11-10', time: '20:00', game: 'Skyjo', winners: ['Anna'] },
+    ]);
+    await page.goto('/#/daten');
+    const downloading = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Backup speichern' }).click();
+    const backup = readFileSync(await (await downloading).path(), 'utf8');
+    const changed = backup.replace(/"name": ?"Skyjo",/u, '$&"scoring":"lowest-wins",');
+    expect(changed).not.toBe(backup);
+    await page.goto('/#/daten?reiter=import');
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Datei wählen' }).click();
+    await (
+      await chooser
+    ).setFiles({ name: 'backup.json.txt', mimeType: 'text/plain', buffer: Buffer.from(changed) });
+    await page.getByRole('button', { name: 'Alles übernehmen' }).click();
+
+    const take = page.getByRole('radio', { name: 'Skyjo: Punkte: Wenigste Punkte gewinnen' });
+    const change = page.getByRole('dialog', { name: 'Dein Spiel „Skyjo“ ändert sich' });
+    await take.click();
+    await expect(change.getByText('Deine Partie ohne Punkte behält ihre Sieger')).toBeVisible();
+    await change.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(take).not.toBeChecked();
+
+    await take.click();
+    await change.getByRole('button', { name: 'Punkte übernehmen' }).click();
+    await expect(change).toBeHidden();
+    await expect(take).toBeChecked();
+    // Keeping your own rule needs no question.
+    await page.getByRole('radio', { name: 'Skyjo: Punkte: Keine Punkte' }).click();
+    await expect(change).toBeHidden();
   });
 
   test('design I4-B Z1: holding and dragging marks a table and a game with their matches', async ({

@@ -1,7 +1,7 @@
 import { useReducedMotion } from 'motion/react';
 import { useId, useRef, useState, type ReactNode, type SubmitEvent } from 'react';
 import { duplicateHint, suggestedDuplicate, type GameChoice } from '@/core/exchange';
-import { isSameName } from '@/core/model';
+import { isSameName, type ScoringDirection } from '@/core/model';
 import { t } from '@/i18n/t';
 import { BottomSheet } from '@/ui/components/BottomSheet';
 import { closeKeyboardOnEnter } from '@/ui/components/fieldChain';
@@ -44,6 +44,7 @@ export type ImportSheet =
       readonly holder: string;
     }
   | { readonly kind: 'compare'; readonly key: string }
+  | { readonly kind: 'scoring'; readonly key: string }
   | { readonly kind: 'info' };
 
 /** What the choice offers: a record here, maybe blocked or marked. */
@@ -702,6 +703,66 @@ export function CompareSheet({
     >
       {side(t('daten.importieren.vergleichBeiDir'), (field) => field.mine)}
       {side(t('daten.importieren.vergleichDatei'), (field) => field.theirs)}
+    </BottomSheet>
+  );
+}
+
+/**
+ * E-82 with E1 of I4-F: taking the points of the file for my own game changes it, so the sheet
+ * says how before, like assigning a game with points to mine without (PO 08.12.2026).
+ */
+export function ScoringSheet({
+  name,
+  scoring,
+  hasHadScoring,
+  mine,
+  redetermines,
+  onTake,
+  onClose,
+}: {
+  /** My game's name. */
+  readonly name: string;
+  /** The rule of the file. */
+  readonly scoring: ScoringDirection | undefined;
+  /** Whether my game counted points before. */
+  readonly hasHadScoring: boolean;
+  /** My matches of the game. */
+  readonly mine: number;
+  /** My matches whose winners and places follow the new rule. */
+  readonly redetermines: number;
+  readonly onTake: () => void;
+  readonly onClose: () => void;
+}): React.JSX.Element {
+  const title = t('daten.importieren.aendertSich', { name });
+  const partien = (count: number): string =>
+    count === 1 ? t('daten.anzahl.partie') : t('daten.anzahl.partien', { anzahl: count });
+  let effect: string | null = null;
+  if (redetermines > 0) {
+    effect = t('daten.importieren.siegerNeuBestimmt', { partien: partien(redetermines) });
+  } else if (!hasHadScoring) {
+    effect =
+      mine === 0
+        ? t('daten.importieren.nochKeinePartien')
+        : mine === 1
+          ? t('daten.importieren.deinePartie')
+          : t('daten.importieren.deinePartien', { partien: partien(mine) });
+  }
+  return (
+    <BottomSheet label={title} title={title} onClose={onClose}>
+      <Line isWarn>
+        {scoring === undefined
+          ? t('daten.importieren.keinePunkteAb')
+          : t('daten.importieren.punkteAb', { wertung: scoringText(scoring) })}
+      </Line>
+      {effect !== null && <Line>{effect}</Line>}
+      <div className={styles.buttons}>
+        <PressableButton type="button" className={styles.primary} onClick={onTake}>
+          {t('daten.importieren.punkteUebernehmen')}
+        </PressableButton>
+        <PressableButton type="button" className={styles.textButton} onClick={onClose}>
+          {t('daten.importieren.abbrechen')}
+        </PressableButton>
+      </div>
     </BottomSheet>
   );
 }
