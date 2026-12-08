@@ -21,7 +21,7 @@ import {
   type ImportItem,
 } from './importFlow';
 import type { ImportLookup } from './importLookup';
-import { blockText, hintText, scoringText } from './importTexts';
+import { blockText, hintText, scoringText, type ComparedField } from './importTexts';
 import styles from './ImportSheets.module.css';
 
 /** A sheet over the questions; only the top one is shown. */
@@ -36,6 +36,7 @@ export type ImportSheet =
       readonly to: string;
       readonly holder: string;
     }
+  | { readonly kind: 'compare'; readonly key: string }
   | { readonly kind: 'info' };
 
 /** What the choice offers: a record here, maybe blocked or marked. */
@@ -639,6 +640,45 @@ export function AdoptSheet({
           {t('daten.importieren.abbrechen')}
         </PressableButton>
       </div>
+    </BottomSheet>
+  );
+}
+
+/**
+ * K2 of I4-F: both versions of a changed record whole (US-EI-04 AK-1); the card cuts a value after
+ * two lines, e.g. a long note or the points of twelve persons. Only to read, so it closes like the
+ * explanation of the statistics: grip, swipe or tap beside it.
+ */
+export function CompareSheet({
+  name,
+  fields,
+  onClose,
+}: {
+  readonly name: string;
+  readonly fields: readonly ComparedField[];
+  readonly onClose: () => void;
+}): React.JSX.Element {
+  const side = (title: string, valueOf: (field: ComparedField) => string): React.JSX.Element => (
+    <section className={styles.compareSide}>
+      <h3 className={styles.compareHead}>{title}</h3>
+      <dl className={styles.compareFields}>
+        {fields.map((field) => (
+          <div key={field.label}>
+            <dt>{field.label}</dt>
+            <dd>{valueOf(field)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+  return (
+    <BottomSheet
+      label={t('daten.importieren.vergleichenVon', { name })}
+      title={name}
+      onClose={onClose}
+    >
+      {side(t('daten.importieren.vergleichBeiDir'), (field) => field.mine)}
+      {side(t('daten.importieren.vergleichDatei'), (field) => field.theirs)}
     </BottomSheet>
   );
 }

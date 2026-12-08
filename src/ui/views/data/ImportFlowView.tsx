@@ -22,6 +22,7 @@ import overview from '@/ui/views/management/Overview.module.css';
 import { countText } from './dataModel';
 import {
   ImportCard,
+  itemName,
   SettledCard,
   TablePicture,
   WinnerStack,
@@ -62,12 +63,19 @@ import {
 import {
   AdoptSheet,
   ChooseSheet,
+  CompareSheet,
   MatchSheet,
   NameSheet,
   SwapSheet,
   type ImportSheet,
 } from './ImportSheets';
-import { answerLines, contentText, summaryParts, type SummaryPart } from './importTexts';
+import {
+  answerLines,
+  comparisonOf,
+  contentText,
+  summaryParts,
+  type SummaryPart,
+} from './importTexts';
 import { IconBox, MarkRow } from './MarkRow';
 import { snapshotMoment } from './snapshotsModel';
 import page from './DataView.module.css';
@@ -565,6 +573,9 @@ function AskPage({
     onSetting: (question, setting, choice) => {
       change(chooseSetting(flow, question, setting, choice));
     },
+    onCompare: (question) => {
+      push({ kind: 'compare', key: question.key });
+    },
   };
 
   const settled = analysis.settled.filter((record) => settledStep(record) === step);
@@ -840,6 +851,16 @@ function SheetOf({
         onNew={() => {
           onPush({ kind: 'name', key: question.key });
         }}
+        onClose={onPop}
+      />
+    );
+  }
+  if (sheet.kind === 'compare') {
+    return (
+      <CompareSheet
+        key={`compare:${sheet.key}`}
+        name={itemName(item, lookup)}
+        fields={comparisonOf(question, lookup.personName, lookup.day)}
         onClose={onPop}
       />
     );

@@ -2,6 +2,7 @@ import type {
   BlockReason,
   DuplicateHint,
   ImportAnalysis,
+  ImportQuestion,
   ImportSummary,
   KindSummary,
   UserData,
@@ -106,15 +107,54 @@ const FIELD_TEXT: Readonly<Record<string, TextKey>> = {
   mode: 'daten.importieren.felder.mode',
 };
 
+function fieldText(field: string): string {
+  return t(FIELD_TEXT[field] ?? 'daten.importieren.felder.sonst');
+}
+
 /**
  * What differs between my record and the one of the file (US-EI-04 AK-1), e.g. "Bei dir anders:
  * Name, Farben"; a word appears once.
  */
 export function differencesText(fields: readonly string[]): string {
-  const words = [
-    ...new Set(fields.map((field) => t(FIELD_TEXT[field] ?? 'daten.importieren.felder.sonst'))),
-  ];
+  const words = [...new Set(fields.map(fieldText))];
   return t('daten.importieren.bisherAnders', { felder: words.join(', ') });
+}
+
+// The value of one field of a match in words; persons are named by `nameOf`.
+function matchFieldValue(
+  match: Match,
+  field: string,
+  nameOf: (id: string) => string,
+  dayOf: (date: Match['date']) => string,
+): string {
+  const people = (record: Readonly<Record<string, number>> | undefined): string =>
+    record === undefined
+      ? t('daten.importieren.werte.keine')
+      : Object.entries(record)
+          .map(([id, value]) => `${nameOf(id)} ${String(value)}`)
+          .join(', ');
+  switch (field) {
+    case 'notes':
+      return match.notes === undefined
+        ? t('daten.importieren.werte.ohneNotiz')
+        : t('daten.importieren.werte.zitat', { text: match.notes });
+    case 'winnerIds':
+      return match.winnerIds.map(nameOf).join(', ');
+    case 'scores':
+      return people(match.scores);
+    case 'places':
+      return people(match.places);
+    case 'date':
+      return dayOf(match.date);
+    case 'time':
+      return match.time ?? t('daten.importieren.ohneUhrzeit');
+    case 'durationMinutes':
+      return match.durationMinutes === undefined
+        ? t('daten.importieren.werte.keine')
+        : durationText(match.durationMinutes);
+    default:
+      return t('daten.importieren.werte.anders');
+  }
 }
 
 /**
@@ -128,48 +168,61 @@ export function matchValuesText(
   nameOf: (id: string) => string,
   dayOf: (date: Match['date']) => string,
 ): string {
-  const people = (record: Readonly<Record<string, number>> | undefined): string =>
-    record === undefined
-      ? t('daten.importieren.werte.keine')
-      : Object.entries(record)
-          .map(([id, value]) => `${nameOf(id)} ${String(value)}`)
-          .join(', ');
-  const value = (field: string): string => {
-    switch (field) {
-      case 'notes':
-        return match.notes === undefined
-          ? t('daten.importieren.werte.ohneNotiz')
-          : t('daten.importieren.werte.zitat', { text: match.notes });
-      case 'winnerIds':
-        return match.winnerIds.map(nameOf).join(', ');
-      case 'scores':
-        return people(match.scores);
-      case 'places':
-        return people(match.places);
-      case 'date':
-        return dayOf(match.date);
-      case 'time':
-        return match.time ?? t('daten.importieren.ohneUhrzeit');
-      case 'durationMinutes':
-        return match.durationMinutes === undefined
-          ? t('daten.importieren.werte.keine')
-          : durationText(match.durationMinutes);
-      default:
-        return t('daten.importieren.werte.anders');
-    }
-  };
   const shown = [...new Set(fields)];
   if (shown.length === 1 && shown[0] !== undefined) {
-    return value(shown[0]);
+    return matchFieldValue(match, shown[0], nameOf, dayOf);
   }
   return shown
     .map((field) =>
       t('daten.importieren.werte.feld', {
-        feld: t(FIELD_TEXT[field] ?? 'daten.importieren.felder.sonst'),
-        wert: value(field),
+        feld: fieldText(field),
+        wert: matchFieldValue(match, field, nameOf, dayOf),
       }),
     )
     .join(t('daten.trenner'));
+}
+
+/** One field of two versions of a record: its word and both values whole. */
+export type ComparedField = {
+  readonly label: string;
+  readonly mine: string;
+  readonly theirs: string;
+};
+
+/**
+ * Both versions of a changed record field by field, for the sheet "Vergleichen" (US-EI-04 AK-1,
+ * I4-F): the cards show a value in two lines at most, the sheet every value whole, also a long
+ * note. Games compare their differing settings, tables and persons their name, matches every
+ * differing field; other questions compare nothing.
+ */
+export function comparisonOf(
+  question: ImportQuestion,
+  nameOf: (id: string) => string,
+  dayOf: (date: Match['date']) => string,
+): readonly ComparedField[] {
+  if (question.kind === 'game-changed') {
+    return question.differences.map((setting) => ({
+      label: fieldText(setting),
+      mine: setting === 'name' ? question.local.name : scoringText(question.local.scoring),
+      theirs: setting === 'name' ? question.imported.name : scoringText(question.imported.scoring),
+    }));
+  }
+  if (question.kind === 'match-changed') {
+    return [...new Set(question.differences)].map((field) => ({
+      label: fieldText(field),
+      mine: matchFieldValue(question.local, field, nameOf, dayOf),
+      theirs: matchFieldValue(question.imported, field, nameOf, dayOf),
+    }));
+  }
+  if (
+    (question.kind === 'group-changed' || question.kind === 'person-changed') &&
+    question.differences.includes('name')
+  ) {
+    return [
+      { label: fieldText('name'), mine: question.local.name, theirs: question.imported.name },
+    ];
+  }
+  return [];
 }
 
 /**

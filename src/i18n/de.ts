@@ -1201,6 +1201,11 @@ export const de = {
       ausDerDatei: 'aus der Datei',
       bisher: 'bei dir',
       neuBestimmt: '{anzahl} Sieger neu',
+      // A value cut after two lines opens both versions whole.
+      vergleichen: 'Vergleichen',
+      vergleichenVon: '{name} vergleichen',
+      vergleichBeiDir: 'Bei dir',
+      vergleichDatei: 'In der Datei',
       werte: {
         feld: '{feld}: {wert}',
         ohneNotiz: 'ohne Notiz',

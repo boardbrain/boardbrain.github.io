@@ -1,5 +1,5 @@
 import { AnimatePresence, m } from 'motion/react';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import {
   duplicateHint,
   type ImportQuestion,
@@ -19,6 +19,7 @@ import {
 } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
+import { useIsClamped } from '@/ui/components/useIsClamped';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
 import {
   chosenId,
@@ -58,6 +59,8 @@ export type CardActions = {
     setting: GameChangedQuestion['differences'][number],
     choice: SettingChoice,
   ) => void;
+  /** K2: "Vergleichen" opens both versions whole. */
+  readonly onCompare: (question: ImportQuestion) => void;
 };
 
 /**
@@ -164,12 +167,30 @@ function RadioDot({ isOn }: { readonly isOn: boolean }): React.JSX.Element {
   );
 }
 
-function SlotText({ slot }: { readonly slot: Slot }): React.JSX.Element {
+// Texts of a comparison are cut after two lines; "Vergleichen" then shows them whole.
+function SlotText({
+  slot,
+  isClamped = false,
+}: {
+  readonly slot: Slot;
+  readonly isClamped?: boolean;
+}): React.JSX.Element {
   return (
     <span className={styles.slotText}>
-      {slot.name}
+      {isClamped ? (
+        <span className={styles.clamp} data-clamp>
+          {slot.name}
+        </span>
+      ) : (
+        slot.name
+      )}
       {slot.sub !== '' && (
-        <small className={cx(slot.isWarn === true && styles.warn)}>{slot.sub}</small>
+        <small
+          className={cx(slot.isWarn === true && styles.warn, isClamped && styles.clamp)}
+          data-clamp={isClamped ? true : undefined}
+        >
+          {slot.sub}
+        </small>
       )}
     </span>
   );
@@ -322,7 +343,7 @@ function TwoWayRow({
       }}
     >
       <RadioDot isOn={chosen === choice} />
-      <SlotText slot={slot} />
+      <SlotText slot={slot} isClamped />
     </PressableButton>
   );
   return (
@@ -750,6 +771,8 @@ function MatchCard({ item, flow, lookup, actions }: CardProps): React.JSX.Elemen
 
 // K2: a record of mine with the same id and another content (US-EI-04 AK-1, AK-6).
 function ChangedCard({ item, flow, lookup, actions }: CardProps): React.JSX.Element | null {
+  const cardRef = useRef<HTMLLIElement>(null);
+  const isClamped = useIsClamped(cardRef);
   if (item.kind !== 'question') {
     return null;
   }
@@ -875,7 +898,7 @@ function ChangedCard({ item, flow, lookup, actions }: CardProps): React.JSX.Elem
         })
       : '';
   return (
-    <li className={cx(styles.card, isDone && styles.cardDone)} data-item={item.key}>
+    <li ref={cardRef} className={cx(styles.card, isDone && styles.cardDone)} data-item={item.key}>
       <DoneMark isDone={isDone} />
       {picture}
       <strong className={styles.cardName}>{name}</strong>
@@ -886,6 +909,18 @@ function ChangedCard({ item, flow, lookup, actions }: CardProps): React.JSX.Elem
         <span className={styles.again}>{t('daten.importieren.neuGefragt')}</span>
       )}
       {rows}
+      {isClamped && (
+        <PressableButton
+          type="button"
+          className={styles.compare}
+          aria-label={t('daten.importieren.vergleichenVon', { name })}
+          onClick={() => {
+            actions.onCompare(question);
+          }}
+        >
+          {t('daten.importieren.vergleichen')}
+        </PressableButton>
+      )}
     </li>
   );
 }

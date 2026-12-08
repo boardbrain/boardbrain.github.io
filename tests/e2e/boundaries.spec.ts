@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { CATAN_GAME_ID } from '@/games/catan';
 import { expect, storageNotProtected, test } from './fixtures';
@@ -189,6 +190,69 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await page.getByRole('button', { name: 'Importieren' }).click();
     await expect(page.getByRole('heading', { name: 'Import fertig' })).toBeVisible();
     await expectNoProblems(page, 'import, done');
+  });
+
+  test('I4-F: a changed game and match with the longest values, cut in two lines and compared', async ({
+    page,
+  }) => {
+    await seedBoundary(page);
+    // The running score pad of the boundary data locks the import until it ends.
+    await visit(page, '/daten?reiter=import');
+    await page.getByRole('button', { name: 'Beenden' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Beenden' }).click();
+    // Your own backup, changed on another device: a note of 1000 characters and another long name.
+    await visit(page, '/daten');
+    const downloading = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Backup speichern' }).click();
+    const backup = readFileSync(await (await downloading).path(), 'utf8');
+    const NOTE =
+      'Sehr lange Notiz ohne Absatz, die über mehrere Zeilen läuft und trotzdem lesbar bleibt';
+    const LONG_NOTE = 'Revanche beim nächsten Mal, diesmal ganz ohne Glück beim Würfeln. '
+      .repeat(16)
+      .slice(0, 1000)
+      .trim();
+    const RENAMED = 'Die Legenden von Andor: Die ewige Kälte der Nordlande und der Ruf des Drachen';
+    expect(backup).toContain(NOTE);
+    const changed = backup
+      .replace(NOTE, LONG_NOTE)
+      .replace(`"${BOUNDARY_LONG_GAME}"`, `"${RENAMED}"`);
+
+    await visit(page, '/daten?reiter=import');
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Datei wählen' }).click();
+    await (
+      await chooser
+    ).setFiles({
+      name: 'boardbrain_backup.json.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from(changed),
+    });
+    await page.getByRole('button', { name: 'Alles übernehmen' }).click();
+    const next = page.getByRole('button', { name: /^(Weiter|Noch \d+ offen)/u });
+    const compare = page.getByRole('button', { name: /vergleichen$/u });
+    const sheet = page.getByRole('dialog', { name: /vergleichen$/u });
+
+    // The game: both long names stay two lines; the sheet shows them whole.
+    await expect(page.getByText(/· Spiele$/u)).toBeVisible();
+    await expectNoProblems(page, 'import, a changed game with long names');
+    await compare.click();
+    await expect(sheet.getByRole('definition').getByText(RENAMED, { exact: true })).toBeVisible();
+    await expectNoProblems(page, 'import, comparing a game');
+    await sheet.getByRole('button', { name: 'Schließen' }).click();
+    await expect(sheet).toBeHidden();
+    await page.getByRole('radiogroup').first().getByRole('radio').last().click();
+    await next.click();
+
+    // The match: the note of 1000 characters stays two lines; the sheet shows it whole.
+    await expect(page.getByText(/· Partien$/u)).toBeVisible();
+    await expectNoProblems(page, 'import, a changed match with a long note');
+    await compare.click();
+    await expect(
+      sheet.getByRole('definition').getByText(`„${LONG_NOTE}“`, { exact: true }),
+    ).toBeVisible();
+    await expectNoProblems(page, 'import, comparing a match');
+    await sheet.getByRole('button', { name: 'Schließen' }).click();
+    await expect(sheet).toBeHidden();
   });
 
   test('I4-C: the tab "Sicherung", the lock, restoring and the bar after it', async ({ page }) => {

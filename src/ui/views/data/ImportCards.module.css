@@ -263,6 +263,25 @@
   color: var(--color-status-warning);
 }
 
+/* A value of a comparison stays two lines at most; "Vergleichen" shows it whole (I4-F). */
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.compare {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--color-accent-text);
+  background: none;
+  border-radius: 999px;
+}
+
 .more .slotText {
   white-space: nowrap;
 }

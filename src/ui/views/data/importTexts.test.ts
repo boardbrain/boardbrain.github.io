@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { ImportSummary, KindSummary } from '@/core/exchange';
 import { ANNA, BEN } from '@tests/support/exchangeFakes';
+import { aCustomGame, aGroup, aPerson } from '@tests/support/masterDataFakes';
 import { aMatch } from '@tests/support/resultFakes';
 import {
   blockText,
+  comparisonOf,
   differencesText,
   hintText,
   matchValuesText,
@@ -109,5 +111,75 @@ describe('I4-F texts of the import', () => {
     expect(matchValuesText(mine, ['scores', 'catanColors'], nameOf, dayOf)).toBe(
       'Punkte: keine · Farben: anders',
     );
+  });
+
+  it('US-EI-04 AK-1: "Vergleichen" shows both versions of each differing field whole', () => {
+    const nameOf = (id: string): string => (id === ANNA ? 'Anna' : 'Ben');
+    const dayOf = (): string => 'Sa, 22.11.';
+    const long = 'Revanche folgt. '.repeat(62).trim();
+    const mine = aMatch({ winnerIds: [ANNA] });
+    const theirs = aMatch({ winnerIds: [BEN], notes: long });
+    expect(
+      comparisonOf(
+        {
+          key: 'm',
+          kind: 'match-changed',
+          local: mine,
+          imported: theirs,
+          differences: ['notes', 'winnerIds', 'notes'],
+        },
+        nameOf,
+        dayOf,
+      ),
+    ).toEqual([
+      { label: 'Notiz', mine: 'ohne Notiz', theirs: `„${long}“` },
+      { label: 'Sieger', mine: 'Anna', theirs: 'Ben' },
+    ]);
+    const uno = aCustomGame({ name: 'Uno' });
+    expect(
+      comparisonOf(
+        {
+          key: 'g',
+          kind: 'game-changed',
+          local: uno,
+          imported: { ...uno, name: 'Uno Flip', scoring: 'lowest-wins' },
+          differences: ['name', 'scoring'],
+          settings: [],
+        },
+        nameOf,
+        dayOf,
+      ),
+    ).toEqual([
+      { label: 'Name', mine: 'Uno', theirs: 'Uno Flip' },
+      { label: 'Punkte', mine: 'Keine Punkte', theirs: 'Wenigste Punkte gewinnen' },
+    ]);
+    const anna = aPerson({ name: 'Anna' });
+    expect(
+      comparisonOf(
+        {
+          key: 'p',
+          kind: 'person-changed',
+          local: anna,
+          imported: { ...anna, name: 'Anna Maria' },
+          differences: ['name'],
+        },
+        nameOf,
+        dayOf,
+      ),
+    ).toEqual([{ label: 'Name', mine: 'Anna', theirs: 'Anna Maria' }]);
+    const table = aGroup({ name: 'Freitagsrunde' });
+    expect(
+      comparisonOf(
+        {
+          key: 't',
+          kind: 'group-changed',
+          local: table,
+          imported: table,
+          differences: ['members'],
+        },
+        nameOf,
+        dayOf,
+      ),
+    ).toEqual([]);
   });
 });
