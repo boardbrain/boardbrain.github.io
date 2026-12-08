@@ -532,6 +532,8 @@ function StepBar({
             </span>
             <span>
               {t(`daten.importieren.schrittName.${state.step}`)}
+              {/* A space, not a margin: at a line break it falls away, so "0/2" stays centred. */}
+              {state.count !== null && ' '}
               {state.count !== null && (
                 <b>
                   {t('daten.importieren.zaehler', {

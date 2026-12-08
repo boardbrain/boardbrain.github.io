@@ -270,11 +270,12 @@
   white-space: nowrap;
 }
 
-/* As high as the letters of the line, so the two lines of a value keep their height. */
+/* As high as the letters of the line, so the two lines of a value keep their height; raised so
+   the middle of a coin meets the middle of the text (measured at 320 and 390 px). */
 .seatCoin {
   margin-right: 2px;
   font-size: 0.4rem;
-  vertical-align: -0.3em;
+  vertical-align: 0.35em;
   border-width: 1px;
   box-shadow: none;
 }

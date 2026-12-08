@@ -94,9 +94,11 @@
   list-style: none;
 }
 
+/* A label in two lines (e.g. "Personen 0/2" at 320 px) leaves the others on their line. */
 .stepItem {
   display: grid;
   gap: 5px;
+  align-content: start;
   justify-items: center;
   line-height: 1.2;
   text-align: center;
@@ -104,7 +106,6 @@
 }
 
 .stepItem b {
-  margin-inline-start: 0.3em;
   font-weight: 700;
   white-space: nowrap;
 }
