@@ -9,6 +9,7 @@ import {
   type ImportDecisions,
   type ImportSelection,
 } from '@/core/exchange';
+import type { Group } from '@/core/model';
 import { t, type TextKey } from '@/i18n/t';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { CheckIcon, FileIcon, WarningIcon } from '@/ui/components/Icons';
@@ -23,6 +24,7 @@ import { countText } from './dataModel';
 import {
   ImportCard,
   itemName,
+  KnownCard,
   SettledCard,
   TablePicture,
   WinnerStack,
@@ -662,7 +664,14 @@ function AskPage({
     >
       <StepBar analysis={analysis} flow={flow} step={step} />
       <div className={styles.lists}>
-        <StepLists items={items} step={step} flow={flow} lookup={lookup} actions={actions} />
+        <StepLists
+          items={items}
+          step={step}
+          flow={flow}
+          lookup={lookup}
+          actions={actions}
+          settledIds={new Set(settled.map((record) => record.record.id))}
+        />
         {settled.length > 0 && (
           <>
             <h3 className={styles.listHead}>{t('daten.importieren.ohneFrage')}</h3>
@@ -704,12 +713,14 @@ function StepLists({
   flow,
   lookup,
   actions,
+  settledIds,
 }: {
   readonly items: readonly ImportItem[];
   readonly step: ImportStep;
   readonly flow: FlowAnswers;
   readonly lookup: ImportLookup;
   readonly actions: CardActions;
+  readonly settledIds: ReadonlySet<string>;
 }): React.JSX.Element {
   const card = (item: ImportItem): React.JSX.Element => (
     <ImportCard key={item.key} item={item} flow={flow} lookup={lookup} actions={actions} />
@@ -756,24 +767,38 @@ function StepLists({
     );
   }
   if (step === 'persons') {
-    const byTable = new Map<string, ImportItem[]>();
+    const byTable = new Map<string, { table: Group | undefined; items: ImportItem[] }>();
+    const asked = new Set<string>();
     for (const item of items) {
-      const first =
-        item.kind === 'question'
-          ? (lookup.fileTables(item.question.imported.id)[0]?.name ?? '')
-          : '';
-      byTable.set(first, [...(byTable.get(first) ?? []), item]);
+      if (item.kind !== 'question') {
+        continue;
+      }
+      asked.add(item.question.imported.id);
+      const table = lookup.fileTables(item.question.imported.id)[0];
+      const key = table?.id ?? '';
+      const entry = byTable.get(key) ?? { table, items: [] };
+      byTable.set(key, { ...entry, items: [...entry.items, item] });
     }
+    // PO 08.12.2026: the other persons of the table stay visible, e.g. one known here by id.
+    const knownOf = (table: Group | undefined): string[] =>
+      (table?.members ?? [])
+        .map((member) => member.personId)
+        .filter((id) => !asked.has(id) && !settledIds.has(id));
     return (
       <>
-        {[...byTable].map(([table, tableItems]) => (
-          <div key={table} className={styles.lists}>
+        {[...byTable].map(([key, { table, items: tableItems }]) => (
+          <div key={key} className={styles.lists}>
             <h3 className={styles.listHead}>
-              {table === ''
+              {table === undefined
                 ? t('daten.importieren.anKeinemTischKopf')
-                : t('daten.importieren.amTischKopf', { name: table })}
+                : t('daten.importieren.amTischKopf', { name: table.name })}
             </h3>
-            <ul className={styles.cards}>{tableItems.map(card)}</ul>
+            <ul className={styles.cards}>
+              {tableItems.map(card)}
+              {knownOf(table).map((id) => (
+                <KnownCard key={id} personId={id} lookup={lookup} />
+              ))}
+            </ul>
           </div>
         ))}
       </>

@@ -143,6 +143,51 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     await expect(page.getByRole('button', { name: 'Weiter' })).toBeEnabled();
   });
 
+  test('PO 08.12.2026: a new table shows every person, also those known here', async ({ page }) => {
+    // Your own backup, changed on another device: a table of its own, David is Emil there.
+    await seedResults(page, LOCAL, [{ date: '2026-11-12', winners: ['David'] }]);
+    await page.goto('/#/daten');
+    const downloading = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Backup speichern' }).click();
+    const backup = readFileSync(await (await downloading).path(), 'utf8');
+    const groupId = /"groupId": ?"([^"]+)"/u.exec(backup)?.[1] ?? '';
+    const davidId = /"id": ?"([^"]+)",\s*"name": ?"David"/u.exec(backup)?.[1] ?? '';
+    expect(groupId).not.toBe('');
+    expect(davidId).not.toBe('');
+    const changed = backup
+      .replaceAll(groupId, '00000000-0000-4000-8000-0000000000a1')
+      .replaceAll(davidId, '00000000-0000-4000-8000-0000000000e1')
+      .replace(/"name": ?"David"/u, '"name": "Emil"');
+    await page.goto('/#/daten?reiter=import');
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Datei wählen' }).click();
+    await (
+      await chooser
+    ).setFiles({
+      name: 'changed.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(changed),
+    });
+    await page.getByRole('button', { name: 'Alles übernehmen' }).click();
+
+    await page.getByRole('radio', { name: 'Freitagsrunde: Freitagsrunde' }).click();
+    await page.getByRole('button', { name: 'Emil: Wählen …' }).click();
+    await page.getByRole('button', { name: 'Tisch neu anlegen' }).click();
+    const create = page.getByRole('dialog', { name: 'Neuer Tisch' });
+    await create.getByRole('textbox').fill('Freitagsrunde 2');
+    await create.getByRole('button', { name: 'Tisch anlegen' }).click();
+    await page.getByRole('button', { name: 'Weiter' }).click();
+
+    await expect(page.getByText('Schritt 3 von 4 · Personen')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Am Tisch „Freitagsrunde“' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Emil: Wählen …' })).toBeVisible();
+    const known = page.getByRole('listitem').filter({ hasText: 'schon bei dir' });
+    await expect(known).toHaveCount(3);
+    for (const name of ['Anna', 'Ben', 'Clara']) {
+      await expect(known.filter({ hasText: name })).toHaveCount(1);
+    }
+  });
+
   test('US-EI-04 AK-6, AK-7: taking the points of the file for your own game asks first', async ({
     page,
   }) => {

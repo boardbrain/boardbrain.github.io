@@ -1018,3 +1018,31 @@ export function SettledCard({
     </li>
   );
 }
+
+/**
+ * A person of a table in the file that needs no question: known here by id, or given to a person
+ * at another table. Shown so that the table on the persons step is complete (PO 08.12.2026).
+ */
+export function KnownCard({
+  personId,
+  lookup,
+}: {
+  readonly personId: string;
+  readonly lookup: ImportLookup;
+}): React.JSX.Element {
+  const name = lookup.personName(personId);
+  const isHere = lookup.local.persons.some((person) => person.id === personId);
+  return (
+    <li className={cx(styles.card, styles.cardDone)} data-item={`known:${personId}`}>
+      <DoneMark isDone />
+      <Coin name={name} color={lookup.fileColor(personId)} className={styles.big} />
+      <strong className={styles.cardName}>{name}</strong>
+      <Down />
+      <FixedRow
+        picture={<Coin name={name} color={lookup.localColor(personId)} />}
+        name={name}
+        sub={isHere ? t('daten.importieren.schonBeiDir') : t('daten.importieren.stehtFest')}
+      />
+    </li>
+  );
+}
