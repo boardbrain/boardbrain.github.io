@@ -178,9 +178,15 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
       .click();
     await expect(page.getByRole('dialog')).toBeHidden();
     await expectNoProblems(page, 'import, tables and persons');
+    // "Weiter" lies below the twelve persons; the next step starts at its top (PO 08.12.2026).
+    const view = page.locator('main').first().locator('..');
+    await view.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
     await next.click();
 
     await expect(page.getByText(/· Partien$/u)).toBeVisible();
+    expect(await view.evaluate((element) => element.scrollTop)).toBe(0);
     await expectNoProblems(page, 'import, matches');
     await page.getByRole('radio', { name: /^Wizard · 21:45: / }).click();
     await next.click();

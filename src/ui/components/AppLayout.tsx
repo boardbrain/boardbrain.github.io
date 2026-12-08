@@ -9,7 +9,7 @@ import { isHandFolded } from './cardHand';
 import { BoxIcon, ChartIcon, FolderIcon, HomeIcon, RotateIcon } from './Icons';
 import { useIsPhone } from './mediaQueries';
 import { suppressTouchContextMenu } from './touchMenu';
-import { usePageScroll } from './usePageScroll';
+import { pageOf, usePageScroll } from './usePageScroll';
 import styles from './AppLayout.module.css';
 
 const HINT_ICON_SIZE = 56;
@@ -46,10 +46,10 @@ const AREAS: readonly HandArea[] = [
  * N1, S1).
  */
 export function AppLayout(): React.JSX.Element {
-  const { pathname, key } = useLocation();
+  const { pathname, search, key } = useLocation();
   const isPhone = useIsPhone();
   const contentRef = useRef<HTMLDivElement>(null);
-  usePageScroll(contentRef, pathname, key, useNavigationType());
+  usePageScroll(contentRef, pageOf(pathname, search), key, useNavigationType());
   // External system: the browser's context menu on the whole document (K-4).
   useEffect(() => suppressTouchContextMenu(document), []);
   const { updateNote: noteAtStart } = useAppDependencies();
