@@ -1298,6 +1298,13 @@ export const de = {
       // "Wer ist wer?": the seats of my table are fixed, a new person needs a new table.
       neuePersonFrage: 'Neue Person?',
       tischNeuAnlegen: 'Tisch neu anlegen',
+      // US-EI-04 AK-8: my game in the file is another game.
+      anderesSpielFrage: 'Anderes Spiel?',
+      eigenesSpielWaehlen: 'Eigenes Spiel wählen',
+      dochDasselbe: 'Doch dasselbe Spiel?',
+      wieDeins: 'Wie dein „{name}“',
+      deinesBleibt: 'Dein „{name}“ bleibt, wie es ist',
+      nurNeuePartien: 'Nur Partien, die du noch nicht hast',
       lieberNeu: 'Lieber neu anlegen …',
       tauschenFrage: 'Tauschen?',
       schonGewaehlt: '{ziel} ist schon für {name} gewählt',

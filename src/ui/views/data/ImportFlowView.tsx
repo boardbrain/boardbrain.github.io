@@ -32,6 +32,7 @@ import {
 } from './ImportCards';
 import {
   answered,
+  unanswered,
   askedSteps,
   assignedHere,
   chooseMember,
@@ -927,11 +928,15 @@ function SheetOf({
       );
     }
     const isNameTaken =
+      question.kind === 'game-changed' ||
       question.kind === 'game-unknown' ||
       question.kind === 'group-unknown' ||
       question.kind === 'person-unknown'
         ? question.isNameTaken
         : false;
+    const isOtherGame =
+      question.kind === 'game-changed' &&
+      (question.answer?.kind === 'map' || question.answer?.kind === 'create');
     return (
       <ChooseSheet
         key={sheet.key}
@@ -958,6 +963,13 @@ function SheetOf({
         onNewTable={() => {
           onReplace({ kind: 'name', key: question.key });
         }}
+        onSame={
+          isOtherGame
+            ? () => {
+                onFlow(unanswered(flow, question.key));
+              }
+            : null
+        }
         onClose={onPop}
       />
     );
@@ -994,6 +1006,7 @@ function SheetOf({
   }
   if (sheet.kind === 'name') {
     if (
+      question.kind !== 'game-changed' &&
       question.kind !== 'game-unknown' &&
       question.kind !== 'group-unknown' &&
       question.kind !== 'person-unknown'
@@ -1017,7 +1030,7 @@ function SheetOf({
     );
   }
   if (sheet.kind === 'adopt') {
-    if (question.kind !== 'game-unknown') {
+    if (question.kind !== 'game-unknown' && question.kind !== 'game-changed') {
       return null;
     }
     const target = question.targets.find((choice) => choice.record.id === sheet.to);
@@ -1030,7 +1043,12 @@ function SheetOf({
         target={target}
         mine={lookup.local.matches.filter((match) => match.gameId === target.record.id).length}
         theirs={
-          lookup.chosen.matches.filter((match) => match.gameId === question.imported.id).length
+          // Only matches new here go to the game (US-EI-04 AK-8).
+          lookup.chosen.matches.filter(
+            (match) =>
+              match.gameId === question.imported.id &&
+              !lookup.local.matches.some((each) => each.id === match.id),
+          ).length
         }
         onAdopt={() => {
           onFlow(

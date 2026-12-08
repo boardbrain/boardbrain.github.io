@@ -303,6 +303,15 @@ describe('I4-F texts of the import', () => {
         note: 'Meiste Punkte gewinnen · bei 2 Partien Sieger neu bestimmt',
       },
     ]);
+    // US-EI-04 AK-8: another game reads like an unknown one.
+    const other: ImportQuestion = {
+      ...flipped,
+      imported: { ...azul, name: 'Azul Sommerpavillon' },
+      answer: { kind: 'create', name: 'Azul Sommerpavillon' },
+    };
+    expect(
+      answerLines({ questions: [other], settled: [], isComplete: true }, () => '', []).games,
+    ).toEqual({ create: ['Azul Sommerpavillon · neu'], to: [], changed: [], same: [] });
     // Kept settings change nothing at mine.
     const kept: ImportQuestion = { ...flipped, answer: { kind: 'settings', scoring: 'keep' } };
     expect(ruleChanges([], { questions: [kept], settled: [], isComplete: true })).toEqual([]);

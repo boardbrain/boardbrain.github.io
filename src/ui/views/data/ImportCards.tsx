@@ -536,6 +536,7 @@ function otherSlot(
     return null;
   }
   switch (question.kind) {
+    case 'game-changed':
     case 'game-unknown': {
       const target = question.targets.find((choice) => choice.record.id === id);
       return target === undefined
@@ -570,7 +571,6 @@ function otherSlot(
             picture: null,
           };
     }
-    case 'game-changed':
     case 'group-changed':
     case 'match-changed':
     case 'person-changed':
@@ -804,7 +804,32 @@ function ChangedCard({ item, flow, lookup, actions }: CardProps): React.JSX.Elem
   const here = t('daten.importieren.bisher');
   let picture: ReactNode;
   let rows: ReactNode;
-  if (question.kind === 'game-changed') {
+  const isOtherGame =
+    question.kind === 'game-changed' &&
+    (question.answer?.kind === 'map' || question.answer?.kind === 'create');
+  if (question.kind === 'game-changed' && isOtherGame) {
+    // US-EI-04 AK-8: another game than mine; mine stays as it is.
+    picture = <GameSymbol gameId={question.imported.id} name={name} size={44} />;
+    rows = (
+      <>
+        <AnswerRow
+          label={name}
+          proposal={null}
+          isProposalChosen={false}
+          other={otherSlot(item, flow, lookup, undefined)}
+          emptyText={t('daten.importieren.waehlen')}
+          isAgain={false}
+          onProposal={() => undefined}
+          onOther={() => {
+            actions.onChoose(item);
+          }}
+        />
+        <small className={styles.cardNote}>
+          {t('daten.importieren.deinesBleibt', { name: question.local.name })}
+        </small>
+      </>
+    );
+  } else if (question.kind === 'game-changed') {
     picture = <GameSymbol gameId={question.imported.id} name={name} size={44} />;
     rows = question.settings.map((setting) => {
       const isName = setting.setting === 'name';
@@ -947,6 +972,20 @@ function ChangedCard({ item, flow, lookup, actions }: CardProps): React.JSX.Elem
         <span className={styles.again}>{t('daten.importieren.neuGefragt')}</span>
       )}
       {rows}
+      {question.kind === 'game-changed' && !isOtherGame && (
+        <p className={styles.otherGame}>
+          <span>{t('daten.importieren.anderesSpielFrage')}</span>
+          <PressableButton
+            type="button"
+            className={styles.textButton}
+            onClick={() => {
+              actions.onChoose(item);
+            }}
+          >
+            {t('daten.importieren.eigenesSpielWaehlen')}
+          </PressableButton>
+        </p>
+      )}
       {isClamped && (
         <PressableButton
           type="button"

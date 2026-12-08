@@ -493,14 +493,16 @@ export function answerLines(
       lines[kind].changed.push(changed);
     }
     if (
+      question.kind !== 'game-changed' &&
       question.kind !== 'game-unknown' &&
       question.kind !== 'group-unknown' &&
       question.kind !== 'person-unknown'
     ) {
       continue;
     }
+    // A game of mine in the file that is another game (US-EI-04 AK-8) reads like an unknown one.
     const kind =
-      question.kind === 'game-unknown'
+      question.kind === 'game-unknown' || question.kind === 'game-changed'
         ? 'games'
         : question.kind === 'group-unknown'
           ? 'groups'

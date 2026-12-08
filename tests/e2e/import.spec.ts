@@ -254,6 +254,51 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     await expect(change).toBeHidden();
   });
 
+  test('US-EI-04 AK-8: your game in the file may be another game', async ({ page }) => {
+    // Your own backup, changed on another device: Skyjo was renamed there.
+    await seedResults(page, LOCAL, [
+      { date: '2026-11-10', time: '20:00', game: 'Skyjo', winners: ['Anna'] },
+    ]);
+    await page.goto('/#/daten');
+    const downloading = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Backup speichern' }).click();
+    const backup = readFileSync(await (await downloading).path(), 'utf8');
+    const changed = backup.replace(/"name": ?"Skyjo",/u, '"name": "Skyjo Action",');
+    expect(changed).not.toBe(backup);
+    await page.goto('/#/daten?reiter=import');
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Datei wählen' }).click();
+    await (
+      await chooser
+    ).setFiles({ name: 'backup.json.txt', mimeType: 'text/plain', buffer: Buffer.from(changed) });
+    await page.getByRole('button', { name: 'Alles übernehmen' }).click();
+
+    await page.getByRole('button', { name: 'Eigenes Spiel wählen' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Skyjo Action zuordnen' });
+    await expect(sheet.getByText('Nur Partien, die du noch nicht hast')).toBeVisible();
+    await sheet.getByRole('button', { name: /^Neu anlegen/u }).click();
+    const create = page.getByRole('dialog', { name: 'Neues Spiel' });
+    await expect(create.getByRole('textbox')).toHaveValue('Skyjo Action');
+    await create.getByRole('button', { name: 'Spiel anlegen' }).click();
+    await expect(page.getByText('Dein „Skyjo“ bleibt, wie es ist')).toBeVisible();
+
+    // Back to the same game: the settings are asked again.
+    await page.getByRole('radio', { name: 'Skyjo Action: Skyjo Action · ändern' }).click();
+    await page.getByRole('button', { name: 'Wie dein „Skyjo“' }).click();
+    await expect(
+      page.getByRole('radio', { name: 'Skyjo Action: Name: Skyjo', exact: true }),
+    ).toBeVisible();
+
+    await page.getByRole('button', { name: 'Eigenes Spiel wählen' }).click();
+    await sheet.getByRole('button', { name: /^Neu anlegen/u }).click();
+    await create.getByRole('button', { name: 'Spiel anlegen' }).click();
+    await page.getByRole('button', { name: 'Weiter' }).click();
+    await expect(page.getByRole('heading', { name: 'Das passiert' })).toBeVisible();
+    await expect(page.getByText('Skyjo Action · neu')).toBeVisible();
+    await page.getByRole('button', { name: 'Importieren' }).click();
+    await expect(page.getByRole('heading', { name: 'Übernommen' })).toBeVisible();
+  });
+
   test('design I4-B Z1: holding and dragging marks a table and a game with their matches', async ({
     page,
     browserName,

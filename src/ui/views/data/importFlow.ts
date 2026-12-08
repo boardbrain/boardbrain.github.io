@@ -206,6 +206,18 @@ export function answered(flow: FlowAnswers, key: string, decision: ImportDecisio
   };
 }
 
+/**
+ * The answers without the decision for a question: asked again from the start, e.g. a game of mine
+ * that is the same game again after "Eigenes Spiel wählen" (US-EI-04 AK-8).
+ */
+export function unanswered(flow: FlowAnswers, key: string): FlowAnswers {
+  return {
+    answers: withoutDecision(flow.answers, key),
+    drafts: without(flow.drafts, key),
+    settings: without(flow.settings, key),
+  };
+}
+
 function isComplete(target: GroupChoice, persons: ReadonlyMap<string, string>): boolean {
   return target.members.every(
     (member) => member.fixedTo !== undefined || persons.has(member.person.id),

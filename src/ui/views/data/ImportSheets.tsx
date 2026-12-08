@@ -143,6 +143,7 @@ function optionsOf(item: ImportItem, flow: FlowAnswers, lookup: ImportLookup): O
   } else {
     const question = item.question;
     switch (question.kind) {
+      case 'game-changed':
       case 'game-unknown':
         options = question.targets.map((choice) => gameOption(choice, question.key));
         break;
@@ -187,7 +188,6 @@ function optionsOf(item: ImportItem, flow: FlowAnswers, lookup: ImportLookup): O
           };
         });
         break;
-      case 'game-changed':
       case 'group-changed':
       case 'match-changed':
       case 'match-duplicate':
@@ -232,11 +232,11 @@ function searchLabel(item: ImportItem): string {
     return t('daten.importieren.suchePerson');
   }
   switch (item.question.kind) {
+    case 'game-changed':
     case 'game-unknown':
       return t('daten.importieren.sucheSpiel');
     case 'group-unknown':
       return t('daten.importieren.sucheTisch');
-    case 'game-changed':
     case 'group-changed':
     case 'match-changed':
     case 'match-duplicate':
@@ -252,6 +252,9 @@ function contextOf(item: ImportItem, lookup: ImportLookup): string {
   }
   const question = item.question;
   switch (question.kind) {
+    case 'game-changed':
+      // US-EI-04 AK-8: only the matches new here go to the other game.
+      return `${scoringText(question.imported.scoring)}${t('daten.trenner')}${t('daten.importieren.nurNeuePartien')}`;
     case 'game-unknown':
       return scoringText(question.imported.scoring);
     case 'group-unknown':
@@ -266,7 +269,6 @@ function contextOf(item: ImportItem, lookup: ImportLookup): string {
         ? ''
         : t('daten.importieren.amTisch', { tische: tables.map((group) => group.name).join(', ') });
     }
-    case 'game-changed':
     case 'group-changed':
     case 'match-changed':
     case 'match-duplicate':
@@ -288,6 +290,7 @@ export function ChooseSheet({
   onAsk,
   onNew,
   onNewTable,
+  onSame,
   onClose,
 }: {
   readonly item: ImportItem;
@@ -300,6 +303,8 @@ export function ChooseSheet({
   readonly onNew: () => void;
   /** A person of "Wer ist wer?" can only be new at a new table. */
   readonly onNewTable: () => void;
+  /** Back to the same game as mine (US-EI-04 AK-8); `null` where it does not apply. */
+  readonly onSame: (() => void) | null;
   readonly onClose: () => void;
 }): React.JSX.Element {
   const [query, setQuery] = useState('');
@@ -376,6 +381,14 @@ export function ChooseSheet({
       </ul>
       {needle !== '' && options.length === 0 && (
         <p className={styles.context}>{t('daten.importieren.nichtsGefunden')}</p>
+      )}
+      {onSame !== null && item.kind === 'question' && item.question.kind === 'game-changed' && (
+        <p className={styles.newTable}>
+          <span>{t('daten.importieren.dochDasselbe')}</span>
+          <PressableButton type="button" className={styles.textButton} onClick={onSame}>
+            {t('daten.importieren.wieDeins', { name: item.question.local.name })}
+          </PressableButton>
+        </p>
       )}
       {item.kind === 'member' && (
         <p className={styles.newTable}>
@@ -509,6 +522,7 @@ export function MatchSheet({
 
 const NEW_WORDS = {
   'person-unknown': ['daten.importieren.neuePerson', 'daten.importieren.personAnlegen'],
+  'game-changed': ['daten.importieren.neuesSpiel', 'daten.importieren.spielAnlegen'],
   'game-unknown': ['daten.importieren.neuesSpiel', 'daten.importieren.spielAnlegen'],
   'group-unknown': ['daten.importieren.neuerTisch', 'daten.importieren.tischAnlegen'],
 } as const;
