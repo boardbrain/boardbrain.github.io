@@ -1330,7 +1330,7 @@ export const de = {
       schliessen: 'Schließen',
       // D1: after importing.
       fertig: 'Import fertig',
-      punktAngelegt: 'Sicherungspunkt „Vor Import“ angelegt',
+      uebernommen: 'Übernommen',
       rueckgaengigUnter: 'Rückgängig über den Sicherungspunkt „Vor Import“',
       fertigKnopf: 'Fertig',
       // B10: leaving with answers asks first.
@@ -1341,13 +1341,16 @@ export const de = {
       info: {
         titel: 'So funktioniert der Import',
         wasTitel: 'Was geht',
-        was: 'Backups und Teilexporte aus BoardBrain, auch von Freunden.',
-        ablaufTitel: 'Ablauf',
-        ablauf:
-          'Du wählst, was übernommen wird. Dann ordnest du Spiele, Tische und Personen aus der Datei deinen zu oder legst sie neu an; gleiche Namen stehen vorn, entscheiden musst du selbst. Zum Schluss siehst du, was passiert, und tippst „Importieren“.',
+        was: 'Backups und Teilexporte aus BoardBrain, auch von anderen Geräten.',
+        schritteTitel: 'Schritt für Schritt',
+        schritte:
+          'Auswählen, was übernommen wird. Spiele, Tische, Personen und Partien deinen zuordnen oder neu anlegen. „Das passiert“ prüfen, dann „Importieren“.',
+        schonDaTitel: 'Schon bei dir',
+        schonDa:
+          'Kam etwas schon früher zu dir und wurde in der Datei geändert, wählst du „Meine behalten“ oder „Übernehmen“. Eine Partie mit gleichem Tisch, Spiel, Tag und Siegern ist vielleicht doppelt, das entscheidest du.',
         verlorenTitel: 'Nichts geht verloren',
         verloren:
-          'Ein Import fügt hinzu oder ändert, er löscht nie. Vorher entsteht der Sicherungspunkt „Vor Import“; darüber lässt sich der Import rückgängig machen.',
+          'Ein Import löscht nie. Vorher entsteht der Sicherungspunkt „Vor Import“, darüber machst du ihn rückgängig.',
       },
     },
   },

@@ -489,10 +489,13 @@ export function MatchSheet({
               <span className={editor.sub}>
                 {choice.blockedBy === undefined ? <Hint parts={hint} /> : takenText(choice.takenBy)}
               </span>
+              {/* Below the hint, so title and hint keep their lines on a small phone. */}
+              {best?.id === choice.record.id && (
+                <span className={cx(styles.same, styles.below)}>
+                  {t('daten.importieren.passtAmBesten')}
+                </span>
+              )}
             </span>
-            {best?.id === choice.record.id && (
-              <span className={styles.same}>{t('daten.importieren.passtAmBesten')}</span>
-            )}
             <WinnerStack match={choice.record} lookup={lookup} />
           </PressableButton>
         ))}

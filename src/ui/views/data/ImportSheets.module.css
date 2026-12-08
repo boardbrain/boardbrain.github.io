@@ -141,6 +141,12 @@
   border-radius: 999px;
 }
 
+.same.below {
+  display: block;
+  width: fit-content;
+  margin-top: 4px;
+}
+
 .card > .same {
   position: absolute;
   top: 6px;

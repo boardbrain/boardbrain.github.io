@@ -39,7 +39,8 @@ const TOPICS: Readonly<
     title: 'daten.importieren.info.titel',
     sections: [
       ['daten.importieren.info.wasTitel', 'daten.importieren.info.was'],
-      ['daten.importieren.info.ablaufTitel', 'daten.importieren.info.ablauf'],
+      ['daten.importieren.info.schritteTitel', 'daten.importieren.info.schritte'],
+      ['daten.importieren.info.schonDaTitel', 'daten.importieren.info.schonDa'],
       ['daten.importieren.info.verlorenTitel', 'daten.importieren.info.verloren'],
     ],
   },

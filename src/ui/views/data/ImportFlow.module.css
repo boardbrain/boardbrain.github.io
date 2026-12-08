@@ -209,21 +209,25 @@
   border-radius: 10px;
 }
 
-.okLine {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin: 0;
-  font-weight: 600;
+/* After importing: a big check that pops in, the list of what was taken over below. */
+.doneHero {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 8px 0 0;
 }
 
-.okMark {
+.doneMark {
   display: grid;
-  flex: none;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 64px;
+  height: 64px;
   color: var(--color-surface-raised);
   background: var(--color-status-ok);
   border-radius: 50%;
+}
+
+.doneHead {
+  margin: 0;
+  font-size: 1.1rem;
 }

@@ -86,7 +86,10 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     await page.getByRole('button', { name: 'Importieren' }).click();
 
     await expect(page.getByRole('heading', { name: 'Import fertig' })).toBeVisible();
-    await expect(page.getByText('Sicherungspunkt „Vor Import“ angelegt')).toBeVisible();
+    // The import is the news; the snapshot is a note below it.
+    await expect(page.getByRole('heading', { name: 'Übernommen' })).toBeVisible();
+    await expect(page.getByText(/^Backup vom /u)).toBeVisible();
+    await expect(page.getByText('Rückgängig über den Sicherungspunkt „Vor Import“')).toBeVisible();
     await page.getByRole('button', { name: 'Fertig' }).click();
     await expect(page.getByRole('button', { name: 'Datei wählen' })).toBeVisible();
 

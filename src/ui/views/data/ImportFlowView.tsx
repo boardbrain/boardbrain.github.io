@@ -255,11 +255,23 @@ function Flow({
 }
 
 /**
+ * The file as the subtitle of the import's pages: "Backup vom 29.11., 21:00" or "Teilexport vom
+ * …" instead of its long name (PO 08.12.2026); the name stands once, on the first page.
+ */
+function fileMoment(prepared: ImportSession['prepared']): string {
+  return t(
+    prepared.file.scope.type === 'full'
+      ? 'daten.importieren.backupVom'
+      : 'daten.importieren.teilexportVom',
+    { zeitpunkt: snapshotMoment(prepared.file.exportedAt, new Date()) },
+  );
+}
+
+/**
  * The file chosen: kind, moment and content (design I4-F A1).
  */
 function FileBox({ session }: { readonly session: ImportSession }): React.JSX.Element {
   const { file, fileName } = session.prepared;
-  const moment = snapshotMoment(file.exportedAt, new Date());
   const games = new Set(file.data.matches.map((match) => match.gameId)).size;
   return (
     <div className={styles.fileBox}>
@@ -268,14 +280,7 @@ function FileBox({ session }: { readonly session: ImportSession }): React.JSX.El
       </IconBox>
       <div className={styles.fileText}>
         <strong>{fileName}</strong>
-        <span>
-          {t(
-            file.scope.type === 'full'
-              ? 'daten.importieren.backupVom'
-              : 'daten.importieren.teilexportVom',
-            { zeitpunkt: moment },
-          )}
-        </span>
+        <span>{fileMoment(session.prepared)}</span>
         <span>{contentText(file.data, games)}</span>
       </div>
     </div>
@@ -368,7 +373,7 @@ function PickPage({
   return (
     <Page
       title={t('daten.importieren.auswaehlen')}
-      subtitle={prepared.fileName}
+      subtitle={fileMoment(prepared)}
       backFallback={TAB}
       hasFooter
     >
@@ -1101,7 +1106,7 @@ function SummaryPage({
   return (
     <Page
       title={t(hasChanges ? 'daten.importieren.dasPassiert' : 'daten.importieren.nichtsNeues')}
-      subtitle={prepared.fileName}
+      subtitle={fileMoment(prepared)}
       backFallback={TAB}
       hasFooter
     >
@@ -1186,18 +1191,19 @@ function DonePage({
   const result = session.result;
   const parts = result === null ? [] : summaryParts(result.summary, null);
   return (
-    <Page title={t('daten.importieren.fertig')} subtitle={session.prepared.fileName} hasFooter>
-      <p className={styles.okLine}>
+    <Page title={t('daten.importieren.fertig')} subtitle={fileMoment(session.prepared)} hasFooter>
+      {/* PO 08.12.2026: the import itself is the news, the snapshot only a note below. */}
+      <div className={styles.doneHero}>
         <m.span
-          className={styles.okMark}
+          className={styles.doneMark}
           initial={{ scale: 0.3, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={POP}
         >
-          <CheckIcon size={18} />
+          <CheckIcon size={36} />
         </m.span>
-        <span>{t('daten.importieren.punktAngelegt')}</span>
-      </p>
+        <h2 className={styles.doneHead}>{t('daten.importieren.uebernommen')}</h2>
+      </div>
       <Parts parts={parts} />
       <p className={page.status}>{t('daten.importieren.rueckgaengigUnter')}</p>
       <div className={page.footer}>
