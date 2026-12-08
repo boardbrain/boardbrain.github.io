@@ -134,6 +134,13 @@
   background: var(--color-import-step-past);
 }
 
+/* The choice of tables, games and matches: one area to hold and drag over (design I4-B Z1). */
+.pickLists {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
 .lists {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

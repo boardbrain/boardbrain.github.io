@@ -1,5 +1,5 @@
 import { AnimatePresence, m } from 'motion/react';
-import { useEffect, useEffectEvent, useState, useTransition } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, useTransition } from 'react';
 import { Navigate, useBlocker, useNavigate, useSearchParams } from 'react-router';
 import type { ImportCommitError, ImportPreview } from '@/app/services/importService';
 import {
@@ -56,7 +56,10 @@ import {
   screenStep,
   selectionOf,
   stepScreen,
+  markedRows,
+  marksAfterRowDrag,
   toggleMarks,
+  type MarkRowIds,
   type ImportScreen,
   type ImportSession,
 } from './importSession';
@@ -77,6 +80,7 @@ import {
   type SummaryPart,
 } from './importTexts';
 import { IconBox, MarkRow } from './MarkRow';
+import { useDragMarking } from './useDragMarking';
 import { snapshotMoment } from './snapshotsModel';
 import page from './DataView.module.css';
 import restore from './SnapshotsPanel.module.css';
@@ -321,8 +325,34 @@ function PickPage({
   const choices = markChoices(prepared);
   const count = markedMatches(prepared, marks);
   const isAny = count > 0 || prepared.file.data.groups.some((group) => marks.has(group.id));
+  // Design I4-B Z1 as in the export: hold a row, then drag over others to mark them too.
+  const rows: readonly MarkRowIds[] = [
+    ...choices.tables.map(({ group, matchIds }) => ({
+      id: group.id,
+      ids: matchIds.length === 0 ? [group.id] : matchIds,
+    })),
+    ...choices.games.map(({ gameId, matchIds }) => ({ id: gameId, ids: matchIds })),
+    ...choices.matches.map((match) => ({ id: match.id, ids: [match.id] })),
+  ];
+  const dragStart = useRef<{ marks: ReadonlySet<string>; rows: ReadonlySet<string> } | null>(null);
+  const { listRef, footerRef, isClickOfDrag } = useDragMarking({
+    isReady: rows.length > 0,
+    order: rows.map((row) => row.id),
+    marks: markedRows(rows, marks),
+    onDragStart: () => {
+      dragStart.current = { marks, rows: markedRows(rows, marks) };
+    },
+    onChange: (rowsAfter) => {
+      const start = dragStart.current;
+      if (start !== null) {
+        onMarks(marksAfterRowDrag(start.marks, rows, start.rows, rowsAfter));
+      }
+    },
+  });
   const toggle = (ids: readonly string[]): void => {
-    onMarks(toggleMarks(marks, ids));
+    if (!isClickOfDrag()) {
+      onMarks(toggleMarks(marks, ids));
+    }
   };
   const noteOf = (ids: readonly string[]): string => {
     const marked = ids.filter((id) => marks.has(id)).length;
@@ -340,84 +370,88 @@ function PickPage({
       backFallback={TAB}
       hasFooter
     >
-      {choices.tables.length > 0 && (
-        <section className={overview.section}>
-          <h2 className={styles.sectionTitle}>{t('daten.importieren.schrittName.groups')}</h2>
-          <ul className={overview.rows}>
-            {choices.tables.map(({ group, matchIds }) => {
-              const ids = matchIds.length === 0 ? [group.id] : matchIds;
-              return (
-                <li key={group.id}>
+      <div ref={listRef} className={styles.pickLists}>
+        {choices.tables.length > 0 && (
+          <section className={overview.section}>
+            <h2 className={styles.sectionTitle}>{t('daten.importieren.schrittName.groups')}</h2>
+            <ul className={overview.rows}>
+              {choices.tables.map(({ group, matchIds }) => {
+                const ids = matchIds.length === 0 ? [group.id] : matchIds;
+                return (
+                  <li key={group.id}>
+                    <MarkRow
+                      markId={group.id}
+                      label={group.name}
+                      title={group.name}
+                      note={`${countText('personen', group.members.length)}${t('daten.trenner')}${noteOf(matchIds)}`}
+                      picture={<TablePicture seats={group.members} />}
+                      isMarked={ids.every((id) => marks.has(id))}
+                      onToggle={() => {
+                        toggle(ids);
+                      }}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+        {choices.games.length > 0 && (
+          <section className={overview.section}>
+            <h2 className={styles.sectionTitle}>{t('daten.importieren.schrittName.games')}</h2>
+            <ul className={overview.rows}>
+              {choices.games.map(({ gameId, matchIds }) => (
+                <li key={gameId}>
                   <MarkRow
-                    markId={group.id}
-                    label={group.name}
-                    title={group.name}
-                    note={`${countText('personen', group.members.length)}${t('daten.trenner')}${noteOf(matchIds)}`}
-                    picture={<TablePicture seats={group.members} />}
-                    isMarked={ids.every((id) => marks.has(id))}
+                    markId={gameId}
+                    label={lookup.gameName(gameId)}
+                    title={lookup.gameName(gameId)}
+                    note={noteOf(matchIds)}
+                    picture={
+                      <GameSymbol gameId={gameId} name={lookup.gameName(gameId)} size={40} />
+                    }
+                    isMarked={matchIds.every((id) => marks.has(id))}
                     onToggle={() => {
-                      toggle(ids);
+                      toggle(matchIds);
                     }}
                   />
                 </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-      {choices.games.length > 0 && (
-        <section className={overview.section}>
-          <h2 className={styles.sectionTitle}>{t('daten.importieren.schrittName.games')}</h2>
-          <ul className={overview.rows}>
-            {choices.games.map(({ gameId, matchIds }) => (
-              <li key={gameId}>
-                <MarkRow
-                  markId={gameId}
-                  label={lookup.gameName(gameId)}
-                  title={lookup.gameName(gameId)}
-                  note={noteOf(matchIds)}
-                  picture={<GameSymbol gameId={gameId} name={lookup.gameName(gameId)} size={40} />}
-                  isMarked={matchIds.every((id) => marks.has(id))}
-                  onToggle={() => {
-                    toggle(matchIds);
-                  }}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {choices.matches.length > 0 && (
-        <section className={overview.section}>
-          <h2 className={styles.sectionTitle}>{t('daten.importieren.schrittName.matches')}</h2>
-          <ul className={overview.rows}>
-            {choices.matches.map((match) => {
-              const name = lookup.gameName(match.gameId);
-              const note = [
-                `${lookup.day(match.date)}${match.time === undefined ? '' : `, ${match.time}`}`,
-                lookup.tableName(match.groupId),
-              ].join(t('daten.trenner'));
-              return (
-                <li key={match.id}>
-                  <MarkRow
-                    markId={match.id}
-                    label={`${name}, ${note}`}
-                    title={name}
-                    note={note}
-                    picture={<GameSymbol gameId={match.gameId} name={name} size={40} />}
-                    extra={<WinnerStack match={match} lookup={lookup} />}
-                    isMarked={marks.has(match.id)}
-                    onToggle={() => {
-                      toggle([match.id]);
-                    }}
-                  />
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-      <div className={page.footer}>
+              ))}
+            </ul>
+          </section>
+        )}
+        {choices.matches.length > 0 && (
+          <section className={overview.section}>
+            <h2 className={styles.sectionTitle}>{t('daten.importieren.schrittName.matches')}</h2>
+            <ul className={overview.rows}>
+              {choices.matches.map((match) => {
+                const name = lookup.gameName(match.gameId);
+                const note = [
+                  `${lookup.day(match.date)}${match.time === undefined ? '' : `, ${match.time}`}`,
+                  lookup.tableName(match.groupId),
+                ].join(t('daten.trenner'));
+                return (
+                  <li key={match.id}>
+                    <MarkRow
+                      markId={match.id}
+                      label={`${name}, ${note}`}
+                      title={name}
+                      note={note}
+                      picture={<GameSymbol gameId={match.gameId} name={name} size={40} />}
+                      extra={<WinnerStack match={match} lookup={lookup} />}
+                      isMarked={marks.has(match.id)}
+                      onToggle={() => {
+                        toggle([match.id]);
+                      }}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+      </div>
+      <div ref={footerRef} className={page.footer}>
         <PressableButton
           type="button"
           className={styles.primary}

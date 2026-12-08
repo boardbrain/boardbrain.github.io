@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Download, Page } from '@playwright/test';
+import { fingerOn } from './fingers';
 import { expect, test } from './fixtures';
 import { seedResults } from './seedDatabase';
 
@@ -312,21 +313,6 @@ test.describe('US-EI-02 partial export (design I4-B)', () => {
     ).toBeDisabled();
   });
 });
-
-// Real touches through the Chrome DevTools Protocol: Playwright's own touch only taps.
-type TouchType = 'touchStart' | 'touchMove' | 'touchEnd';
-
-async function fingerOn(
-  page: Page,
-): Promise<(type: TouchType, x?: number, y?: number) => Promise<void>> {
-  const cdp = await page.context().newCDPSession(page);
-  return async (type, x = 0, y = 0) => {
-    await cdp.send('Input.dispatchTouchEvent', {
-      type,
-      touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
-    });
-  };
-}
 
 async function centerOf(page: Page, index: number): Promise<{ x: number; y: number }> {
   const box = await page.getByRole('checkbox').nth(index).boundingBox();

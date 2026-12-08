@@ -141,6 +141,46 @@ export function toggleMarks(marks: ReadonlySet<string>, ids: readonly string[]):
   return next;
 }
 
+/** A row of the choice and the marks it stands for: all matches of a table or a game, or one. */
+export type MarkRowIds = { readonly id: string; readonly ids: readonly string[] };
+
+/**
+ * The rows that count as marked: all their ids are marked. Holding and dragging over the rows
+ * works on these (design I4-B Z1).
+ */
+export function markedRows(rows: readonly MarkRowIds[], marks: ReadonlySet<string>): Set<string> {
+  return new Set(rows.filter((row) => row.ids.every((id) => marks.has(id))).map((row) => row.id));
+}
+
+/**
+ * The marks after holding and dragging over rows (design I4-B Z1): from the marks at the start of
+ * the drag, a row that became marked marks all its ids, one that became unmarked unmarks them.
+ * Rows share ids (a table and its matches), so the result starts from the start, not from the
+ * marks during the drag.
+ */
+export function marksAfterRowDrag(
+  start: ReadonlySet<string>,
+  rows: readonly MarkRowIds[],
+  rowsBefore: ReadonlySet<string>,
+  rowsAfter: ReadonlySet<string>,
+): Set<string> {
+  const next = new Set(start);
+  for (const row of rows) {
+    const isMarked = rowsAfter.has(row.id);
+    if (isMarked === rowsBefore.has(row.id)) {
+      continue;
+    }
+    for (const id of row.ids) {
+      if (isMarked) {
+        next.add(id);
+      } else {
+        next.delete(id);
+      }
+    }
+  }
+  return next;
+}
+
 /**
  * The part of the file the marks choose; everything marked is everything (F6 of I4-E).
  */

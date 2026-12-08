@@ -37,17 +37,20 @@ function scrollerOf(element: HTMLElement): HTMLElement | null {
  * Rows carry their id in `data-mark-id` inside the element of `listRef`; `order` lists the shown
  * ids from top to bottom; `isReady` once the list is shown. `isClickOfDrag` tells a click on a row
  * that it only ends a drag (the mouse button or a finger released after holding) and does nothing.
+ * `onDragStart` comes when the hold turns into marking, before the first change.
  */
 export function useDragMarking({
   isReady,
   order,
   marks,
   onChange,
+  onDragStart,
 }: {
   readonly isReady: boolean;
   readonly order: readonly string[];
   readonly marks: ReadonlySet<string>;
   readonly onChange: (marks: ReadonlySet<string>) => void;
+  readonly onDragStart?: () => void;
 }): {
   readonly listRef: RefObject<HTMLDivElement | null>;
   readonly footerRef: RefObject<HTMLDivElement | null>;
@@ -60,6 +63,9 @@ export function useDragMarking({
   const isDragEnding = useRef(false);
   const current = useEffectEvent(() => ({ order, marks }));
   const change = useEffectEvent(onChange);
+  const started = useEffectEvent(() => {
+    onDragStart?.();
+  });
 
   // Touch and mouse events (external system). The touch listener must not be passive, so that
   // dragging after the hold marks rows instead of scrolling the page.
@@ -126,6 +132,7 @@ export function useDragMarking({
         return;
       }
       drag.isActive = true;
+      started();
       if ('vibrate' in win.navigator) {
         win.navigator.vibrate(VIBRATE_MS);
       }

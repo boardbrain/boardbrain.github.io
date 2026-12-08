@@ -22,6 +22,8 @@ import {
   screenStep,
   selectionOf,
   stepScreen,
+  marksAfterRowDrag,
+  markedRows,
   toggleMarks,
 } from './importSession';
 
@@ -98,6 +100,25 @@ describe('US-EI-03 AK-11 of I4-F: "Auswählen"', () => {
     marks = toggleMarks(marks, [OLD, NEW]);
     expect([...marks]).toEqual([OLD, NEW]);
     expect(toggleMarks(marks, [OLD, NEW]).size).toBe(0);
+  });
+
+  it('design I4-B Z1: dragging over a table marks its matches, the match rows follow', () => {
+    const rows = [
+      { id: TABLE, ids: [OLD, NEW] },
+      { id: UNO, ids: [OLD] },
+      { id: OLD, ids: [OLD] },
+      { id: NEW, ids: [NEW] },
+    ];
+    const start = new Set<string>();
+    const before = markedRows(rows, start);
+    // The drag marks the table and Uno; the row of NEW is marked by the table, not by the drag.
+    const marks = marksAfterRowDrag(start, rows, before, new Set([TABLE, UNO]));
+    expect([...marks].toSorted()).toEqual([NEW, OLD].toSorted());
+    expect([...markedRows(rows, marks)].toSorted()).toEqual([TABLE, UNO, OLD, NEW].toSorted());
+    // Dragging back from Uno unmarks only its own match.
+    expect([
+      ...marksAfterRowDrag(marks, rows, markedRows(rows, marks), new Set([TABLE, OLD, NEW])),
+    ]).toEqual([NEW]);
   });
 
   it('everything marked is everything; otherwise the marked matches and empty tables', () => {

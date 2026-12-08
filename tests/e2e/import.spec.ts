@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { fingerOn } from './fingers';
 import { expect, test } from './fixtures';
 import { importFileOf, seedResults } from './seedDatabase';
 
@@ -6,7 +7,7 @@ import { importFileOf, seedResults } from './seedDatabase';
 const LOCAL = { name: 'Freitagsrunde', members: ['Anna', 'Ben', 'Clara', 'David'] };
 const FILE = { name: 'Freitagsrunde', members: ['Anna', 'Ben', 'Clara', 'Emil'] };
 
-async function chooseFile(page: Page): Promise<void> {
+async function openFile(page: Page): Promise<void> {
   await seedResults(page, LOCAL, [
     { date: '2026-11-10', time: '20:00', game: 'Skyjo', winners: ['Anna'] },
     { date: '2026-11-12', winners: ['Ben'] },
@@ -32,6 +33,10 @@ async function chooseFile(page: Page): Promise<void> {
       { Skyjo: 'lowest-wins' },
     ),
   );
+}
+
+async function chooseFile(page: Page): Promise<void> {
+  await openFile(page);
   await page.getByRole('button', { name: 'Alles übernehmen' }).click();
 }
 
@@ -115,5 +120,38 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     await expect(page.getByRole('heading', { name: 'Import', exact: true })).toBeHidden();
     await page.goto('/#/daten?reiter=sicherung');
     await expect(page.getByRole('button', { name: /^Vor Import/u })).toHaveCount(0);
+  });
+
+  test('design I4-B Z1: holding and dragging marks a table and a game with their matches', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'touches through the Chrome DevTools Protocol');
+    await openFile(page);
+    await page.getByRole('button', { name: 'Auswählen' }).click();
+    const table = page.getByRole('checkbox', { name: /^Freitagsrunde/u });
+    const skyjo = page.getByRole('checkbox', { name: /^Skyjo/u }).first();
+    await expect(table).not.toBeChecked();
+    const box = async (index: number): Promise<{ x: number; y: number }> => {
+      const found = await page.getByRole('checkbox').nth(index).boundingBox();
+      return {
+        x: (found?.x ?? 0) + (found?.width ?? 0) / 2,
+        y: (found?.y ?? 0) + (found?.height ?? 0) / 2,
+      };
+    };
+    const first = await box(0);
+    const second = await box(1);
+    const finger = await fingerOn(page);
+    await finger('touchStart', first.x, first.y);
+    await page.waitForTimeout(600);
+    for (let step = 1; step <= 4; step += 1) {
+      await finger('touchMove', first.x, first.y + ((second.y - first.y) * step) / 4);
+    }
+    await finger('touchEnd');
+    await expect(table).toBeChecked();
+    await expect(skyjo).toBeChecked();
+    // The table marked every one of its matches, so all matches are marked too.
+    await expect(page.getByRole('checkbox', { checked: false })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Weiter · 2 Partien' })).toBeEnabled();
   });
 });
