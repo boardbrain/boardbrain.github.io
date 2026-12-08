@@ -9,11 +9,11 @@ import {
 import type { GroupColorKey, Match } from '@/core/model';
 import { t } from '@/i18n/t';
 import { GlideMarker } from '@/ui/components/GlideMarker';
+import { MiniTable, type MiniSeat } from '@/ui/components/MiniTable';
 import {
   ChevronDownIcon,
   CheckIcon,
   PlusIcon,
-  TableIcon,
   TrophyIcon,
   WarningIcon,
 } from '@/ui/components/Icons';
@@ -34,10 +34,13 @@ import {
   type Proposal,
 } from './importFlow';
 import type { ImportLookup } from './importLookup';
-import { blockText, differencesText, hintText, scoringText } from './importTexts';
+import { blockText, differencesText, hintText, matchValuesText, scoringText } from './importTexts';
 import styles from './ImportCards.module.css';
 
 const COINS_SHOWN = 5;
+// As big as the symbol of a game on a card and the other pictures in a row of an answer.
+const BIG_TABLE = 44;
+const SMALL_TABLE = 28;
 const POP = { type: 'spring', stiffness: 520, damping: 26 } as const;
 const FADE = { duration: 0.18, ease: 'easeOut' } as const;
 
@@ -80,17 +83,15 @@ export function Coin({
   );
 }
 
-/** The symbol of a table. */
+/** A table as everywhere in the app: round, with its seats in their colours (design I1-E). */
 export function TablePicture({
+  seats,
   isSmall = false,
 }: {
+  readonly seats: readonly MiniSeat[];
   readonly isSmall?: boolean;
 }): React.JSX.Element {
-  return (
-    <span className={cx(styles.table, isSmall && styles.tableSmall)} aria-hidden="true">
-      <TableIcon size={isSmall ? 16 : 22} />
-    </span>
-  );
+  return <MiniTable seats={seats} diameter={isSmall ? SMALL_TABLE : BIG_TABLE} />;
 }
 
 function Coins({
@@ -417,7 +418,11 @@ function proposalSlot(item: ImportItem, proposal: Proposal, lookup: ImportLookup
       };
     }
     case 'table':
-      return { name: proposal.target.record.name, sub: same, picture: <TablePicture isSmall /> };
+      return {
+        name: proposal.target.record.name,
+        sub: same,
+        picture: <TablePicture seats={proposal.target.record.members} isSmall />,
+      };
     case 'person':
       return {
         name: proposal.target.record.name,
@@ -503,7 +508,11 @@ function otherSlot(
       const target = chosenTable(flow, question);
       return target === undefined
         ? null
-        : { name: target.record.name, sub: change, picture: <TablePicture isSmall /> };
+        : {
+            name: target.record.name,
+            sub: change,
+            picture: <TablePicture seats={target.record.members} isSmall />,
+          };
     }
     case 'person-unknown': {
       const name = lookup.personName(id);
@@ -591,7 +600,7 @@ function PairCard({ item, flow, lookup, actions }: CardProps): React.JSX.Element
         const count = lookup.chosen.matches.filter(
           (match) => match.groupId === question.imported.id,
         ).length;
-        picture = <TablePicture />;
+        picture = <TablePicture seats={question.imported.members} />;
         note = countOf(count);
         extra = (
           <Coins
@@ -634,7 +643,12 @@ function PairCard({ item, flow, lookup, actions }: CardProps): React.JSX.Element
             />
           }
           name={lookup.personName(item.chosen)}
-          sub={t('daten.importieren.stehtFest')}
+          sub={
+            // A person known here by id is herself; one assigned at another table stays so.
+            item.chosen === item.member.person.id
+              ? t('daten.importieren.schonBeiDir')
+              : t('daten.importieren.stehtFest')
+          }
         />
       ) : (
         <AnswerRow
@@ -810,7 +824,7 @@ function ChangedCard({ item, flow, lookup, actions }: CardProps): React.JSX.Elem
     const theirName = question.kind === 'match-changed' ? '' : question.imported.name;
     picture =
       question.kind === 'group-changed' ? (
-        <TablePicture />
+        <TablePicture seats={question.imported.members} />
       ) : question.kind === 'person-changed' ? (
         <Coin name={name} color={lookup.localColor(question.local.id)} className={styles.big} />
       ) : (
@@ -821,22 +835,25 @@ function ChangedCard({ item, flow, lookup, actions }: CardProps): React.JSX.Elem
         />
       );
     const decision = question.answer;
+    // A match shows its differing values on both sides, so the choice needs no guessing.
+    const values = (match: Match): string =>
+      matchValuesText(match, question.differences, lookup.personName, lookup.day);
+    const mineSub =
+      question.kind === 'match-changed' ? values(question.local) : isName ? mineName : here;
+    const theirSub =
+      question.kind === 'match-changed' ? values(question.imported) : isName ? theirName : fromFile;
     rows = (
       <TwoWayRow
         label={name}
         keep={{
           name: t('daten.importieren.meineBehalten'),
-          sub: isName ? mineName : here,
+          sub: mineSub,
           picture: null,
         }}
         take={{
           name: t('daten.importieren.uebernehmen'),
           sub:
-            question.takeBlockedBy === undefined
-              ? isName
-                ? theirName
-                : fromFile
-              : blockText(question.takeBlockedBy, ''),
+            question.takeBlockedBy === undefined ? theirSub : blockText(question.takeBlockedBy, ''),
           picture: null,
         }}
         chosen={decision?.kind === 'keep' ? 'keep' : decision?.kind === 'take' ? 'take' : undefined}
@@ -919,7 +936,7 @@ export function SettledCard({
   switch (record.kind) {
     case 'group': {
       const group = record.record;
-      picture = <TablePicture />;
+      picture = <TablePicture seats={group.members} />;
       note = countOf(lookup.chosen.matches.filter((match) => match.groupId === group.id).length);
       extra = (
         <Coins

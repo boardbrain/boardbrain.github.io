@@ -6,7 +6,7 @@ import type {
   KindSummary,
   UserData,
 } from '@/core/exchange';
-import { isSameName, type ScoringDirection } from '@/core/model';
+import { isSameName, type Match, type ScoringDirection } from '@/core/model';
 import { t, type TextKey } from '@/i18n/t';
 import { countText } from './dataModel';
 
@@ -115,6 +115,61 @@ export function differencesText(fields: readonly string[]): string {
     ...new Set(fields.map((field) => t(FIELD_TEXT[field] ?? 'daten.importieren.felder.sonst'))),
   ];
   return t('daten.importieren.bisherAnders', { felder: words.join(', ') });
+}
+
+/**
+ * The values of a match that differ from the other one (US-EI-04 AK-1), e.g. "Notiz: Revanche
+ * folgt" or "Sieger: Ben · ohne Notiz"; with one difference only the value. Persons are named by
+ * `nameOf`, both matches use the ids here.
+ */
+export function matchValuesText(
+  match: Match,
+  fields: readonly string[],
+  nameOf: (id: string) => string,
+  dayOf: (date: Match['date']) => string,
+): string {
+  const people = (record: Readonly<Record<string, number>> | undefined): string =>
+    record === undefined
+      ? t('daten.importieren.werte.keine')
+      : Object.entries(record)
+          .map(([id, value]) => `${nameOf(id)} ${String(value)}`)
+          .join(', ');
+  const value = (field: string): string => {
+    switch (field) {
+      case 'notes':
+        return match.notes === undefined
+          ? t('daten.importieren.werte.ohneNotiz')
+          : t('daten.importieren.werte.zitat', { text: match.notes });
+      case 'winnerIds':
+        return match.winnerIds.map(nameOf).join(', ');
+      case 'scores':
+        return people(match.scores);
+      case 'places':
+        return people(match.places);
+      case 'date':
+        return dayOf(match.date);
+      case 'time':
+        return match.time ?? t('daten.importieren.ohneUhrzeit');
+      case 'durationMinutes':
+        return match.durationMinutes === undefined
+          ? t('daten.importieren.werte.keine')
+          : durationText(match.durationMinutes);
+      default:
+        return t('daten.importieren.werte.anders');
+    }
+  };
+  const shown = [...new Set(fields)];
+  if (shown.length === 1 && shown[0] !== undefined) {
+    return value(shown[0]);
+  }
+  return shown
+    .map((field) =>
+      t('daten.importieren.werte.feld', {
+        feld: t(FIELD_TEXT[field] ?? 'daten.importieren.felder.sonst'),
+        wert: value(field),
+      }),
+    )
+    .join(t('daten.trenner'));
 }
 
 /**
@@ -240,14 +295,7 @@ export function summaryParts(
 ): SummaryPart[] {
   const matches: SummaryPart = {
     label: t('daten.importieren.teil.partien'),
-    counts: [
-      counts(summary.matches, ['added', 'updated']),
-      summary.matches.skipped > 0
-        ? t('daten.importieren.zahl.uebersprungen', { anzahl: summary.matches.skipped })
-        : '',
-    ]
-      .filter((part) => part !== '')
-      .join(t('daten.trenner')),
+    counts: counts(summary.matches, ['added', 'updated', 'skipped']),
     lines:
       summary.matches.redetermined > 0
         ? [t('daten.importieren.zahl.neuBestimmt', { anzahl: summary.matches.redetermined })]

@@ -417,7 +417,10 @@ export function isItemDone(item: ImportItem, flow: FlowAnswers): boolean {
     return item.chosen !== undefined;
   }
   if (isTable(item.question)) {
-    return chosenTable(flow, item.question) !== undefined;
+    // Created anew or assigned (its persons are cards of their own).
+    return (
+      item.question.answer?.kind === 'create' || chosenTable(flow, item.question) !== undefined
+    );
   }
   return item.question.answer !== undefined;
 }

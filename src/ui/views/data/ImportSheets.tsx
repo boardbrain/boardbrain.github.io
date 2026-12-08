@@ -147,7 +147,7 @@ function optionsOf(item: ImportItem, flow: FlowAnswers, lookup: ImportLookup): O
           return {
             id: record.id,
             name: record.name,
-            picture: <TablePicture />,
+            picture: <TablePicture seats={record.members} />,
             caption: archived(caption, record.archived),
             isWarn: false,
             isBlocked: choice.blockedBy !== undefined,

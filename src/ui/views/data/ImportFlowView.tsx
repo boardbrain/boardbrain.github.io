@@ -345,11 +345,7 @@ function PickPage({
                     label={group.name}
                     title={group.name}
                     note={`${countText('personen', group.members.length)}${t('daten.trenner')}${noteOf(matchIds)}`}
-                    picture={
-                      <IconBox>
-                        <TablePicture />
-                      </IconBox>
-                    }
+                    picture={<TablePicture seats={group.members} />}
                     isMarked={ids.every((id) => marks.has(id))}
                     onToggle={() => {
                       toggle(ids);
@@ -604,9 +600,6 @@ function AskPage({
       hasFooter
     >
       <StepBar analysis={analysis} flow={flow} step={step} />
-      {step === 'matches' && (
-        <p className={styles.note}>{t('daten.importieren.vielleichtSchonDa')}</p>
-      )}
       <div className={styles.lists}>
         <StepLists items={items} step={step} flow={flow} lookup={lookup} actions={actions} />
         {settled.length > 0 && (
@@ -725,9 +718,34 @@ function StepLists({
       </>
     );
   }
-  return (
-    <ul className={cx(styles.cards, step === 'matches' && styles.matchCards)}>{items.map(card)}</ul>
-  );
+  if (step === 'matches') {
+    // P3: possible duplicates are perhaps mine; a changed match is mine for sure (same id, K2).
+    const groups = [
+      {
+        head: t('daten.importieren.vielleichtSchonDa'),
+        cards: items.filter(
+          (item) => item.kind === 'question' && item.question.kind === 'match-duplicate',
+        ),
+      },
+      {
+        head: t('daten.importieren.schonDaAnders'),
+        cards: items.filter(
+          (item) => item.kind === 'question' && item.question.kind === 'match-changed',
+        ),
+      },
+    ].filter((group) => group.cards.length > 0);
+    return (
+      <>
+        {groups.map((group) => (
+          <div key={group.head} className={styles.lists}>
+            <h3 className={styles.listHead}>{group.head}</h3>
+            <ul className={cx(styles.cards, styles.matchCards)}>{group.cards.map(card)}</ul>
+          </div>
+        ))}
+      </>
+    );
+  }
+  return <ul className={styles.cards}>{items.map(card)}</ul>;
 }
 
 // The top sheet of the questions with what it needs.

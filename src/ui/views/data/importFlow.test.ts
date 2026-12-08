@@ -184,6 +184,15 @@ describe('US-EI-05 AK-1/AK-2 of I4-F: a table and "Wer ist wer?"', () => {
     expect(flow.drafts.get(question.key)?.persons.get(F_ANNA)).toBe(ANNA);
   });
 
+  it('a table created anew is answered; its persons are asked in their own step', () => {
+    const key = table(current()).key;
+    const flow = answered(GAMES_DONE, key, { kind: 'create', name: 'Freitagsrunde 2' });
+    const analysis = current(flow);
+    const items = stepItems(analysis, flow, 'groups');
+    expect(items.map((item) => [item.key, isItemDone(item, flow)])).toEqual([[key, true]]);
+    expect(stepStates(analysis, flow, 'groups')[1]?.count).toEqual({ done: 1, all: 1 });
+  });
+
   it('a person without a chosen table changes nothing', () => {
     const question = table(current());
     expect(chooseMember(GAMES_DONE, question, F_ANNA, ANNA)).toBe(GAMES_DONE);

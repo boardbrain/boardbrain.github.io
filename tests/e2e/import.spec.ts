@@ -76,7 +76,7 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     // The summary names what changes at your place before anything is written.
     await expect(page.getByRole('heading', { name: 'Das passiert' })).toBeVisible();
     await expect(page.getByText('Spiel „Skyjo“ zählt ab jetzt Punkte')).toBeVisible();
-    await expect(page.getByText('1 neu · 1 übersprungen')).toBeVisible();
+    await expect(page.getByText('1 neu · 1 schon da')).toBeVisible();
     await page.getByRole('button', { name: 'Importieren' }).click();
 
     await expect(page.getByRole('heading', { name: 'Import fertig' })).toBeVisible();

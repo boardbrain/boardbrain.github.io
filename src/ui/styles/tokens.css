@@ -435,10 +435,11 @@
   /* Design I4-B R1: the box of the last backup lights up once after a backup. */
   --color-backup-flash: color-mix(in srgb, var(--color-accent) 40%, transparent);
 
-  /* Design I4-F: import. A card that is answered, a chosen answer, a warning box and the
-     finished steps of the step bar. */
+  /* Design I4-F: import. A card that is answered, a chosen answer (the tint glides over the
+     options), a warning box and the finished steps of the step bar. */
   --color-import-done-border: color-mix(in srgb, var(--color-status-ok) 55%, var(--color-border));
   --color-import-chosen: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface-overlay));
+  --color-import-chosen-tint: color-mix(in srgb, var(--color-accent) 14%, transparent);
   --color-import-warn: color-mix(in srgb, var(--color-status-warning) 14%, transparent);
   --color-import-step-past: color-mix(in srgb, var(--color-accent-text) 45%, transparent);
 

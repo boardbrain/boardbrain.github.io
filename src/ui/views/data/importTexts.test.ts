@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { ImportSummary, KindSummary } from '@/core/exchange';
-import { blockText, differencesText, hintText, scoringText, summaryParts } from './importTexts';
+import { ANNA, BEN } from '@tests/support/exchangeFakes';
+import { aMatch } from '@tests/support/resultFakes';
+import {
+  blockText,
+  differencesText,
+  hintText,
+  matchValuesText,
+  scoringText,
+  summaryParts,
+} from './importTexts';
 
 const NONE: KindSummary = { added: 0, updated: 0, skipped: 0, mapped: 0 };
 
@@ -55,7 +64,7 @@ describe('I4-F texts of the import', () => {
     expect(parts).toEqual([
       {
         label: 'Partien',
-        counts: '2 neu · 1 übersprungen',
+        counts: '2 neu · 1 schon da',
         lines: ['3 Sieger neu bestimmt'],
         isNew: true,
       },
@@ -77,5 +86,28 @@ describe('I4-F texts of the import', () => {
       ['Freitagsrunde'],
       ['Uno · neu', 'Skyjo, Wizard · zugeordnet'],
     ]);
+  });
+
+  it('US-EI-04 AK-1: a changed match names its own values on each side', () => {
+    const names = new Map<string, string>([
+      [ANNA, 'Anna'],
+      [BEN, 'Ben'],
+    ]);
+    const nameOf = (id: string): string => names.get(id) ?? '';
+    const dayOf = (): string => 'Sa, 22.11.';
+    const mine = aMatch({ winnerIds: [ANNA] });
+    const theirs = aMatch({
+      winnerIds: [BEN],
+      notes: 'Revanche folgt',
+      scores: { [ANNA]: 3, [BEN]: 5 },
+    });
+    expect(matchValuesText(mine, ['notes'], nameOf, dayOf)).toBe('ohne Notiz');
+    expect(matchValuesText(theirs, ['notes'], nameOf, dayOf)).toBe('„Revanche folgt“');
+    expect(matchValuesText(theirs, ['winnerIds', 'scores', 'date'], nameOf, dayOf)).toBe(
+      'Sieger: Ben · Punkte: Anna 3, Ben 5 · Datum: Sa, 22.11.',
+    );
+    expect(matchValuesText(mine, ['scores', 'catanColors'], nameOf, dayOf)).toBe(
+      'Punkte: keine · Farben: anders',
+    );
   });
 });
