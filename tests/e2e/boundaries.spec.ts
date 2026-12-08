@@ -3,7 +3,10 @@ import { CATAN_GAME_ID } from '@/games/catan';
 import { expect, storageNotProtected, test } from './fixtures';
 import {
   BOUNDARY_CATAN_TABLE,
+  BOUNDARY_GAME,
+  BOUNDARY_LONG_GAME,
   BOUNDARY_TABLE,
+  importFileOf,
   markDataLossNoticeSeen,
   seedBoundary,
   seedDatabase,
@@ -94,6 +97,98 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
       await mark.click();
     }
     await expectNoProblems(page, 'all matches marked');
+  });
+
+  test('I4-F: every page and sheet of an import of twelve persons with long names', async ({
+    page,
+  }) => {
+    await seedBoundary(page);
+    // The friend's file: Clara has another long name there, a new game with a long name, and the
+    // Wizard match of the same evening with the same points as yours (seedBoundary).
+    const NEWCOMER = 'Kunigunde Mechthild von Wolkenstein';
+    const NEW_GAME = 'Die Baumeister von Arkadia: Erweiterung für fünf bis sechs Personen';
+    const members = BOUNDARY_TABLE.members.map((name) => (name === 'Clara' ? NEWCOMER : name));
+    const twelve = members.map((_, seat) => 100 + ((seat * 37 + 3) % 89));
+    const best = Math.max(...twelve);
+    const file = importFileOf(
+      { name: BOUNDARY_TABLE.name, members },
+      [
+        {
+          date: '2026-10-30',
+          time: '21:45',
+          game: BOUNDARY_GAME,
+          winners: members.filter((_, seat) => twelve[seat] === best),
+          scores: twelve,
+        },
+        { date: '2026-11-20', game: BOUNDARY_LONG_GAME, winners: [NEWCOMER] },
+        { date: '2026-11-20', time: '22:30', game: NEW_GAME, winners: [NEWCOMER] },
+      ],
+      { [BOUNDARY_GAME]: 'highest-wins' },
+    );
+    // The running score pad of the boundary data locks the import until it ends.
+    await visit(page, '/daten?reiter=import');
+    await expect(page.getByText(/Import erst danach$/u)).toBeVisible();
+    await page.getByRole('button', { name: 'Beenden' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Beenden' }).click();
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Datei wählen' }).click();
+    await (await chooser).setFiles(file);
+    await expect(page.getByRole('button', { name: 'Alles übernehmen' })).toBeVisible();
+    await expectNoProblems(page, 'import, the file');
+    await page.getByRole('button', { name: 'Alles übernehmen' }).click();
+    const next = page.getByRole('button', { name: /^(Weiter|Noch \d+ offen)/u });
+
+    await expect(page.getByText(/^Schritt 1 von/u)).toBeVisible();
+    await expectNoProblems(page, 'import, games');
+    for (const game of [BOUNDARY_GAME, BOUNDARY_LONG_GAME]) {
+      await page.getByRole('radio', { name: `${game}: ${game}` }).click();
+    }
+    // A game only in the file: its sheet offers "Neu anlegen" first, then your games (S1).
+    await page.getByRole('button', { name: `${NEW_GAME}: Wählen …` }).click();
+    await expectNoProblems(page, 'import, sheet of a game');
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /^Neu anlegen/u })
+      .click();
+    const create = page.getByRole('dialog', { name: 'Neues Spiel' });
+    await expect(create.getByRole('textbox', { name: 'Name' })).toHaveValue(NEW_GAME);
+    await expectNoProblems(page, 'import, sheet of a new game');
+    await create.getByRole('button', { name: 'Spiel anlegen' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expectNoProblems(page, 'import, games answered');
+    await next.click();
+
+    await expect(page.getByText(/· Tische$/u)).toBeVisible();
+    await expectNoProblems(page, 'import, tables');
+    await page
+      .getByRole('radiogroup', { name: BOUNDARY_TABLE.name })
+      .getByRole('radio')
+      .first()
+      .click();
+    await expect(page.getByText(/^Wer ist wer\?/u)).toBeVisible();
+    for (const name of members.filter((name) => name !== NEWCOMER)) {
+      await page.getByRole('radio', { name: `${name}: ${name}` }).click();
+    }
+    await page.getByRole('button', { name: `${NEWCOMER}: Wählen …` }).click();
+    await expectNoProblems(page, 'import, sheet of a person');
+    await page
+      .getByRole('dialog', { name: `${NEWCOMER} zuordnen` })
+      .getByRole('button', { name: /^Clara/u })
+      .click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expectNoProblems(page, 'import, tables and persons');
+    await next.click();
+
+    await expect(page.getByText(/· Partien$/u)).toBeVisible();
+    await expectNoProblems(page, 'import, matches');
+    await page.getByRole('radio', { name: /^Wizard · 21:45: / }).click();
+    await next.click();
+
+    await expect(page.getByRole('heading', { name: 'Das passiert' })).toBeVisible();
+    await expectNoProblems(page, 'import, summary');
+    await page.getByRole('button', { name: 'Importieren' }).click();
+    await expect(page.getByRole('heading', { name: 'Import fertig' })).toBeVisible();
+    await expectNoProblems(page, 'import, done');
   });
 
   test('I4-C: the tab "Sicherung", the lock, restoring and the bar after it', async ({ page }) => {
