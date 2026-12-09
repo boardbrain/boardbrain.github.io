@@ -1,6 +1,17 @@
 import { Dexie } from 'dexie';
-import type { AppStateRepository, SnapshotRepository, UserDataRepository } from '@/app/ports';
-import { SNAPSHOT_REASONS, type AppState, type SnapshotKey } from '@/core/backup';
+import type {
+  AppStateRepository,
+  ImportHistoryRepository,
+  SnapshotRepository,
+  UserDataRepository,
+} from '@/app/ports';
+import {
+  EMPTY_IMPORT_HISTORY,
+  SNAPSHOT_REASONS,
+  type AppState,
+  type ImportHistory,
+  type SnapshotKey,
+} from '@/core/backup';
 import { assert } from '@/core/shared';
 import type { BoardBrainDb, MetaEntry } from './database';
 import { recordUserDataChange } from './userDataChange';
@@ -9,6 +20,13 @@ import { recordUserDataChange } from './userDataChange';
 
 function stateOf(entry: MetaEntry | undefined): AppState {
   return entry?.key === 'state' ? entry.value : {};
+}
+
+/**
+ * The history of the last imports from its entry; empty before the first import.
+ */
+export function importHistoryOf(entry: MetaEntry | undefined): ImportHistory {
+  return entry?.key === 'imports' ? entry.value : EMPTY_IMPORT_HISTORY;
 }
 
 /**
@@ -101,5 +119,16 @@ export function appStateRepository(db: BoardBrainDb): AppStateRepository {
         .get('state')
         .then((entry) => db.meta.put({ key: 'state', value: { ...stateOf(entry), ...changes } }))
         .then(() => undefined),
+  };
+}
+
+/**
+ * The history of the last imports in `meta.imports` (Architecture 8.4, E-86). No export reads
+ * `meta`, so it comes into no backup (US-EI-06 AK-4).
+ */
+export function importHistoryRepository(db: BoardBrainDb): ImportHistoryRepository {
+  return {
+    get: () => db.meta.get('imports').then(importHistoryOf),
+    put: (history) => db.meta.put({ key: 'imports', value: history }).then(() => undefined),
   };
 }

@@ -8,12 +8,12 @@ import {
   useNavigationType,
 } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { usePageScroll } from './usePageScroll';
+import { pageOf, usePageScroll } from './usePageScroll';
 
 function Frame(): React.JSX.Element {
-  const { pathname, key } = useLocation();
+  const { pathname, search, key } = useLocation();
   const ref = useRef<HTMLDivElement>(null);
-  usePageScroll(ref, pathname, key, useNavigationType());
+  usePageScroll(ref, pageOf(pathname, search), key, useNavigationType());
   return (
     <div ref={ref} role="region" aria-label="Ansicht">
       <Outlet />
@@ -69,5 +69,17 @@ describe('PO 27.11.2026 every page starts at its top', () => {
 
     await act(() => router.navigate('/partie/tisch?reiter=statistik', { replace: true }));
     expect(scrolled()).toBe(300);
+  });
+
+  it('PO 08.12.2026: "Weiter" to the next step of a flow starts at its top, back returns', async () => {
+    const router = openFrame();
+    await act(() => router.navigate('/partie/tisch?reiter=import&schritt=spiele'));
+    scrollTo(500);
+
+    await act(() => router.navigate('/partie/tisch?reiter=import&schritt=tische'));
+    expect(scrolled()).toBe(0);
+
+    await act(() => router.navigate(-1));
+    expect(scrolled()).toBe(500);
   });
 });

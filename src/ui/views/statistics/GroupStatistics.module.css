@@ -383,13 +383,16 @@
   font-size: 1.05rem;
 }
 
-/* "Rangliste" with the small info symbol at the right; the symbol adds no height (PO 26.11.2026). */
+/* "Rangliste" with the small info symbol at the right; the symbol adds no height (PO 26.11.2026)
+   and sits on the middle of the capitals on every system font (PO 09.12.2026), see .info. */
 .rankHead {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
 }
 
+/* The bottom of the symbol on the baseline of the title, then its middle up to the middle of the
+   capitals, measured in the font of the title (font-size like .sectionTitle, cap). */
 .info {
   position: relative;
   display: grid;
@@ -398,7 +401,9 @@
   min-height: 26px;
   height: 26px;
   padding: 0;
-  margin: -6px -4px -6px 0;
+  margin: -13px -4px -13px 0;
+  font-size: 1.05rem;
+  translate: 0 calc(8.5px - 0.5cap);
   color: var(--color-text-muted);
   background: none;
   border-radius: 50%;

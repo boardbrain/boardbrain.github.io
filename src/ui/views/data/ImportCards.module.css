@@ -1,0 +1,461 @@
+/* Design I4-F (docs/design/i4f-import-final-preview.html): the cards of the questions, K1 like the
+   person cards, A4 the answer in one row below the card. */
+.card {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  justify-items: center;
+  min-width: 0;
+  padding: 12px 10px;
+  text-align: center;
+  background: linear-gradient(160deg, var(--color-surface-overlay), var(--color-surface-raised));
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px var(--color-shadow);
+}
+
+.cardDone {
+  border-color: var(--color-import-done-border);
+}
+
+/* F1: created without a question. */
+.settled {
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.cardName {
+  max-width: 100%;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.cardNote {
+  max-width: 100%;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.down {
+  display: grid;
+  color: var(--color-text-muted);
+}
+
+.doneMark {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: var(--color-surface-raised);
+  background: var(--color-status-ok);
+  border-radius: 50%;
+}
+
+.coin {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--color-surface);
+  border: 2px solid var(--color-surface-raised);
+  border-radius: 50%;
+}
+
+.coinNone {
+  color: var(--color-text);
+  background: var(--color-surface-overlay);
+}
+
+.big {
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+}
+
+.stack {
+  display: flex;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.stack > .coin {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+
+.stack > .coin + .coin {
+  margin-left: -7px;
+}
+
+.coinsMore {
+  margin-left: 4px;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.winners {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding-right: 6px;
+}
+
+.winners > .coin + .coin {
+  margin-left: -8px;
+}
+
+.badge {
+  position: absolute;
+  right: -2px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-radius: 50%;
+}
+
+/* A4: the answer in one row; the marker glides to the chosen one. */
+.row {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+  justify-self: stretch;
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  text-align: left;
+}
+
+/* Above the options: an option losing the choice keeps its own background at once and would
+   hide a marker gliding behind it. The tint over the option's background gives the colour of a
+   chosen answer. */
+.marker {
+  top: 0;
+  z-index: 1;
+  height: 100%;
+  background: var(--color-import-chosen-tint);
+  border: 1px solid var(--color-accent-text);
+  border-radius: 12px;
+}
+
+.slot {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 10px 4px 8px;
+  color: var(--color-text);
+  text-align: left;
+  background: var(--color-surface-overlay);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+/* The chosen one lies under the marker, which draws its frame. */
+.slot.on {
+  border-color: transparent;
+}
+
+.slot:disabled {
+  opacity: 0.45;
+}
+
+/* Not answered yet: the suggestion invites with a dashed frame. */
+.offer {
+  border-style: dashed;
+  border-color: var(--color-accent-text);
+}
+
+.first,
+.whole,
+.half {
+  flex: 1 1 0;
+}
+
+.other {
+  flex: 0 1 auto;
+  max-width: 55%;
+}
+
+.more {
+  justify-content: center;
+  padding: 4px 14px;
+  color: var(--color-accent-text);
+}
+
+.whole:only-child,
+.marker + .other:last-child {
+  flex: 1 1 0;
+  max-width: none;
+}
+
+.empty {
+  justify-content: center;
+  color: var(--color-accent-text);
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--color-accent-text);
+}
+
+.fixed {
+  background: var(--color-import-chosen);
+  border-color: var(--color-accent-text);
+}
+
+.dashed {
+  background: transparent;
+  border-style: dashed;
+}
+
+.dot {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-text-muted);
+  border-radius: 50%;
+}
+
+.dotOn {
+  border-color: var(--color-accent-text);
+}
+
+.dotFill {
+  position: absolute;
+  inset: 3px;
+  background: var(--color-accent-text);
+  border-radius: 50%;
+}
+
+.slotText {
+  display: grid;
+  min-width: 0;
+  font-size: 0.86rem;
+  font-weight: 650;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.slotText small {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.slotText small.warn,
+.slotText .warnPart {
+  color: var(--color-status-warning);
+}
+
+/* K1 of round 6: Catan colours as small coins in the line of the values. */
+.seatCoins {
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+/* No higher than the line, so the two lines of a value keep their height; its middle on the middle
+   of the capitals, measured in the font of the device (cap), so it sits alike on every system font. */
+.seatCoin {
+  width: 0.76rem;
+  height: 0.76rem;
+  margin-right: 2px;
+  vertical-align: calc(0.5cap - 0.38rem);
+}
+
+.seatDisc {
+  stroke: var(--color-surface);
+  stroke-width: 1.6;
+}
+
+.seatLetter {
+  font-size: 10.5px;
+  font-weight: 800;
+  dominant-baseline: central;
+  text-anchor: middle;
+  fill: var(--color-on-catan);
+}
+
+/* A value of a comparison stays two lines at most; "Vergleichen" shows it whole (I4-F). */
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.compare {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--color-accent-text);
+  background: none;
+  border-radius: 999px;
+}
+
+.more .slotText {
+  white-space: nowrap;
+}
+
+.plus {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--color-accent-text);
+  border: 1px dashed currentcolor;
+  border-radius: 50%;
+}
+
+.again {
+  justify-self: center;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-status-warning);
+  white-space: nowrap;
+  border: 1px solid var(--color-status-warning);
+  border-radius: 999px;
+}
+
+/* E1: what an answer changes at my data. */
+.change {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  justify-self: stretch;
+  padding: 6px 8px;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-status-warning);
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: var(--color-import-warn);
+  border-radius: 10px;
+}
+
+.change > svg {
+  flex: none;
+}
+
+/* P3: a match of the file with its winners. */
+.matchCard {
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+/* M1 of round 7: the question between a match of the file and the answers of mine. */
+.ask {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+/* Room at the right for the done mark in the corner, so it never covers the winners (PO 09.12.2026). */
+.matchHead {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-self: stretch;
+  min-width: 0;
+  padding-right: 20px;
+  text-align: left;
+}
+
+.matchText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.matchText strong {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.matchText small {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* K2 of a game: one row per differing setting. */
+.setting {
+  display: grid;
+  gap: 4px;
+  justify-self: stretch;
+}
+
+.settingLabel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+@media (width < 22.5rem) {
+  .card {
+    padding: 10px 6px;
+  }
+
+  .slot {
+    gap: 6px;
+    padding: 4px 6px;
+  }
+
+  .slot .coin,
+  .plus {
+    width: 22px;
+    height: 22px;
+    font-size: 10px;
+  }
+
+  .dot {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* US-EI-04 AK-8: below the settings of my game, "Anderes Spiel? Eigenes Spiel wählen". */
+.otherGame {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+.textButton {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-accent-text);
+  background: none;
+  border-radius: 999px;
+}

@@ -1,15 +1,21 @@
-import type {
-  CustomGame,
-  GameId,
-  Group,
-  GroupId,
-  IsoTimestamp,
-  Match,
-  Person,
-  PersonId,
+import {
+  colorSchemeOf,
+  GROUP_MAX_PLAYERS_WITH_COLORS,
+  normalizeColors,
+  type CustomGame,
+  type GameId,
+  type Group,
+  type GroupBinding,
+  type GroupId,
+  type GroupMember,
+  type IsoTimestamp,
+  type Match,
+  type Person,
+  type PersonId,
 } from '@/core/model';
 import { assert, err, ok, type Result } from '@/core/shared';
 import type { UserData } from './format';
+import type { ImportMapping, ImportMappings } from './importDetails';
 import {
   resolveImport,
   type GameOutcome,
@@ -56,17 +62,26 @@ export type ImportPlan = {
   /** Records to add or to replace; never fewer records than before (US-EI-03 AK-3). */
   readonly records: UserData;
   readonly summary: ImportSummary;
+  /**
+   * My games without points that count points from now on (E-84), as they are after the import;
+   * they are among `records` too. The UI names them first on "Das passiert" (E1 of I4-F).
+   */
+  readonly adopted: readonly CustomGame[];
   /** Whether the import changes anything; without changes it writes nothing (F5 of I4-E). */
   readonly hasChanges: boolean;
+  /** The records of the file assigned to mine (K3), for the history (US-EI-06 AK-3). */
+  readonly mapped: ImportMappings;
 };
 
 /**
  * What planning needs besides the input: the moment of the import and new ids for tables created
- * with assigned persons (ADR-036).
+ * with assigned persons (ADR-036) and for games split from mine (US-EI-04 AK-8).
  */
 export type PlanContext = {
   readonly now: IsoTimestamp;
   readonly newGroupId: () => GroupId;
+  /** For a game of the file with the id of mine that is another game (US-EI-04 AK-8). */
+  readonly newGameId: () => GameId;
 };
 
 /**
@@ -98,8 +113,20 @@ function count<Id>(counts: Counter, outcome: RecordOutcome<Id> | GameOutcome): v
       counts.mapped += 1;
       return;
     case 'create':
+    case 'split':
       counts.added += 1;
   }
+}
+
+// K3: the records of the file assigned to one of mine, with their name in the file.
+function mappingsOf(
+  records: readonly { readonly id: string; readonly name: string }[],
+  outcomes: ReadonlyMap<string, RecordOutcome<string> | GameOutcome>,
+): ImportMapping[] {
+  return records.flatMap((record) => {
+    const outcome = outcomes.get(record.id);
+    return outcome?.kind === 'map' ? [{ to: outcome.to, name: record.name }] : [];
+  });
 }
 
 function outcomeOf<O>(outcomes: ReadonlyMap<string, O>, id: string): O {
@@ -117,16 +144,24 @@ function own<T extends { readonly id: string }>(records: readonly T[], id: strin
 function plannedGames(
   input: ImportInput,
   resolution: ImportResolution,
-  now: IsoTimestamp,
+  context: PlanContext,
   counts: Counter,
-): CustomGame[] {
-  return input.file.games.flatMap((game): CustomGame[] => {
+): { readonly games: CustomGame[]; readonly newIds: ReadonlyMap<string, GameId> } {
+  const { now } = context;
+  const newIds = new Map<string, GameId>();
+  const games = input.file.games.flatMap((game): CustomGame[] => {
     const outcome = outcomeOf(resolution.games, game.id);
     count(counts, outcome);
     if (outcome.kind === 'create') {
       return [
         { ...game, name: outcome.name, createdAt: notAfter(game.createdAt, now), updatedAt: now },
       ];
+    }
+    if (outcome.kind === 'split') {
+      // US-EI-04 AK-8: another game than mine with the same id gets a new id.
+      const id = context.newGameId();
+      newIds.set(game.id, id);
+      return [{ ...game, id, name: outcome.name, archived: false, createdAt: now, updatedAt: now }];
     }
     if (outcome.kind === 'take') {
       // E-82: my game with the chosen settings; Specification 3.9 rule 7: the local archive
@@ -135,6 +170,27 @@ function plannedGames(
     }
     return [];
   });
+  return { games, newIds };
+}
+
+// E-84: my games that take the points of a game of the file. A game the file changes as well is
+// written once, with both.
+function withAdopted(
+  games: readonly CustomGame[],
+  resolution: ImportResolution,
+  now: IsoTimestamp,
+): { readonly games: CustomGame[]; readonly adopted: CustomGame[] } {
+  const adopted = [...resolution.adopted.values()].map((game) => ({ ...game, updatedAt: now }));
+  const written = new Map(games.map((game) => [game.id, game]));
+  for (const game of adopted) {
+    const taken = written.get(game.id);
+    const { scoring } = game;
+    written.set(
+      game.id,
+      taken === undefined || scoring === undefined ? game : { ...taken, scoring },
+    );
+  }
+  return { games: [...written.values()], adopted };
 }
 
 function plannedPersons(
@@ -163,10 +219,31 @@ function plannedPersons(
   });
 }
 
+// PO 08.12.2026: the colours of a table here are never taken from a file; with another binding
+// they only change where they no longer fit its colour scheme (Specification 3.3).
+function keptColors(input: ImportInput, local: Group, binding: GroupBinding): GroupMember[] {
+  const builtIn = binding.kind === 'game' ? input.catalog.builtIn.get(binding.gameId) : undefined;
+  const scheme = colorSchemeOf({
+    memberCount: local.members.length,
+    boundGame:
+      binding.kind === 'game'
+        ? { hasPlayerColors: builtIn !== undefined && builtIn.rules.playerColors !== null }
+        : null,
+    maxPlayersWithColors: GROUP_MAX_PLAYERS_WITH_COLORS,
+    excludesCatan: binding.kind === 'global' && binding.excludesCatan === true,
+  });
+  const colors = normalizeColors(local.members, scheme);
+  return local.members.map((member, index): GroupMember => {
+    const fitted = colors[index];
+    assert(fitted !== undefined, 'one colour entry per member');
+    return { personId: member.personId, ...fitted };
+  });
+}
+
 function plannedGroups(
   input: ImportInput,
   resolution: ImportResolution,
-  context: PlanContext,
+  context: PlanContext & { readonly newGameIds: ReadonlyMap<string, GameId> },
   counts: Counter,
 ): { readonly groups: Group[]; readonly newIds: ReadonlyMap<string, GroupId> } {
   const { now } = context;
@@ -178,7 +255,7 @@ function plannedGroups(
   };
   const gameOf = (id: GameId): GameId => {
     const outcome = resolution.games.get(id);
-    return outcome?.kind === 'map' ? outcome.to : id;
+    return outcome?.kind === 'map' ? outcome.to : (context.newGameIds.get(id) ?? id);
   };
   const groups = input.file.groups.flatMap((group): Group[] => {
     const outcome = outcomeOf(resolution.groups, group.id);
@@ -196,7 +273,15 @@ function plannedGroups(
     }));
     if (outcome.kind === 'take') {
       const local = own(input.local.groups, group.id);
-      return [{ ...local, name: group.name, binding, members, updatedAt: now }];
+      return [
+        {
+          ...local,
+          name: group.name,
+          binding,
+          members: keptColors(input, local, binding),
+          updatedAt: now,
+        },
+      ];
     }
     // ADR-036: a table with persons assigned to others here gets a new id, so the same id never
     // stands for tables with different persons on two devices.
@@ -225,7 +310,10 @@ function plannedGroups(
 function plannedMatches(
   input: ImportInput,
   resolution: ImportResolution,
-  newGroupIds: ReadonlyMap<string, GroupId>,
+  newIds: {
+    readonly groups: ReadonlyMap<string, GroupId>;
+    readonly games: ReadonlyMap<string, GameId>;
+  },
   now: IsoTimestamp,
 ): { readonly matches: Match[]; readonly summary: ImportSummary['matches'] } {
   const counts = { ...counter(), redetermined: 0 };
@@ -249,10 +337,13 @@ function plannedMatches(
         // "Importierte übernehmen" keeps when the match was entered here, like `createdAt`.
         const recordedAt =
           localMatches.get(mapped.id)?.recordedAt ?? notAfter(mapped.recordedAt, now);
+        // US-EI-04 AK-8: a match new here of a game split from mine goes to the new game.
+        const newGame = outcome.kind === 'new' ? newIds.games.get(match.gameId) : undefined;
         return [
           {
             ...mapped,
-            groupId: newGroupIds.get(mapped.groupId) ?? mapped.groupId,
+            groupId: newIds.groups.get(mapped.groupId) ?? mapped.groupId,
+            ...(newGame === undefined ? {} : { gameId: newGame }),
             recordedAt,
             updatedAt: now,
           },
@@ -308,10 +399,21 @@ export function planImport(
   }
   const { now } = context;
   const counts = { persons: counter(), groups: counter(), games: counter() };
-  const games = plannedGames(input, resolution, now, counts.games);
+  const plannedGameList = plannedGames(input, resolution, context, counts.games);
+  const { games, adopted } = withAdopted(plannedGameList.games, resolution, now);
   const persons = plannedPersons(input, resolution, now, counts.persons);
-  const { groups, newIds } = plannedGroups(input, resolution, context, counts.groups);
-  const planned = plannedMatches(input, resolution, newIds, now);
+  const { groups, newIds } = plannedGroups(
+    input,
+    resolution,
+    { ...context, newGameIds: plannedGameList.newIds },
+    counts.groups,
+  );
+  const planned = plannedMatches(
+    input,
+    resolution,
+    { groups: newIds, games: plannedGameList.newIds },
+    now,
+  );
   const records: UserData = { persons, groups, games, matches: planned.matches };
   const before = new Set(
     integrityProblems(input.local, input.catalog).map((problem) => problem.key),
@@ -326,6 +428,12 @@ export function planImport(
   return ok({
     records,
     summary: { ...counts, matches: planned.summary },
+    adopted,
     hasChanges: [persons, groups, games, planned.matches].some((list) => list.length > 0),
+    mapped: {
+      persons: mappingsOf(input.file.persons, resolution.persons),
+      groups: mappingsOf(input.file.groups, resolution.groups),
+      games: mappingsOf(input.file.games, resolution.games),
+    },
   });
 }

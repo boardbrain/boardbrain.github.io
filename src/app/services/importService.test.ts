@@ -21,9 +21,11 @@ import { aMatch } from '@tests/support/resultFakes';
 import { aStoredSession } from '@tests/support/sessionFakes';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { BackupRepositories } from '@/app/ports';
+import { createSnapshot, EMPTY_IMPORT_HISTORY } from '@/core/backup';
 import {
   buildFullBackup,
   buildPartialExport,
+  buildSnapshotContent,
   MAX_IMPORT_BYTES,
   NO_DECISIONS,
   readExportFile,
@@ -43,6 +45,7 @@ import {
   type ImportService,
   type PreparedImport,
 } from './importService';
+import { createBackupService, type BackupService } from './backupService';
 
 const NOW = '2026-12-06T18:00:00.000Z';
 const EXPORTED_AT = '2026-12-01T20:00:00.000Z';
@@ -362,8 +365,10 @@ describe('US-EI-03 taking over (service)', () => {
   it('AK-9: takes over everything into empty data without a question', async () => {
     const prepared = await opened(fullBackupOf(friendsData()));
 
+    // F1 of I4-F: into empty data nothing is named as settled, everything is new.
     expect(launch().analyze(prepared, SELECT_ALL, NO_DECISIONS)).toEqual({
       questions: [],
+      settled: [],
       isComplete: true,
     });
     const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS);
@@ -383,6 +388,32 @@ describe('US-EI-03 taking over (service)', () => {
     });
     expect(store.data).toEqual(sampleUserData());
     expect(store.snapshots).toEqual([]);
+  });
+
+  it('B5 of I4-F: the preview shows what taking over does and writes nothing', async () => {
+    store.data = sampleUserData();
+    const prepared = await opened(fullBackupOf(friendsData()));
+
+    const preview = launch().preview(prepared, SELECT_ALL, FRIENDS_ANSWERS);
+
+    if (!preview.ok) throw new Error(preview.error);
+    expect(preview.value.hasChanges).toBe(true);
+    expect(preview.value.adopted).toEqual([]);
+    expect(store.data).toEqual(sampleUserData());
+    expect(store.snapshots).toEqual([]);
+    const committed = await launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS);
+    if (!committed.ok) throw new Error(committed.error);
+    expect(preview.value.summary).toEqual(committed.value.summary);
+  });
+
+  it('B5 of I4-F: the preview needs all answers', async () => {
+    store.data = sampleUserData();
+    const prepared = await opened(fullBackupOf(friendsData()));
+
+    expect(launch().preview(prepared, SELECT_ALL, NO_DECISIONS)).toEqual({
+      ok: false,
+      error: 'decisions-incomplete',
+    });
   });
 
   it('AK-7: checks the lock again when taking over', async () => {
@@ -454,6 +485,251 @@ describe('US-EI-03 taking over (service)', () => {
     expect(store.appState).toEqual({});
   });
 });
+
+describe('US-EI-06 the history of imports (service)', () => {
+  // Import and backup service share their ids, so no snapshot id comes twice.
+  const ids = sequentialIds();
+  const importer = (): ImportService =>
+    createImportService({
+      store,
+      ids,
+      clock: fixedClock(NOW),
+      appVersion: TEST_APP_VERSION,
+      supportedGameNames: SUPPORTED_GAME_NAMES,
+      isStorageFull: () => false,
+    });
+  const backups = (): BackupService =>
+    createBackupService({ store, ids, clock: fixedClock(NOW), appVersion: TEST_APP_VERSION });
+
+  // Imports the friends' file and returns the id of its snapshot "Vor Import".
+  async function importFriends(name = FILE_NAME): Promise<string> {
+    const opened = await importer().open(sourceOf(fullBackupOf(friendsData()), name));
+    if (!opened.ok) throw new Error(opened.error);
+    const result = await importer().commit(opened.value, SELECT_ALL, FRIENDS_ANSWERS);
+    if (!result.ok || result.value.snapshot === undefined) throw new Error('imported');
+    return result.value.snapshot.id;
+  }
+
+  async function restore(snapshotId: string): Promise<string> {
+    const result = await backups().restore(snapshotId);
+    if (!result.ok) throw new Error(result.error);
+    return result.value.id;
+  }
+
+  it('AK-1, AK-3: notes what an import took over, in effect', async () => {
+    store.data = sampleUserData();
+
+    const snapshotId = await importFriends();
+
+    const table = store.data.groups.find((group) => group.name === 'Freitagsrunde');
+    expect(store.importHistory).toEqual({
+      records: [
+        {
+          snapshotId,
+          importedAt: NOW,
+          fileName: FILE_NAME,
+          newMatchIds: [F_UNO_MATCH],
+          changedMatchIds: [],
+          newPersons: 0,
+          changedPersons: 0,
+          newGroups: 1,
+          changedGroups: 0,
+          newGames: 0,
+          changedGames: 0,
+          // Anna, Ben and Uno are assigned to mine under the same name: nothing to name.
+          details: {
+            persons: [],
+            groups: [
+              { id: table?.id, name: 'Freitagsrunde', change: 'new', binding: { kind: 'global' } },
+            ],
+            games: [],
+            matchFields: {},
+          },
+        },
+      ],
+      effective: [snapshotId],
+    });
+    expect(table).toBeDefined();
+  });
+
+  it('AK-3: counts my game that counts points from now on as changed (E-84)', async () => {
+    const DICE = toGameId('00000000-0000-4000-8000-0000000000e7');
+    const F_DICE = toGameId('00000000-0000-4000-8000-0000000000f7');
+    const F_DICE_MATCH = toMatchId('00000000-0000-4000-8000-0000000000f8');
+    const mine = sampleUserData();
+    store.data = { ...mine, games: [...mine.games, aCustomGame({ id: DICE, name: 'Würfeln' })] };
+    const friends = friendsData();
+    const file: UserData = {
+      ...friends,
+      games: [
+        ...friends.games,
+        aCustomGame({ id: F_DICE, name: 'Würfeln', scoring: 'highest-wins' }),
+      ],
+      matches: [
+        ...friends.matches,
+        aMatch({
+          id: F_DICE_MATCH,
+          groupId: F_TABLE,
+          gameId: F_DICE,
+          winnerIds: [F_ANNA],
+          scores: { [F_ANNA]: 20, [F_BEN]: 3 },
+        }),
+      ],
+    };
+    const prepared = await opened(fullBackupOf(file), importer());
+
+    const result = await importer().commit(
+      prepared,
+      SELECT_ALL,
+      new Map([
+        ...FRIENDS_ANSWERS,
+        [`game:${F_DICE}`, { kind: 'map', to: DICE, adoptScoring: true }],
+      ]),
+    );
+
+    if (!result.ok) throw new Error(result.error);
+    expect(store.importHistory.records[0]).toMatchObject({
+      newMatchIds: [F_UNO_MATCH, F_DICE_MATCH],
+      newGames: 0,
+      changedGames: 1,
+    });
+    expect(store.importHistory.records[0]?.details?.games).toEqual([
+      {
+        id: DICE,
+        name: 'Würfeln',
+        change: 'changed',
+        fields: ['scoring'],
+        scoring: 'highest-wins',
+      },
+    ]);
+  });
+
+  it('AK-3: notes my matches the import changed', async () => {
+    store.data = sampleUserData();
+    const mine = sampleUserData();
+    const changed = {
+      ...mine,
+      matches: mine.matches.map((match) =>
+        match.id === DUO_UNO
+          ? { ...match, notes: 'Sehr knapp', updatedAt: '2026-12-01T19:00:00.000Z' }
+          : match,
+      ),
+    };
+    const opened = await importer().open(sourceOf(fullBackupOf(changed)));
+    if (!opened.ok) throw new Error(opened.error);
+
+    const result = await importer().commit(
+      opened.value,
+      SELECT_ALL,
+      decisionsOf({ [`match:${DUO_UNO}`]: { kind: 'take' } }),
+    );
+
+    if (!result.ok) throw new Error(result.error);
+    expect(store.importHistory.records[0]).toMatchObject({
+      newMatchIds: [],
+      changedMatchIds: [DUO_UNO],
+      details: { matchFields: { [DUO_UNO]: ['notes'] } },
+    });
+  });
+
+  it('F5: an import without changes is not noted', async () => {
+    store.data = sampleUserData();
+    const opened = await importer().open(sourceOf(fullBackupOf(sampleUserData())));
+    if (!opened.ok) throw new Error(opened.error);
+
+    await importer().commit(opened.value, SELECT_ALL, NO_DECISIONS);
+
+    expect(store.importHistory).toEqual(EMPTY_IMPORT_HISTORY);
+  });
+
+  it('AK-1: keeps the last 3 imports, the newest first', async () => {
+    const first = await importFriends('1.json');
+    store.data = EMPTY;
+    const second = await importFriends('2.json');
+    store.data = EMPTY;
+    const third = await importFriends('3.json');
+    store.data = EMPTY;
+    const fourth = await importFriends('4.json');
+
+    expect(store.importHistory.records.map((record) => record.fileName)).toEqual([
+      '4.json',
+      '3.json',
+      '2.json',
+    ]);
+    expect(store.importHistory.effective).toEqual([fourth, third, second]);
+    expect(store.importHistory.effective).not.toContain(first);
+  });
+
+  it('AK-2, AK-5: undoing an import restores its snapshot, then it takes no effect', async () => {
+    store.data = sampleUserData();
+    const snapshotId = await importFriends();
+
+    await restore(snapshotId);
+
+    expect(byId(store.data)).toEqual(byId(sampleUserData()));
+    expect(store.importHistory.records).toHaveLength(1);
+    expect(store.importHistory.effective).toEqual([]);
+  });
+
+  it('AK-5: undoing the undo makes the import take effect again', async () => {
+    store.data = sampleUserData();
+    const snapshotId = await importFriends();
+    const imported = store.data;
+    const undo = await restore(snapshotId);
+
+    await restore(undo);
+
+    expect(byId(store.data)).toEqual(byId(imported));
+    expect(store.importHistory.effective).toEqual([snapshotId]);
+  });
+
+  it('AK-5: restoring a snapshot from before an import ends it, a later one keeps it', async () => {
+    store.data = sampleUserData();
+    const before = (await backups().createManual()).id;
+    const first = await importFriends('1.json');
+    const between = (await backups().createManual()).id;
+    store.data = sampleUserData();
+    const second = await importFriends('2.json');
+
+    await restore(between);
+    expect(store.importHistory.effective).toEqual([first]);
+
+    await restore(before);
+    expect(store.importHistory.effective).toEqual([]);
+    expect(store.importHistory.records.map((record) => record.snapshotId)).toEqual([second, first]);
+  });
+
+  it('AK-5: a snapshot from before the history knows no imports in effect', async () => {
+    store.data = sampleUserData();
+    await importFriends();
+    const old = createSnapshot({
+      id: 'old',
+      createdAt: EXPORTED_AT,
+      reason: 'daily',
+      content: buildSnapshotContent(sampleUserData(), {
+        appVersion: '0.3.1',
+        exportedAt: EXPORTED_AT,
+      }),
+    });
+    store.snapshots = [...store.snapshots, old];
+
+    await restore('old');
+
+    expect(store.importHistory.effective).toEqual([]);
+  });
+});
+
+// The records in the order of their ids: a restore may store them in another order.
+function byId(data: UserData): UserData {
+  const sorted = <T extends { readonly id: string }>(records: readonly T[]): T[] =>
+    records.toSorted((a, b) => a.id.localeCompare(b.id));
+  return {
+    persons: sorted(data.persons),
+    groups: sorted(data.groups),
+    games: sorted(data.games),
+    matches: sorted(data.matches),
+  };
+}
 
 // Lets the writing of the records fail inside the transaction, after the snapshot.
 function failPutAll(error: Error): void {

@@ -2,8 +2,8 @@ import { t, type TextKey } from '@/i18n/t';
 import { BottomSheet } from '@/ui/components/BottomSheet';
 import styles from '@/ui/views/statistics/StatsInfoSheet.module.css';
 
-/** Which part of the export the sheet explains. */
-export type ExportInfoTopic = 'backup' | 'partial';
+/** Which part of the export or the import the sheet explains. */
+export type ExportInfoTopic = 'backup' | 'partial' | 'import';
 
 // Design I4-B I1: one short section per question, like the statistics (K-28), by relevance.
 const TOPICS: Readonly<
@@ -35,6 +35,15 @@ const TOPICS: Readonly<
       ['daten.info.ohneTitel', 'daten.info.ohne'],
     ],
   },
+  import: {
+    title: 'daten.importieren.info.titel',
+    sections: [
+      ['daten.importieren.info.wasTitel', 'daten.importieren.info.was'],
+      ['daten.importieren.info.schritteTitel', 'daten.importieren.info.schritte'],
+      ['daten.importieren.info.schonDaTitel', 'daten.importieren.info.schonDa'],
+      ['daten.importieren.info.verlorenTitel', 'daten.importieren.info.verloren'],
+    ],
+  },
 };
 
 /**
@@ -45,8 +54,8 @@ export function exportInfoTitle(topic: ExportInfoTopic): string {
 }
 
 /**
- * How the backup or the partial export works (design I4-B I1), as a sheet from below like the
- * explanation of the statistics.
+ * How the backup, the partial export or the import works (design I4-B I1), as a sheet from below
+ * like the explanation of the statistics.
  */
 export function ExportInfoSheet({
   topic,

@@ -21,10 +21,11 @@ import {
 import {
   isDataLossNoticeDue,
   sinceFullBackup,
+  type ImportHistory,
   type SinceFullBackup,
   type SnapshotKey,
 } from '@/core/backup';
-import { snapshotRepository } from './backupRepositories';
+import { importHistoryOf, snapshotRepository } from './backupRepositories';
 import type { BoardBrainDb } from './database';
 import { readErrorLog } from './errorLogStore';
 import type { PlayedGame } from '@/core/results';
@@ -277,6 +278,14 @@ export function useSnapshotKeys(db: BoardBrainDb): readonly SnapshotKey[] | unde
       ),
     [db],
   );
+}
+
+/**
+ * The history of the last imports, newest first, and which still take effect (US-EI-06, E-86);
+ * `undefined` while loading. Reads one small entry, not the snapshots (Architecture 8.4).
+ */
+export function useImportHistory(db: BoardBrainDb): ImportHistory | undefined {
+  return useLiveQuery(() => db.meta.get('imports').then(importHistoryOf), [db]);
 }
 
 /**

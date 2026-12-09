@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'motion/react';
-import { useRef, useState, useTransition } from 'react';
+import { useRef, useState } from 'react';
 import type { SnapshotKey, SnapshotReason } from '@/core/backup';
 import { t } from '@/i18n/t';
 import { useCurrentScorePad, useCurrentSession, useSnapshotKeys } from '@/infra/db/readHooks';
@@ -24,8 +24,7 @@ import { PressableButton } from '@/ui/components/Pressable';
 import { useNow } from '@/ui/components/useNow';
 import overview from '@/ui/views/management/Overview.module.css';
 import results from '@/ui/views/management/GroupResults.module.css';
-import { EndMatchDialog } from '@/ui/views/match/EndMatchDialog';
-import { EndScorePadDialog } from '@/ui/views/scorepad/EndScorePadDialog';
+import { EndLockDialog } from './EndLockDialog';
 import { IconBox } from './MarkRow';
 import { RestoreLock, type LockKind } from './RestoreLock';
 import { failureText, RestoreSheet } from './RestoreSheet';
@@ -80,7 +79,7 @@ export function SnapshotsPanel({
   /** "Zum Backup": to the tab "Export". */
   readonly onBackup: () => void;
 }): React.JSX.Element | null {
-  const { db, backups, session, scorePad } = useAppDependencies();
+  const { db, backups } = useAppDependencies();
   const keys = useSnapshotKeys(db);
   const current = useCurrentSession(db);
   const pad = useCurrentScorePad(db);
@@ -92,7 +91,6 @@ export function SnapshotsPanel({
   const [addedAt, setAddedAt] = useState<number | null>(null);
   const [banner, setBanner] = useState<Banner | null>(null);
   const [failure, setFailure] = useState<{ readonly error: unknown } | null>(null);
-  const [, startTransition] = useTransition();
   const isAdding = useRef(false);
   const isUndoing = useRef(false);
   const bannerCount = useRef(0);
@@ -291,30 +289,12 @@ export function SnapshotsPanel({
           }}
         />
       )}
-      {isAskingEnd && lock === 'score-pad' && (
-        <EndScorePadDialog
-          roundCount={pad.status === 'active' ? pad.pad.rounds.length : null}
-          onCancel={() => {
+      {isAskingEnd && lock !== null && (
+        <EndLockDialog
+          lock={lock}
+          pad={pad}
+          onClose={() => {
             setIsAskingEnd(false);
-          }}
-          onEnd={() => {
-            setIsAskingEnd(false);
-            startTransition(async () => {
-              await scorePad.endWithoutResult();
-            });
-          }}
-        />
-      )}
-      {isAskingEnd && lock === 'match' && (
-        <EndMatchDialog
-          onCancel={() => {
-            setIsAskingEnd(false);
-          }}
-          onEnd={() => {
-            setIsAskingEnd(false);
-            startTransition(async () => {
-              await session.endWithoutResult();
-            });
           }}
         />
       )}

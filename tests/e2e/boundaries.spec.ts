@@ -1,9 +1,13 @@
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { CATAN_GAME_ID } from '@/games/catan';
 import { expect, storageNotProtected, test } from './fixtures';
 import {
   BOUNDARY_CATAN_TABLE,
+  BOUNDARY_GAME,
+  BOUNDARY_LONG_GAME,
   BOUNDARY_TABLE,
+  importFileOf,
   markDataLossNoticeSeen,
   seedBoundary,
   seedDatabase,
@@ -94,6 +98,197 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
       await mark.click();
     }
     await expectNoProblems(page, 'all matches marked');
+  });
+
+  test('I4-F: every page and sheet of an import of twelve persons with long names', async ({
+    page,
+  }) => {
+    // The whole way of an import, its page and its undo, with every check: on WebKit on GitHub
+    // longer than the usual 30 s.
+    test.slow();
+    await seedBoundary(page);
+    // The friend's file: Clara has another long name there, a new game with a long name, and the
+    // Wizard match of the same evening with the same points as yours (seedBoundary).
+    const NEWCOMER = 'Kunigunde Mechthild von Wolkenstein';
+    const NEW_GAME = 'Die Baumeister von Arkadia: Erweiterung für fünf bis sechs Personen';
+    const members = BOUNDARY_TABLE.members.map((name) => (name === 'Clara' ? NEWCOMER : name));
+    const twelve = members.map((_, seat) => 100 + ((seat * 37 + 3) % 89));
+    const best = Math.max(...twelve);
+    const file = importFileOf(
+      { name: BOUNDARY_TABLE.name, members },
+      [
+        {
+          date: '2026-10-30',
+          time: '21:45',
+          game: BOUNDARY_GAME,
+          winners: members.filter((_, seat) => twelve[seat] === best),
+          scores: twelve,
+        },
+        { date: '2026-11-20', game: BOUNDARY_LONG_GAME, winners: [NEWCOMER] },
+        { date: '2026-11-20', time: '22:30', game: NEW_GAME, winners: [NEWCOMER] },
+      ],
+      { [BOUNDARY_GAME]: 'highest-wins' },
+    );
+    // The running score pad of the boundary data locks the import until it ends.
+    await visit(page, '/daten?reiter=import');
+    await expect(page.getByText(/Import erst danach$/u)).toBeVisible();
+    await page.getByRole('button', { name: 'Beenden' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Beenden' }).click();
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Datei wählen' }).click();
+    await (await chooser).setFiles(file);
+    await expect(page.getByRole('button', { name: 'Alles übernehmen' })).toBeVisible();
+    await expectNoProblems(page, 'import, the file');
+    await page.getByRole('button', { name: 'Alles übernehmen' }).click();
+    const next = page.getByRole('button', { name: /^(Weiter|Noch \d+ offen)/u });
+
+    await expect(page.getByText(/^Schritt 1 von/u)).toBeVisible();
+    await expectNoProblems(page, 'import, games');
+    for (const game of [BOUNDARY_GAME, BOUNDARY_LONG_GAME]) {
+      await page.getByRole('radio', { name: `${game}: ${game}` }).click();
+    }
+    // A game only in the file: its sheet offers "Neu anlegen" first, then your games (S1).
+    await page.getByRole('button', { name: `${NEW_GAME}: Wählen …` }).click();
+    await expectNoProblems(page, 'import, sheet of a game');
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /^Neu anlegen/u })
+      .click();
+    const create = page.getByRole('dialog', { name: 'Neues Spiel' });
+    await expect(create.getByRole('textbox', { name: 'Name' })).toHaveValue(NEW_GAME);
+    await expectNoProblems(page, 'import, sheet of a new game');
+    await create.getByRole('button', { name: 'Spiel anlegen' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expectNoProblems(page, 'import, games answered');
+    await next.click();
+
+    await expect(page.getByText(/· Tische$/u)).toBeVisible();
+    await expectNoProblems(page, 'import, tables');
+    await page
+      .getByRole('radiogroup', { name: BOUNDARY_TABLE.name })
+      .getByRole('radio')
+      .first()
+      .click();
+    await expect(page.getByText(/^Wer ist wer\?/u)).toBeVisible();
+    for (const name of members.filter((name) => name !== NEWCOMER)) {
+      await page.getByRole('radio', { name: `${name}: ${name}` }).click();
+    }
+    await page.getByRole('button', { name: `${NEWCOMER}: Wählen …` }).click();
+    await expectNoProblems(page, 'import, sheet of a person');
+    await page
+      .getByRole('dialog', { name: `${NEWCOMER} zuordnen` })
+      .getByRole('button', { name: /^Clara/u })
+      .click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expectNoProblems(page, 'import, tables and persons');
+    // "Weiter" lies below the twelve persons; the next step starts at its top (PO 08.12.2026).
+    const view = page.locator('main').first().locator('..');
+    await view.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    await next.click();
+
+    await expect(page.getByText(/· Partien$/u)).toBeVisible();
+    expect(await view.evaluate((element) => element.scrollTop)).toBe(0);
+    await expectNoProblems(page, 'import, matches');
+    await page.getByRole('radio', { name: /^Wizard · 21:45: / }).click();
+    await next.click();
+
+    await expect(page.getByRole('heading', { name: 'Das passiert' })).toBeVisible();
+    await expectNoProblems(page, 'import, summary');
+    await page.getByRole('button', { name: 'Importieren' }).click();
+    await expect(page.getByRole('heading', { name: 'Import fertig' })).toBeVisible();
+    await expectNoProblems(page, 'import, done');
+
+    // US-EI-06: the last imports, one import with its matches, its undo and after it.
+    await page.getByRole('button', { name: 'Fertig' }).click();
+    await expect(page.getByRole('heading', { name: 'Letzte Importe' })).toBeVisible();
+    await expectNoProblems(page, 'import, last imports');
+    await page.getByRole('link', { name: /^Heute, /u }).click();
+    await expect(page.getByRole('heading', { name: 'Neue Partien' })).toBeVisible();
+    await expectNoProblems(page, 'import, one import');
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    const undo = page.getByRole('dialog', { name: 'Import rückgängig machen?' });
+    await expect(undo.getByRole('button', { name: 'Rückgängig' })).toBeVisible();
+    await expectNoProblems(page, 'import, undoing an import');
+    await undo.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(page.getByText('Wirkt nicht mehr')).toBeVisible();
+    await expectNoProblems(page, 'import, an import undone');
+  });
+
+  test('I4-F: a changed game and match with the longest values, cut in two lines and compared', async ({
+    page,
+  }) => {
+    await seedBoundary(page);
+    // The running score pad of the boundary data locks the import until it ends.
+    await visit(page, '/daten?reiter=import');
+    await page.getByRole('button', { name: 'Beenden' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Beenden' }).click();
+    // Your own backup, changed on another device: a note of 1000 characters and another long name.
+    await visit(page, '/daten');
+    const downloading = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Backup speichern' }).click();
+    const backup = readFileSync(await (await downloading).path(), 'utf8');
+    const NOTE =
+      'Sehr lange Notiz ohne Absatz, die über mehrere Zeilen läuft und trotzdem lesbar bleibt';
+    const LONG_NOTE = 'Revanche beim nächsten Mal, diesmal ganz ohne Glück beim Würfeln. '
+      .repeat(16)
+      .slice(0, 1000)
+      .trim();
+    const RENAMED = 'Die Legenden von Andor: Die ewige Kälte der Nordlande und der Ruf des Drachen';
+    expect(backup).toContain(NOTE);
+    const changed = backup
+      .replace(NOTE, LONG_NOTE)
+      .replace(`"${BOUNDARY_LONG_GAME}"`, `"${RENAMED}"`);
+
+    await visit(page, '/daten?reiter=import');
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Datei wählen' }).click();
+    await (
+      await chooser
+    ).setFiles({
+      name: 'boardbrain_backup.json.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from(changed),
+    });
+    await page.getByRole('button', { name: 'Alles übernehmen' }).click();
+    const next = page.getByRole('button', { name: /^(Weiter|Noch \d+ offen)/u });
+    const compare = page.getByRole('button', { name: /vergleichen$/u });
+    const sheet = page.getByRole('dialog', { name: /vergleichen$/u });
+
+    // The game: both long names stay two lines; the sheet shows them whole.
+    await expect(page.getByText(/· Spiele$/u)).toBeVisible();
+    await expectNoProblems(page, 'import, a changed game with long names');
+    await compare.click();
+    await expect(sheet.getByRole('definition').getByText(RENAMED, { exact: true })).toBeVisible();
+    await expectNoProblems(page, 'import, comparing a game');
+    await sheet.getByRole('button', { name: 'Schließen' }).click();
+    await expect(sheet).toBeHidden();
+    await page.getByRole('radiogroup').first().getByRole('radio').last().click();
+    await next.click();
+
+    // The match: the note of 1000 characters stays two lines; the sheet shows it whole.
+    await expect(page.getByText(/· Partien$/u)).toBeVisible();
+    await expectNoProblems(page, 'import, a changed match with a long note');
+    await compare.click();
+    await expect(
+      sheet.getByRole('definition').getByText(`„${LONG_NOTE}“`, { exact: true }),
+    ).toBeVisible();
+    await expectNoProblems(page, 'import, comparing a match');
+    await sheet.getByRole('button', { name: 'Schließen' }).click();
+    await expect(sheet).toBeHidden();
+    await page.getByRole('radiogroup').first().getByRole('radio').last().click();
+    await next.click();
+
+    // US-EI-06 AK-3 (PO 09.12.2026): the page of the import names the long names and what changed.
+    await page.getByRole('button', { name: 'Importieren' }).click();
+    await page.getByRole('button', { name: 'Fertig' }).click();
+    await page.getByRole('link', { name: /^Heute, /u }).click();
+    const games = page.getByRole('list', { name: 'Spiele' });
+    await expect(games).toContainText(RENAMED);
+    await expect(games).toContainText(`Vorher „${BOUNDARY_LONG_GAME}“`);
+    await expect(page.getByText('Notiz geändert')).toBeVisible();
+    await expectNoProblems(page, 'import, one import with changed records');
   });
 
   test('I4-C: the tab "Sicherung", the lock, restoring and the bar after it', async ({ page }) => {

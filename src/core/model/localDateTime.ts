@@ -60,6 +60,17 @@ export function parseLocalTime(value: string): Result<LocalTime, TimeInvalidErro
   return isLocalTime(value) ? ok(value) : err('time-invalid');
 }
 
+const DAY_MS = 86_400_000;
+
+/**
+ * The number of a calendar day, counted from 1 January 1970, so days can be subtracted across
+ * months and years (snapshot retention, possible duplicates across midnight in K4).
+ */
+export function localDayNumber(date: LocalDate): number {
+  const [year = 0, month = 1, day = 1] = date.split('-').map(Number);
+  return Math.round(Date.UTC(year, month - 1, day) / DAY_MS);
+}
+
 /**
  * A moment as date and time of day at the place of the device (Architecture 7.1).
  */

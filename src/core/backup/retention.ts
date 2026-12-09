@@ -1,4 +1,4 @@
-import type { IsoTimestamp, LocalDate } from '@/core/model';
+import { localDayNumber, type IsoTimestamp, type LocalDate } from '@/core/model';
 import { millisecondsOf } from './appState';
 import type { SnapshotKey } from './snapshot';
 
@@ -40,14 +40,7 @@ export type RetentionContext = {
   readonly dayOf: (at: IsoTimestamp) => LocalDate;
 };
 
-const DAY_MS = 86_400_000;
-
 // Days since 1 January 1970; a local date is read as a calendar day, not as a moment.
-function dayNumber(date: LocalDate): number {
-  const [year = 0, month = 1, day = 1] = date.split('-').map(Number);
-  return Math.round(Date.UTC(year, month - 1, day) / DAY_MS);
-}
-
 // Weeks from Monday; 1 January 1970 was a Thursday, so day 4 is the first Monday.
 function weekNumber(day: number): number {
   return Math.floor((day + 3) / 7);
@@ -81,7 +74,7 @@ export function snapshotsToRemove(
   context: RetentionContext,
 ): string[] {
   const now = millisecondsOf(context.now);
-  const today = dayNumber(context.dayOf(context.now));
+  const today = localDayNumber(context.dayOf(context.now));
   const placed = snapshots
     .map((snapshot): Placed => {
       const stored = millisecondsOf(snapshot.createdAt);
@@ -91,7 +84,7 @@ export function snapshotsToRemove(
         reason: snapshot.reason,
         at: isFuture ? now : stored,
         stored,
-        day: isFuture ? today : dayNumber(context.dayOf(snapshot.createdAt)),
+        day: isFuture ? today : localDayNumber(context.dayOf(snapshot.createdAt)),
       };
     })
     .toSorted(newestFirst);

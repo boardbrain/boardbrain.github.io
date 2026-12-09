@@ -2,7 +2,12 @@ import type { MasterDataRepositories, MasterDataStore } from '@/app/ports';
 import { CURRENT_SESSION_ID } from '@/core/generation';
 import { SCORE_PAD_ID } from '@/core/scorepad';
 import { assert } from '@/core/shared';
-import { appStateRepository, snapshotRepository, userDataRepository } from './backupRepositories';
+import {
+  appStateRepository,
+  importHistoryRepository,
+  snapshotRepository,
+  userDataRepository,
+} from './backupRepositories';
 import type { BoardBrainDb } from './database';
 import { recordUserDataChange } from './userDataChange';
 
@@ -69,6 +74,7 @@ function repositories(db: BoardBrainDb): MasterDataRepositories {
     userData: userDataRepository(db),
     snapshots: snapshotRepository(db),
     appState: appStateRepository(db),
+    importHistory: importHistoryRepository(db),
     session: {
       get: () => db.session.get(CURRENT_SESSION_ID),
     },

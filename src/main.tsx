@@ -43,6 +43,7 @@ import { RouteErrorScreen } from '@/ui/components/RouteErrorScreen';
 import { UpdateRescueScreen } from '@/ui/components/UpdateRescueScreen';
 import { installGlobalErrorHandlers } from '@/ui/globalErrorHandlers';
 import { MarkListView, MatchMarkView, TableChoiceView } from '@/ui/views/data/DataSelectionViews';
+import { ImportRecordView } from '@/ui/views/data/ImportRecordView';
 import { DataView } from '@/ui/views/data/DataView';
 import { DiagnosticsView } from '@/ui/views/diagnostics/DiagnosticsView';
 import { GamesView } from '@/ui/views/management/GamesView';
@@ -241,6 +242,7 @@ const router = createHashRouter([
       { path: '/daten/spiele', element: view(<MarkListView kind="spiele" />) },
       { path: '/daten/partien', element: view(<TableChoiceView />) },
       { path: '/daten/partien/:groupId', element: view(<MatchMarkView />) },
+      { path: '/daten/importe/:snapshotId', element: view(<ImportRecordView />) },
       { path: '/verwaltung/spiele', element: view(<GamesView />) },
       { path: '/verwaltung/spiele/neu', element: view(<GamesView isCreating />) },
       { path: '/verwaltung/spiele/:gameId', element: view(<GameView />) },

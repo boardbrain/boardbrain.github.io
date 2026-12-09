@@ -68,14 +68,26 @@ export function failureText(failure: 'snapshot-not-found' | 'snapshot-unreadable
 }
 
 /**
+ * Own words of the sheet, e.g. for undoing an import (US-EI-06 AK-2).
+ */
+export type RestoreWording = {
+  readonly title: string;
+  /** In place of the occasion: the warning. */
+  readonly note: string;
+  readonly confirm: string;
+};
+
+/**
  * Restoring a snapshot (US-DS-02 AK-2 to AK-5, FA-DS-08, design I4-C W1, T1): a sheet with the
  * moment, the occasion and what restoring changes; one red button restores. The same state as now
  * only closes; during a match or a running score pad the lock with "Beenden" instead (AK-4).
+ * Undoing an import uses the same sheet with its own words (US-EI-06 AK-2).
  */
 export function RestoreSheet({
   snapshot,
   lock,
   now,
+  wording,
   onEnd,
   onRestore,
   onClose,
@@ -83,6 +95,7 @@ export function RestoreSheet({
   readonly snapshot: SnapshotKey;
   readonly lock: LockKind | null;
   readonly now: Date;
+  readonly wording?: RestoreWording | undefined;
   readonly onEnd: () => void;
   /** Restores; resolves with the error text if it failed, then the sheet shows it. */
   readonly onRestore: () => Promise<string | null>;
@@ -91,9 +104,9 @@ export function RestoreSheet({
   const loaded = usePreview(snapshot.id);
   const [isBusy, setIsBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  const title = t('sicherungspunkte.standVon', {
-    zeitpunkt: snapshotMoment(snapshot.createdAt, now),
-  });
+  const title =
+    wording?.title ??
+    t('sicherungspunkte.standVon', { zeitpunkt: snapshotMoment(snapshot.createdAt, now) });
   const preview = loaded !== null && 'preview' in loaded ? loaded.preview : null;
   const parts = preview === null ? null : consequenceParts(preview, now);
   // AK-5: the same state as now has nothing to restore.
@@ -114,7 +127,9 @@ export function RestoreSheet({
 
   return (
     <BottomSheet label={title} title={title} onClose={onClose}>
-      <p className={styles.sub}>{t(REASON_TEXT[snapshot.reason])}</p>
+      <p className={cx(styles.sub, wording !== undefined && styles.lossWarning)}>
+        {wording?.note ?? t(REASON_TEXT[snapshot.reason])}
+      </p>
       {error !== null ? (
         <>
           <p className={styles.failure} role="alert">
@@ -173,7 +188,7 @@ export function RestoreSheet({
                   disabled={isBusy}
                   onClick={restore}
                 >
-                  {t('sicherungspunkte.wiederherstellen')}
+                  {wording?.confirm ?? t('sicherungspunkte.wiederherstellen')}
                 </PressableButton>
               </div>
             </>

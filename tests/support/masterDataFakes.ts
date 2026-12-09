@@ -117,6 +117,7 @@ export class InMemoryMasterDataStore implements MasterDataStore {
       },
       snapshots: draft.snapshotRepository(),
       appState: draft.appStateRepository(),
+      importHistory: draft.importHistoryRepository(),
       persons: {
         listAll: () => Promise.resolve([...persons]),
         add: (person) => {

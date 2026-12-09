@@ -1,6 +1,6 @@
 import { Dexie, type DexieOptions, type Table } from 'dexie';
 import type { ErrorLogEntry, StoredSession } from '@/app/ports';
-import type { AppState, Snapshot } from '@/core/backup';
+import type { AppState, ImportHistory, Snapshot } from '@/core/backup';
 import type { ScorePad } from '@/core/scorepad';
 import type {
   CustomGame,
@@ -15,13 +15,15 @@ import type {
 import { SCHEMA_VERSIONS } from './schema';
 
 /**
- * Entry of the `meta` store: the state data (Architecture 7.4) and, since K-9, the recent
- * unexpected errors for the diagnostics. Settings follow with their increment. The fields of the
- * state data are all optional, so new ones need no new version of the database.
+ * Entry of the `meta` store: the state data (Architecture 7.4), since K-9 the recent unexpected
+ * errors for the diagnostics and since I4-F the history of the last imports (Architecture 8.4,
+ * E-86). Settings follow with their increment. The fields of the state data are all optional and
+ * a missing entry means its empty value, so new ones need no new version of the database.
  */
 export type MetaEntry =
   | { readonly key: 'state'; readonly value: AppState }
-  | { readonly key: 'errors'; readonly value: readonly ErrorLogEntry[] };
+  | { readonly key: 'errors'; readonly value: readonly ErrorLogEntry[] }
+  | { readonly key: 'imports'; readonly value: ImportHistory };
 
 /**
  * Name of the single IndexedDB database (ADR-007).

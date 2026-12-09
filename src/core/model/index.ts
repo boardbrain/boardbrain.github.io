@@ -49,6 +49,7 @@ export {
 } from './groupColors';
 export { findGroups, type GroupMatch } from './groupSearch';
 export {
+  localDayNumber,
   parseLocalDate,
   parseLocalTime,
   type DateInvalidError,

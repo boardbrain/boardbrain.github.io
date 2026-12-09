@@ -93,6 +93,32 @@ describe('US-EI-01 full backup (service)', () => {
     expect(text).not.toContain('"schemaVersion"');
   });
 
+  it('US-EI-06 AK-4: holds no history of imports', async () => {
+    store.importHistory = {
+      records: [
+        {
+          snapshotId: 's1',
+          importedAt: NOW,
+          fileName: 'freunde.json',
+          newMatchIds: [DUO_CATAN],
+          changedMatchIds: [],
+          newPersons: 1,
+          changedPersons: 0,
+          newGroups: 0,
+          changedGroups: 0,
+          newGames: 0,
+          changedGames: 0,
+        },
+      ],
+      effective: ['s1'],
+    };
+
+    const text = JSON.stringify(await launch().fullBackup());
+
+    expect(text).not.toContain('freunde.json');
+    expect(text).not.toContain('"s1"');
+  });
+
   it('AK-5: a backup passed on becomes the last full backup at the time of the export', async () => {
     const file = await launch().fullBackup();
 

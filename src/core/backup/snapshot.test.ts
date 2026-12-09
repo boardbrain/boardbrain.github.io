@@ -41,6 +41,18 @@ describe('US-DS-01 AK-1 creating a snapshot (Architecture 9.1)', () => {
     expect(snapshot.label).toBe('boardbrain_2026-12-03_vollsicherung.json');
   });
 
+  it('E-86: keeps the imports in effect at its moment', () => {
+    const snapshot = createSnapshot({
+      id: 's1',
+      createdAt: CONTEXT.exportedAt,
+      reason: 'manual',
+      effectiveImports: ['i1', 'i2'],
+      content: buildSnapshotContent(sampleUserData(), CONTEXT),
+    });
+
+    expect(snapshot.effectiveImports).toEqual(['i1', 'i2']);
+  });
+
   it('counts the size in bytes of UTF-8', () => {
     const empty = { persons: [], groups: [], games: [], matches: [] };
     const size = (name: string): number =>

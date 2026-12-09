@@ -1,8 +1,9 @@
 import type { BackupStore } from '@/app/ports';
-import { compareUserData, hasChanges, type SnapshotKey } from '@/core/backup';
+import { compareUserData, hasChanges, recordImport, type SnapshotKey } from '@/core/backup';
 import {
   analyzeImport,
   checkImportConflicts,
+  importDetails,
   isEmptyUserData,
   parseImportText,
   planImport,
@@ -20,7 +21,15 @@ import {
   type ImportSummary,
   type UserData,
 } from '@/core/exchange';
-import { toGroupId, type GameId, type IsoTimestamp } from '@/core/model';
+import {
+  toGameId,
+  toGroupId,
+  type CustomGame,
+  type GameId,
+  type IsoTimestamp,
+  type Match,
+  type MatchId,
+} from '@/core/model';
 import { assert, err, ok, type Result } from '@/core/shared';
 import { gameCapabilities, SUPPORTED_GAMES } from '@/games/registry';
 import type { SessionActiveError } from './sessionService';
@@ -80,6 +89,16 @@ export type ImportResult = {
 };
 
 /**
+ * What the import will do, shown before "Importieren" (B5 of I4-F): the summary and my games that
+ * count points from now on (E-84). `commit` with the same answers does exactly this.
+ */
+export type ImportPreview = {
+  readonly summary: ImportSummary;
+  readonly adopted: readonly CustomGame[];
+  readonly hasChanges: boolean;
+};
+
+/**
  * Importing an export file in the four phases of Architecture 8.4. Only `commit` writes.
  */
 export type ImportService = {
@@ -99,10 +118,19 @@ export type ImportService = {
     decisions: ImportDecisions,
   ): ImportAnalysis;
   /**
+   * What phase 4 would do with these answers, without writing (B5 of I4-F, US-EI-03 AK-6).
+   */
+  preview(
+    prepared: PreparedImport,
+    selection: ImportSelection,
+    decisions: ImportDecisions,
+  ): Result<ImportPreview, DecisionsIncompleteError>;
+  /**
    * Phase 4 in one transaction (US-EI-03 AK-1): checks the lock again (AK-7) and that the data did
-   * not change since `open` (R5), takes the snapshot "Vor Import" with the file name and writes
-   * the records. Without changes it writes nothing, not even a snapshot (F5). A full backup taken
-   * over completely into empty data counts as the last full backup (F4).
+   * not change since `open` (R5), takes the snapshot "Vor Import" with the file name, writes
+   * the records and notes the import in the history (US-EI-06, E-83, E-86). Without changes it
+   * writes nothing, not even a snapshot (F5). A full backup taken over completely into empty data
+   * counts as the last full backup (F4).
    */
   commit(
     prepared: PreparedImport,
@@ -140,6 +168,21 @@ export function importGameCatalog(names: ReadonlyMap<GameId, string>): GameCatal
 
 function isSameUserData(a: UserData, b: UserData): boolean {
   return !hasChanges(compareUserData(a, b));
+}
+
+function idOf({ id }: Match): MatchId {
+  return id;
+}
+
+// US-EI-06 AK-3: how many written records are new here and how many existed and changed; from the
+// records, so my games that take the points of the file count as changed too (E-84).
+function writtenCounts(
+  written: readonly { readonly id: string }[],
+  local: readonly { readonly id: string }[],
+): { readonly added: number; readonly changed: number } {
+  const here = new Set(local.map(({ id }) => id));
+  const changed = written.filter(({ id }) => here.has(id)).length;
+  return { added: written.length - changed, changed };
 }
 
 function earlier(at: IsoTimestamp, now: IsoTimestamp): IsoTimestamp {
@@ -191,6 +234,19 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
       return analyzeImport(inputOf(prepared, selection, prepared.local), decisions);
     },
 
+    preview(prepared, selection, decisions) {
+      const plan = planImport(inputOf(prepared, selection, prepared.local), decisions, {
+        now: clock.now(),
+        newGroupId: () => toGroupId(ids.newId()),
+        newGameId: () => toGameId(ids.newId()),
+      });
+      if (!plan.ok) {
+        return plan;
+      }
+      const { summary, adopted, hasChanges: isChanging } = plan.value;
+      return ok({ summary, adopted, hasChanges: isChanging });
+    },
+
     commit(prepared, selection, decisions) {
       return store
         .transaction(async (repositories): Promise<Result<ImportResult, ImportCommitError>> => {
@@ -209,6 +265,7 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
           const plan = planImport(inputOf(prepared, selection, local), decisions, {
             now,
             newGroupId: () => toGroupId(ids.newId()),
+            newGameId: () => toGameId(ids.newId()),
           });
           if (!plan.ok) {
             return plan;
@@ -224,6 +281,28 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
             prepared.fileName,
           );
           await repositories.userData.putAll(records, now);
+          // US-EI-06 AK-3, E-83, E-86: what it took over, kept on the device only.
+          const before = new Set(local.matches.map((match) => match.id));
+          const persons = writtenCounts(records.persons, local.persons);
+          const groups = writtenCounts(records.groups, local.groups);
+          const games = writtenCounts(records.games, local.games);
+          const history = await repositories.importHistory.get();
+          await repositories.importHistory.put(
+            recordImport(history, {
+              snapshotId: snapshot.id,
+              importedAt: now,
+              fileName: prepared.fileName,
+              newMatchIds: records.matches.filter((match) => !before.has(match.id)).map(idOf),
+              changedMatchIds: records.matches.filter((match) => before.has(match.id)).map(idOf),
+              newPersons: persons.added,
+              changedPersons: persons.changed,
+              newGroups: groups.added,
+              changedGroups: groups.changed,
+              newGames: games.added,
+              changedGames: games.changed,
+              details: importDetails(local, records, plan.value.mapped),
+            }),
+          );
           // F4 of I4-E: the data here are now exactly this full backup.
           if (
             prepared.file.scope.type === 'full' &&

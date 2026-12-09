@@ -29,6 +29,11 @@ export type Snapshot = {
   readonly reason: SnapshotReason;
   /** E.g. the file name of an import. */
   readonly label?: string;
+  /**
+   * Snapshot ids of the imports in effect at this moment (US-EI-06 AK-5, E-86); a restore takes
+   * them over. Missing in snapshots taken before the history of imports existed (I4-F): none.
+   */
+  readonly effectiveImports?: readonly string[];
   /** Size of the content as JSON in UTF-8, for the list of snapshots. */
   readonly sizeBytes: number;
   /**
@@ -51,6 +56,7 @@ export type NewSnapshotFields = {
   readonly createdAt: IsoTimestamp;
   readonly reason: SnapshotReason;
   readonly label?: string;
+  readonly effectiveImports?: readonly string[];
   /** Built with `buildSnapshotContent` from `core/exchange`. */
   readonly content: DataOnlyFile;
 };
@@ -85,6 +91,7 @@ export function createSnapshot(fields: NewSnapshotFields): Snapshot {
     createdAt: fields.createdAt,
     reason: fields.reason,
     ...(fields.label === undefined ? {} : { label: fields.label }),
+    ...(fields.effectiveImports === undefined ? {} : { effectiveImports: fields.effectiveImports }),
     sizeBytes: utf8Length(json),
     payload,
   };
