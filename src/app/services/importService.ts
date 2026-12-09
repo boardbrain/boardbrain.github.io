@@ -173,6 +173,17 @@ function idOf({ id }: Match): MatchId {
   return id;
 }
 
+// US-EI-06 AK-3: how many written records are new here and how many existed and changed; from the
+// records, so my games that take the points of the file count as changed too (E-84).
+function writtenCounts(
+  written: readonly { readonly id: string }[],
+  local: readonly { readonly id: string }[],
+): { readonly added: number; readonly changed: number } {
+  const here = new Set(local.map(({ id }) => id));
+  const changed = written.filter(({ id }) => here.has(id)).length;
+  return { added: written.length - changed, changed };
+}
+
 function earlier(at: IsoTimestamp, now: IsoTimestamp): IsoTimestamp {
   return Date.parse(at) > Date.parse(now) ? now : at;
 }
@@ -271,6 +282,9 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
           await repositories.userData.putAll(records, now);
           // US-EI-06 AK-3, E-83, E-86: what it took over, kept on the device only.
           const before = new Set(local.matches.map((match) => match.id));
+          const persons = writtenCounts(records.persons, local.persons);
+          const groups = writtenCounts(records.groups, local.groups);
+          const games = writtenCounts(records.games, local.games);
           const history = await repositories.importHistory.get();
           await repositories.importHistory.put(
             recordImport(history, {
@@ -279,12 +293,12 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
               fileName: prepared.fileName,
               newMatchIds: records.matches.filter((match) => !before.has(match.id)).map(idOf),
               changedMatchIds: records.matches.filter((match) => before.has(match.id)).map(idOf),
-              newPersons: summary.persons.added,
-              changedPersons: summary.persons.updated,
-              newGroups: summary.groups.added,
-              changedGroups: summary.groups.updated,
-              newGames: summary.games.added,
-              changedGames: summary.games.updated,
+              newPersons: persons.added,
+              changedPersons: persons.changed,
+              newGroups: groups.added,
+              changedGroups: groups.changed,
+              newGames: games.added,
+              changedGames: games.changed,
             }),
           );
           // F4 of I4-E: the data here are now exactly this full backup.

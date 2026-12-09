@@ -543,6 +543,49 @@ describe('US-EI-06 the history of imports (service)', () => {
     expect(table).toBeDefined();
   });
 
+  it('AK-3: counts my game that counts points from now on as changed (E-84)', async () => {
+    const DICE = toGameId('00000000-0000-4000-8000-0000000000e7');
+    const F_DICE = toGameId('00000000-0000-4000-8000-0000000000f7');
+    const F_DICE_MATCH = toMatchId('00000000-0000-4000-8000-0000000000f8');
+    const mine = sampleUserData();
+    store.data = { ...mine, games: [...mine.games, aCustomGame({ id: DICE, name: 'Würfeln' })] };
+    const friends = friendsData();
+    const file: UserData = {
+      ...friends,
+      games: [
+        ...friends.games,
+        aCustomGame({ id: F_DICE, name: 'Würfeln', scoring: 'highest-wins' }),
+      ],
+      matches: [
+        ...friends.matches,
+        aMatch({
+          id: F_DICE_MATCH,
+          groupId: F_TABLE,
+          gameId: F_DICE,
+          winnerIds: [F_ANNA],
+          scores: { [F_ANNA]: 20, [F_BEN]: 3 },
+        }),
+      ],
+    };
+    const prepared = await opened(fullBackupOf(file), importer());
+
+    const result = await importer().commit(
+      prepared,
+      SELECT_ALL,
+      new Map([
+        ...FRIENDS_ANSWERS,
+        [`game:${F_DICE}`, { kind: 'map', to: DICE, adoptScoring: true }],
+      ]),
+    );
+
+    if (!result.ok) throw new Error(result.error);
+    expect(store.importHistory.records[0]).toMatchObject({
+      newMatchIds: [F_UNO_MATCH, F_DICE_MATCH],
+      newGames: 0,
+      changedGames: 1,
+    });
+  });
+
   it('AK-3: notes my matches the import changed', async () => {
     store.data = sampleUserData();
     const mine = sampleUserData();

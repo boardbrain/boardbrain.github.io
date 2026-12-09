@@ -112,6 +112,12 @@
   color: var(--color-text-muted);
 }
 
+/* The warning when undoing an import stands out (US-EI-06 AK-2, PO 09.12.2026). */
+.lossWarning {
+  font-weight: 700;
+  color: var(--color-danger-text);
+}
+
 /* T1: one box per part, its colour at the left. */
 .consequences {
   display: grid;

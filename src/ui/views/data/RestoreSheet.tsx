@@ -127,7 +127,9 @@ export function RestoreSheet({
 
   return (
     <BottomSheet label={title} title={title} onClose={onClose}>
-      <p className={styles.sub}>{wording?.note ?? t(REASON_TEXT[snapshot.reason])}</p>
+      <p className={cx(styles.sub, wording !== undefined && styles.lossWarning)}>
+        {wording?.note ?? t(REASON_TEXT[snapshot.reason])}
+      </p>
       {error !== null ? (
         <>
           <p className={styles.failure} role="alert">
