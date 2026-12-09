@@ -1394,6 +1394,12 @@ export const de = {
         zahlGeaendert: '{was} geändert',
         neuePartien: 'Neue Partien',
         geaendertePartien: 'Geänderte Partien',
+        // PO 09.12.2026: record by record what the import took over.
+        istNeu: 'Neu',
+        vorher: 'Vorher „{name}“',
+        zugeordnet: 'Zugeordnet · in der Datei „{name}“',
+        farben: 'Farben angepasst',
+        felderGeaendert: '{felder} geändert',
         rueckgaengig: 'Rückgängig',
         frage: 'Import rückgängig machen?',
         warnung: 'Alles seit dem Import geht verloren',

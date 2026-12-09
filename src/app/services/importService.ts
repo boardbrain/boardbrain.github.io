@@ -3,6 +3,7 @@ import { compareUserData, hasChanges, recordImport, type SnapshotKey } from '@/c
 import {
   analyzeImport,
   checkImportConflicts,
+  importDetails,
   isEmptyUserData,
   parseImportText,
   planImport,
@@ -299,6 +300,7 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
               changedGroups: groups.changed,
               newGames: games.added,
               changedGames: games.changed,
+              details: importDetails(local, records, plan.value.mapped),
             }),
           );
           // F4 of I4-E: the data here are now exactly this full backup.

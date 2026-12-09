@@ -23,7 +23,7 @@ import { cx } from '@/ui/components/classNames';
 import overview from '@/ui/views/management/Overview.module.css';
 import { ResultDays } from '@/ui/views/management/GroupResults';
 import { EndLockDialog } from './EndLockDialog';
-import { importPageTitle, takenRows } from './importHistoryModel';
+import { detailSections, importPageTitle, matchChangeNote, takenRows } from './importHistoryModel';
 import type { LockKind } from './RestoreLock';
 import { failureText, RestoreSheet } from './RestoreSheet';
 import data from './DataView.module.css';
@@ -167,6 +167,7 @@ export function ImportRecordView(): React.JSX.Element | null {
   }
 
   const rows = takenRows(record);
+  const sections = detailSections(record, customGames);
   return (
     <Page title={importPageTitle(record, now)} backFallback={TAB} hasFooter={isEffective}>
       {!isEffective && (
@@ -190,6 +191,20 @@ export function ImportRecordView(): React.JSX.Element | null {
           ))}
         </dl>
       </section>
+      {/* Short lists first, the matches can be hundreds (PO 09.12.2026). */}
+      {sections.map((section) => (
+        <section key={section.label} className={styles.section}>
+          <h2 className={styles.sectionHead}>{section.label}</h2>
+          <ul className={cx(data.list, styles.entries)} aria-label={section.label}>
+            {section.rows.map((row) => (
+              <li key={row.id} className={styles.entry}>
+                <span className={styles.entryTitle}>{row.title}</span>
+                <span className={styles.entryNote}>{row.note}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       {added.length > 0 && (
         <section className={styles.section}>
           <h2 className={styles.sectionHead}>{t('daten.importieren.verlauf.neuePartien')}</h2>
@@ -211,6 +226,7 @@ export function ImportRecordView(): React.JSX.Element | null {
             persons={persons}
             customGames={customGames}
             hasTable
+            changeOf={(match) => matchChangeNote(record, match.id)}
           />
         </section>
       )}

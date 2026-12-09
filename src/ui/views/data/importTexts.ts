@@ -150,10 +150,6 @@ function fieldText(field: string): string {
   return t(FIELD_TEXT[field] ?? 'daten.importieren.felder.sonst');
 }
 
-/**
- * What differs between my record and the one of the file (US-EI-04 AK-1), e.g. "Bei dir anders:
- * Name, Farben"; a word appears once.
- */
 // The name comes first wherever fields are listed, e.g. "Name, Was gespielt wird".
 function nameFirst(fields: readonly string[]): string[] {
   return [...new Set(fields)].sort(
@@ -161,9 +157,19 @@ function nameFirst(fields: readonly string[]): string[] {
   );
 }
 
+/**
+ * The fields in words, the name first and each word once, e.g. "Sieger, Punkte".
+ */
+export function fieldWords(fields: readonly string[]): string {
+  return [...new Set(nameFirst(fields).map(fieldText))].join(', ');
+}
+
+/**
+ * What differs between my record and the one of the file (US-EI-04 AK-1), e.g. "Bei dir anders:
+ * Name, Farben"; a word appears once.
+ */
 export function differencesText(fields: readonly string[]): string {
-  const words = [...new Set(nameFirst(fields).map(fieldText))];
-  return t('daten.importieren.bisherAnders', { felder: words.join(', ') });
+  return t('daten.importieren.bisherAnders', { felder: fieldWords(fields) });
 }
 
 // The value of one field of a match in words; persons are named by `nameOf`.

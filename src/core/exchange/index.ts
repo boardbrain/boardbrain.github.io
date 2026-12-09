@@ -64,6 +64,15 @@ export {
   type DuplicateHint,
   type PointsComparison,
 } from './importDuplicates';
+export {
+  importDetails,
+  type ImportDetails,
+  type ImportedEntry,
+  type ImportedGame,
+  type ImportedGroup,
+  type ImportMapping,
+  type ImportMappings,
+} from './importDetails';
 export { MAX_IMPORT_BYTES, parseImportText, type ImportReadError } from './importFile';
 export {
   planImport,

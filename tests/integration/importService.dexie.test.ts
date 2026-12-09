@@ -207,6 +207,12 @@ describe('I4-E import on the database (US-EI-03, US-EI-05)', () => {
             changedGroups: 0,
             newGames: 0,
             changedGames: 0,
+            details: {
+              persons: [],
+              groups: [expect.objectContaining({ name: 'Freitagsrunde', change: 'new' })],
+              games: [],
+              matchFields: {},
+            },
           },
         ],
         effective: [snapshotId],

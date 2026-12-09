@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { aCustomGame } from '@tests/support/masterDataFakes';
 import type { ImportRecord } from '@/core/backup';
-import { toMatchId } from '@/core/model';
-import { importNote, importPageTitle, importRowTitle, takenRows } from './importHistoryModel';
+import type { ImportDetails } from '@/core/exchange';
+import { toGameId, toMatchId } from '@/core/model';
+import {
+  detailSections,
+  importNote,
+  importPageTitle,
+  importRowTitle,
+  matchChangeNote,
+  takenRows,
+} from './importHistoryModel';
 
 // Friday, 4 December 2026, 22:40 at the place of the device.
 const NOW = new Date(2026, 11, 4, 22, 40);
@@ -72,5 +81,107 @@ describe('US-EI-06 the last imports (E-83, E-86)', () => {
       { label: 'Tische', value: '1 geändert' },
       { label: 'Spiele', value: '1 neu · 1 geändert' },
     ]);
+  });
+});
+
+describe('US-EI-06 AK-3: record by record what an import took over (PO 09.12.2026)', () => {
+  const DICE = toGameId('00000000-0000-4000-8000-0000000000e2');
+  const GAMES = [aCustomGame({ id: DICE, name: 'Würfeln' })];
+  const NO_DETAILS: ImportDetails = { persons: [], groups: [], games: [], matchFields: {} };
+
+  it('names new, changed and assigned records with what is new or changed', () => {
+    const record = aRecord({
+      details: {
+        ...NO_DETAILS,
+        persons: [
+          { id: 'p1', name: 'Emil', change: 'new' },
+          { id: 'p2', name: 'Benjamin', change: 'changed', otherName: 'Ben', fields: ['name'] },
+          { id: 'p3', name: 'Anna', change: 'mapped', otherName: 'Anna B.' },
+        ],
+        groups: [
+          { id: 'g1', name: 'Freitagsrunde', change: 'new', binding: { kind: 'global' } },
+          {
+            id: 'g2',
+            name: 'Würfelrunde',
+            change: 'new',
+            binding: { kind: 'game', gameId: DICE },
+          },
+          {
+            id: 'g3',
+            name: 'Spieleabend',
+            change: 'changed',
+            otherName: 'Abend',
+            fields: ['binding', 'members', 'name'],
+            binding: { kind: 'global', excludesCatan: true },
+          },
+        ],
+        games: [
+          { id: 'x1', name: 'Mau', change: 'new' },
+          { id: 'x2', name: 'Wizard', change: 'new', scoring: 'highest-wins' },
+          { id: 'x3', name: 'Skyjo', change: 'changed', fields: ['scoring'] },
+        ],
+      },
+    });
+
+    expect(detailSections(record, GAMES)).toEqual([
+      {
+        label: 'Personen',
+        rows: [
+          { id: 'p1', title: 'Emil', note: 'Neu' },
+          { id: 'p2', title: 'Benjamin', note: 'Vorher „Ben“' },
+          { id: 'p3', title: 'Anna', note: 'Zugeordnet · in der Datei „Anna B.“' },
+        ],
+      },
+      {
+        label: 'Tische',
+        rows: [
+          { id: 'g1', title: 'Freitagsrunde', note: 'Neu' },
+          { id: 'g2', title: 'Würfelrunde', note: 'Neu · Nur Würfeln' },
+          {
+            id: 'g3',
+            title: 'Spieleabend',
+            note: 'Vorher „Abend“ · Alle Spiele ohne Catan · Farben angepasst',
+          },
+        ],
+      },
+      {
+        label: 'Spiele',
+        rows: [
+          { id: 'x1', title: 'Mau', note: 'Neu' },
+          { id: 'x2', title: 'Wizard', note: 'Neu · Meiste Punkte gewinnen' },
+          { id: 'x3', title: 'Skyjo', note: 'Keine Punkte' },
+        ],
+      },
+    ]);
+  });
+
+  it('names other changed fields in words', () => {
+    const record = aRecord({
+      details: {
+        ...NO_DETAILS,
+        persons: [{ id: 'p1', name: 'Emil', change: 'changed', fields: ['color'] }],
+      },
+    });
+
+    expect(detailSections(record, GAMES)).toEqual([
+      { label: 'Personen', rows: [{ id: 'p1', title: 'Emil', note: 'Weiteres geändert' }] },
+    ]);
+  });
+
+  it('an import from before names nothing, kinds without records are left out', () => {
+    expect(detailSections(aRecord(), GAMES)).toEqual([]);
+    expect(detailSections(aRecord({ details: NO_DETAILS }), GAMES)).toEqual([]);
+  });
+
+  it('names what changed at a match', () => {
+    const [match, other] = ids(2);
+    if (match === undefined || other === undefined) throw new Error('ids');
+    const record = aRecord({
+      details: { ...NO_DETAILS, matchFields: { [match]: ['notes', 'scores', 'winnerIds'] } },
+    });
+
+    expect(matchChangeNote(record, match)).toBe('Sieger, Punkte, Notiz geändert');
+    expect(matchChangeNote(record, other)).toBeNull();
+    expect(matchChangeNote(aRecord(), match)).toBeNull();
   });
 });

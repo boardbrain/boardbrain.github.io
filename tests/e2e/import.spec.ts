@@ -266,6 +266,14 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
       return color;
     });
     expect(stripe).toBe(info);
+
+    // US-EI-06 AK-3 (PO 09.12.2026): the page of the import names what changed at the table.
+    await page.getByRole('button', { name: 'Importieren' }).click();
+    await page.getByRole('button', { name: 'Fertig' }).click();
+    await page.getByRole('link', { name: /^Heute, \d{2}:\d{2}/u }).click();
+    const changed = page.getByRole('list', { name: 'Tische' });
+    await expect(changed).toContainText('Zu zweit');
+    await expect(changed).toContainText('Nur Kniffel');
   });
 
   test('US-EI-05: a new person of "Wer ist wer?" leads to a new table', async ({ page }) => {

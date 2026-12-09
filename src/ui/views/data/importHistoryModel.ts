@@ -1,6 +1,10 @@
 import type { ImportRecord } from '@/core/backup';
+import type { ImportedEntry, ImportedGame, ImportedGroup } from '@/core/exchange';
+import type { CustomGame } from '@/core/model';
 import { t, type TextKey } from '@/i18n/t';
+import { bindingLongLabel } from '@/ui/views/management/groupBinding';
 import { countText, type CountKind } from './dataModel';
+import { fieldWords, scoringText } from './importTexts';
 import { snapshotMoment } from './snapshotsModel';
 
 type KindCount = {
@@ -101,4 +105,132 @@ export function importNote(record: ImportRecord, isEffective: boolean): string |
       ? [t('daten.importieren.verlauf.geaendert', { anzahl: first.changed })]
       : []),
   ]);
+}
+
+/** A person, table or game of an import as a row: its name and what is new or changed. */
+export type DetailRow = { readonly id: string; readonly title: string; readonly note: string };
+
+/** The persons, tables or games of an import with something to name (PO 09.12.2026). */
+export type DetailSection = { readonly label: string; readonly rows: readonly DetailRow[] };
+
+// What changed at a changed record: the name before first, then each field in words.
+function changedNote(
+  entry: ImportedEntry,
+  named: (field: string) => string | null,
+): readonly string[] {
+  const fields = entry.fields ?? [];
+  const rest = fields.filter((field) => field !== 'name' && named(field) === null);
+  return [
+    ...(entry.otherName === undefined
+      ? []
+      : [t('daten.importieren.verlauf.vorher', { name: entry.otherName })]),
+    ...fields.flatMap((field) => {
+      const text = field === 'name' ? null : named(field);
+      return text === null ? [] : [text];
+    }),
+    ...(rest.length === 0
+      ? []
+      : [t('daten.importieren.verlauf.felderGeaendert', { felder: fieldWords(rest) })]),
+  ];
+}
+
+function rowOf(
+  entry: ImportedEntry,
+  isNewNamed: string | null,
+  named: (field: string) => string | null,
+): DetailRow {
+  const parts =
+    entry.change === 'new'
+      ? [t('daten.importieren.verlauf.istNeu'), ...(isNewNamed === null ? [] : [isNewNamed])]
+      : entry.change === 'mapped'
+        ? [t('daten.importieren.verlauf.zugeordnet', { name: entry.otherName ?? entry.name })]
+        : changedNote(entry, named);
+  return { id: entry.id, title: entry.name, note: joined(parts) };
+}
+
+/**
+ * What an import took over, record by record (US-EI-06 AK-3, PO 09.12.2026): per kind the new
+ * persons, tables and games, the changed ones with what changed, and those of the file assigned to
+ * mine under another name. Empty for imports from before, which kept the numbers only.
+ * @param games The games here, for the game a table plays.
+ */
+export function detailSections(
+  record: ImportRecord,
+  games: readonly CustomGame[],
+): readonly DetailSection[] {
+  const { details } = record;
+  if (details === undefined) {
+    return [];
+  }
+  const binding = (group: ImportedGroup): string | null =>
+    group.binding === undefined ? null : bindingLongLabel({ binding: group.binding }, games);
+  const sections: DetailSection[] = [
+    {
+      label: t('daten.importieren.verlauf.personen'),
+      rows: details.persons.map((person) => rowOf(person, null, () => null)),
+    },
+    {
+      label: t('daten.importieren.verlauf.tische'),
+      rows: details.groups.map((group) =>
+        rowOf(
+          group,
+          // A new table that plays all games says nothing worth naming.
+          group.binding === undefined ||
+            (group.binding.kind === 'global' && group.binding.excludesCatan !== true)
+            ? null
+            : binding(group),
+          (field) =>
+            field === 'binding'
+              ? binding(group)
+              : field === 'members'
+                ? t('daten.importieren.verlauf.farben')
+                : null,
+        ),
+      ),
+    },
+    {
+      label: t('daten.importieren.verlauf.spiele'),
+      rows: details.games.map((game: ImportedGame) =>
+        rowOf(game, game.scoring === undefined ? null : scoringText(game.scoring), (field) =>
+          field === 'scoring' ? scoringText(game.scoring) : null,
+        ),
+      ),
+    },
+  ];
+  return sections.filter((section) => section.rows.length > 0);
+}
+
+// The fields of a match in the order the result shows them; others last.
+const MATCH_FIELD_ORDER = [
+  'date',
+  'time',
+  'winnerIds',
+  'scores',
+  'places',
+  'rounds',
+  'target',
+  'catanColors',
+  'durationMinutes',
+  'edition',
+  'mode',
+  'notes',
+];
+
+function rank(field: string): number {
+  const index = MATCH_FIELD_ORDER.indexOf(field);
+  return index === -1 ? MATCH_FIELD_ORDER.length : index;
+}
+
+/**
+ * What an import changed at one of my matches, e.g. "Sieger, Punkte geändert"; `null` if nothing
+ * is known, for imports from before (PO 09.12.2026).
+ */
+export function matchChangeNote(record: ImportRecord, matchId: string): string | null {
+  const fields = record.details?.matchFields[matchId];
+  if (fields === undefined || fields.length === 0) {
+    return null;
+  }
+  return t('daten.importieren.verlauf.felderGeaendert', {
+    felder: fieldWords(fields.toSorted((one, other) => rank(one) - rank(other))),
+  });
 }

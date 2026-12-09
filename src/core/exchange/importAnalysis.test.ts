@@ -783,10 +783,19 @@ describe('US-EI-05 Assign imported data to data here', () => {
     const local = sampleUserData();
     const file = friendsFile();
     const decisions = { ...FRIENDS_MAPPED, [`match:${F_UNO_MATCH}`]: { kind: 'both' } } as const;
-    const { records, summary } = plan(file, local, decisions);
+    const { records, summary, mapped } = plan(file, local, decisions);
     expect(records.persons).toEqual([]);
     expect(records.groups).toEqual([]);
     expect(records.games).toEqual([]);
+    // US-EI-06 AK-3: the history names them with their names in the file.
+    expect(mapped).toEqual({
+      persons: [
+        { to: ANNA, name: 'Anna' },
+        { to: BEN, name: 'Ben' },
+      ],
+      groups: [{ to: DUO, name: 'Freitagsrunde' }],
+      games: [{ to: UNO, name: 'Uno' }],
+    });
     expect(records.matches).toEqual([
       expect.objectContaining({ id: F_UNO_MATCH, groupId: DUO, gameId: UNO, winnerIds: [ANNA] }),
       expect.objectContaining({

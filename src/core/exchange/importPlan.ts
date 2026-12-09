@@ -15,6 +15,7 @@ import {
 } from '@/core/model';
 import { assert, err, ok, type Result } from '@/core/shared';
 import type { UserData } from './format';
+import type { ImportMapping, ImportMappings } from './importDetails';
 import {
   resolveImport,
   type GameOutcome,
@@ -68,6 +69,8 @@ export type ImportPlan = {
   readonly adopted: readonly CustomGame[];
   /** Whether the import changes anything; without changes it writes nothing (F5 of I4-E). */
   readonly hasChanges: boolean;
+  /** The records of the file assigned to mine (K3), for the history (US-EI-06 AK-3). */
+  readonly mapped: ImportMappings;
 };
 
 /**
@@ -113,6 +116,17 @@ function count<Id>(counts: Counter, outcome: RecordOutcome<Id> | GameOutcome): v
     case 'split':
       counts.added += 1;
   }
+}
+
+// K3: the records of the file assigned to one of mine, with their name in the file.
+function mappingsOf(
+  records: readonly { readonly id: string; readonly name: string }[],
+  outcomes: ReadonlyMap<string, RecordOutcome<string> | GameOutcome>,
+): ImportMapping[] {
+  return records.flatMap((record) => {
+    const outcome = outcomes.get(record.id);
+    return outcome?.kind === 'map' ? [{ to: outcome.to, name: record.name }] : [];
+  });
 }
 
 function outcomeOf<O>(outcomes: ReadonlyMap<string, O>, id: string): O {
@@ -416,5 +430,10 @@ export function planImport(
     summary: { ...counts, matches: planned.summary },
     adopted,
     hasChanges: [persons, groups, games, planned.matches].some((list) => list.length > 0),
+    mapped: {
+      persons: mappingsOf(input.file.persons, resolution.persons),
+      groups: mappingsOf(input.file.groups, resolution.groups),
+      games: mappingsOf(input.file.games, resolution.games),
+    },
   });
 }

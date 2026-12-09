@@ -536,6 +536,15 @@ describe('US-EI-06 the history of imports (service)', () => {
           changedGroups: 0,
           newGames: 0,
           changedGames: 0,
+          // Anna, Ben and Uno are assigned to mine under the same name: nothing to name.
+          details: {
+            persons: [],
+            groups: [
+              { id: table?.id, name: 'Freitagsrunde', change: 'new', binding: { kind: 'global' } },
+            ],
+            games: [],
+            matchFields: {},
+          },
         },
       ],
       effective: [snapshotId],
@@ -584,6 +593,15 @@ describe('US-EI-06 the history of imports (service)', () => {
       newGames: 0,
       changedGames: 1,
     });
+    expect(store.importHistory.records[0]?.details?.games).toEqual([
+      {
+        id: DICE,
+        name: 'Würfeln',
+        change: 'changed',
+        fields: ['scoring'],
+        scoring: 'highest-wins',
+      },
+    ]);
   });
 
   it('AK-3: notes my matches the import changed', async () => {
@@ -610,6 +628,7 @@ describe('US-EI-06 the history of imports (service)', () => {
     expect(store.importHistory.records[0]).toMatchObject({
       newMatchIds: [],
       changedMatchIds: [DUO_UNO],
+      details: { matchFields: { [DUO_UNO]: ['notes'] } },
     });
   });
 

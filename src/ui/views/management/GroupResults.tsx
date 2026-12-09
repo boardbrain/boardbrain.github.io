@@ -118,6 +118,7 @@ export function ResultDays({
   customGames,
   hasTable = false,
   outcomeOf,
+  changeOf,
 }: {
   readonly ref?: Ref<HTMLDivElement> | undefined;
   readonly matches: readonly Match[];
@@ -129,6 +130,8 @@ export function ResultDays({
   readonly hasTable?: boolean;
   /** The result of one person in a match, e.g. "Platz 2", put in front of the line. */
   readonly outcomeOf?: ((match: Match, group: Group) => string | null) | undefined;
+  /** What changed at a match, a line of its own below, e.g. "Sieger geändert" (US-EI-06). */
+  readonly changeOf?: ((match: Match) => string | null) | undefined;
 }): React.JSX.Element {
   const today = useToday();
   const nameOf = (id: string): string => persons.find((person) => person.id === id)?.name ?? '';
@@ -152,6 +155,7 @@ export function ResultDays({
                         nameOf={nameOf}
                         hasTable={hasTable}
                         outcome={outcomeOf?.(match, group) ?? null}
+                        change={changeOf?.(match) ?? null}
                       />
                     </li>
                   )
@@ -212,6 +216,7 @@ function ResultRow({
   nameOf,
   hasTable,
   outcome,
+  change,
 }: {
   readonly match: Match;
   readonly group: Group;
@@ -219,6 +224,7 @@ function ResultRow({
   readonly nameOf: (id: string) => string;
   readonly hasTable: boolean;
   readonly outcome: string | null;
+  readonly change: string | null;
 }): React.JSX.Element {
   const winners = match.winnerIds;
   const sieger = winnerText(winners.map(nameOf));
@@ -237,6 +243,7 @@ function ResultRow({
       <span className={overview.rowText}>
         <strong className={overview.rowTitle}>{gameName}</strong>
         {note !== null && <span className={overview.rowNote}>{note}</span>}
+        {change !== null && <span className={overview.rowNote}>{change}</span>}
       </span>
       <WinnerCoins match={match} group={group} nameOf={nameOf} />
       <span className={overview.chevron}>

@@ -1,3 +1,4 @@
+import type { ImportDetails } from '@/core/exchange';
 import type { IsoTimestamp, MatchId } from '@/core/model';
 
 /**
@@ -18,13 +19,18 @@ export type ImportRecord = {
   readonly newMatchIds: readonly MatchId[];
   /** My matches the import changed, also those whose winners it determined anew (K-38). */
   readonly changedMatchIds: readonly MatchId[];
-  /** How many persons, tables and games it added or changed; their names are not kept. */
+  /** How many persons, tables and games it added or changed. */
   readonly newPersons: number;
   readonly changedPersons: number;
   readonly newGroups: number;
   readonly changedGroups: number;
   readonly newGames: number;
   readonly changedGames: number;
+  /**
+   * Record by record what it took over (PO 09.12.2026); missing for imports from before, which
+   * show the numbers only.
+   */
+  readonly details?: ImportDetails;
 };
 
 /**

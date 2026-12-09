@@ -274,6 +274,18 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await expectNoProblems(page, 'import, comparing a match');
     await sheet.getByRole('button', { name: 'Schließen' }).click();
     await expect(sheet).toBeHidden();
+    await page.getByRole('radiogroup').first().getByRole('radio').last().click();
+    await next.click();
+
+    // US-EI-06 AK-3 (PO 09.12.2026): the page of the import names the long names and what changed.
+    await page.getByRole('button', { name: 'Importieren' }).click();
+    await page.getByRole('button', { name: 'Fertig' }).click();
+    await page.getByRole('link', { name: /^Heute, /u }).click();
+    const games = page.getByRole('list', { name: 'Spiele' });
+    await expect(games).toContainText(RENAMED);
+    await expect(games).toContainText(`Vorher „${BOUNDARY_LONG_GAME}“`);
+    await expect(page.getByText('Notiz geändert')).toBeVisible();
+    await expectNoProblems(page, 'import, one import with changed records');
   });
 
   test('I4-C: the tab "Sicherung", the lock, restoring and the bar after it', async ({ page }) => {
