@@ -103,6 +103,9 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
   test('I4-F: every page and sheet of an import of twelve persons with long names', async ({
     page,
   }) => {
+    // The whole way of an import, its page and its undo, with every check: on WebKit on GitHub
+    // longer than the usual 30 s.
+    test.slow();
     await seedBoundary(page);
     // The friend's file: Clara has another long name there, a new game with a long name, and the
     // Wizard match of the same evening with the same points as yours (seedBoundary).
