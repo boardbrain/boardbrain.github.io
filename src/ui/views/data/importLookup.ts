@@ -2,8 +2,7 @@ import type { PreparedImport } from '@/app/services/importService';
 import { selectImportData, type ImportSelection, type UserData } from '@/core/exchange';
 import type { CustomGame, GameId, Group, GroupColorKey, LocalDate } from '@/core/model';
 import { t } from '@/i18n/t';
-import { gameNameOf } from '@/ui/views/management/GroupResults';
-import { dayHeading } from '@/ui/views/management/resultList';
+import { dayHeading, gameNameOf } from '@/ui/views/management/resultList';
 
 /**
  * Names, colours and counts the pages of an import show, from the file and the data here.

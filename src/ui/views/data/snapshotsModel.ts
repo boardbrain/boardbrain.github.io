@@ -3,7 +3,7 @@ import type { KindChanges, SnapshotKey, SnapshotReason } from '@/core/backup';
 import type { CustomGame, Group, IsoTimestamp, LocalDate, Match } from '@/core/model';
 import { t, type TextKey } from '@/i18n/t';
 import { daysBetween, localToday } from '@/ui/views/games/dates';
-import { gameNameOf } from '@/ui/views/management/GroupResults';
+import { gameNameOf } from '@/ui/views/management/resultList';
 import { dayWord } from '@/ui/views/management/recentMatches';
 import { countText, type CountKind } from './dataModel';
 

@@ -26,10 +26,15 @@ import { Page } from '@/ui/components/Page';
 import { PressableLink } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
-import { gameNameOf, WinnerCoins } from '@/ui/views/management/GroupResults';
+import { WinnerCoins } from '@/ui/views/management/GroupResults';
 import overview from '@/ui/views/management/Overview.module.css';
 import results from '@/ui/views/management/GroupResults.module.css';
-import { dayHeading, daysNewestFirst, winnerText } from '@/ui/views/management/resultList';
+import {
+  dayHeading,
+  daysNewestFirst,
+  gameNameOf,
+  winnerText,
+} from '@/ui/views/management/resultList';
 import { SlidingSegments } from '@/ui/views/statistics/StatsMotion';
 import {
   gameChoices,
