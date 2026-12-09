@@ -22,6 +22,7 @@ import {
 } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { BackButton } from '@/ui/components/BackButton';
+import { PageTitle } from '@/ui/components/PageTitle';
 import { useGoBack } from '@/ui/components/useGoBack';
 import { gameNameOf, resultHref } from '@/ui/views/management/GroupResults';
 import { groupResultsHref } from '@/ui/views/management/ResultDetailView';
@@ -136,10 +137,7 @@ function FormPage({
     <main className={shared.main}>
       <div className={shared.pageHead}>
         <BackButton fallback={backFallback} />
-        <div className={shared.titles}>
-          <h1 className={shared.title}>{title}</h1>
-          <div className={shared.sub}>{subtitle}</div>
-        </div>
+        <PageTitle title={title} subtitle={subtitle} />
       </div>
       <ResultForm
         draft={draft}

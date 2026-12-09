@@ -123,7 +123,7 @@ export function GameView({
       </div>
       <section className={overview.section}>
         <h2 className={overview.sectionTitle}>
-          {t('spiele.tischeUeberschrift', { spiel: game.name, anzahl: tables.length })}
+          {t('spiele.tischeUeberschrift', { anzahl: tables.length })}
         </h2>
         {tables.length === 0 ? (
           <p className={overview.hint}>{t('spiele.keinTisch', { spiel: game.name })}</p>

@@ -24,6 +24,7 @@ import {
   ExitDoorIcon,
   SkipIcon,
 } from '@/ui/components/Icons';
+import { PageTitle } from '@/ui/components/PageTitle';
 import { PressableButton } from '@/ui/components/Pressable';
 import { pieceMarking } from './boardPieces';
 import { DrawScene } from './cards/DrawScene';
@@ -489,15 +490,13 @@ export function MatchView(): React.JSX.Element | null {
         >
           <BackIcon />
         </PressableButton>
-        <div className={shared.titles}>
-          <h1 className={shared.title}>{t(STEP_TITLES[slot.kind])}</h1>
-          <div className={shared.sub}>
-            {t('partie.unterzeile', {
-              tisch: group.name,
-              version: editionName(session.setup.options.edition),
-            })}
-          </div>
-        </div>
+        <PageTitle
+          title={t(STEP_TITLES[slot.kind])}
+          subtitle={t('partie.unterzeile', {
+            tisch: group.name,
+            version: editionName(session.setup.options.edition),
+          })}
+        />
         <div className={styles.headBtns}>
           {/* US-IN-02 AK-5: the tension mode on every page of the placement, locked while a
               movement plays (design D-2, K4). */}

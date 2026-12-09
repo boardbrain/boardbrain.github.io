@@ -27,6 +27,7 @@ import { UnsupportedSession } from './UnsupportedSession';
 import shared from './Match.module.css';
 import styles from './MatchOverviewView.module.css';
 import { cx } from '@/ui/components/classNames';
+import { PageTitle } from '@/ui/components/PageTitle';
 
 type Tab = 'board' | 'list';
 
@@ -288,17 +289,15 @@ export function MatchOverviewView(): React.JSX.Element | null {
         >
           <BackIcon />
         </PressableButton>
-        <div className={shared.titles}>
-          <h1 className={shared.title}>{t('partie.laufendePartie')}</h1>
-          <div className={shared.sub}>
-            {t('partie.uebersichtUnterzeile', {
-              tisch: group.name,
-              version: editionName(session.setup.options.edition),
-              // C-G-9: the mode of the match, not a fixed text.
-              modus: modeName(session.setup.options.mode),
-            })}
-          </div>
-        </div>
+        <PageTitle
+          title={t('partie.laufendePartie')}
+          subtitle={t('partie.uebersichtUnterzeile', {
+            tisch: group.name,
+            version: editionName(session.setup.options.edition),
+            // C-G-9: the mode of the match, not a fixed text.
+            modus: modeName(session.setup.options.mode),
+          })}
+        />
       </div>
       {/* UE1, C-G-10: the same tabs as on the table page (design I3-C). */}
       <Tabs

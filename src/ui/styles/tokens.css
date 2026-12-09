@@ -470,6 +470,9 @@
   --font-size-small: 0.875rem;
   --font-size-base: 1rem;
   --font-size-title: 1.5rem;
+
+  /* A page title too long for one line, in two lines within the head height (K-42). */
+  --font-size-title-long: 1.125rem;
   --line-height-base: 1.5;
 
   /* Spacing and radii */

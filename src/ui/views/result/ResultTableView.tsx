@@ -12,6 +12,7 @@ import { PlusIcon } from '@/ui/components/Icons';
 import { PressableLink } from '@/ui/components/Pressable';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
 import { cx } from '@/ui/components/classNames';
+import { PageTitle } from '@/ui/components/PageTitle';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import {
   namesOf,
@@ -110,14 +111,12 @@ export function ResultTableView({
     <main className={shared.main}>
       <div className={shared.pageHead}>
         <BackButton fallback={start} />
-        <div className={shared.titles}>
-          <h1 className={shared.title}>{t('ergebnis.tischTitel')}</h1>
-          <div className={shared.sub}>
-            {t(isForPad ? 'notizblock.tischUnterzeile' : 'ergebnis.tischUnterzeile', {
-              spiel: name,
-            })}
-          </div>
-        </div>
+        <PageTitle
+          title={t('ergebnis.tischTitel')}
+          subtitle={t(isForPad ? 'notizblock.tischUnterzeile' : 'ergebnis.tischUnterzeile', {
+            spiel: name,
+          })}
+        />
         {fitting.length > 0 && (
           <SearchButton
             labels={TABLE_SEARCH_LABELS}

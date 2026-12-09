@@ -28,6 +28,7 @@ import { BackButton } from '@/ui/components/BackButton';
 import { ExitDoorIcon, SlidersIcon, TargetIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
+import { PageTitle } from '@/ui/components/PageTitle';
 import { useGoBack } from '@/ui/components/useGoBack';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import { EndScorePadDialog } from './EndScorePadDialog';
@@ -288,29 +289,31 @@ function PadPage({ pad, game, group, persons, isNew }: PadPageProps): React.JSX.
     <main className={cx(shared.main, styles.main)}>
       <div className={shared.pageHead}>
         {isNew ? <BackButton fallback="/" /> : <BackButton fallback="/" onBack={backToStart} />}
-        <div className={shared.titles}>
-          <h1 className={shared.title}>{game.name}</h1>
-          {/* The target first, so a long name of the table cannot push it out (PO 24.11.2026). */}
-          <div className={shared.sub}>
-            {target !== null && (
-              <>
-                <PressableButton
-                  type="button"
-                  className={cx(styles.targetBtn, isReached && styles.reached)}
-                  aria-label={t('notizblock.zielLabel', { ziel: targetText(target) })}
-                  onClick={() => {
-                    setIsSettingsOpen(true);
-                  }}
-                >
-                  <TargetIcon size={TARGET_SIZE} />
-                  {targetText(target)}
-                </PressableButton>
-                {t('notizblock.trenner')}
-              </>
-            )}
-            {group.name}
-          </div>
-        </div>
+        {/* The target first, so a long name of the table cannot push it out (PO 24.11.2026). */}
+        <PageTitle
+          title={game.name}
+          subtitle={
+            <>
+              {target !== null && (
+                <>
+                  <PressableButton
+                    type="button"
+                    className={cx(styles.targetBtn, isReached && styles.reached)}
+                    aria-label={t('notizblock.zielLabel', { ziel: targetText(target) })}
+                    onClick={() => {
+                      setIsSettingsOpen(true);
+                    }}
+                  >
+                    <TargetIcon size={TARGET_SIZE} />
+                    {targetText(target)}
+                  </PressableButton>
+                  {t('notizblock.trenner')}
+                </>
+              )}
+              {group.name}
+            </>
+          }
+        />
         <PressableButton
           type="button"
           className={shared.iconBtn}
@@ -549,10 +552,7 @@ export function ScorePadView(): React.JSX.Element | null {
       <main className={shared.main}>
         <div className={shared.pageHead}>
           <BackButton fallback="/" />
-          <div className={shared.titles}>
-            <h1 className={shared.title}>{t('notizblock.titel')}</h1>
-            <div className={shared.sub}>{t('notizblock.unbekannt')}</div>
-          </div>
+          <PageTitle title={t('notizblock.titel')} subtitle={t('notizblock.unbekannt')} />
         </div>
         <p className={shared.hint}>{t('notizblock.unbekanntText')}</p>
         <PressableButton

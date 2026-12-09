@@ -27,6 +27,7 @@ const LONG_GAME = id(202);
 const SCORED = id(1001);
 const RANKED = id(1002);
 const CATAN_MATCH = id(1004);
+const BOUND_TABLE = id(103);
 const FIRST_PERSON = id(1);
 
 // K-41: every card of a list is as large as the others, in the format 5 : 7.4 of a playing
@@ -65,6 +66,32 @@ async function expectUniformCards(page: Page, list: Locator, where: string): Pro
   // Asked again until the page rests: after a change of page the old list may still leave.
   await expect.poll(() => list.evaluate(cardProblems, CARD_RATIO), { message: where }).toEqual([]);
   await expectNoProblems(page, where);
+}
+
+// K-42: the head of a page keeps its height with every title; a long title gets at most two lines.
+// The differences, measured in the page; empty when the head fits.
+function headProblems(title: Element): string[] {
+  const head = title.parentElement?.parentElement;
+  if (!(title instanceof HTMLElement) || head === null || head === undefined) return ['no head'];
+  const probe = document.createElement('div');
+  probe.style.height = 'var(--page-head-height)';
+  document.body.append(probe);
+  const headHeight = probe.getBoundingClientRect().height;
+  probe.remove();
+  const problems: string[] = [];
+  const height = head.getBoundingClientRect().height;
+  if (height > headHeight + 1) problems.push(`head ${String(Math.round(height))} px high`);
+  const lines = Math.round(
+    title.clientHeight / Number.parseFloat(getComputedStyle(title).lineHeight),
+  );
+  if (lines > 2) problems.push(`title in ${String(lines)} lines`);
+  if (title.scrollWidth > title.clientWidth + 1) problems.push('title wider than the head');
+  return problems;
+}
+
+async function expectHeadKeepsHeight(page: Page, where: string): Promise<void> {
+  const title = page.locator('main h1').first();
+  await expect.poll(() => title.evaluate(headProblems), { message: where }).toEqual([]);
 }
 
 async function visit(page: Page, hash: string): Promise<void> {
@@ -133,6 +160,36 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await page.getByRole('searchbox', { name: 'Gruppe oder Person suchen' }).fill('ine');
     await expect(page.getByText(/sitzen hier$/u).first()).toBeVisible();
     await expectUniformCards(page, page.getByRole('list', { name: 'Alle Tische' }), 'table search');
+  });
+
+  test('K-42: the head of every page keeps its height with the longest names', async ({ page }) => {
+    await seedBoundary(page);
+    for (const hash of [
+      `/verwaltung/gruppen/${LARGE}`,
+      `/verwaltung/gruppen/${BOUND_TABLE}`,
+      `/statistik/${LARGE}`,
+      `/verwaltung/gruppen/${LARGE}/ergebnis`,
+      `/verwaltung/gruppen/${LARGE}/ergebnisse/${RANKED}`,
+      `/verwaltung/personen/${FIRST_PERSON}`,
+      `/verwaltung/spiele/${LONG_GAME}`,
+      `/ergebnis/neu/${LONG_GAME}`,
+      `/daten/partien/${LARGE}`,
+      '/notizblock',
+    ]) {
+      await page.goto(`/#${hash}`);
+      await expectHeadKeepsHeight(page, hash);
+    }
+    // A short title keeps its full size.
+    await page.goto(`/#/verwaltung/spiele/${WIZARD}`);
+    await expect(page.getByRole('heading', { level: 1, name: BOUNDARY_GAME })).toHaveCSS(
+      'font-size',
+      '24px',
+    );
+    // On the page of a game its tables are no longer named after it again.
+    await page.goto(`/#/verwaltung/spiele/${LONG_GAME}`);
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Tische nur für dieses Spiel · 1' }),
+    ).toBeVisible();
   });
 
   test('I4-B: the area "Daten" with its lists, tabs and sheets', async ({ page }) => {
