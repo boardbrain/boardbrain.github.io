@@ -599,6 +599,16 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
       page.getByRole('button', { name: /^Rang 1, .+, -\d{3},\d\d Ø Punkte$/ }),
     ).toBeVisible();
     await expectNoProblems(page, 'statistics, average points below zero');
+    // K-39: the filter above the results: all, one game, the Catan table, a period without any.
+    for (const hash of [
+      `/verwaltung/gruppen/${LARGE}?reiter=ergebnisse`,
+      `/verwaltung/gruppen/${LARGE}?reiter=ergebnisse&spiel=${WIZARD}`,
+      `/verwaltung/gruppen/${CATAN_TABLE}?reiter=ergebnisse`,
+      `/verwaltung/gruppen/${LARGE}?reiter=ergebnisse&zeitraum=2020`,
+    ]) {
+      await visit(page, hash);
+    }
+    await expect(page.getByText('Keine Partien im Zeitraum')).toBeVisible();
   });
 
   test('entering a result: points, ranking, without points and Catan', async ({ page }) => {
