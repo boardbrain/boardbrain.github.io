@@ -97,7 +97,7 @@
 | 0.82 | 09.12.2026 | I4-F Etappe 3 umgesetzt: Verlauf der letzten Importe mit „Rückgängig“, Personen, Tische und Spiele einzeln (Anforderungsdokumentation 0.44, E-91; Spezifikation 0.40; Architektur 0.75); Design-Referenz `docs/design/i4f-import-final-preview.html` (10) |
 | 0.83 | 09.12.2026 | I4-F umgesetzt (#101); K-41 und K-34 umgesetzt: einheitliches Kartenraster für Tische, Personen und Spiele; K-43 „Spieler-Logos in Safari und Chrome vergleichen“ eingeplant nach Release 0.4.0, vor Release 1.0 (Wunsch des Product Owners) (2, 6) |
 | 0.84 | 09.12.2026 | K-41 umgesetzt (#102); K-42 umgesetzt: Kopf jeder Seite bleibt mit langen Titeln gleich hoch (Architektur 0.77); K-43 ergänzt um die Lücke zwischen Kartenreihen nach dem Drehen des iPads (2, 6) |
-| 0.85 | 09.12.2026 | K-42 umgesetzt (#103); K-39 umgesetzt: Der Filter der Statistik gilt auch für die Ergebnisse eines Tisches (Spezifikation 0.41, Anforderungsdokumentation 0.45, Architektur 0.78) (2, 6) |
+| 0.85 | 09.12.2026 | K-42 umgesetzt (#103); K-39 umgesetzt: Der Filter der Statistik gilt auch für die Ergebnisse eines Tisches (Spezifikation 0.41, Anforderungsdokumentation 0.45, Architektur 0.78); dabei behoben: Beim Öffnen der App sprang der Start nach dem Lesen der Daten nach oben (2, 6) |
 
 ## 1. Zweck
 

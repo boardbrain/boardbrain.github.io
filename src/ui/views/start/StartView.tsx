@@ -7,7 +7,7 @@ import { ChevronIcon, PlayIcon, TrophyIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import { Logo } from '@/ui/components/Logo';
-import { PlayingCard } from '@/ui/components/PlayingCard';
+import { PlayingCard, PlayingCardSpace } from '@/ui/components/PlayingCard';
 import { PressableLink } from '@/ui/components/Pressable';
 import { useSwipeAway } from '@/ui/components/useSwipeAway';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
@@ -269,6 +269,12 @@ export function StartView(): React.JSX.Element {
             {t('karten.titel')}
           </h2>
           <div className={styles.fan}>
+            {/* While the app opens the cards take their place already, so nothing moves up
+                once the data are read (found in the E2E run of K-39, 10.12.2026). */}
+            {cards === undefined &&
+              FAN_POSITIONS.map((position) => (
+                <PlayingCardSpace key={position} className={position} />
+              ))}
             {cards?.map((card, index) => (
               <PlayingCard
                 key={card.key}

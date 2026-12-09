@@ -47,3 +47,23 @@ export function PlayingCard({
     </PressableLink>
   );
 }
+
+/**
+ * The place of a playing card while its data still load: as large as the card, but invisible and
+ * without content, so nothing moves once the card comes (start view on opening the app).
+ */
+export function PlayingCardSpace({
+  className,
+}: {
+  /** Position in a fan or grid, set by the parent. */
+  readonly className?: string | undefined;
+}): React.JSX.Element {
+  return (
+    <span
+      className={[styles.card, styles.space, className]
+        .filter((name) => typeof name === 'string')
+        .join(' ')}
+      aria-hidden="true"
+    />
+  );
+}
