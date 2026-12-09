@@ -6,6 +6,7 @@ import { t } from '@/i18n/t';
 import { useGroups, usePersons } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { BackButton } from '@/ui/components/BackButton';
+import { CardGrid, CardItem, cardParts } from '@/ui/components/CardGrid';
 import { MiniTable } from '@/ui/components/MiniTable';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
@@ -28,6 +29,8 @@ export const TABLE_SEARCH_LABELS = {
   close: t('ergebnis.suchfeldSchliessen'),
 };
 const DETAIL_SEAT_RADIUS = 41;
+// K-41: the table of a card grows with the card (cqi of the card), 96 px on a phone.
+const ROOM_TABLE_DIAMETER = 'clamp(64px, 58cqi, 120px)';
 // From this many seats they get smaller so they still fit around the table.
 const DENSE_FROM = 7;
 // Catan colours appear in the details only where Catan is possible (C-G-9: from the Catan module).
@@ -124,7 +127,7 @@ export function TableChoiceView(): React.JSX.Element | null {
         </div>
       ) : (
         <>
-          <div className={styles.roomGrid}>
+          <CardGrid size="large">
             {tables.map((group) => (
               <TableCard
                 key={group.id}
@@ -142,7 +145,7 @@ export function TableChoiceView(): React.JSX.Element | null {
                 }}
               />
             ))}
-          </div>
+          </CardGrid>
           <p className={shared.hint}>{t('partie.tischHinweis')}</p>
         </>
       )}
@@ -194,30 +197,35 @@ export function TableCard({
 }: TableCardProps): React.JSX.Element {
   const press = useLongPress(onHold, onChoose);
   return (
-    <PressableButton
-      type="button"
-      look="card"
-      className={styles.roomCard}
-      aria-pressed={isSelected}
-      aria-label={t('partie.tischBeschriftung', { tisch: group.name, namen: names.join(', ') })}
-      {...press}
-    >
-      {boundTag !== undefined && <span className={styles.boundTag}>{boundTag}</span>}
-      <span className={styles.mini}>
-        <MiniTable
-          seats={group.members.map(({ personId, groupColor }) => ({ personId, groupColor }))}
-          diameter={96}
-          hasSeatRims
-        />
-      </span>
-      <span className={styles.cardText}>
-        <strong className={styles.tableName}>{group.name}</strong>
-        <span className={styles.names}>{names.join(', ')}</span>
-      </span>
-      <span className={styles.count}>
-        {t('partie.personenAnzahl', { anzahl: group.members.length })}
-      </span>
-    </PressableButton>
+    <CardItem>
+      <PressableButton
+        type="button"
+        look="card"
+        className={cx(cardParts.card, styles.roomCard)}
+        aria-pressed={isSelected}
+        aria-label={t('partie.tischBeschriftung', { tisch: group.name, namen: names.join(', ') })}
+        {...press}
+      >
+        {boundTag !== undefined && <span className={styles.boundTag}>{boundTag}</span>}
+        <span className={styles.mini}>
+          <MiniTable
+            seats={group.members.map(({ personId, groupColor }) => ({ personId, groupColor }))}
+            diameter={ROOM_TABLE_DIAMETER}
+            hasSeatRims
+          />
+        </span>
+        <span className={styles.cardText}>
+          {/* K-41: the name in two lines of room, so the names below line up in a row. */}
+          <span className={cardParts.nameSlot}>
+            <strong className={cardParts.name}>{group.name}</strong>
+          </span>
+          <span className={styles.names}>{names.join(', ')}</span>
+        </span>
+        <span className={styles.count}>
+          {t('partie.personenAnzahl', { anzahl: group.members.length })}
+        </span>
+      </PressableButton>
+    </CardItem>
   );
 }
 

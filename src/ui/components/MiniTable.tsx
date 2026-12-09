@@ -11,8 +11,8 @@ export type MiniSeat = {
 
 type MiniTableProps = {
   readonly seats: readonly MiniSeat[];
-  /** Width and height in pixels. */
-  readonly diameter: number;
+  /** Width and height in pixels, or a CSS length such as `clamp(…)` (K-41: grows with a card). */
+  readonly diameter: number | string;
   /** This person's seat gets a ring, the others are dimmed (US-VW-05, personal page). */
   readonly highlightId?: PersonId | undefined;
   /** Seats with a dark rim, a little further out, as on the table choice (design I2-C). */

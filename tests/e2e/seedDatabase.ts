@@ -501,6 +501,15 @@ export const BOUNDARY_CATAN_TABLE: SeedTable = {
   members: BOUNDARY_TABLE.members.slice(0, 4),
 };
 
+/**
+ * K-41: a table of the boundary data that plays only the long game, so its card shows the longest
+ * "Nur ‹Spiel› · 3".
+ */
+export const BOUNDARY_BOUND_TABLE: SeedTable = {
+  name: 'Andor-Abend der Donaudampfschifffahrtskapitänin und ihrer allerbesten Freundinnen',
+  members: BOUNDARY_TABLE.members.slice(0, 3),
+};
+
 /** The custom game with points of the boundary data, with the running score pad. */
 export const BOUNDARY_GAME = 'Wizard';
 
@@ -512,9 +521,10 @@ export const BOUNDARY_LONG_GAME = 'Die Legenden von Andor: Die ewige Kälte der 
  * The ids follow the other seeds: the large table is the first group, Wizard the first game.
  */
 export async function seedBoundary(page: Page): Promise<void> {
-  const { persons, groups } = recordsOf([BOUNDARY_TABLE, BOUNDARY_CATAN_TABLE]);
-  const [large, catan] = groups;
-  if (large === undefined || catan === undefined) {
+  const tables = recordsOf([BOUNDARY_TABLE, BOUNDARY_CATAN_TABLE, BOUNDARY_BOUND_TABLE]);
+  const { persons } = tables;
+  const [large, catan, bound] = tables.groups;
+  if (large === undefined || catan === undefined || bound === undefined) {
     throw new Error('no boundary tables');
   }
   const games: CustomGame[] = [BOUNDARY_GAME, BOUNDARY_LONG_GAME].map((name, index) => ({
@@ -525,6 +535,18 @@ export async function seedBoundary(page: Page): Promise<void> {
     createdAt: NOW,
     updatedAt: NOW,
   }));
+  const longGame = games[1];
+  if (longGame === undefined) throw new Error('no long boundary game');
+  const groups: Group[] = [
+    large,
+    catan,
+    // As in the app: a table of a custom game has group colours only (FA-PG-10).
+    {
+      ...bound,
+      binding: { kind: 'game', gameId: longGame.id },
+      members: bound.members.map(({ personId, groupColor }) => ({ personId, groupColor })),
+    },
+  ];
   const twelve = (offset: number): number[] =>
     BOUNDARY_TABLE.members.map((_, seat) => 100 + ((seat * 37 + offset) % 89));
   const largeResults: SeedResult[] = [

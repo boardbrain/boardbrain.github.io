@@ -3,6 +3,8 @@ import type { CustomGame, LocalDate } from '@/core/model';
 import type { PlayedGame } from '@/core/results';
 import { t } from '@/i18n/t';
 import { LandscapePicture } from '@/ui/art/Pictures';
+import { CardGrid, CardItem, cardParts } from '@/ui/components/CardGrid';
+import { cx } from '@/ui/components/classNames';
 import { PlusIcon } from '@/ui/components/Icons';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { DevCard } from '@/ui/views/match/DevCard';
@@ -46,7 +48,7 @@ export function scoringShort(game: CustomGame): string {
 }
 
 /**
- * The grid of game cards (design I3-B): two side by side on phones, four from 600 px.
+ * The grid of game cards (design I3-B, K-41): the large cards of `CardGrid`.
  */
 export function GameGrid({
   label,
@@ -62,12 +64,9 @@ export function GameGrid({
   readonly children: ReactNode;
 }): React.JSX.Element {
   return (
-    <div className={styles.frame}>
-      <ul ref={listRef} className={styles.grid} aria-label={label}>
-        {children}
-      </ul>
-      {hint !== undefined && <p className={styles.hint}>{hint}</p>}
-    </div>
+    <CardGrid size="large" label={label} listRef={listRef} hint={hint} hintClassName={styles.hint}>
+      {children}
+    </CardGrid>
   );
 }
 
@@ -142,20 +141,23 @@ export function CustomGameCard({
 }): React.JSX.Element {
   const count = played?.matches ?? 0;
   return (
-    <li className={styles.item}>
-      <CardPress target={target} label={game.name} className={styles.card}>
-        <span className={styles.corner} aria-hidden="true">
+    <CardItem>
+      <CardPress target={target} label={game.name} className={cx(cardParts.card, styles.card)}>
+        <span className={cardParts.corner} aria-hidden="true">
           {count}
         </span>
         <GameLetter name={game.name} />
-        <strong className={styles.name}>{game.name}</strong>
-        <span className={styles.last}>{lastPlayedText(played, today)}</span>
-        <span className={styles.note}>{scoringShort(game)}</span>
-        <span className={styles.cornerBottom} aria-hidden="true">
+        {/* K-41: at most two lines, the card stays as large as with a short name. */}
+        <span className={cardParts.nameSlot}>
+          <strong className={cardParts.name}>{game.name}</strong>
+        </span>
+        <span className={cx(cardParts.line, styles.last)}>{lastPlayedText(played, today)}</span>
+        <span className={cx(cardParts.line, styles.note)}>{scoringShort(game)}</span>
+        <span className={cardParts.cornerBottom} aria-hidden="true">
           {count}
         </span>
       </CardPress>
-    </li>
+    </CardItem>
   );
 }
 
@@ -180,7 +182,7 @@ export function CatanGameCard({
     </DevCard>
   );
   return (
-    <li className={styles.item}>
+    <CardItem>
       {target === undefined ? (
         <div className={styles.devLink} aria-label={t('spiele.namen.catan')} role="group">
           {card}
@@ -190,7 +192,7 @@ export function CatanGameCard({
           {card}
         </CardPress>
       )}
-    </li>
+    </CardItem>
   );
 }
 
@@ -199,11 +201,11 @@ export function CatanGameCard({
  */
 export function NewGameCard({ to }: { readonly to: string }): React.JSX.Element {
   return (
-    <li className={styles.item}>
-      <PressableLink to={to} look="card" className={styles.newCard}>
+    <CardItem>
+      <PressableLink to={to} look="card" className={cardParts.newCard}>
         <PlusIcon size={PLUS_SIZE} />
-        <span className={styles.newLabel}>{t('spiele.neuesSpiel')}</span>
+        <span className={cardParts.newLabel}>{t('spiele.neuesSpiel')}</span>
       </PressableLink>
-    </li>
+    </CardItem>
   );
 }

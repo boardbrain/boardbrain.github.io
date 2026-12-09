@@ -1,40 +1,12 @@
-/* Playing card 5 : 7 like on the start view (design D-3). Layout K3 (22.11.2026,
-   docs/design/i1e-person-cards-final-preview.html): large initial and name in the middle, colour
-   dots and tables at the bottom. Sizes grow with the card: the list item is a size container
-   (PersonsView.module.css), so cqi is a hundredth of the card width. Every card has the same rows
+/* Playing card; frame and format 5 : 7.4 come from CardGrid (K-41, until then 5 : 7). Layout K3
+   (22.11.2026, docs/design/i1e-person-cards-final-preview.html): large initial and name in the
+   middle, colour dots and tables at the bottom. Sizes grow with the card: the list item is a size
+   container (CardItem), so cqi is a hundredth of the card width. Every card has the same rows
    (dots and two lines of tables reserved), so initials and names line up in a row. */
 .card {
-  position: relative;
-  display: grid;
   grid-template-rows: 1fr auto auto 1fr auto auto;
   place-items: center;
-  min-width: 0;
-  aspect-ratio: 5 / 7;
   padding: 20px 8px 28px;
-  color: var(--color-text);
-  text-align: center;
-  text-decoration: none;
-  background: linear-gradient(160deg, var(--color-surface-overlay), var(--color-surface-raised));
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-  box-shadow: 0 6px 18px var(--color-shadow);
-}
-
-.corner,
-.cornerBottom {
-  position: absolute;
-  top: 8px;
-  left: 10px;
-  font-size: clamp(0.85rem, 8cqi, 1.05rem);
-  font-weight: 800;
-  line-height: 1;
-  color: var(--color-accent-text);
-}
-
-/* Bottom right, upside down like the index of a real card. */
-.cornerBottom {
-  inset: auto 10px 8px auto;
-  transform: rotate(180deg);
 }
 
 .initial {

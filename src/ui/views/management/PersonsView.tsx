@@ -10,6 +10,7 @@ import {
 import { useGroups, usePersons } from '@/infra/db/readHooks';
 import { t } from '@/i18n/t';
 import { useAppDependencies } from '@/ui/AppDependencies';
+import { CardGrid, CardItem, cardParts } from '@/ui/components/CardGrid';
 import { CloseIcon, PlusIcon, SearchIcon } from '@/ui/components/Icons';
 import { NameForm } from '@/ui/components/NameForm';
 import { Notice } from '@/ui/components/Notice';
@@ -166,29 +167,29 @@ export function PersonsView(): React.JSX.Element {
         <p className={styles.hint}>{t('personen.keinTreffer', { suche: trimmedQuery })}</p>
       )}
       {persons !== undefined && persons.length > 0 && (
-        <ul className={styles.grid} aria-label={t('personen.liste')}>
+        <CardGrid size="small" label={t('personen.liste')}>
           {trimmedQuery === '' && (
-            <li>
+            <CardItem>
               <PressableButton
                 type="button"
                 look="card"
-                className={styles.newCard}
+                className={cardParts.newCard}
                 aria-expanded={isFormOpen}
                 onClick={() => {
                   setIsAdding(!isAdding);
                 }}
               >
                 <PlusIcon size={PLUS_CARD_ICON_SIZE} />
-                <span className={styles.newCardLabel}>{t('personen.neu')}</span>
+                <span className={cardParts.newLabel}>{t('personen.neu')}</span>
               </PressableButton>
-            </li>
+            </CardItem>
           )}
           {matches.map((person) => (
-            <li key={person.id} className={styles.item}>
+            <CardItem key={person.id}>
               <PersonCard person={person} tables={tablesOfPerson(groups ?? [], person.id)} />
-            </li>
+            </CardItem>
           ))}
-        </ul>
+        </CardGrid>
       )}
     </Page>
   );

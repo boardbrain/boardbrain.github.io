@@ -7,6 +7,7 @@ import { t } from '@/i18n/t';
 import { useCurrentScorePad, useCustomGame, useGroups, usePersons } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { BackButton } from '@/ui/components/BackButton';
+import { CardGrid } from '@/ui/components/CardGrid';
 import { PlusIcon } from '@/ui/components/Icons';
 import { PressableLink } from '@/ui/components/Pressable';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
@@ -19,7 +20,6 @@ import {
   TableDetails,
 } from '@/ui/views/match/TableChoiceView';
 import shared from '@/ui/views/match/Match.module.css';
-import tables from '@/ui/views/match/TableChoiceView.module.css';
 import styles from './Result.module.css';
 
 const PLUS_SIZE = 14;
@@ -151,7 +151,7 @@ export function ResultTableView({
         </div>
       ) : (
         <>
-          <div className={tables.roomGrid}>
+          <CardGrid size="large">
             {shown.map((group) => (
               <TableCard
                 key={group.id}
@@ -167,7 +167,7 @@ export function ResultTableView({
                 }}
               />
             ))}
-          </div>
+          </CardGrid>
           <p className={shared.hint}>
             {t('ergebnis.tischHinweis')}
             {left === 1 && t('ergebnis.ohneSpielEiner', { spiel: name })}

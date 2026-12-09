@@ -327,6 +327,7 @@ export const de = {
     titel: 'Tische',
     neu: 'Neuer Tisch',
     liste: 'Alle Tische',
+    eckeHinweis: 'Zahl in der Ecke: Partien',
     leer: 'Noch keine Tische angelegt.',
     zuWenigPersonen: 'Lege zuerst mindestens zwei Personen an, um einen Tisch zu bilden.',
     suchen: 'Gruppen suchen',
