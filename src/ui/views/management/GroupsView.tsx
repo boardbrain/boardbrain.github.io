@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { findGroups, type Group, type Person } from '@/core/model';
 import { t } from '@/i18n/t';
-import { useCustomGames, useGroups, usePersons } from '@/infra/db/readHooks';
+import { useCustomGames, useGroups, useMatchesByGroup, usePersons } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { CardGrid, CardItem, cardParts } from '@/ui/components/CardGrid';
 import { cx } from '@/ui/components/classNames';
@@ -41,6 +41,7 @@ export function GroupsView(): React.JSX.Element {
   const persons = usePersons(db);
   const customGames = useCustomGames(db);
   const groups = useGroups(db);
+  const matchesByGroup = useMatchesByGroup(db);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [isEditing, setIsEditing] = useState(false);
@@ -117,7 +118,12 @@ export function GroupsView(): React.JSX.Element {
       {trimmedQuery !== '' && matches.length === 0 && (
         <p className={styles.hint}>{t('gruppen.keinTreffer', { suche: trimmedQuery })}</p>
       )}
-      <CardGrid size="large" label={t('gruppen.liste')}>
+      <CardGrid
+        size="large"
+        label={t('gruppen.liste')}
+        hint={groups !== undefined && groups.length > 0 ? t('gruppen.eckeHinweis') : undefined}
+        hintClassName={styles.cornerHint}
+      >
         <CardItem>
           <PressableButton
             type="button"
@@ -132,37 +138,49 @@ export function GroupsView(): React.JSX.Element {
             <strong className={cardParts.newLabel}>{t('gruppen.neu')}</strong>
           </PressableButton>
         </CardItem>
-        {matches.map(({ group, memberNames }) => (
-          <CardItem key={group.id}>
-            {/* US-VW-05 AK-3: a table opens its page. */}
-            <PressableLink
-              to={`/verwaltung/gruppen/${group.id}`}
-              look="card"
-              className={cx(cardParts.card, styles.card)}
-            >
-              <GroupTable seats={seatsOf(group, persons ?? [])} size="small" />
-              {/* K-41: the name at most two lines, the lines below one each; the card keeps its
+        {matches.map(({ group, memberNames }) => {
+          // K-41: the number of matches in the corners, like on the game cards (PO 09.12.2026).
+          const count = matchesByGroup?.get(group.id)?.length ?? 0;
+          return (
+            <CardItem key={group.id}>
+              {/* US-VW-05 AK-3: a table opens its page. */}
+              <PressableLink
+                to={`/verwaltung/gruppen/${group.id}`}
+                look="card"
+                className={cx(cardParts.card, styles.card)}
+              >
+                <span className={cardParts.corner} aria-hidden="true">
+                  {count}
+                </span>
+                <GroupTable seats={seatsOf(group, persons ?? [])} size="small" />
+                {/* K-41: the name at most two lines, the lines below one each; the card keeps its
                   size with every name. */}
-              <span className={cardParts.nameSlot}>
-                <strong className={cardParts.name}>{group.name}</strong>
-              </span>
-              <span className={cx(cardParts.line, styles.meta)}>
-                {t('gruppen.bindungText', {
-                  bindung: bindingLabel(group, customGames ?? []),
-                  anzahl: group.members.length,
-                })}
-              </span>
-              {/* Always there, so a hit of the search does not move the other parts. */}
-              <span className={cx(cardParts.line, styles.match)}>
-                {memberNames.length > 0 &&
-                  t(
-                    memberNames.length === 1 ? 'gruppen.treffer.einer' : 'gruppen.treffer.mehrere',
-                    { namen: memberNames.join(', ') },
-                  )}
-              </span>
-            </PressableLink>
-          </CardItem>
-        ))}
+                <span className={cardParts.nameSlot}>
+                  <strong className={cardParts.name}>{group.name}</strong>
+                </span>
+                <span className={cx(cardParts.line, styles.meta)}>
+                  {t('gruppen.bindungText', {
+                    bindung: bindingLabel(group, customGames ?? []),
+                    anzahl: group.members.length,
+                  })}
+                </span>
+                {/* Always there, so a hit of the search does not move the other parts. */}
+                <span className={cx(cardParts.line, styles.match)}>
+                  {memberNames.length > 0 &&
+                    t(
+                      memberNames.length === 1
+                        ? 'gruppen.treffer.einer'
+                        : 'gruppen.treffer.mehrere',
+                      { namen: memberNames.join(', ') },
+                    )}
+                </span>
+                <span className={cardParts.cornerBottom} aria-hidden="true">
+                  {count}
+                </span>
+              </PressableLink>
+            </CardItem>
+          );
+        })}
       </CardGrid>
       {groups?.length === 0 && trimmedQuery === '' && (
         <p className={styles.hint}>{t('gruppen.leer')}</p>
