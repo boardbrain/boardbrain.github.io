@@ -1158,7 +1158,14 @@ export const de = {
       },
       zaehler: '{fertig}/{alle}',
       nochOffen: 'Noch {anzahl} offen',
-      vielleichtSchonDa: 'Vielleicht schon bei dir',
+      // M1 of round 7 (PO 09.12.2026): the matches of the file, each asked whether it is one of mine.
+      ausDerDateiKopf: 'Aus der Datei',
+      dieselbeBeiDir: 'Dieselbe Partie bei dir?',
+      deineVon: 'Deine von {zeit}',
+      deineOhneZeit: 'Deine ohne Uhrzeit',
+      // W1 of round 7: my match stays as it is, the one of the file does not come in.
+      deineBleibt: 'deine bleibt',
+      deineBleibtAendern: 'deine bleibt · ändern',
       schonDaAnders: 'Schon bei dir · in der Datei geändert',
       gleicherName: 'gleicher Name',
       ohnePunkteBisher: 'bei dir bisher ohne Punkte',
@@ -1171,7 +1178,6 @@ export const de = {
       neuAendern: 'neu · ändern',
       neuePartie: 'Neue Partie',
       kommtDazuAendern: 'kommt dazu · ändern',
-      uebersprungenAendern: 'übersprungen · ändern',
       stehtFest: 'steht fest',
       schonBeiDir: 'schon bei dir',
       neuGefragt: 'Neu gefragt',
@@ -1253,7 +1259,7 @@ export const de = {
       vergebenTauschen: 'vergeben an {name}\u00a0· tauschen',
       passtAmBesten: 'passt am besten',
       laesstMehrOffen: 'lässt mehr offen',
-      keineDavon: 'Keine davon · neue Partie',
+      neinNeuePartie: 'Nein · neue Partie',
       kommtDazu: 'kommt dazu',
       gesperrt: {
         nameVergeben: 'Name gibt es schon',

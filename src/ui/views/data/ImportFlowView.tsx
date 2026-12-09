@@ -837,10 +837,11 @@ function StepLists({
     );
   }
   if (step === 'matches') {
-    // P3: possible duplicates are perhaps mine; a changed match is mine for sure (same id, K2).
+    // P3: possible duplicates are perhaps mine, each card asks (M1 of round 7); a changed match
+    // is mine for sure (same id, K2).
     const groups = [
       {
-        head: t('daten.importieren.vielleichtSchonDa'),
+        head: t('daten.importieren.ausDerDateiKopf'),
         cards: items.filter(
           (item) => item.kind === 'question' && item.question.kind === 'match-duplicate',
         ),

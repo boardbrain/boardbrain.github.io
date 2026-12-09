@@ -114,6 +114,14 @@ export function hintParts(hint: DuplicateHint): readonly HintPart[] {
   return parts;
 }
 
+/**
+ * The hint under one of my matches as an answer: how close it is, then what the answer does
+ * (W1 of round 7, PO 09.12.2026): mine stays as it is.
+ */
+export function keptParts(hint: DuplicateHint): readonly HintPart[] {
+  return [...hintParts(hint), { text: t('daten.importieren.deineBleibt'), isWarn: false }];
+}
+
 /** The hint of `hintParts` as one line, e.g. for the search. */
 export function hintText(hint: DuplicateHint): string {
   return hintParts(hint)

@@ -24,7 +24,7 @@ import {
 import type { ImportLookup } from './importLookup';
 import {
   blockText,
-  hintParts,
+  keptParts,
   hintText,
   scoringText,
   type ColorSeat,
@@ -431,15 +431,20 @@ export function MatchSheet({
 }): React.JSX.Element {
   const [query, setQuery] = useState('');
   const match = question.imported;
-  const title = t('daten.importieren.zuordnen', {
-    name: t('daten.importieren.partieUm', {
-      spiel: lookup.gameName(match.gameId),
-      zeit: match.time ?? t('daten.importieren.ohneUhrzeit'),
-    }),
+  // M1 of round 7 (PO 09.12.2026): the sheet asks like the card; the match of the file below.
+  const title = t('daten.importieren.dieselbeBeiDir');
+  const name = t('daten.importieren.partieUm', {
+    spiel: lookup.gameName(match.gameId),
+    zeit: match.time ?? t('daten.importieren.ohneUhrzeit'),
   });
+  const label = `${name}: ${title}`;
   const best = suggestedDuplicate(question);
   const decision = question.answer;
-  const label = (time: string | undefined): string =>
+  const mine = (time: string | undefined): string =>
+    time === undefined
+      ? t('daten.importieren.deineOhneZeit')
+      : t('daten.importieren.deineVon', { zeit: time });
+  const ofFile = (time: string | undefined): string =>
     time === undefined
       ? t('daten.importieren.partieOhneZeit')
       : t('daten.importieren.partieVon', { zeit: time });
@@ -448,8 +453,8 @@ export function MatchSheet({
     .toSorted((a, b) => (a.record.time ?? '99').localeCompare(b.record.time ?? '99'))
     .map((choice) => ({
       choice,
-      title: label(choice.record.time),
-      hint: hintParts(duplicateHint(match, choice.record)),
+      title: mine(choice.record.time),
+      hint: keptParts(duplicateHint(match, choice.record)),
       hintLine: hintText(duplicateHint(match, choice.record)),
     }))
     .filter(
@@ -458,18 +463,20 @@ export function MatchSheet({
     );
   const takenText = (takenBy: string | undefined): string => {
     const other = lookup.chosen.matches.find((each) => each.id === takenBy);
-    return t('daten.importieren.gesperrt.partieVergeben', { partie: label(other?.time) });
+    return t('daten.importieren.gesperrt.partieVergeben', { partie: ofFile(other?.time) });
   };
   return (
-    <BottomSheet label={title} title={title} onClose={onClose}>
+    <BottomSheet label={label} title={title} onClose={onClose}>
       <p className={styles.context}>
+        {name}
+        {t('daten.trenner')}
         {t('daten.importieren.tagTisch', {
           tag: lookup.day(match.date),
           tisch: lookup.tableName(match.groupId),
         })}
       </p>
       <SearchField label={t('daten.importieren.suchePartie')} value={query} onValue={setQuery} />
-      <div className={editor.group} role="radiogroup" aria-label={title}>
+      <div className={editor.group} role="radiogroup" aria-label={label}>
         <PressableButton
           type="button"
           role="radio"
@@ -482,7 +489,7 @@ export function MatchSheet({
             <PlusIcon size={18} />
           </span>
           <span className={editor.text}>
-            {t('daten.importieren.keineDavon')}
+            {t('daten.importieren.neinNeuePartie')}
             <span className={editor.sub}>{t('daten.importieren.kommtDazu')}</span>
           </span>
         </PressableButton>

@@ -74,9 +74,19 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     await expect(sheet).toBeHidden();
     await next.click();
 
-    // Step 4: the match of the same evening is perhaps already yours (P3).
+    // Step 4: the match of the same evening is perhaps already yours (P3); the card asks, and
+    // your match stays as it is (M1, W1 of round 7).
     await expect(page.getByText('Schritt 4 von 4 · Partien')).toBeVisible();
-    await page.getByRole('radio', { name: 'Skyjo · 20:00: Partie von 20:00' }).click();
+    await expect(page.getByRole('heading', { name: 'Aus der Datei' })).toBeVisible();
+    await expect(page.getByText('Dieselbe Partie bei dir?')).toBeVisible();
+    const mine = page.getByRole('radio', { name: 'Skyjo · 20:00: Deine von 20:00' });
+    await expect(mine).toContainText(/^Deine von 20:00gleiche Uhrzeit · .+ · deine bleibt$/u);
+    await page.getByRole('button', { name: 'Skyjo · 20:00: Andere …' }).click();
+    const same = page.getByRole('dialog', { name: 'Skyjo · 20:00: Dieselbe Partie bei dir?' });
+    await expect(same.getByRole('radio', { name: /^Nein · neue Partie/u })).toBeVisible();
+    await same.getByRole('radio', { name: /^Deine von 20:00/u }).click();
+    await expect(same).toBeHidden();
+    await expect(mine).toBeChecked();
     await next.click();
 
     // The summary names what changes at your place before anything is written.

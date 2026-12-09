@@ -40,8 +40,7 @@ import {
   type ColorSeat,
   differencesText,
   groupValuesText,
-  hintParts,
-  hintText,
+  keptParts,
   type HintPart,
   matchValueParts,
   matchValuesText,
@@ -475,10 +474,11 @@ export function itemName(item: ImportItem, lookup: ImportLookup): string {
   }
 }
 
-function matchLabel(match: Match): string {
+// M1 of round 7 (PO 09.12.2026): an answer of a match card is always one of mine.
+function mineLabel(match: Match): string {
   return match.time === undefined
-    ? t('daten.importieren.partieOhneZeit')
-    : t('daten.importieren.partieVon', { zeit: match.time });
+    ? t('daten.importieren.deineOhneZeit')
+    : t('daten.importieren.deineVon', { zeit: match.time });
 }
 
 // The suggestion of a card as an answer in its row.
@@ -528,13 +528,13 @@ function proposalSlot(item: ImportItem, proposal: Proposal, lookup: ImportLookup
     }
     case 'match': {
       if (item.kind !== 'question' || item.question.kind !== 'match-duplicate') {
-        return { name: matchLabel(proposal.match), sub: '', picture: null };
+        return { name: mineLabel(proposal.match), sub: '', picture: null };
       }
-      const hint = duplicateHint(item.question.imported, proposal.match);
+      const parts = keptParts(duplicateHint(item.question.imported, proposal.match));
       return {
-        name: matchLabel(proposal.match),
-        sub: hintText(hint),
-        subParts: hintParts(hint),
+        name: mineLabel(proposal.match),
+        sub: parts.map((part) => part.text).join(t('daten.trenner')),
+        subParts: parts,
         picture: null,
       };
     }
@@ -610,8 +610,8 @@ function otherSlot(
       return mine === undefined
         ? null
         : {
-            name: matchLabel(mine),
-            sub: t('daten.importieren.uebersprungenAendern'),
+            name: mineLabel(mine),
+            sub: t('daten.importieren.deineBleibtAendern'),
             picture: null,
           };
     }
@@ -813,7 +813,8 @@ function MatchCard({ item, flow, lookup, actions }: CardProps): React.JSX.Elemen
         </span>
         <WinnerStack match={match} lookup={lookup} />
       </div>
-      <Down />
+      {/* M1 of round 7: the question instead of the arrow, so it is clear what an answer says. */}
+      <p className={styles.ask}>{t('daten.importieren.dieselbeBeiDir')}</p>
       <AnswerRow
         label={name}
         proposal={proposal === undefined ? null : proposalSlot(item, proposal, lookup)}

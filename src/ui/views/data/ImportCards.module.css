@@ -365,12 +365,22 @@
   padding: 12px 14px;
 }
 
+/* M1 of round 7: the question between a match of the file and the answers of mine. */
+.ask {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+/* Room at the right for the done mark in the corner, so it never covers the winners (PO 09.12.2026). */
 .matchHead {
   display: flex;
   gap: 10px;
   align-items: center;
   justify-self: stretch;
   min-width: 0;
+  padding-right: 20px;
   text-align: left;
 }
 

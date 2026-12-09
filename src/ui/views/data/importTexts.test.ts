@@ -12,6 +12,7 @@ import {
   groupValuesText,
   hintParts,
   hintText,
+  keptParts,
   answerLines,
   matchValueParts,
   matchValuesText,
@@ -65,6 +66,18 @@ describe('I4-F texts of the import', () => {
       { text: 'andere Punkte', isWarn: true },
     ]);
     expect(hintParts({ minutes: 7, points: 'file-only' }).some((part) => part.isWarn)).toBe(false);
+  });
+
+  it('P3, W1 of round 7 (PO 09.12.2026): an answer of mine says that mine stays', () => {
+    expect(keptParts({ minutes: 0, points: 'none' })).toEqual([
+      { text: 'gleiche Uhrzeit', isWarn: false },
+      { text: 'deine bleibt', isWarn: false },
+    ]);
+    expect(keptParts({ minutes: 7, points: 'different' }).map((part) => part.text)).toEqual([
+      '7 Min. auseinander',
+      'andere Punkte',
+      'deine bleibt',
+    ]);
   });
 
   it('US-EI-04 AK-1: each differing word once', () => {

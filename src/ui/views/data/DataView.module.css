@@ -26,10 +26,11 @@
   gap: var(--space-3);
 }
 
-/* "Backup" and "Teil exportieren" like the headings of the days, with the info symbol at the right. */
+/* "Backup" and "Teil exportieren" like the headings of the days, with the info symbol at the right;
+   the "i" sits on the middle of the capitals on every system font (PO 09.12.2026), see .info. */
 .head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
 }
 
@@ -40,7 +41,9 @@
   color: var(--color-text-muted);
 }
 
-/* Like the info symbol of the statistics: no extra height, a tap area of 44 px. */
+/* Like the info symbol of the statistics: no extra height, a tap area of 44 px. Its bottom (the
+   baseline of the symbol) on the baseline of the heading, then down by half the symbol and up by
+   half the capitals, measured in the font of the heading (font-size like .heading, cap). */
 .info {
   position: relative;
   display: grid;
@@ -49,7 +52,9 @@
   min-height: 26px;
   height: 26px;
   padding: 0;
-  margin: -6px -4px -6px 0;
+  margin: -13px -4px -13px 0;
+  font-size: 0.85rem;
+  translate: 0 calc(8.5px - 0.5cap);
   color: var(--color-text-muted);
   background: none;
   border: 0;
