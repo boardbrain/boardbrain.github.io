@@ -9,6 +9,7 @@ import { PlusIcon } from '@/ui/components/Icons';
 import { PressableLink } from '@/ui/components/Pressable';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
 import { cx } from '@/ui/components/classNames';
+import { PageTitle } from '@/ui/components/PageTitle';
 import { CustomGameCard, GameGrid } from '@/ui/views/games/GameCards';
 import gameStyles from '@/ui/views/games/GameCards.module.css';
 import {
@@ -61,10 +62,7 @@ export function PadGameChoiceView(): React.JSX.Element | null {
     <main className={shared.main}>
       <div className={shared.pageHead}>
         <BackButton fallback="/" />
-        <div className={shared.titles}>
-          <h1 className={shared.title}>{t('notizblock.titel')}</h1>
-          <div className={shared.sub}>{t('notizblock.spielwahl')}</div>
-        </div>
+        <PageTitle title={t('notizblock.titel')} subtitle={t('notizblock.spielwahl')} />
         {withPoints.length > 0 && (
           <span className={gameStyles.headActions}>
             <SearchButton

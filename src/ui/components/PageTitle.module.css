@@ -1,0 +1,64 @@
+.titles {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+
+  /* The probe below runs wider; it must not widen the page. */
+  overflow: hidden;
+}
+
+.title {
+  margin: 0;
+
+  /* A long name without spaces breaks instead of widening the page (K-22); no hyphens, so a cut
+     line ends with a whole word before "…" (K-42). */
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-title);
+  line-height: 1.25;
+}
+
+.subtitle {
+  overflow: hidden;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* K-42: a title too long for one line gets a smaller font and at most two lines, so the head
+   keeps its height; above a subtitle a bit smaller still. */
+.long .title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--font-size-title-long);
+  line-height: 1.2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.long.withSubtitle .title {
+  font-size: var(--font-size-base);
+  line-height: 1.15;
+}
+
+.long.withSubtitle .subtitle {
+  line-height: 1.15;
+}
+
+/* The title in one line at full size, invisible, only to measure whether it fits. */
+.probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  font-size: var(--font-size-title);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.probe::before {
+  content: attr(data-text);
+}

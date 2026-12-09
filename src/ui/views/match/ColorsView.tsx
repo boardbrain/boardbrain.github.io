@@ -13,6 +13,7 @@ import { useChosenPreparation } from './PreparationLayout';
 import { WizardDots } from './WizardDots';
 import shared from './Match.module.css';
 import { cx } from '@/ui/components/classNames';
+import { PageTitle } from '@/ui/components/PageTitle';
 import styles from './ColorsView.module.css';
 
 /**
@@ -58,12 +59,10 @@ export function ColorsView(): React.JSX.Element | null {
     <main className={shared.main}>
       <div className={shared.pageHead}>
         <BackButton fallback="/partie/neu/optionen" />
-        <div className={shared.titles}>
-          <h1 className={shared.title}>{t('partie.farbenTitel')}</h1>
-          <div className={shared.sub}>
-            {t('partie.schritt', { spiel: t('spiele.namen.catan'), nummer: 3 })}
-          </div>
-        </div>
+        <PageTitle
+          title={t('partie.farbenTitel')}
+          subtitle={t('partie.schritt', { spiel: t('spiele.namen.catan'), nummer: 3 })}
+        />
       </div>
       <WizardDots done={3} />
       <div className={shared.chosenTable}>

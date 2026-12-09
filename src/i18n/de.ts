@@ -418,7 +418,7 @@ export const de = {
     angelegtAm: 'eigenes Spiel · angelegt am {datum}',
     tisch: 'Tisch',
     tische: 'Tische',
-    tischeUeberschrift: 'Tische nur für {spiel} · {anzahl}',
+    tischeUeberschrift: 'Tische nur für dieses Spiel · {anzahl}',
     tischeListe: 'Tische nur für {spiel}',
     keinTisch:
       'Noch kein Tisch spielt nur {spiel}. Gespielt werden kann es an jedem Tisch für alle Spiele.',

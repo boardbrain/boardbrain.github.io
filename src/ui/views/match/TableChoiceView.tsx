@@ -18,6 +18,7 @@ import { WizardDots } from './WizardDots';
 import shared from './Match.module.css';
 import styles from './TableChoiceView.module.css';
 import { cx } from '@/ui/components/classNames';
+import { PageTitle } from '@/ui/components/PageTitle';
 
 const FULL_CIRCLE_DEGREES = 360;
 /**
@@ -88,12 +89,10 @@ export function TableChoiceView(): React.JSX.Element | null {
     <main className={shared.main}>
       <div className={shared.pageHead}>
         <BackButton fallback="/partie/neu" />
-        <div className={shared.titles}>
-          <h1 className={shared.title}>{t('partie.tischTitel')}</h1>
-          <div className={shared.sub}>
-            {t('partie.schritt', { spiel: t('spiele.namen.catan'), nummer: 1 })}
-          </div>
-        </div>
+        <PageTitle
+          title={t('partie.tischTitel')}
+          subtitle={t('partie.schritt', { spiel: t('spiele.namen.catan'), nummer: 1 })}
+        />
         {playable.length > 0 && (
           <SearchButton
             labels={TABLE_SEARCH_LABELS}
