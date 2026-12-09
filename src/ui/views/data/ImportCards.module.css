@@ -270,14 +270,26 @@
   white-space: nowrap;
 }
 
-/* As high as the letters of the line, so the two lines of a value keep their height; raised so
-   the middle of a coin meets the middle of the text (measured at 320 and 390 px). */
+/* No higher than the line, so the two lines of a value keep their height; its middle on the middle
+   of the capitals, measured in the font of the device (cap), so it sits alike on every system font. */
 .seatCoin {
+  width: 0.76rem;
+  height: 0.76rem;
   margin-right: 2px;
-  font-size: 0.4rem;
-  vertical-align: 0.35em;
-  border-width: 1px;
-  box-shadow: none;
+  vertical-align: calc(0.5cap - 0.38rem);
+}
+
+.seatDisc {
+  stroke: var(--color-surface);
+  stroke-width: 1.6;
+}
+
+.seatLetter {
+  font-size: 10.5px;
+  font-weight: 800;
+  dominant-baseline: central;
+  text-anchor: middle;
+  fill: var(--color-on-catan);
 }
 
 /* A value of a comparison stays two lines at most; "Vergleichen" shows it whole (I4-F). */

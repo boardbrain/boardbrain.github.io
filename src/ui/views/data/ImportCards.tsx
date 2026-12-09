@@ -21,7 +21,6 @@ import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import { useIsClamped } from '@/ui/components/useIsClamped';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
-import { Coin as CatanCoin } from '@/ui/views/match/Coin';
 import {
   chosenId,
   chosenSetting,
@@ -188,7 +187,20 @@ function SeatCoins({ seats }: { readonly seats: readonly ColorSeat[] }): React.J
   return (
     <span className={styles.seatCoins}>
       {seats.map((seat) => (
-        <CatanCoin key={seat.id} name={seat.name} color={seat.color} className={styles.seatCoin} />
+        // A picture, not a box with a letter: Safari counted the line of the letter towards the
+        // two lines of the clamp and cut the values off (PO 09.12.2026, iPad).
+        <svg key={seat.id} className={styles.seatCoin} viewBox="0 0 20 20" aria-hidden="true">
+          <circle
+            cx="10"
+            cy="10"
+            r="9.2"
+            className={styles.seatDisc}
+            style={{ fill: `var(--color-catan-${seat.color})` }}
+          />
+          <text x="10" y="10" className={styles.seatLetter}>
+            {seat.name.slice(0, 1)}
+          </text>
+        </svg>
       ))}
     </span>
   );
