@@ -18,8 +18,11 @@ function aRecord(snapshotId: string): ImportRecord {
     newMatchIds: [toMatchId('00000000-0000-4000-8000-0000000000a1')],
     changedMatchIds: [],
     newPersons: 1,
+    changedPersons: 0,
     newGroups: 0,
+    changedGroups: 0,
     newGames: 0,
+    changedGames: 0,
   };
 }
 

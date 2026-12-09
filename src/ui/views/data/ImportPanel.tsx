@@ -1,21 +1,31 @@
 import { useRef, useState, useTransition } from 'react';
 import type { ImportOpenError, PreparedImport } from '@/app/services/importService';
+import { isEffectiveImport } from '@/core/backup';
 import { NO_DECISIONS, SELECT_ALL } from '@/core/exchange';
 import { t, type TextKey } from '@/i18n/t';
-import { useCurrentScorePad, useCurrentSession } from '@/infra/db/readHooks';
+import { useCurrentScorePad, useCurrentSession, useImportHistory } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
-import { FileIcon, InfoIcon } from '@/ui/components/Icons';
-import { PressableButton } from '@/ui/components/Pressable';
-import { EndMatchDialog } from '@/ui/views/match/EndMatchDialog';
+import { ChevronIcon, FileIcon, InfoIcon } from '@/ui/components/Icons';
+import { PressableButton, PressableLink } from '@/ui/components/Pressable';
+import { useNow } from '@/ui/components/useNow';
+import { cx } from '@/ui/components/classNames';
+import overview from '@/ui/views/management/Overview.module.css';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
-import { EndScorePadDialog } from '@/ui/views/scorepad/EndScorePadDialog';
+import { EndLockDialog } from './EndLockDialog';
 import { ExportInfoSheet } from './ExportInfoSheet';
+import { importNote, importRowTitle } from './importHistoryModel';
+import { IconBox } from './MarkRow';
 import { newSession, type ImportScreen, type ImportSession } from './importSession';
 import { RestoreLock, type LockKind } from './RestoreLock';
 import styles from './DataView.module.css';
 import flow from './ImportFlow.module.css';
+import history from './ImportHistory.module.css';
 
 const BUTTON_ICON_SIZE = 20;
+const ROW_ICON_SIZE = 22;
+const CHEVRON_SIZE = 18;
+// How often "heute" and "gestern" are written anew.
+const CLOCK_TICK_MS = 15_000;
 
 // What a file that cannot be imported says (US-EI-03 AK-4, AK-10, ADR-036).
 const OPEN_ERROR: Readonly<
@@ -34,28 +44,31 @@ const OPEN_ERROR: Readonly<
 /**
  * The tab "Import" (US-EI-03, design I4-F I1): "Datei wählen" for a backup or a partial export,
  * locked while a match or score pad runs (AK-7). A file that brings nothing new says so at once
- * (B9); otherwise the import opens on its own pages.
+ * (B9); otherwise the import opens on its own pages. Below, the last imports (US-EI-06 AK-1); a
+ * row opens what the import took over, with "Rückgängig".
  */
 export function ImportPanel({
   onOpened,
 }: {
   readonly onOpened: (session: ImportSession, screen: ImportScreen) => void;
 }): React.JSX.Element | null {
-  const { db, imports, session, scorePad } = useAppDependencies();
+  const { db, imports } = useAppDependencies();
   const current = useCurrentSession(db);
   const pad = useCurrentScorePad(db);
+  const imported = useImportHistory(db);
+  const now = new Date(useNow(CLOCK_TICK_MS));
   const inputRef = useRef<HTMLInputElement>(null);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [isAskingEnd, setIsAskingEnd] = useState(false);
   const [failure, setFailure] = useState<Exclude<ImportOpenError, 'session-active'> | null>(null);
   const [error, setError] = useState<{ readonly error: unknown } | null>(null);
   const [isReading, startReading] = useTransition();
-  const [, startTransition] = useTransition();
   if (error !== null) {
     // An unexpected error: the frame route shows the error screen (K-5).
     throw error.error;
   }
-  if (current === undefined || pad === undefined) {
+  // Drawn once everything is read, so the list does not appear after the button (K-40).
+  if (current === undefined || pad === undefined || imported === undefined) {
     return null;
   }
   const lock: LockKind | null =
@@ -124,6 +137,40 @@ export function ImportPanel({
         {t(isReading ? 'daten.importieren.wird' : 'daten.dateiWaehlen')}
       </PressableButton>
       <p className={styles.status}>{t('daten.importieren.nimmt')}</p>
+      {imported.records.length > 0 && (
+        <>
+          <div className={styles.head}>
+            <h2 className={styles.heading}>{t('daten.importieren.verlauf.ueberschrift')}</h2>
+          </div>
+          <ul className={overview.rows}>
+            {imported.records.map((record) => {
+              const note = importNote(record, isEffectiveImport(imported, record.snapshotId));
+              return (
+                <li key={record.snapshotId}>
+                  <PressableLink
+                    to={`/daten/importe/${record.snapshotId}`}
+                    className={overview.row}
+                  >
+                    <IconBox>
+                      <FileIcon size={ROW_ICON_SIZE} />
+                    </IconBox>
+                    <span className={overview.rowText}>
+                      <strong className={overview.rowTitle}>{importRowTitle(record, now)}</strong>
+                      {note !== null && <span className={overview.rowNote}>{note}</span>}
+                      <span className={cx(overview.rowNote, history.fileName)}>
+                        {record.fileName}
+                      </span>
+                    </span>
+                    <span className={overview.chevron}>
+                      <ChevronIcon size={CHEVRON_SIZE} />
+                    </span>
+                  </PressableLink>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
       <input
         ref={inputRef}
         className={flow.fileInput}
@@ -158,30 +205,12 @@ export function ImportPanel({
           }}
         />
       )}
-      {isAskingEnd && lock === 'score-pad' && (
-        <EndScorePadDialog
-          roundCount={pad.status === 'active' ? pad.pad.rounds.length : null}
-          onCancel={() => {
+      {isAskingEnd && lock !== null && (
+        <EndLockDialog
+          lock={lock}
+          pad={pad}
+          onClose={() => {
             setIsAskingEnd(false);
-          }}
-          onEnd={() => {
-            setIsAskingEnd(false);
-            startTransition(async () => {
-              await scorePad.endWithoutResult();
-            });
-          }}
-        />
-      )}
-      {isAskingEnd && lock === 'match' && (
-        <EndMatchDialog
-          onCancel={() => {
-            setIsAskingEnd(false);
-          }}
-          onEnd={() => {
-            setIsAskingEnd(false);
-            startTransition(async () => {
-              await session.endWithoutResult();
-            });
           }}
         />
       )}

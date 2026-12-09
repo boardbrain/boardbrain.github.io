@@ -196,6 +196,21 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await page.getByRole('button', { name: 'Importieren' }).click();
     await expect(page.getByRole('heading', { name: 'Import fertig' })).toBeVisible();
     await expectNoProblems(page, 'import, done');
+
+    // US-EI-06: the last imports, one import with its matches, its undo and after it.
+    await page.getByRole('button', { name: 'Fertig' }).click();
+    await expect(page.getByRole('heading', { name: 'Letzte Importe' })).toBeVisible();
+    await expectNoProblems(page, 'import, last imports');
+    await page.getByRole('link', { name: /^Heute, /u }).click();
+    await expect(page.getByRole('heading', { name: 'Neue Partien' })).toBeVisible();
+    await expectNoProblems(page, 'import, one import');
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    const undo = page.getByRole('dialog', { name: 'Import rückgängig machen?' });
+    await expect(undo.getByRole('button', { name: 'Rückgängig' })).toBeVisible();
+    await expectNoProblems(page, 'import, undoing an import');
+    await undo.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(page.getByText('Wirkt nicht mehr')).toBeVisible();
+    await expectNoProblems(page, 'import, an import undone');
   });
 
   test('I4-F: a changed game and match with the longest values, cut in two lines and compared', async ({

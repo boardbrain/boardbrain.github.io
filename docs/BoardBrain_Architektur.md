@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Architektur und Technologieentscheidungen |
-| Version | 0.74 |
+| Version | 0.75 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 08.12.2026 |
+| Stand | 09.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, BoardBrain_Spezifikation.md |
 | Sprache | Deutsch |
 
@@ -88,6 +88,7 @@
 | 0.72 | 06.12.2026 | Nach der Planung von I4-E (Anforderungsdokumentation 0.43, E-81 bis E-83; Spezifikation 0.38): Beim Umkehren der Wertung folgen die gespeicherten Sieger den Punkten (`withWinnersFromScores` in `core/results`), vorher „Vor Bearbeiten“, wenn sich ein Sieger ändert; die Transaktion des `MasterDataService` umfasst dafür Sicherungspunkte (7.1, 9.2, 9.5); Version 4 der Datenbank korrigiert widersprüchliche Sieger aus 0.3.x mit eingefrorener Logik (7.3, K-38); beim Import wird ein geändertes eigenes Spiel je Einstellung entschieden, nach den Regeln von „Spiel bearbeiten“, nichts wird weggelassen, geänderte Spiele vor unbekannten, Zählung „neu bestimmt“ statt „nicht passend“ (8.4); geplanter Verlauf der letzten drei Importe im Sicherungspunkt „Vor Import“ (8.4) |
 | 0.73 | 07.12.2026 | K-40: `StartDataProvider` hält die Daten des Starts über alle Seiten geladen, der Start ist im ersten Bild vollständig; beim Öffnen der App bleibt das Logo verborgen, bis die Hinweise feststehen (13.1) |
 | 0.74 | 08.12.2026 | I4-F Import: Oberfläche (Anforderungsdokumentation 0.44, E-84 bis E-90; Spezifikation 0.39): Seiten des Imports in der Adresse, Antworten und Entwürfe nur im Arbeitsspeicher, Fragen in Schritten mit „Neu gefragt“ nach geänderten Antworten, Vorschau „Das passiert“ mit derselben Rechnung wie die Übernahme, Punkte übernehmen (E-84), jede eigene Partie nur einmal als Dublette (E-87); Verlauf der Importe in einem eigenen Eintrag statt im Sicherungspunkt (E-86, geplant); ein geändertes eigenes Spiel als anderes Spiel (`split`, E-88); Farben am Tisch zählen nicht, meine bleiben (E-89) (8.4); Hinweise als Vorschlagsrahmen, Catan-Farben als Münzen (`colorSeats`), Frage bei Dubletten mit „deine bleibt“ (`keptParts`), Dubletten über Mitternacht und kein Vorschlag bei Gleichstand (E-90), i-Symbole auf Großbuchstabenhöhe |
+| 0.75 | 09.12.2026 | I4-F Etappe 3, Verlauf der Importe (US-EI-06, E-83, E-86): Eintrag `imports` in `meta` mit den letzten drei Importen und den wirksamen (7.3, 8.4), jeder Sicherungspunkt merkt sich die wirksamen Importe (`effectiveImports`), eine Wiederherstellung übernimmt sie (9.1, 9.4); Liste „Letzte Importe“ im Reiter „Import“ und Seite eines Imports `#/daten/importe/:snapshotId` mit „Rückgängig“ (8.4) |
 
 ## Inhaltsverzeichnis
 
@@ -671,7 +672,7 @@ Eine IndexedDB-Datenbank `boardbrain` mit folgenden Stores (ADR-007):
 | `snapshots` | `id` | `createdAt`, `reason` | Sicherungspunkte (Kapitel 9) |
 | `session` | `id` | – | Genau ein Eintrag `current` oder leer (Kapitel 10) |
 | `scorePad` | `id` | – | Laufender Notizblock: genau ein Eintrag `current` oder leer (10.5); seit Version 3 der Datenbank *(neu in 0.46)* |
-| `meta` | `key` | – | `settings` (Ton, Design, Akzentfarbe, „Ich hasse Catan!“), `state` (Zeitstempel, Hinweise, Erinnerung) und `errors` (die letzten fünf unerwarteten Fehler für die Diagnose, keine Nutzerdaten im Sinne von 7.4; seit K-9) |
+| `meta` | `key` | – | `settings` (Ton, Design, Akzentfarbe, „Ich hasse Catan!“), `state` (Zeitstempel, Hinweise, Erinnerung), `errors` (die letzten fünf unerwarteten Fehler für die Diagnose, keine Nutzerdaten im Sinne von 7.4; seit K-9) und `imports` (Verlauf der letzten drei Importe, 8.4; seit I4-F, *ergänzt in 0.75*) |
 
 ```ts
 // infra/db/database.ts (Skizze)
@@ -882,7 +883,12 @@ Der Inhaltsvergleich nutzt eine kanonische Darstellung (sortierte Schlüssel), d
 
 **Zusammenfassung:** Vor Phase 4 zeigt „Das passiert“, nach Phase 4 „Import fertig“ die Anzahl neuer, aktualisierter, zugeordneter und übersprungener Datensätze (US-EI-03 AK-6, AK-13). Beide rechnen mit `planImport`; die Vorschau schreibt nichts. *(ergänzt in 0.74)*
 
-**Verlauf der Importe (I4-F, E-83, E-86):** *(neu in 0.72, geändert in 0.74, geplant)* Der Verlauf liegt in einem eigenen Eintrag `imports` im Store `meta`, nicht im Sicherungspunkt „Vor Import“: Den Reiter zu öffnen hieße sonst, Sicherungspunkte von bis zu einigen Megabyte zu lesen, und er würde wie in K-40 aufblinken. Je Import stehen dort die Kennung seines Sicherungspunkts, die Kennungen neuer und geänderter Partien und die Zahl neuer Personen, Tische und Spiele; er kommt in kein Backup (US-EI-06 AK-3, AK-4). Welche Importe noch wirken, folgt genau dem Stand der Daten: Jeder Sicherungspunkt merkt sich die Menge der zu seinem Zeitpunkt wirksamen Importe, und wer einen Sicherungspunkt wiederherstellt, übernimmt diese Menge (US-EI-06 AK-5). Die Oberfläche öffnet die Partien über die Ergebnisliste; gelöschte Partien zeigt sie nicht. Die Einzelheiten folgen mit der Umsetzung (Etappe 3 von I4-F).
+**Verlauf der Importe (I4-F, E-83, E-86):** *(neu in 0.72, geändert in 0.74 und 0.75)* Der Verlauf liegt in einem eigenen Eintrag `imports` im Store `meta`, nicht im Sicherungspunkt „Vor Import“: Den Reiter zu öffnen hieße sonst, Sicherungspunkte von bis zu einigen Megabyte zu lesen, und er würde wie in K-40 aufblinken. Je Import stehen dort die Kennung seines Sicherungspunkts, die Kennungen neuer und geänderter Partien und die Zahl neuer Personen, Tische und Spiele; er kommt in kein Backup (US-EI-06 AK-3, AK-4). Welche Importe noch wirken, folgt genau dem Stand der Daten: Jeder Sicherungspunkt merkt sich die Menge der zu seinem Zeitpunkt wirksamen Importe, und wer einen Sicherungspunkt wiederherstellt, übernimmt diese Menge (US-EI-06 AK-5). Die Oberfläche öffnet die Partien über die Ergebnisliste; gelöschte Partien zeigt sie nicht.
+
+- **Daten (`core/backup/importHistory.ts`):** `ImportHistory` mit `records` (neueste zuerst, höchstens `IMPORT_HISTORY_SIZE` = 3, so viele wie die Aufbewahrung Sicherungspunkte „Vor Import“ schützt) und `effective` (Kennungen der Sicherungspunkte wirksamer Importe). Ein `ImportRecord` hält Kennung des Sicherungspunkts, Zeitpunkt, Dateiname, die Kennungen neuer und geänderter Partien (geändert zählt auch neu bestimmte Sieger, K-38) und die Zahl neuer und geänderter Personen, Tische und Spiele; die geänderten zählen mit, damit ein Import, der nur ein Spiel ändert, nicht leer aussieht. `recordImport` stellt einen Import vorn an und macht ihn wirksam, `adoptEffective` übernimmt die Menge eines Sicherungspunkts. *(neu in 0.75)*
+- **Speicher:** Der Eintrag `imports` in `meta` (`ImportHistoryRepository`, gehört zu `SnapshotRepositories`, weil jeder Sicherungspunkt ihn liest). Ein fehlender Eintrag ist der leere Verlauf, ein fehlendes `effectiveImports` an einem älteren Sicherungspunkt heißt „keine wirksamen Importe“; beides braucht keine neue Datenbankversion (7.3). Kein Export liest `meta`, daher steht der Verlauf in keinem Backup (US-EI-06 AK-4). *(neu in 0.75)*
+- **Schreiben:** `ImportService.commit` vermerkt den Import in derselben Transaktion wie „Vor Import“ und die Datensätze; ein Import ohne Änderung erscheint nicht (F5). `takeSnapshot` legt die wirksamen Importe in den Sicherungspunkt (`effectiveImports`), `BackupService.restore` übernimmt sie nach dem Ersetzen der Daten. Damit gilt nach „Rückgängig“ (Wiederherstellen von „Vor Import“) der Import als nicht mehr wirksam, nach dem Rückgängigmachen davon (Wiederherstellen von „Vor Wiederherstellung“) wieder, und nach dem Wiederherstellen irgendeines älteren Sicherungspunkts gelten genau die Importe, die damals wirkten. *(neu in 0.75)*
+- **Oberfläche:** Im Reiter „Import“ unter „Datei wählen“ die Liste „Letzte Importe“ (nur wenn es welche gibt): Tag und Uhrzeit als Titel, darunter das Erste, was übernommen wurde („5 Partien neu · 2 geändert“) oder „Wirkt nicht mehr“, und der Dateiname, der umbricht statt gekürzt zu werden. Eine Zeile öffnet `#/daten/importe/:snapshotId` (`ImportRecordView`): „Import von ‹Zeitpunkt›“, die Box „Übernommen“ mit Datei und den Zahlen je Art, dann „Neue Partien“ und „Geänderte Partien“ als Ergebnisliste wie „Letzte Partien“ (`ResultDays`), jede öffnet ihr Ergebnis mit „Bearbeiten“. Unten „Rückgängig“; es öffnet das Blatt der Wiederherstellung (`RestoreSheet`) mit eigenen Worten: „Import rückgängig machen?“, „Alles seit dem Import geht verloren“, die genauen Folgen und ein roter Knopf „Rückgängig“. Danach schwebt oben „Import rückgängig gemacht“ mit „Rückgängig“ wie nach einer Wiederherstellung (9.6). Ein nicht mehr wirksamer Import zeigt oben „Wirkt nicht mehr“ mit dem Grund, keine Partien und kein „Rückgängig“. Die Frage nach „Beenden“ einer laufenden Partie oder eines Notizblocks ist für Sicherung, Import und diese Seite derselbe Baustein `EndLockDialog`. *(neu in 0.75)*
 
 **Umsetzung (I4-E):** *(neu in 0.71)*
 
@@ -918,6 +924,7 @@ export interface Snapshot {
   createdAt: IsoTimestamp;
   reason: 'before-import' | 'before-restore' | 'before-delete' | 'before-update' | 'daily' | 'manual';
   label?: string;              // z. B. Dateiname des Imports
+  effectiveImports?: string[]; // wirksame Importe in diesem Moment (8.4, E-86); seit I4-F
   sizeBytes: number;
   payload: ExportFile;         // scope.type = 'snapshot', ohne settings und appState
 }
@@ -955,7 +962,7 @@ Beispieltests und Eigenschaftstests mit fast-check prüfen Obergrenze, die 10 ne
 3. In einer Transaktion: Sicherungspunkt „Vor Wiederherstellung“ aus dem aktuellen Stand anlegen, die Stores `persons`, `groups`, `games`, `matches` leeren und mit dem Payload füllen, `lastUserDataChangeAt` setzen, Aufbewahrung anwenden.
 4. Einstellungen bleiben unverändert (FA-DS-07).
 
-„Import rückgängig machen“ ist dieselbe Wiederherstellung mit dem Sicherungspunkt „Vor Import“ (US-EI-06). Ebenso „Rückgängig“ direkt nach einer Wiederherstellung mit dem Sicherungspunkt „Vor Wiederherstellung“ (US-DS-02 AK-6). *(ergänzt in 0.67)*
+„Import rückgängig machen“ ist dieselbe Wiederherstellung mit dem Sicherungspunkt „Vor Import“ (US-EI-06). Jede Wiederherstellung übernimmt in derselben Transaktion die wirksamen Importe des Sicherungspunkts (8.4, E-86). *(ergänzt in 0.75)* Ebenso „Rückgängig“ direkt nach einer Wiederherstellung mit dem Sicherungspunkt „Vor Wiederherstellung“ (US-DS-02 AK-6). *(ergänzt in 0.67)*
 
 Vorher zeigt die Oberfläche die Folgen (US-DS-02 AK-2, FA-DS-08): `compareUserData` in `core/backup/compare.ts` ordnet die Datensätze je Art über ihre Kennung zu und liefert `lost` (seitdem neu, fehlen danach), `back` (seitdem gelöscht, wieder da) und `reset` (seitdem geändert, in der Fassung des Sicherungspunkts). Geändert heißt: irgendein Feld weicht ab, unabhängig von der Reihenfolge der Schlüssel. *(neu in 0.67)*
 

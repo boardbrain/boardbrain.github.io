@@ -280,8 +280,11 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
               newMatchIds: records.matches.filter((match) => !before.has(match.id)).map(idOf),
               changedMatchIds: records.matches.filter((match) => before.has(match.id)).map(idOf),
               newPersons: summary.persons.added,
+              changedPersons: summary.persons.updated,
               newGroups: summary.groups.added,
+              changedGroups: summary.groups.updated,
               newGames: summary.games.added,
+              changedGames: summary.games.updated,
             }),
           );
           // F4 of I4-E: the data here are now exactly this full backup.

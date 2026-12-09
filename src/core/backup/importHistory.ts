@@ -18,9 +18,13 @@ export type ImportRecord = {
   readonly newMatchIds: readonly MatchId[];
   /** My matches the import changed, also those whose winners it determined anew (K-38). */
   readonly changedMatchIds: readonly MatchId[];
+  /** How many persons, tables and games it added or changed; their names are not kept. */
   readonly newPersons: number;
+  readonly changedPersons: number;
   readonly newGroups: number;
+  readonly changedGroups: number;
   readonly newGames: number;
+  readonly changedGames: number;
 };
 
 /**

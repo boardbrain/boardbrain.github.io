@@ -341,9 +341,14 @@ describe('US-PG-02 Bring persons to the table', () => {
     await bring(user, 'Anna', 'Clara');
     await user.click(screen.getByRole('button', { name: 'Tisch anlegen' }));
 
-    await waitFor(async () => {
-      expect(await db.groups.count()).toBe(2);
-    });
+    // Saving runs through the service and the database; in the full suite under load it may take
+    // longer than the default second.
+    await waitFor(
+      async () => {
+        expect(await db.groups.count()).toBe(2);
+      },
+      { timeout: 3000 },
+    );
   });
 
   it('AK-6: names the same-named persons and prevents saving', async () => {

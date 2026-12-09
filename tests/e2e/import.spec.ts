@@ -99,7 +99,7 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     // The import is the news; the snapshot is a note below it.
     await expect(page.getByRole('heading', { name: 'Übernommen' })).toBeVisible();
     await expect(page.getByText(/^Backup vom /u)).toBeVisible();
-    await expect(page.getByText('Rückgängig über den Sicherungspunkt „Vor Import“')).toBeVisible();
+    await expect(page.getByText('Rückgängig unter „Letzte Importe“')).toBeVisible();
     await page.getByRole('button', { name: 'Fertig' }).click();
     await expect(page.getByRole('button', { name: 'Datei wählen' })).toBeVisible();
 
@@ -443,5 +443,65 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     // The table marked every one of its matches, so all matches are marked too.
     await expect(page.getByRole('checkbox', { checked: false })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Weiter · 2 Partien' })).toBeEnabled();
+  });
+});
+
+test.describe('US-EI-06 the last imports (E-83, E-86)', () => {
+  test('AK-1 to AK-3, AK-5: shows what an import took over, undoes it and undoes that', async ({
+    page,
+  }) => {
+    // Your own backup from another device with one match more: it comes in without a question.
+    const kept = { date: '2026-11-12', winners: ['Ben'] };
+    await seedResults(page, LOCAL, [kept]);
+    await page.goto('/#/daten?reiter=import');
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Datei wählen' }).click();
+    await (
+      await chooser
+    ).setFiles(ownFileOf(LOCAL, [kept, { date: '2026-11-15', winners: ['Clara'] }], {}, (r) => r));
+    await page.getByRole('button', { name: 'Alles übernehmen' }).click();
+    await page.getByRole('button', { name: 'Importieren' }).click();
+    await expect(page.getByText('Rückgängig unter „Letzte Importe“')).toBeVisible();
+    await page.getByRole('button', { name: 'Fertig' }).click();
+
+    // AK-1: the import with day and time, what it took over first, and the file.
+    await expect(page.getByRole('heading', { name: 'Letzte Importe' })).toBeVisible();
+    const row = page.getByRole('link', { name: /^Heute, \d{2}:\d{2}/u });
+    await expect(row).toContainText('1 Partie neu');
+    await expect(row).toContainText('boardbrain_2026-11-20_2000_backup.json.txt');
+    await row.click();
+
+    // AK-3: the file, the counts and the new match, which opens its result.
+    await expect(page.getByRole('heading', { name: /^Import von heute, /u })).toBeVisible();
+    await expect(page.getByText('boardbrain_2026-11-20_2000_backup.json.txt')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Neue Partien' })).toBeVisible();
+    await page.getByRole('link', { name: /Clara gewinnt$/u }).click();
+    await expect(page.getByRole('link', { name: 'Bearbeiten' })).toBeVisible();
+    await page.goBack();
+
+    // AK-2: "Rückgängig" warns first, then restores the state before the import.
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Import rückgängig machen?' });
+    await expect(sheet.getByText('Alles seit dem Import geht verloren')).toBeVisible();
+    await sheet.getByRole('button', { name: 'Rückgängig' }).click();
+    const bar = page.getByRole('status');
+    await expect(bar).toContainText('Import rückgängig gemacht');
+
+    // AK-5: it no longer takes effect, without "Rückgängig" and without its matches.
+    await expect(page.getByText('Wirkt nicht mehr')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Neue Partien' })).toBeHidden();
+    await expect(
+      page.getByText('Rückgängig gemacht oder älterer Stand wiederhergestellt'),
+    ).toBeVisible();
+    // Only the bar still offers "Rückgängig".
+    await expect(page.getByRole('button', { name: 'Rückgängig', exact: true })).toHaveCount(1);
+
+    // AK-5: undoing that brings it back.
+    await bar.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(page.getByRole('status')).toHaveText('Rückgängig gemacht');
+    await expect(page.getByText('Wirkt nicht mehr')).toBeHidden();
+    await expect(page.getByRole('link', { name: /Clara gewinnt$/u })).toBeVisible();
+    await page.goBack();
+    await expect(row).toContainText('1 Partie neu');
   });
 });

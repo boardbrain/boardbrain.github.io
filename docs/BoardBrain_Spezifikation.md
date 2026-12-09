@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.39 |
+| Version | 0.40 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 08.12.2026 |
+| Stand | 09.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -53,6 +53,7 @@
 | 0.37 | 06.12.2026 | Planung von I4-E (Anforderungsdokumentation 0.42, FA-EI-13, E-76 bis E-80): beim Import alles oder ausgewählte Tische, Spiele und einzelne Partien, Benötigtes kommt mit (3.9 Regel 13, neu US-EI-03 AK-11); Tisch zuordnen nur nach Mitgliederzahl, die Spielbindung zählt nicht (3.9 Regel 2, US-EI-05 AK-1); je importierter Person eine Zuordnung für die ganze Datei, bekannte Personen bleiben sie selbst, neuer Tisch mit zugeordneten Personen bekommt eine neue Kennung (3.9 Regel 2, US-EI-05 AK-2); Partien, die nach „Meine behalten“ bei einem Spiel nicht zu dessen Regeln passen, kommen nicht mit (3.9 Regel 9); Zeitpunkte importierter Datensätze, „Zuletzt eingetragen“ (neu 3.9 Regel 14); vollständig in leere Daten übernommene Vollsicherung gilt als letzte Vollsicherung, Einstellungen erst ab I6 (3.9 Regel 10); ein Import ohne Änderung schreibt nichts (3.9 Regel 11, neu US-EI-03 AK-12); Rückverfolgbarkeit (6) |
 | 0.38 | 06.12.2026 | Nach der Planung von I4-E (Anforderungsdokumentation 0.43, E-81 bis E-83): beim Umkehren der Wertung folgen die Sieger den Punkten, Sieger unter den Besten bleiben, vorher „Vor Bearbeiten“, wenn sich ein Sieger ändert (US-VW-07 AK-3, neu AK-5, 3.10); ein geändertes eigenes Spiel wird beim Import je Einstellung entschieden, mit den Regeln von „Spiel bearbeiten“, keine importierte Partie wird weggelassen (3.9 Regel 9, US-EI-04 neu AK-6); die letzten drei Importe zeigen, was sie übernommen haben (US-EI-06 neu AK-3, AK-4); Rückverfolgbarkeit (6) |
 | 0.39 | 08.12.2026 | Planung und Umsetzung von I4-F (Anforderungsdokumentation 0.44, E-84 bis E-90): eine mögliche Dublette wird einer meiner Partien zugeordnet, jede höchstens einmal, ein Vorschlag nur ohne Widerspruch (3.9 K4, US-EI-04 AK-2); gleiche Namen markiert, nichts vorbelegt (3.9 Regel 3, US-EI-05 AK-1, AK-2); ein eigenes Spiel ohne Punkte übernimmt nach Rückfrage die Punkte der Datei, ebenso ein geändertes eigenes Spiel (3.9 Regel 9, neu US-EI-04 AK-7, AK-6); Fragen in Schritten, nach einer geänderten Antwort „Neu gefragt“ (neu 3.9 Regel 15, neu US-EI-05 AK-8); „Das passiert“ vor der Übernahme (neu 3.9 Regel 16, neu US-EI-03 AK-13); die letzten Importe zeigen, ob sie noch wirken (US-EI-06 neu AK-5); ein geändertes eigenes Spiel kann ein anderes Spiel sein (3.9 Regel 9, neu US-EI-04 AK-8, E-88); Farben am Tisch zählen nicht, meine bleiben (3.9 Regel 7, E-89); die Spielbindung, die mehr offen lässt, und die passendste Dublette wie ein Vorschlag gezeichnet, Catan-Farben als Münzen, bei K4 die Frage „Dieselbe Partie bei dir?“ mit „deine bleibt“, mögliche Dubletten auch über Mitternacht, kein Vorschlag bei Gleichstand (3.9 K4, Regel 3, E-90) und Farben auf „Das passiert“ (3.9 Regel 16) |
+| 0.40 | 09.12.2026 | Umsetzung des Verlaufs der Importe in I4-F: Die Liste der letzten Importe kommt aus einem eigenen Verlauf, nicht aus den Sicherungspunkten, wie in E-86 entschieden (3.10) |
 
 ## Inhaltsverzeichnis
 
@@ -434,7 +435,7 @@ Aufbewahrt werden *(geändert in 0.33, E-68)*:
 
 Alle übrigen werden entfernt, sobald ein neuer entsteht; das sind höchstens 29. Der neu entstandene wird nie entfernt, auch wenn die Uhr des Geräts zurückgestellt wurde. Die Liste im Bereich „Sicherung“ nennt die Regel in einer Zeile. Sicherungspunkte liegen auf dem Gerät und schützen nicht vor Deinstallation, Gerätewechsel oder Defekt.
 
-Sicherungspunkte umfassen Personen, Gruppen, eigene Spiele, Partien und Ergebnisse, aber keine Einstellungen und keine laufende Partie. Eine Wiederherstellung lässt die Einstellungen unverändert. Während einer laufenden Partie ist die Wiederherstellung gesperrt (→ 3.5). Die Liste der letzten 3 Importe (US-EI-06) ergibt sich aus den Sicherungspunkten „Vor Import“.
+Sicherungspunkte umfassen Personen, Gruppen, eigene Spiele, Partien und Ergebnisse, aber keine Einstellungen und keine laufende Partie. Eine Wiederherstellung lässt die Einstellungen unverändert. Während einer laufenden Partie ist die Wiederherstellung gesperrt (→ 3.5). Die Liste der letzten 3 Importe (US-EI-06) liegt in einem eigenen Verlauf auf dem Gerät (E-86); rückgängig gemacht wird ein Import über seinen Sicherungspunkt „Vor Import“. *(geändert in 0.40)*
 
 ### 3.11 Export-Erinnerung
 
