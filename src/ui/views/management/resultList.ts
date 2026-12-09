@@ -1,4 +1,11 @@
-import type { CustomGame, GameId, LocalDate, Match, PersonId, ScoringDirection } from '@/core/model';
+import type {
+  CustomGame,
+  GameId,
+  LocalDate,
+  Match,
+  PersonId,
+  ScoringDirection,
+} from '@/core/model';
 import { CATAN_GAME_ID } from '@/games/catan';
 import { placesOf } from '@/core/results';
 import { t } from '@/i18n/t';
