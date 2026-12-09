@@ -24,6 +24,7 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import { ChevronIcon, TableIcon } from '@/ui/components/Icons';
 import { Page } from '@/ui/components/Page';
 import { PressableLink } from '@/ui/components/Pressable';
+import { StickyBar } from '@/ui/components/StickyBar';
 import { cx } from '@/ui/components/classNames';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
 import { WinnerCoins } from '@/ui/views/management/GroupResults';
@@ -337,14 +338,14 @@ function MatchMarkList({
   return (
     <Page title={group.name} backFallback="/daten/partien" hasFooter>
       {options.length > 0 && (
-        <div className={styles.filterBar}>
+        <StickyBar className={styles.filterBar}>
           <SlidingSegments
             label={t('daten.spiel')}
             options={options}
             selected={chosen}
             onSelect={setFilter}
           />
-        </div>
+        </StickyBar>
       )}
       <div ref={listRef} className={results.days}>
         {days.map((day) => {

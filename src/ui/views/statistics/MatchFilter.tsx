@@ -5,6 +5,7 @@ import { selectMatches, type StatsPeriod, type StatsSelection } from '@/core/sta
 import { t } from '@/i18n/t';
 import { CalendarIcon, ChevronDownIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
+import { StickyBar } from '@/ui/components/StickyBar';
 import { cx } from '@/ui/components/classNames';
 import { useToday } from '@/ui/views/games/useToday';
 import { gameNameOf } from '@/ui/views/management/resultList';
@@ -131,7 +132,7 @@ function FilterBar({
   const total = selection.games.reduce((sum, game) => sum + game.matchCount, 0);
   const label = periodLabel(period);
   return (
-    <div className={styles.filterBar}>
+    <StickyBar className={styles.filterBar}>
       <div className={styles.filterRow}>
         {selection.canChooseGame ? (
           <SlidingSegments
@@ -202,6 +203,6 @@ function FilterBar({
           isSmall
         />
       )}
-    </div>
+    </StickyBar>
   );
 }

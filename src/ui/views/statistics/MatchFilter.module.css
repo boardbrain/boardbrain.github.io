@@ -29,17 +29,13 @@
   text-overflow: ellipsis;
 }
 
-/* Filter bar: stays at the top while scrolling (design I3-D). */
+/* Filter bar: stays at the top while scrolling (design I3-D), as a StickyBar with its backdrop
+   only while the content runs beneath it (K-39). */
 .filterBar {
-  position: sticky;
-  top: 0;
-  z-index: 6;
   display: grid;
   gap: 8px;
   margin: -8px calc(-1 * var(--page-padding-side)) -10px;
   padding: 8px var(--page-padding-side) 10px;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
 }
 
 @media (width >= 62.5rem) {
