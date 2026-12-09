@@ -1,5 +1,5 @@
 import type { BackupStore } from '@/app/ports';
-import { compareUserData, hasChanges, type SnapshotKey } from '@/core/backup';
+import { compareUserData, hasChanges, recordImport, type SnapshotKey } from '@/core/backup';
 import {
   analyzeImport,
   checkImportConflicts,
@@ -20,7 +20,15 @@ import {
   type ImportSummary,
   type UserData,
 } from '@/core/exchange';
-import { toGameId, toGroupId, type CustomGame, type GameId, type IsoTimestamp } from '@/core/model';
+import {
+  toGameId,
+  toGroupId,
+  type CustomGame,
+  type GameId,
+  type IsoTimestamp,
+  type Match,
+  type MatchId,
+} from '@/core/model';
 import { assert, err, ok, type Result } from '@/core/shared';
 import { gameCapabilities, SUPPORTED_GAMES } from '@/games/registry';
 import type { SessionActiveError } from './sessionService';
@@ -118,9 +126,10 @@ export type ImportService = {
   ): Result<ImportPreview, DecisionsIncompleteError>;
   /**
    * Phase 4 in one transaction (US-EI-03 AK-1): checks the lock again (AK-7) and that the data did
-   * not change since `open` (R5), takes the snapshot "Vor Import" with the file name and writes
-   * the records. Without changes it writes nothing, not even a snapshot (F5). A full backup taken
-   * over completely into empty data counts as the last full backup (F4).
+   * not change since `open` (R5), takes the snapshot "Vor Import" with the file name, writes
+   * the records and notes the import in the history (US-EI-06, E-83, E-86). Without changes it
+   * writes nothing, not even a snapshot (F5). A full backup taken over completely into empty data
+   * counts as the last full backup (F4).
    */
   commit(
     prepared: PreparedImport,
@@ -158,6 +167,10 @@ export function importGameCatalog(names: ReadonlyMap<GameId, string>): GameCatal
 
 function isSameUserData(a: UserData, b: UserData): boolean {
   return !hasChanges(compareUserData(a, b));
+}
+
+function idOf({ id }: Match): MatchId {
+  return id;
 }
 
 function earlier(at: IsoTimestamp, now: IsoTimestamp): IsoTimestamp {
@@ -256,6 +269,21 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
             prepared.fileName,
           );
           await repositories.userData.putAll(records, now);
+          // US-EI-06 AK-3, E-83, E-86: what it took over, kept on the device only.
+          const before = new Set(local.matches.map((match) => match.id));
+          const history = await repositories.importHistory.get();
+          await repositories.importHistory.put(
+            recordImport(history, {
+              snapshotId: snapshot.id,
+              importedAt: now,
+              fileName: prepared.fileName,
+              newMatchIds: records.matches.filter((match) => !before.has(match.id)).map(idOf),
+              changedMatchIds: records.matches.filter((match) => before.has(match.id)).map(idOf),
+              newPersons: summary.persons.added,
+              newGroups: summary.groups.added,
+              newGames: summary.games.added,
+            }),
+          );
           // F4 of I4-E: the data here are now exactly this full backup.
           if (
             prepared.file.scope.type === 'full' &&

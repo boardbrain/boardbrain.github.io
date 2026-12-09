@@ -83,6 +83,7 @@ export class InMemoryResultStore implements ResultStore {
       },
       snapshots: draft.snapshotRepository(),
       appState: draft.appStateRepository(),
+      importHistory: draft.importHistoryRepository(),
       matches: {
         get: (id) => Promise.resolve(structuredClone(matches.get(id))),
         add: (match) => {

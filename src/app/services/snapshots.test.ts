@@ -19,6 +19,7 @@ function repositoriesOf(draft: SnapshotDraft): SnapshotRepositories {
     userData: { readAll: () => Promise.resolve(sampleUserData()) },
     snapshots: draft.snapshotRepository(),
     appState: draft.appStateRepository(),
+    importHistory: draft.importHistoryRepository(),
   };
 }
 
@@ -52,6 +53,18 @@ describe('US-DS-01 taking a snapshot inside a transaction', () => {
     );
 
     expect(draft.snapshots[0]?.label).toBe('boardbrain_2026-12-03_vollsicherung.json');
+  });
+
+  it('E-86: remembers the imports in effect at its moment', async () => {
+    const draft = new SnapshotDraft([], {}, { records: [], effective: ['i2', 'i1'] });
+
+    await takeSnapshot(repositoriesOf(draft), 'manual', {
+      ids: sequentialIds(),
+      clock: fixedClock(),
+      appVersion: TEST_APP_VERSION,
+    });
+
+    expect(draft.snapshots[0]?.effectiveImports).toEqual(['i2', 'i1']);
   });
 
   it('AK-2: applies the retention after storing: the 10 newest and the oldest of the day', async () => {

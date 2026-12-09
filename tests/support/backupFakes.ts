@@ -3,10 +3,16 @@ import type {
   AppStateRepository,
   BackupRepositories,
   BackupStore,
+  ImportHistoryRepository,
   SnapshotRepository,
   StoredSession,
 } from '@/app/ports';
-import type { AppState, Snapshot } from '@/core/backup';
+import {
+  EMPTY_IMPORT_HISTORY,
+  type AppState,
+  type ImportHistory,
+  type Snapshot,
+} from '@/core/backup';
 import type { UserData } from '@/core/exchange';
 import type { IsoTimestamp } from '@/core/model';
 import type { ScorePad } from '@/core/scorepad';
@@ -23,10 +29,16 @@ export const TEST_APP_VERSION = '0.4.0';
 export class SnapshotDraft {
   snapshots: Snapshot[];
   appState: AppState;
+  importHistory: ImportHistory;
 
-  constructor(snapshots: readonly Snapshot[], appState: AppState) {
+  constructor(
+    snapshots: readonly Snapshot[],
+    appState: AppState,
+    importHistory: ImportHistory = EMPTY_IMPORT_HISTORY,
+  ) {
     this.snapshots = snapshots.map((snapshot) => structuredClone(snapshot));
     this.appState = { ...appState };
+    this.importHistory = structuredClone(importHistory);
   }
 
   snapshotRepository(): SnapshotRepository {
@@ -62,6 +74,16 @@ export class SnapshotDraft {
     };
   }
 
+  importHistoryRepository(): ImportHistoryRepository {
+    return {
+      get: () => Promise.resolve(structuredClone(this.importHistory)),
+      put: (history) => {
+        this.importHistory = structuredClone(history);
+        return Promise.resolve();
+      },
+    };
+  }
+
   /** Records a change of user data like the repositories of `infra/db` (Architecture 7.4). */
   recordChange(at: IsoTimestamp): void {
     this.appState = {
@@ -80,12 +102,13 @@ export class InMemoryBackupStore implements BackupStore {
   data: UserData = { persons: [], groups: [], games: [], matches: [] };
   snapshots: readonly Snapshot[] = [];
   appState: AppState = {};
+  importHistory: ImportHistory = EMPTY_IMPORT_HISTORY;
   session: StoredSession | undefined = undefined;
   scorePad: ScorePad | undefined = undefined;
 
   async transaction<T>(work: (repositories: BackupRepositories) => Promise<T>): Promise<T> {
     let data = structuredClone(this.data);
-    const draft = new SnapshotDraft(this.snapshots, this.appState);
+    const draft = new SnapshotDraft(this.snapshots, this.appState, this.importHistory);
     const result = await work({
       userData: {
         readAll: () => Promise.resolve(structuredClone(data)),
@@ -117,6 +140,7 @@ export class InMemoryBackupStore implements BackupStore {
       },
       snapshots: draft.snapshotRepository(),
       appState: draft.appStateRepository(),
+      importHistory: draft.importHistoryRepository(),
       session: {
         get: () =>
           Promise.resolve(this.session === undefined ? undefined : structuredClone(this.session)),
@@ -129,6 +153,7 @@ export class InMemoryBackupStore implements BackupStore {
     this.data = data;
     this.snapshots = draft.snapshots;
     this.appState = draft.appState;
+    this.importHistory = draft.importHistory;
     return result;
   }
 }

@@ -1,5 +1,6 @@
 import type { BackupStore } from '@/app/ports';
 import {
+  adoptEffective,
   compareUserData,
   isDailySnapshotDue,
   type Snapshot,
@@ -64,8 +65,10 @@ export type BackupService = {
    * Restores a snapshot (US-DS-02, Architecture 9.4): first the snapshot "Vor Wiederherstellung"
    * of the current state (AK-2), then the user data of the chosen one, in one transaction. The
    * settings stay as they are (AK-3). Locked while a match is in generation or running or a score
-   * pad runs (AK-4, FA-AB-09, FA-NB-02); the UI then offers to end it. Returns the snapshot
-   * "Vor Wiederherstellung": restoring it undoes the restore (H2 of I4-C).
+   * pad runs (AK-4, FA-AB-09, FA-NB-02); the UI then offers to end it. The imports in effect
+   * become those of the snapshot (US-EI-06 AK-5, E-86), so undoing an import is restoring its
+   * snapshot "Vor Import". Returns the snapshot "Vor Wiederherstellung": restoring it undoes the
+   * restore (H2 of I4-C).
    */
   restore(
     snapshotId: string,
@@ -163,6 +166,11 @@ export function createBackupService(deps: BackupServiceDependencies): BackupServ
         }
         const before = await takeSnapshot(repositories, 'before-restore', deps);
         await repositories.userData.replaceAll(restored.value, clock.now());
+        // US-EI-06 AK-5, E-86: the imports in effect are those of the restored state.
+        const history = await repositories.importHistory.get();
+        await repositories.importHistory.put(
+          adoptEffective(history, snapshot.effectiveImports ?? []),
+        );
         return ok(before);
       });
     },

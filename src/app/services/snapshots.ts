@@ -36,17 +36,21 @@ export function takeSnapshot(
 ): Promise<SnapshotKey> {
   const now = deps.clock.now();
   const id = deps.ids.newId();
-  return repositories.userData
-    .readAll()
-    .then((data) =>
-      repositories.snapshots.add(
-        createSnapshot({
-          id,
-          createdAt: now,
-          reason,
-          ...(label === undefined ? {} : { label }),
-          content: buildSnapshotContent(data, { appVersion: deps.appVersion, exportedAt: now }),
-        }),
+  return repositories.importHistory
+    .get()
+    .then((history) =>
+      repositories.userData.readAll().then((data) =>
+        repositories.snapshots.add(
+          createSnapshot({
+            id,
+            createdAt: now,
+            reason,
+            ...(label === undefined ? {} : { label }),
+            // E-86: a restore of this snapshot takes over the imports in effect now.
+            effectiveImports: history.effective,
+            content: buildSnapshotContent(data, { appVersion: deps.appVersion, exportedAt: now }),
+          }),
+        ),
       ),
     )
     .then(() => repositories.snapshots.keys())

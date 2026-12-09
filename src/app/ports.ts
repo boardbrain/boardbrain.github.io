@@ -1,4 +1,4 @@
-import type { AppState, Snapshot, SnapshotKey } from '@/core/backup';
+import type { AppState, ImportHistory, Snapshot, SnapshotKey } from '@/core/backup';
 import type { UserData } from '@/core/exchange';
 import type { Session } from '@/core/generation';
 import type {
@@ -240,13 +240,24 @@ export type AppStateRepository = {
 };
 
 /**
+ * The history of the last imports in `meta.imports` (US-EI-06, E-86, Architecture 8.4). It stays
+ * on the device and comes into no backup (AK-4).
+ */
+export type ImportHistoryRepository = {
+  get(): Promise<ImportHistory>;
+  put(history: ImportHistory): Promise<void>;
+};
+
+/**
  * What taking a snapshot needs inside a transaction (Architecture 9.1, 9.3): all user data, the
- * snapshots for the retention and the state data for the moment of the newest snapshot.
+ * snapshots for the retention, the state data for the moment of the newest snapshot and the
+ * imports in effect, which the snapshot remembers (E-86).
  */
 export type SnapshotRepositories = {
   readonly userData: Pick<UserDataRepository, 'readAll'>;
   readonly snapshots: SnapshotRepository;
   readonly appState: AppStateRepository;
+  readonly importHistory: ImportHistoryRepository;
 };
 
 /**

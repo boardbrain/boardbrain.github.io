@@ -189,6 +189,27 @@ describe('I4-E import on the database (US-EI-03, US-EI-05)', () => {
       winnerIds: [ANNA],
     });
     expect(await db.meta.get('state')).toMatchObject({ value: { lastUserDataChangeAt: NOW } });
+    // US-EI-06 AK-3, E-86: the history in its own entry, in the same transaction.
+    const snapshotId = snapshots[0]?.id ?? '';
+    expect(await db.meta.get('imports')).toEqual({
+      key: 'imports',
+      value: {
+        records: [
+          {
+            snapshotId,
+            importedAt: NOW,
+            fileName: FILE_NAME,
+            newMatchIds: [F_UNO_MATCH],
+            changedMatchIds: [],
+            newPersons: 0,
+            newGroups: 1,
+            newGames: 0,
+          },
+        ],
+        effective: [snapshotId],
+      },
+    });
+    expect(snapshots[0]?.effectiveImports).toEqual([]);
   });
 
   it('AK-1: an import that fails midway changes nothing, not even the snapshots', async () => {
@@ -201,6 +222,7 @@ describe('I4-E import on the database (US-EI-03, US-EI-05)', () => {
 
     expect({ ...(await userDataOf()), state: await db.meta.get('state') }).toEqual(before);
     expect(await db.snapshots.count()).toBe(0);
+    expect(await db.meta.get('imports')).toBeUndefined();
   });
 
   it('R6: a full storage is reported, and nothing is written', async () => {
@@ -225,15 +247,30 @@ describe('I4-E import on the database (US-EI-03, US-EI-05)', () => {
     if (!result.ok || result.value.snapshot === undefined) throw new Error('imported');
     expect(await userDataOf()).not.toEqual(before);
 
+    const imported = await userDataOf();
+    let undoIds = 0;
     const backups = createBackupService({
       store: createDexieBackupStore(db),
-      ids: { newId: () => '00000000-0000-4000-8000-0000000000e1' },
+      ids: {
+        newId: () => {
+          undoIds += 1;
+          return `00000000-0000-4000-8000-0000000000e${String(undoIds)}`;
+        },
+      },
       clock: fixedClock(NOW),
       appVersion: TEST_APP_VERSION,
     });
-    expect(await backups.restore(result.value.snapshot.id)).toMatchObject({ ok: true });
+    const undone = await backups.restore(result.value.snapshot.id);
+    if (!undone.ok) throw new Error(undone.error);
 
     expect(await userDataOf()).toEqual(before);
+    // US-EI-06 AK-5: undone, it no longer takes effect; undoing that brings it back.
+    expect(await db.meta.get('imports')).toMatchObject({ value: { effective: [] } });
+    expect(await backups.restore(undone.value.id)).toMatchObject({ ok: true });
+    expect(await userDataOf()).toEqual(imported);
+    expect(await db.meta.get('imports')).toMatchObject({
+      value: { effective: [result.value.snapshot.id] },
+    });
   });
 
   it('R5: refuses when the data changed after reading the file, and writes nothing', async () => {

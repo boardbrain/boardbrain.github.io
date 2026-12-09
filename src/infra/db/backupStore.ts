@@ -1,7 +1,12 @@
 import type { BackupRepositories, BackupStore } from '@/app/ports';
 import { CURRENT_SESSION_ID } from '@/core/generation';
 import { SCORE_PAD_ID } from '@/core/scorepad';
-import { appStateRepository, snapshotRepository, userDataRepository } from './backupRepositories';
+import {
+  appStateRepository,
+  importHistoryRepository,
+  snapshotRepository,
+  userDataRepository,
+} from './backupRepositories';
 import type { BoardBrainDb } from './database';
 
 function repositories(db: BoardBrainDb): BackupRepositories {
@@ -9,6 +14,7 @@ function repositories(db: BoardBrainDb): BackupRepositories {
     userData: userDataRepository(db),
     snapshots: snapshotRepository(db),
     appState: appStateRepository(db),
+    importHistory: importHistoryRepository(db),
     session: { get: () => db.session.get(CURRENT_SESSION_ID) },
     scorePad: { get: () => db.scorePad.get(SCORE_PAD_ID) },
   };

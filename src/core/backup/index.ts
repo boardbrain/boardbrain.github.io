@@ -12,6 +12,15 @@ export {
   type UserDataChanges,
 } from './compare';
 export { isDailySnapshotDue } from './daily';
+export {
+  adoptEffective,
+  EMPTY_IMPORT_HISTORY,
+  IMPORT_HISTORY_SIZE,
+  isEffectiveImport,
+  recordImport,
+  type ImportHistory,
+  type ImportRecord,
+} from './importHistory';
 export { isDataLossNoticeDue } from './notice';
 export {
   backupDue,
