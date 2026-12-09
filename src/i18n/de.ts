@@ -1374,7 +1374,7 @@ export const de = {
           'Kam etwas schon früher zu dir und wurde in der Datei geändert, wählst du „Meine behalten“ oder „Übernehmen“. Eine Partie mit gleichem Tisch, Spiel, Tag und Siegern ist vielleicht doppelt, das entscheidest du.',
         verlorenTitel: 'Nichts geht verloren',
         verloren:
-          'Ein Import löscht nie. Vorher entsteht der Sicherungspunkt „Vor Import“. Unter „Letzte Importe“ siehst du, was er übernommen hat, und machst ihn rückgängig.',
+          'Ein Import löscht nie. Vorher entsteht der Sicherungspunkt „Vor Import“. Unter „Letzte Importe“ stehen die letzten 3 Importe: was sie übernommen haben, und „Rückgängig“.',
       },
       // US-EI-06: the last imports, what they took over and "Rückgängig" (E-83, E-86).
       verlauf: {
