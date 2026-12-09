@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { CATAN_GAME_ID } from '@/games/catan';
 import { expect, storageNotProtected, test } from './fixtures';
 import {
@@ -28,6 +28,44 @@ const SCORED = id(1001);
 const RANKED = id(1002);
 const CATAN_MATCH = id(1004);
 const FIRST_PERSON = id(1);
+
+// K-41: every card of a list is as large as the others, in the format 5 : 7.4 of a playing
+// card, and nothing sticks out of it, however long the name.
+const CARD_RATIO = 7.4 / 5;
+
+// The differences from that format; empty when every card fits. Measured in the page.
+function cardProblems(list: Element, ratio: number): string[] {
+  const cards = Array.from(list.children, (item) => item.firstElementChild).filter(
+    (card) => card instanceof HTMLElement,
+  );
+  const [first] = cards;
+  if (first === undefined) return ['no cards'];
+  const size = (card: HTMLElement): string => {
+    const box = card.getBoundingClientRect();
+    return `${String(Math.round(box.width))}x${String(Math.round(box.height))}`;
+  };
+  return cards.flatMap((card) => {
+    const box = card.getBoundingClientRect();
+    const firstBox = first.getBoundingClientRect();
+    const problems: string[] = [];
+    if (Math.abs(box.width - firstBox.width) > 1 || Math.abs(box.height - firstBox.height) > 1) {
+      problems.push(`size ${size(card)} instead of ${size(first)}`);
+    }
+    if (box.width === 0 || Math.abs(box.height / box.width - ratio) >= 0.02) {
+      problems.push(`format ${size(card)}`);
+    }
+    if (card.scrollHeight > card.clientHeight + 1 || card.scrollWidth > card.clientWidth + 1) {
+      problems.push(`content sticks out: ${card.textContent.trim().slice(0, 40)}`);
+    }
+    return problems;
+  });
+}
+
+async function expectUniformCards(page: Page, list: Locator, where: string): Promise<void> {
+  // Asked again until the page rests: after a change of page the old list may still leave.
+  await expect.poll(() => list.evaluate(cardProblems, CARD_RATIO), { message: where }).toEqual([]);
+  await expectNoProblems(page, where);
+}
 
 async function visit(page: Page, hash: string): Promise<void> {
   await page.goto(`/#${hash}`);
@@ -68,6 +106,33 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     ]) {
       await visit(page, hash);
     }
+  });
+
+  test('K-41: the cards of tables, persons and games keep one format with every name', async ({
+    page,
+  }) => {
+    await seedBoundary(page);
+    const lists: [string, string][] = [
+      ['/verwaltung/gruppen', 'Alle Tische'],
+      ['/verwaltung/personen', 'Alle Personen'],
+      ['/verwaltung/spiele', 'Spiele'],
+      ['/partie/neu', 'Spiele'],
+    ];
+    for (const [hash, label] of lists) {
+      await page.goto(`/#${hash}`);
+      await expectUniformCards(page, page.getByRole('list', { name: label }), hash);
+    }
+    // The table choices of Catan and of a result.
+    for (const hash of ['/partie/neu/tisch', `/ergebnis/neu/${WIZARD}`]) {
+      await page.goto(`/#${hash}`);
+      await expectUniformCards(page, page.locator('main ul').first(), hash);
+    }
+    // A search that hits many persons of a table: the line of hits stays one line.
+    await page.goto('/#/verwaltung/gruppen');
+    await page.getByRole('button', { name: 'Gruppen suchen' }).click();
+    await page.getByRole('searchbox', { name: 'Gruppe oder Person suchen' }).fill('ine');
+    await expect(page.getByText(/sitzen hier$/u).first()).toBeVisible();
+    await expectUniformCards(page, page.getByRole('list', { name: 'Alle Tische' }), 'table search');
   });
 
   test('I4-B: the area "Daten" with its lists, tabs and sheets', async ({ page }) => {

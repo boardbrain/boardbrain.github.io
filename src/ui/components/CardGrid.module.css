@@ -1,0 +1,137 @@
+/* K-41: one format for every list of cards (tables, persons, games, table choice). Every card is
+   a playing card 5 : 7.4 like the development card of Catan; its size only depends on the number
+   of columns, never on a long name. Two sizes: large (games, tables) and small (persons, of whom
+   there are always more). The columns follow the width of the list, not of the screen. */
+.frame {
+  container-type: inline-size;
+}
+
+.grid {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.large {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.small {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@container (min-width: 36rem) {
+  .large {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .small {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 60rem) {
+  .large {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .small {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+/* Size container: the parts of a card measure in cqi, a hundredth of the card width. */
+.item {
+  display: grid;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* The frame of a card. Its content never makes it taller: whatever does not fit is cut (the
+   boundary test makes sure nothing is). */
+.card,
+.newCard {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 5 / 7.4;
+  overflow: hidden;
+  color: var(--color-text);
+  text-align: center;
+  text-decoration: none;
+  border-radius: 14px;
+}
+
+.card {
+  background: linear-gradient(160deg, var(--color-surface-overlay), var(--color-surface-raised));
+  border: 1px solid var(--color-border);
+  box-shadow: 0 6px 18px var(--color-shadow);
+}
+
+/* "Neue Person", "Neuer Tisch", "Neues Spiel": dashed, without a filling. */
+.newCard {
+  gap: 3px;
+  place-items: center;
+  align-content: center;
+  padding: 16px 6px;
+  color: var(--color-accent-text);
+  background: transparent;
+  border: 1px dashed var(--color-accent-text);
+}
+
+.newLabel {
+  font-size: clamp(0.8rem, 8cqi, 0.95rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* The index of a playing card: top left, and bottom right upside down. */
+.corner,
+.cornerBottom {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  font-size: clamp(0.85rem, 8cqi, 1.05rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-accent-text);
+}
+
+.cornerBottom {
+  inset: auto 10px 8px auto;
+  transform: rotate(180deg);
+}
+
+/* A name of at most two lines, always two lines of room, so the parts of all cards in a row line
+   up; a short name sits in the middle of its room. Words break at spaces, a word longer than the
+   card anywhere; no automatic hyphens, they split words that would fit on the next line. */
+.nameSlot {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 2.4em;
+  font-size: clamp(0.85rem, 9cqi, 1.1rem);
+  line-height: 1.2;
+}
+
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* One line, cut with "…". */
+.line {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -24,45 +24,28 @@
   color: var(--color-text-muted);
 }
 
-.room {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-  gap: var(--space-3);
-  padding: 0;
-  margin: 0;
-  list-style: none;
+/* A table card (K-41): frame and format from CardGrid; table, name and the lines below at the
+   same height in every card of a row. */
+.card {
+  row-gap: clamp(3px, 3cqi, 6px);
+  place-items: center;
+  align-content: center;
+  padding: 16px 8px;
 }
 
-.card,
-.newCard {
-  display: grid;
-  height: 100%;
-  color: var(--color-text);
-  text-decoration: none;
-  gap: var(--space-1);
-  align-content: start;
-  justify-items: center;
-  min-width: 0;
-  padding: var(--space-4) var(--space-2);
-  text-align: center;
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-4);
+.card > :first-child {
+  margin-bottom: clamp(2px, 2cqi, 6px);
 }
 
 .newCard {
-  width: 100%;
-  height: 100%;
-  color: var(--color-accent-text);
-  border-style: dashed;
-  border-color: var(--color-accent-text);
+  gap: clamp(6px, 5cqi, 10px);
 }
 
 .plus {
   position: relative;
   display: block;
-  width: 6rem;
-  height: 6rem;
+  width: clamp(3.5rem, 50cqi, 6.5rem);
+  height: clamp(3.5rem, 50cqi, 6.5rem);
   border: 2px dashed var(--color-accent-text);
   border-radius: 50%;
 }
@@ -72,7 +55,7 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 2rem;
+  width: 34%;
   height: 3px;
   content: '';
   background: var(--color-accent-text);
@@ -83,18 +66,15 @@
   transform: translate(-50%, -50%) rotate(90deg);
 }
 
-.name {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
 .meta {
-  font-size: var(--font-size-small);
+  font-size: clamp(0.72rem, 7cqi, 0.875rem);
   color: var(--color-text-muted);
 }
 
 .match {
-  font-size: var(--font-size-small);
+  min-height: 1.25em;
+  font-size: clamp(0.72rem, 7cqi, 0.875rem);
+  line-height: 1.25;
   color: var(--color-accent-text);
 }
 

@@ -8,11 +8,12 @@
   margin: 0 auto;
 }
 
-/* Overview cards: a fixed 6rem table with seats of about a quarter of its width. */
+/* Overview cards: the table grows with the card (K-41, cqi of the card), seats of about a
+   quarter of its width. */
 .small {
   --seat: 24%;
 
-  width: 6rem;
+  width: clamp(4.25rem, 54cqi, 7.5rem);
 }
 
 .large {

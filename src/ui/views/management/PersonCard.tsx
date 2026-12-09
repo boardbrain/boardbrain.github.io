@@ -1,6 +1,8 @@
 import type { Person, PersonTable } from '@/core/model';
 import { t } from '@/i18n/t';
 import styles from './PersonCard.module.css';
+import { cardParts } from '@/ui/components/CardGrid';
+import { cx } from '@/ui/components/classNames';
 import { PressableLink } from '@/ui/components/Pressable';
 
 // At most this many colour dots; with more tables one less plus "+n", so they fit in one line.
@@ -28,12 +30,10 @@ export function PersonCard({ person, tables }: PersonCardProps): React.JSX.Eleme
     <PressableLink
       look="card"
       to={`/verwaltung/personen/${person.id}`}
-      className={[styles.card, tables.length === 0 && styles.alone]
-        .filter((name) => typeof name === 'string')
-        .join(' ')}
+      className={cx(cardParts.card, styles.card, tables.length === 0 && styles.alone)}
       aria-label={t('personen.karte', { name: person.name, tische: tableNames })}
     >
-      <span className={styles.corner} aria-hidden="true">
+      <span className={cardParts.corner} aria-hidden="true">
         {tables.length}
       </span>
       <span className={styles.initial} aria-hidden="true">
@@ -54,7 +54,7 @@ export function PersonCard({ person, tables }: PersonCardProps): React.JSX.Eleme
         )}
       </span>
       <span className={styles.tables}>{tableNames}</span>
-      <span className={styles.cornerBottom} aria-hidden="true">
+      <span className={cardParts.cornerBottom} aria-hidden="true">
         {tables.length}
       </span>
     </PressableLink>
