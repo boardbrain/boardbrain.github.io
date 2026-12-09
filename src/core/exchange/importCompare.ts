@@ -52,10 +52,11 @@ export function differingMatchFields(a: Match, b: Match): string[] {
 }
 
 /**
- * Key of a possible duplicate (K4, Specification 3.9): table, game, day and the set of winners.
+ * Key of a possible duplicate (K4, Specification 3.9): table, game and the set of winners; the
+ * day is checked by `isPossibleDuplicate`, which also looks across midnight.
  */
 export function duplicateKey(match: Match): string {
-  return [match.groupId, match.gameId, match.date, ...[...match.winnerIds].sort()].join('|');
+  return [match.groupId, match.gameId, ...[...match.winnerIds].sort()].join('|');
 }
 
 function mapRecord<T>(

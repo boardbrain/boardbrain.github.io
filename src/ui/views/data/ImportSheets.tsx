@@ -1,7 +1,7 @@
 import { useReducedMotion } from 'motion/react';
 import { useId, useRef, useState, type ReactNode, type SubmitEvent } from 'react';
 import { duplicateHint, suggestedDuplicate, type GameChoice } from '@/core/exchange';
-import { isSameName, type ScoringDirection } from '@/core/model';
+import { isSameName, type Match, type ScoringDirection } from '@/core/model';
 import { t } from '@/i18n/t';
 import { BottomSheet } from '@/ui/components/BottomSheet';
 import { closeKeyboardOnEnter } from '@/ui/components/fieldChain';
@@ -25,7 +25,6 @@ import type { ImportLookup } from './importLookup';
 import {
   blockText,
   keptParts,
-  hintText,
   scoringText,
   type ColorSeat,
   type ComparedField,
@@ -449,14 +448,19 @@ export function MatchSheet({
       ? t('daten.importieren.partieOhneZeit')
       : t('daten.importieren.partieVon', { zeit: time });
   const needle = query.trim().toLocaleLowerCase('de');
+  // By day and time, those without a time last on their day.
+  const momentOf = (each: Match): string => `${each.date} ${each.time ?? '99'}`;
   const rows = question.local
-    .toSorted((a, b) => (a.record.time ?? '99').localeCompare(b.record.time ?? '99'))
-    .map((choice) => ({
-      choice,
-      title: mine(choice.record.time),
-      hint: keptParts(duplicateHint(match, choice.record)),
-      hintLine: hintText(duplicateHint(match, choice.record)),
-    }))
+    .toSorted((a, b) => momentOf(a.record).localeCompare(momentOf(b.record)))
+    .map((choice) => {
+      const hint = keptParts(duplicateHint(match, choice.record), lookup.day(choice.record.date));
+      return {
+        choice,
+        title: mine(choice.record.time),
+        hint,
+        hintLine: hint.map((part) => part.text).join(t('daten.trenner')),
+      };
+    })
     .filter(
       (row) =>
         needle === '' || `${row.title} ${row.hintLine}`.toLocaleLowerCase('de').includes(needle),

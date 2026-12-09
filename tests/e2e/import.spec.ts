@@ -115,6 +115,48 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     await expect(page.getByRole('button', { name: /^Vor Import/u })).toBeVisible();
   });
 
+  test('K4 (PO 09.12.2026): your result entered after midnight is asked, its day marked', async ({
+    page,
+  }) => {
+    // You entered the Skyjo of the evening by hand after midnight: the next day, without a time.
+    await seedResults(page, LOCAL, [{ date: '2026-11-11', game: 'Skyjo', winners: ['Anna'] }]);
+    await page.goto('/#/daten?reiter=import');
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Datei wählen' }).click();
+    await (
+      await chooser
+    ).setFiles(
+      importFileOf(FILE, [{ date: '2026-11-10', time: '23:30', game: 'Skyjo', winners: ['Anna'] }]),
+    );
+    await page.getByRole('button', { name: 'Alles übernehmen' }).click();
+    const next = page.getByRole('button', { name: /^(Weiter|Noch \d+ offen)/u });
+    await page.getByRole('radio', { name: 'Skyjo: Skyjo' }).click();
+    await next.click();
+    await page.getByRole('radio', { name: 'Freitagsrunde: Freitagsrunde' }).click();
+    for (const name of ['Anna', 'Ben', 'Clara']) {
+      await page.getByRole('radio', { name: `${name}: ${name}` }).click();
+    }
+    await page.getByRole('button', { name: 'Emil: Wählen …' }).click();
+    await page
+      .getByRole('dialog', { name: 'Emil zuordnen' })
+      .getByRole('button', { name: 'David Freitagsrunde' })
+      .click();
+    await next.click();
+
+    // Another day is only asked, not suggested; its day stands first in the hint.
+    await expect(page.getByText('Schritt 4 von 4 · Partien')).toBeVisible();
+    await page.getByRole('button', { name: 'Skyjo · 23:30: Partie wählen …' }).click();
+    const same = page.getByRole('dialog', { name: 'Skyjo · 23:30: Dieselbe Partie bei dir?' });
+    const mine = same.getByRole('radio', { name: /^Deine ohne Uhrzeit/u });
+    await expect(mine).toContainText('Mi, 11.11. · eine ohne Uhrzeit · deine bleibt');
+    await mine.click();
+    await expect(same).toBeHidden();
+    await expect(
+      page.getByRole('radio', { name: 'Skyjo · 23:30: Deine ohne Uhrzeit' }),
+    ).toContainText('Mi, 11.11. · deine bleibt · ändern');
+    await expect(next).toHaveText('Weiter');
+  });
+
   test('leaving with answers asks first; "Import abbrechen" changes nothing', async ({ page }) => {
     await chooseFile(page);
     await page.getByRole('radio', { name: 'Skyjo: Skyjo' }).click();

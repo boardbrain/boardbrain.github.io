@@ -19,6 +19,8 @@ import {
 } from '@tests/support/exchangeFakes';
 import { describe, expect, it } from 'vitest';
 import {
+  parseLocalDate,
+  parseLocalTime,
   sortByName,
   toGameId,
   toGroupId,
@@ -53,6 +55,12 @@ const F_UNO = toGameId('00000000-0000-4000-8000-0000000000f4');
 const F_UNO_MATCH = toMatchId('00000000-0000-4000-8000-0000000000f5');
 const F_CATAN_MATCH = toMatchId('00000000-0000-4000-8000-0000000000f6');
 
+const FRIENDS_CATAN_TIME = (() => {
+  const parsed = parseLocalTime('20:00');
+  if (!parsed.ok) throw new Error('a time');
+  return parsed.value;
+})();
+
 function friendsFile(): UserData {
   return {
     persons: [aPerson({ id: F_ANNA, name: 'Anna' }), aPerson({ id: F_BEN, name: 'Ben' })],
@@ -73,6 +81,8 @@ function friendsFile(): UserData {
         id: F_CATAN_MATCH,
         groupId: F_TABLE,
         gameId: BUILT_IN_GAME_ID,
+        // A day after my Catan of 19:30 and far from it: not a possible duplicate (K4).
+        time: FRIENDS_CATAN_TIME,
         edition: 'base',
         winnerIds: [F_BEN],
         scores: { [F_ANNA]: 6, [F_BEN]: 10 },
@@ -445,6 +455,33 @@ describe('US-EI-04 Resolve conflicts one by one', () => {
     });
     expect(skipped.summary.matches).toMatchObject({ added: 1, skipped: 1 });
     expect(skipped.records.matches.map((match) => match.id)).toEqual([F_CATAN_MATCH]);
+  });
+
+  it('AK-2: asks across midnight, the day before or after only where it may be the same', () => {
+    const local = sampleUserData();
+    const onDay = (date: string, time?: string): UserData => {
+      const day = parseLocalDate(date);
+      const at = time === undefined ? undefined : parseLocalTime(time);
+      if (!day.ok || (at !== undefined && !at.ok)) throw new Error(date);
+      const file = friendsFile();
+      return {
+        ...file,
+        matches: file.matches.map((match) =>
+          match.id === F_UNO_MATCH
+            ? { ...match, date: day.value, ...(at === undefined ? {} : { time: at.value }) }
+            : match,
+        ),
+      };
+    };
+    const asked = (file: UserData): boolean =>
+      analyze(file, local, FRIENDS_MAPPED).questions.some((q) => q.kind === 'match-duplicate');
+    // Mine is on 7 October without a time: entered by hand after midnight, the evening before.
+    expect(asked(onDay('2026-10-06', '23:30'))).toBe(true);
+    expect(asked(onDay('2026-10-06'))).toBe(true);
+    // The file's match is the later one and has a time: it began after midnight, mine did not.
+    expect(asked(onDay('2026-10-08', '00:10'))).toBe(false);
+    expect(asked(onDay('2026-10-08'))).toBe(true);
+    expect(asked(onDay('2026-10-09'))).toBe(false);
   });
 
   it('AK-5: blocks taking a name another record has, keeping mine stays possible', () => {

@@ -11,7 +11,6 @@ import {
   differencesText,
   groupValuesText,
   hintParts,
-  hintText,
   keptParts,
   answerLines,
   matchValueParts,
@@ -34,6 +33,13 @@ function summary(fields: Partial<ImportSummary>): ImportSummary {
   };
 }
 
+// The hint as one line, as the search of the sheet reads it.
+function lineOf(hint: Parameters<typeof hintParts>[0]): string {
+  return hintParts(hint)
+    .map((part) => part.text)
+    .join(' · ');
+}
+
 describe('I4-F texts of the import', () => {
   it('the rule of a game', () => {
     expect(scoringText(undefined)).toBe('Keine Punkte');
@@ -49,15 +55,15 @@ describe('I4-F texts of the import', () => {
   });
 
   it('P3: how close a match of mine is', () => {
-    expect(hintText({ minutes: 0, points: 'same' })).toBe('gleiche Uhrzeit · gleiche Punkte');
-    expect(hintText({ minutes: 7, points: 'none' })).toBe('7 Min. auseinander');
-    expect(hintText({ minutes: -60, points: 'different' })).toBe(
+    expect(lineOf({ minutes: 0, points: 'same' })).toBe('gleiche Uhrzeit · gleiche Punkte');
+    expect(lineOf({ minutes: 7, points: 'none' })).toBe('7 Min. auseinander');
+    expect(lineOf({ minutes: -60, points: 'different' })).toBe(
       '1 Std. auseinander · andere Punkte',
     );
-    expect(hintText({ minutes: 95, points: 'file-only' })).toBe(
+    expect(lineOf({ minutes: 95, points: 'file-only' })).toBe(
       '1 Std. 35 Min. auseinander · Datei mit Punkten, deine ohne',
     );
-    expect(hintText({ points: 'here-only' })).toBe(
+    expect(lineOf({ points: 'here-only' })).toBe(
       'eine ohne Uhrzeit · deine mit Punkten, Datei ohne',
     );
     // PO 08.12.2026: different points speak against the same match and stand out.
@@ -69,15 +75,24 @@ describe('I4-F texts of the import', () => {
   });
 
   it('P3, W1 of round 7 (PO 09.12.2026): an answer of mine says that mine stays', () => {
-    expect(keptParts({ minutes: 0, points: 'none' })).toEqual([
+    expect(keptParts({ minutes: 0, points: 'none' }, 'Di, 10.11.')).toEqual([
       { text: 'gleiche Uhrzeit', isWarn: false },
       { text: 'deine bleibt', isWarn: false },
     ]);
-    expect(keptParts({ minutes: 7, points: 'different' }).map((part) => part.text)).toEqual([
-      '7 Min. auseinander',
-      'andere Punkte',
-      'deine bleibt',
+    expect(
+      keptParts({ minutes: 7, points: 'different' }, 'Di, 10.11.').map((part) => part.text),
+    ).toEqual(['7 Min. auseinander', 'andere Punkte', 'deine bleibt']);
+  });
+
+  it('K4 (PO 09.12.2026): another day stands first and stands out', () => {
+    expect(keptParts({ days: 1, points: 'none' }, 'Mi, 11.11.')).toEqual([
+      { text: 'Mi, 11.11.', isWarn: true },
+      { text: 'eine ohne Uhrzeit', isWarn: false },
+      { text: 'deine bleibt', isWarn: false },
     ]);
+    expect(
+      keptParts({ days: -1, minutes: -50, points: 'none' }, 'Mo, 09.11.').map((p) => p.text),
+    ).toEqual(['Mo, 09.11.', '50 Min. auseinander', 'deine bleibt']);
   });
 
   it('US-EI-04 AK-1: each differing word once', () => {

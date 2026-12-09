@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseLocalDate, parseLocalTime } from './localDateTime';
+import { localDayNumber, parseLocalDate, parseLocalTime, type LocalDate } from './localDateTime';
 
 describe('US-ER-01 AK-2 date of a result', () => {
   it.each(['2026-11-15', '2024-02-29', '1999-12-31', '2026-01-01'])(
@@ -36,5 +36,20 @@ describe('US-ER-01 AK-3 time of a result', () => {
     ['empty', ''],
   ])('rejects %s', (_case, value) => {
     expect(parseLocalTime(value)).toEqual({ ok: false, error: 'time-invalid' });
+  });
+});
+
+describe('the number of a calendar day', () => {
+  function day(value: string): LocalDate {
+    const parsed = parseLocalDate(value);
+    if (!parsed.ok) throw new Error(value);
+    return parsed.value;
+  }
+
+  it('counts from 1 January 1970 across months, years and leap days', () => {
+    expect(localDayNumber(day('1970-01-01'))).toBe(0);
+    expect(localDayNumber(day('2027-01-01')) - localDayNumber(day('2026-12-31'))).toBe(1);
+    expect(localDayNumber(day('2024-03-01')) - localDayNumber(day('2024-02-28'))).toBe(2);
+    expect(localDayNumber(day('2026-11-10')) - localDayNumber(day('2026-11-11'))).toBe(-1);
   });
 });

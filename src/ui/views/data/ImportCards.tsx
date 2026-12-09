@@ -530,7 +530,10 @@ function proposalSlot(item: ImportItem, proposal: Proposal, lookup: ImportLookup
       if (item.kind !== 'question' || item.question.kind !== 'match-duplicate') {
         return { name: mineLabel(proposal.match), sub: '', picture: null };
       }
-      const parts = keptParts(duplicateHint(item.question.imported, proposal.match));
+      const parts = keptParts(
+        duplicateHint(item.question.imported, proposal.match),
+        lookup.day(proposal.match.date),
+      );
       return {
         name: mineLabel(proposal.match),
         sub: parts.map((part) => part.text).join(t('daten.trenner')),
@@ -607,13 +610,20 @@ function otherSlot(
     }
     case 'match-duplicate': {
       const mine = question.local.find((choice) => choice.record.id === id)?.record;
-      return mine === undefined
-        ? null
-        : {
-            name: mineLabel(mine),
-            sub: t('daten.importieren.deineBleibtAendern'),
-            picture: null,
-          };
+      if (mine === undefined) {
+        return null;
+      }
+      const sub = t('daten.importieren.deineBleibtAendern');
+      // PO 09.12.2026: another day stays marked once chosen.
+      const day =
+        mine.date === question.imported.date ? [] : [{ text: lookup.day(mine.date), isWarn: true }];
+      const parts = [...day, { text: sub, isWarn: false }];
+      return {
+        name: mineLabel(mine),
+        sub: parts.map((part) => part.text).join(t('daten.trenner')),
+        subParts: parts,
+        picture: null,
+      };
     }
     case 'group-changed':
     case 'match-changed':

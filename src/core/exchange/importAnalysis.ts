@@ -1,6 +1,7 @@
 import {
   cleanName,
   isSameName,
+  localDayNumber,
   sortByName,
   type CustomGame,
   type GameId,
@@ -16,6 +17,7 @@ import { checkStoredResult, withWinnersFromScores, type ResultRules } from '@/co
 import { assert, err, ok, type Result } from '@/core/shared';
 import type { UserData } from './format';
 import { differingFields, differingMatchFields, duplicateKey, mapMatch } from './importCompare';
+import { isPossibleDuplicate } from './importDuplicates';
 import type { GameCatalog } from './integrity';
 
 /**
@@ -1053,12 +1055,26 @@ type DuplicateAsked = {
 
 function walkMatches(walk: Walk): void {
   const { file, local, catalog } = walk.input;
+  // By table, game, winners and day, so a match of the file looks at three days only (R12).
   const duplicates = new Map<string, Match[]>();
+  const keyOn = (match: Match, day: number): string => `${duplicateKey(match)}|${String(day)}`;
   for (const match of local.matches) {
     const after = walk.localAfter(match);
-    const key = duplicateKey(after);
-    duplicates.set(key, [...(duplicates.get(key) ?? []), after]);
+    const key = keyOn(after, localDayNumber(after.date));
+    const list = duplicates.get(key);
+    if (list === undefined) {
+      duplicates.set(key, [after]);
+    } else {
+      list.push(after);
+    }
   }
+  // K4: the same day, or across midnight the day before or after (E-90).
+  const possibleDuplicates = (match: Match): Match[] => {
+    const day = localDayNumber(match.date);
+    return [day - 1, day, day + 1]
+      .flatMap((each) => duplicates.get(keyOn(match, each)) ?? [])
+      .filter((mine) => isPossibleDuplicate(match, mine));
+  };
   const localMatches = new Map(local.matches.map((match) => [match.id, walk.localAfter(match)]));
   const personOf = (id: PersonId): PersonId => {
     const mapped = walk.personIds.get(id);
@@ -1123,9 +1139,7 @@ function walkMatches(walk: Walk): void {
     }
     // A game created by the import has no matches here to be the same as.
     const similar =
-      walk.games.get(match.gameId)?.kind === 'split'
-        ? []
-        : (duplicates.get(duplicateKey(mapped)) ?? []);
+      walk.games.get(match.gameId)?.kind === 'split' ? [] : possibleDuplicates(mapped);
     if (similar.length === 0) {
       walk.matches.set(match.id, { kind: 'new', match: mapped });
       continue;
