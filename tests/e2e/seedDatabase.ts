@@ -110,7 +110,11 @@ function recordsOf(
 async function writeRecords(page: Page, data: SeedRecords): Promise<void> {
   // The app creates the database with its schema on the first start.
   await page.goto('/#/');
-  await page.getByRole('navigation', { name: 'Karten' }).waitFor();
+  // In a browser tab on iPhone and iPad the app shows only the guide to install (US-IS-01).
+  await page
+    .getByRole('navigation', { name: 'Karten' })
+    .or(page.getByRole('heading', { name: 'BoardBrain installieren' }))
+    .waitFor();
   await page.evaluate(async ({ persons, groups, games = [], matches = [], session, scorePad }) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('boardbrain');
@@ -156,7 +160,10 @@ async function writeRecords(page: Page, data: SeedRecords): Promise<void> {
   // US-DS-04: seeded data count as known, the hint on data loss has its own tests. Read hooks
   // that started before the write show the data after the reload.
   await markDataLossNoticeSeen(page);
-  await page.getByRole('navigation', { name: 'Karten' }).waitFor();
+  await page
+    .getByRole('navigation', { name: 'Karten' })
+    .or(page.getByRole('heading', { name: 'BoardBrain installieren' }))
+    .waitFor();
 }
 
 /**
@@ -629,13 +636,15 @@ export async function seedBoundary(page: Page): Promise<void> {
 }
 
 /**
- * Notes the hint on data loss as seen, straight in the database of the app, and reloads the page
- * (US-DS-04). For tests that create data in the user interface and then come to the start; the
- * hint itself is tested by dataLossNotice.spec.ts. With `isSeen` false it shows again.
+ * Sets fields of the state data straight in the database of the app and reloads the page
+ * (Architecture 7.4), e.g. an old backup for the reminder (US-EI-07); `undefined` removes a field.
  */
-export async function markDataLossNoticeSeen(page: Page, isSeen = true): Promise<void> {
+export async function patchAppState(
+  page: Page,
+  fields: Record<string, string | undefined>,
+): Promise<void> {
   await page.evaluate(
-    (seenAt) =>
+    (changes) =>
       new Promise<void>((resolve, reject) => {
         const request = indexedDB.open('boardbrain');
         request.onerror = () => {
@@ -650,13 +659,9 @@ export async function markDataLossNoticeSeen(page: Page, isSeen = true): Promise
             const entry: unknown = read.result;
             const value =
               typeof entry === 'object' && entry !== null && 'value' in entry ? entry.value : {};
-            // Without a moment the hint counts as not seen (US-DS-04 AK-1).
             meta.put({
               key: 'state',
-              value: {
-                ...(typeof value === 'object' ? value : {}),
-                dataLossNoticeSeenAt: seenAt ?? undefined,
-              },
+              value: { ...(typeof value === 'object' ? value : {}), ...changes },
             });
           };
           transaction.oncomplete = () => {
@@ -668,7 +673,17 @@ export async function markDataLossNoticeSeen(page: Page, isSeen = true): Promise
           };
         };
       }),
-    isSeen ? NOW : null,
+    fields,
   );
   await page.reload();
+}
+
+/**
+ * Notes the hint on data loss as seen, straight in the database of the app, and reloads the page
+ * (US-DS-04). For tests that create data in the user interface and then come to the start; the
+ * hint itself is tested by dataLossNotice.spec.ts. With `isSeen` false it shows again (without a
+ * moment the hint counts as not seen, US-DS-04 AK-1).
+ */
+export async function markDataLossNoticeSeen(page: Page, isSeen = true): Promise<void> {
+  await patchAppState(page, { dataLossNoticeSeenAt: isSeen ? NOW : undefined });
 }
