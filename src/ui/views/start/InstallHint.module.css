@@ -1,0 +1,22 @@
+/* Design I4-G: the opened hint to install the app; short lines as in the other sheets. */
+.lead {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+}
+
+.lines {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  margin: 14px 0 0;
+  overflow-wrap: anywhere;
+  list-style: none;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+/* B1: advice to use another browser stands out. */
+.advice {
+  font-weight: 700;
+}

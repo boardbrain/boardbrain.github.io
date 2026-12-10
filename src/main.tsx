@@ -27,6 +27,7 @@ import { readDiagnostics } from '@/infra/platform/diagnostics';
 import { createBrowserFileDelivery } from '@/infra/platform/fileDelivery';
 import { onReturnToForeground } from '@/infra/platform/foreground';
 import { markIosHomeScreenApp } from '@/infra/platform/iosHomeScreenApp';
+import { createInstallPrompt } from '@/infra/platform/installPrompt';
 import { readPlatform } from '@/infra/platform/platform';
 import { createStorageProtection } from '@/infra/platform/storage';
 import { systemClock } from '@/infra/platform/systemClock';
@@ -46,6 +47,8 @@ import { MarkListView, MatchMarkView, TableChoiceView } from '@/ui/views/data/Da
 import { ImportRecordView } from '@/ui/views/data/ImportRecordView';
 import { DataView } from '@/ui/views/data/DataView';
 import { DiagnosticsView } from '@/ui/views/diagnostics/DiagnosticsView';
+import { InstallGuideView } from '@/ui/views/install/InstallGuideView';
+import { installGateOf } from '@/ui/views/install/installModel';
 import { GamesView } from '@/ui/views/management/GamesView';
 import { GameView } from '@/ui/views/management/GameView';
 import { GroupsView } from '@/ui/views/management/GroupsView';
@@ -170,6 +173,8 @@ const dependencies: AppDependencies = {
   errorLog,
   storage: createStorageProtection(),
   platform: readPlatform(),
+  // US-IS-02: created before the first render, because the browser offers its dialog early.
+  installPrompt: createInstallPrompt(),
   updates,
   updateNote: null,
 };
@@ -386,6 +391,23 @@ async function start(): Promise<void> {
   onReturnToForeground(checkForUpdate);
   onReturnToForeground(reloadIfSwitched);
   updates.onChange(reloadIfSwitched);
+  // US-IS-01: on iPhone and iPad a browser tab shows only the guide to install. The dev server
+  // skips it, so the app can be tried in Safari on the iPad (decision of the Product Owner
+  // 10.12.2026); the acceptance app and the release have it.
+  const gate = import.meta.env.DEV ? null : installGateOf(dependencies.platform);
+  if (gate !== null) {
+    root.render(
+      <StrictMode>
+        <AppDependenciesProvider dependencies={dependencies}>
+          <InstallGuideView
+            gate={gate}
+            address={`${window.location.origin}${window.location.pathname}`}
+          />
+        </AppDependenciesProvider>
+      </StrictMode>,
+    );
+    return;
+  }
   root.render(
     <StrictMode>
       <AppDependenciesProvider dependencies={{ ...dependencies, updateNote: updates.takeNote() }}>

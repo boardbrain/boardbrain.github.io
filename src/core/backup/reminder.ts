@@ -78,6 +78,37 @@ export function isExportReminderDue(
   return isOld || hasManyResults;
 }
 
+/** What the reminder of a full backup tells (US-EI-07 AK-1, design I4-G). */
+export type ExportReminder = {
+  /** Moment of the last full backup; missing if there never was one. */
+  readonly lastFullBackupAt?: IsoTimestamp;
+  /** Results recorded after it, or all results if there never was one. */
+  readonly resultsSince: number;
+  /** The last full backup (or the first data) is more than 30 days ago. */
+  readonly isOld: boolean;
+};
+
+/**
+ * The reminder of a full backup if it is due ({@link isExportReminderDue}), with what makes it due,
+ * or `null` (US-EI-07, FA-EI-05, Specification 3.11).
+ * @param recordedAt When each stored result was recorded.
+ */
+export function exportReminderOf(
+  state: AppState,
+  now: IsoTimestamp,
+  recordedAt: readonly IsoTimestamp[],
+): ExportReminder | null {
+  if (!isExportReminderDue(state, now, recordedAt)) {
+    return null;
+  }
+  const { lastFullBackupAt, resultsSince } = sinceFullBackup(state, recordedAt);
+  return {
+    ...(lastFullBackupAt === undefined ? {} : { lastFullBackupAt }),
+    resultsSince,
+    isOld: backupDue(state, now, recordedAt).isOld,
+  };
+}
+
 /**
  * Until when "Später" hides the reminder (US-EI-07 AK-2).
  */

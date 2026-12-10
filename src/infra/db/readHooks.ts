@@ -21,6 +21,7 @@ import {
 import {
   isDataLossNoticeDue,
   sinceFullBackup,
+  type AppState,
   type ImportHistory,
   type SinceFullBackup,
   type SnapshotKey,
@@ -301,6 +302,35 @@ export function useDataLossNoticeDue(db: BoardBrainDb): boolean | undefined {
     ]);
     // Groups and matches need persons, so persons and custom games cover all user data.
     return isDataLossNoticeDue(meta?.key === 'state' ? meta.value : {}, persons + games > 0);
+  }, [db]);
+}
+
+/**
+ * Whether any person, table, custom game or result is stored (US-IS-01 AK-4); `undefined` while
+ * loading. Tables and results need persons, so persons and custom games cover all of them.
+ */
+export function useHasUserData(db: BoardBrainDb): boolean | undefined {
+  return useLiveQuery(async () => (await db.persons.count()) + (await db.games.count()) > 0, [db]);
+}
+
+/** The state data and when each result was recorded (Architecture 7.4). */
+export type HintState = {
+  readonly state: AppState;
+  readonly recordedAt: readonly IsoTimestamp[];
+};
+
+/**
+ * What the hints on the start need besides the hint on data loss: the state data for the
+ * reminder of a full backup and the hint to install the app (US-EI-07, US-IS-02 AK-3) and when
+ * each result was recorded; `undefined` while loading.
+ */
+export function useHintState(db: BoardBrainDb): HintState | undefined {
+  return useLiveQuery(async () => {
+    const [meta, matches] = await Promise.all([db.meta.get('state'), db.matches.toArray()]);
+    return {
+      state: meta?.key === 'state' ? meta.value : {},
+      recordedAt: matches.map((match) => match.recordedAt),
+    };
   }, [db]);
 }
 

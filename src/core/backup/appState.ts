@@ -21,6 +21,8 @@ export type AppState = {
   readonly reminderSnoozedUntil?: IsoTimestamp;
   /** Moment the one-time hint on data loss was closed (US-DS-04 AK-2). */
   readonly dataLossNoticeSeenAt?: IsoTimestamp;
+  /** Moment the hint to install the app was put away for good (US-IS-02 AK-3). */
+  readonly installHintDismissedAt?: IsoTimestamp;
 };
 
 /**

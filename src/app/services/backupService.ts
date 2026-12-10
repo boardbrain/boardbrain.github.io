@@ -3,6 +3,7 @@ import {
   adoptEffective,
   compareUserData,
   isDailySnapshotDue,
+  snoozeExportReminder,
   type Snapshot,
   type SnapshotKey,
   type UserDataChanges,
@@ -77,6 +78,10 @@ export type BackupService = {
   >;
   /** Notes that the one-time hint on data loss was closed (US-DS-04 AK-2). */
   dismissDataLossNotice(): Promise<void>;
+  /** "Später" at the reminder of a full backup: hides it for 7 days (US-EI-07 AK-2). */
+  snoozeExportReminder(): Promise<void>;
+  /** Puts the hint to install the app away for good (US-IS-02 AK-3). */
+  dismissInstallHint(): Promise<void>;
 };
 
 function keyOf({ id, createdAt, reason }: Snapshot): SnapshotKey {
@@ -178,6 +183,18 @@ export function createBackupService(deps: BackupServiceDependencies): BackupServ
     dismissDataLossNotice() {
       return store.transaction((repositories) =>
         repositories.appState.update({ dataLossNoticeSeenAt: clock.now() }),
+      );
+    },
+
+    snoozeExportReminder() {
+      return store.transaction((repositories) =>
+        repositories.appState.update({ reminderSnoozedUntil: snoozeExportReminder(clock.now()) }),
+      );
+    },
+
+    dismissInstallHint() {
+      return store.transaction((repositories) =>
+        repositories.appState.update({ installHintDismissedAt: clock.now() }),
       );
     },
   };

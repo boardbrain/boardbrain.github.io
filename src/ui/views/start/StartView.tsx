@@ -9,12 +9,15 @@ import { cx } from '@/ui/components/classNames';
 import { Logo } from '@/ui/components/Logo';
 import { PlayingCard, PlayingCardSpace } from '@/ui/components/PlayingCard';
 import { PressableLink } from '@/ui/components/Pressable';
+import { useNow } from '@/ui/components/useNow';
 import { useSwipeAway } from '@/ui/components/useSwipeAway';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import { MiniPaper } from '@/ui/views/scorepad/MiniPaper';
 import { FROM_START } from '@/ui/views/scorepad/padNavigation';
 import { DataLossNotice, DataLossNoticePage } from './DataLossNotice';
+import { ExportReminderBanner, ExportReminderSheet } from './ExportReminder';
 import { HintStack, type Hint } from './HintStack';
+import { InstallHintBanner, InstallHintSheet } from './InstallHint';
 import { useStartData } from './StartDataProvider';
 import { UpdateBanner, UpdateDialogs } from './UpdateBanner';
 import styles from './StartView.module.css';
@@ -28,6 +31,7 @@ const PAD_ARROW_SIZE = 18;
 // Long enough to read (Product Owner 20.11.2026): at least 5 s, longer for long names.
 const NOTE_MIN_MS = 5000;
 const NOTE_MS_PER_CHARACTER = 70;
+const NOW_TICK_MS = 60_000;
 
 type SavedNote = {
   readonly who: string;
@@ -67,18 +71,35 @@ function savedNoteOf(state: unknown): SavedNote | null {
  * "Partie" (I2, US-SP-01 AK-1): it starts a new match, or, framed in the accent colour with game
  * and table, leads back to the running one (US-AB-04 AK-2, K-37 P2). At the top the logo with the
  * app name, the only place it appears in the app (design I2-G, L5); the lasting hints (data loss,
- * new version) lie over it as a stack, so nothing ever moves (K-37 S5). Above "Partie" the row
+ * reminder of a backup, new version, installing the app) lie over it as a stack, so nothing ever
+ * moves (K-37 S5, I4-G). Above "Partie" the row
  * "Notizblock" starts the score pad or, in the accent colour, leads back to the running one
  * (US-NB-01, design I3-C2 SL4); there is at most one running match, so the other one asks first
  * (E-51).
  */
 export function StartView(): React.JSX.Element {
   // K-40: kept loaded on every page, so the start is complete in its first frame.
-  const { cards, current, group, padState, padGame, padGroup, isNoticeDue, offer } = useStartData();
+  const {
+    cards,
+    current,
+    group,
+    padState,
+    padGame,
+    padGroup,
+    isNoticeDue,
+    offer,
+    reminder,
+    isInstallDue,
+  } = useStartData();
+  // The reminder counts days; a look every minute is exact enough.
+  const now = new Date(useNow(NOW_TICK_MS));
   const pad = padState?.status === 'active' ? padState.pad : null;
   const [asking, setAsking] = useState<'pad' | 'match' | null>(null);
   // K-37: what a hint opens lies over the whole start, never inside the moving stack.
-  const [opened, setOpened] = useState<'data' | 'update' | null>(null);
+  const [opened, setOpened] = useState<'data' | 'reminder' | 'update' | 'install' | null>(null);
+  const close = (): void => {
+    setOpened(null);
+  };
   const isPadRunning = padState !== undefined && padState.status !== 'none';
   const isMatchRunning = current !== undefined && current.status !== 'none';
   // K-37 R2, R3: the stack orders them. US-UP-01 AK-2: during a match or score pad the hint on an
@@ -92,6 +113,22 @@ export function StartView(): React.JSX.Element {
               <DataLossNotice
                 onRead={() => {
                   setOpened('data');
+                }}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(reminder !== null && reminder !== undefined
+      ? [
+          {
+            key: 'reminder' as const,
+            node: (
+              <ExportReminderBanner
+                reminder={reminder}
+                now={now}
+                onOpen={() => {
+                  setOpened('reminder');
                 }}
               />
             ),
@@ -113,12 +150,28 @@ export function StartView(): React.JSX.Element {
           },
         ]
       : []),
+    ...(isInstallDue === true
+      ? [
+          {
+            key: 'install' as const,
+            node: (
+              <InstallHintBanner
+                onOpen={() => {
+                  setOpened('install');
+                }}
+              />
+            ),
+          },
+        ]
+      : []),
   ];
   const isLoading =
     current === undefined ||
     padState === undefined ||
     isNoticeDue === undefined ||
-    offer === undefined;
+    offer === undefined ||
+    reminder === undefined ||
+    isInstallDue === undefined;
   const headingId = useId();
   const location = useLocation();
   const navigate = useNavigate();
@@ -192,14 +245,13 @@ export function StartView(): React.JSX.Element {
         <HintStack hints={hints} isLoading={isLoading} />
       </div>
       {opened === 'data' && isNoticeDue === true && <DataLossNoticePage />}
-      {opened === 'update' && offer !== null && offer !== undefined && (
-        <UpdateDialogs
-          offer={offer}
-          onClose={() => {
-            setOpened(null);
-          }}
-        />
+      {opened === 'reminder' && reminder !== null && reminder !== undefined && (
+        <ExportReminderSheet reminder={reminder} now={now} onClose={close} />
       )}
+      {opened === 'update' && offer !== null && offer !== undefined && (
+        <UpdateDialogs offer={offer} onClose={close} />
+      )}
+      {opened === 'install' && isInstallDue === true && <InstallHintSheet onClose={close} />}
       <div className={styles.spacer} />
       {/* "Partie" as a draw pile right above the cards, together with them in one column with a
           14px gap (same reference, docs/design/i2-match-final-preview.html). */}

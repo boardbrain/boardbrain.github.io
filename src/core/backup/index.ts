@@ -24,10 +24,12 @@ export {
 export { isDataLossNoticeDue } from './notice';
 export {
   backupDue,
+  exportReminderOf,
   isExportReminderDue,
   sinceFullBackup,
   snoozeExportReminder,
   type BackupDue,
+  type ExportReminder,
   type SinceFullBackup,
 } from './reminder';
 export {

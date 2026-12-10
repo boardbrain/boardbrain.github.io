@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { AppState } from './index';
-import { backupDue, isExportReminderDue, sinceFullBackup, snoozeExportReminder } from './index';
+import {
+  backupDue,
+  exportReminderOf,
+  isExportReminderDue,
+  sinceFullBackup,
+  snoozeExportReminder,
+} from './index';
 
 const NOW = '2026-12-08T18:00:00.000Z';
 const RECENT = '2026-12-01T18:00:00.000Z';
@@ -156,5 +162,32 @@ describe('US-UP-02 state of the last full backup before an update (FA-UP-03)', (
 
   it('without any full backup and any data there is nothing to change', () => {
     expect(sinceFullBackup({}, [])).toEqual({ resultsSince: 0, hasChanges: false });
+  });
+});
+
+describe('US-EI-07 what the reminder tells (design I4-G)', () => {
+  it('AK-1: tells the last full backup, the results since and that it is old', () => {
+    const state: AppState = { lastFullBackupAt: LONG_AGO, lastUserDataChangeAt: RECENT };
+
+    expect(exportReminderOf(state, NOW, results(3))).toEqual({
+      lastFullBackupAt: LONG_AGO,
+      resultsSince: 3,
+      isOld: true,
+    });
+  });
+
+  it('AK-1: tells many results without a full backup, which is not old yet', () => {
+    const state: AppState = { firstDataAt: RECENT, lastUserDataChangeAt: RECENT };
+
+    expect(exportReminderOf(state, NOW, results(10))).toEqual({ resultsSince: 10, isOld: false });
+  });
+
+  it('AK-2, AK-4: is null when not due or hidden with "Später"', () => {
+    const state: AppState = { lastFullBackupAt: LONG_AGO, lastUserDataChangeAt: RECENT };
+
+    expect(exportReminderOf({}, NOW, [])).toBeNull();
+    expect(
+      exportReminderOf({ ...state, reminderSnoozedUntil: snoozeExportReminder(NOW) }, NOW, []),
+    ).toBeNull();
   });
 });

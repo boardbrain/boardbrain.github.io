@@ -1,5 +1,6 @@
 import { createContext, use, type ReactNode } from 'react';
 import type { UpdateOffer } from '@/app/services/updateService';
+import { exportReminderOf, type ExportReminder } from '@/core/backup';
 import type { CustomGame, Group } from '@/core/model';
 import {
   useCurrentScorePad,
@@ -7,11 +8,14 @@ import {
   useCustomGame,
   useDataLossNoticeDue,
   useGroup,
+  useHintState,
   type CurrentScorePad,
   type CurrentSession,
 } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
+import { useNow } from '@/ui/components/useNow';
 import { useAreaCards, type AreaCard } from '@/ui/views/areaCards';
+import { isInstallHintDue } from '@/ui/views/install/installModel';
 import { useUpdateOffer } from './UpdateBanner';
 
 /** Everything the start shows from the data; `undefined` while a part is still loading. */
@@ -25,7 +29,14 @@ export type StartData = {
   readonly padGroup: Group | null | undefined;
   readonly isNoticeDue: boolean | undefined;
   readonly offer: UpdateOffer | null | undefined;
+  /** The reminder of a backup, `null` if it is not due (US-EI-07). */
+  readonly reminder: ExportReminder | null | undefined;
+  /** Whether the hint to install the app is due (US-IS-02). */
+  readonly isInstallDue: boolean | undefined;
 };
+
+// The reminder is due after 30 days; looking again every hour is soon enough in an app left open.
+const REMINDER_TICK_MS = 60 * 60 * 1000;
 
 const StartDataContext = createContext<StartData | null>(null);
 
@@ -40,7 +51,7 @@ export function StartDataProvider({
 }: {
   readonly children: ReactNode;
 }): React.JSX.Element {
-  const { db } = useAppDependencies();
+  const { db, platform } = useAppDependencies();
   const cards = useAreaCards();
   const current = useCurrentSession(db);
   const group = useGroup(
@@ -57,9 +68,28 @@ export function StartDataProvider({
   const padGroup = useGroup(db, pad?.groupId ?? null);
   const isNoticeDue = useDataLossNoticeDue(db);
   const offer = useUpdateOffer();
+  const hintState = useHintState(db);
+  const now = new Date(useNow(REMINDER_TICK_MS)).toISOString();
+  const reminder =
+    hintState === undefined
+      ? undefined
+      : exportReminderOf(hintState.state, now, hintState.recordedAt);
+  const isInstallDue =
+    hintState === undefined ? undefined : isInstallHintDue(platform, hintState.state);
   return (
     <StartDataContext
-      value={{ cards, current, group, padState, padGame, padGroup, isNoticeDue, offer }}
+      value={{
+        cards,
+        current,
+        group,
+        padState,
+        padGame,
+        padGroup,
+        isNoticeDue,
+        offer,
+        reminder,
+        isInstallDue,
+      }}
     >
       {children}
     </StartDataContext>

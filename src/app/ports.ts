@@ -227,6 +227,7 @@ export type AppStateChanges = Pick<
   | 'lastFullBackupAt'
   | 'reminderSnoozedUntil'
   | 'dataLossNoticeSeenAt'
+  | 'installHintDismissedAt'
 >;
 
 /**

@@ -981,6 +981,8 @@ export const de = {
     tabOhneName: 'Du nutzt BoardBrain im Browser-Tab.',
     tabGeschuetzt: 'Der Speicher ist hier zwar geschützt, die installierte App ist aber sicherer.',
     installierenAndroid: 'Installiere die App, am besten mit Chrome.',
+    // B1 of I4-G: another browser has a storage of its own.
+    backupMit: 'Deine Daten nimmst du mit einem Backup mit.',
     installierenPc:
       'Installiere die App, in Chrome und Edge über das Symbol rechts in der Adressleiste.',
     installieren: 'Installiere die App, wenn dein Browser das anbietet.',
@@ -1007,6 +1009,47 @@ export const de = {
     normal: 'Normalerweise gibt es in der installierten App aber keine Probleme.',
     verstanden: 'Verstanden',
     zumBackup: 'Zum Backup',
+  },
+  // I4-G: the reminder of a backup on the start (US-EI-07), in the stack of K-37.
+  erinnerung: {
+    banner: 'Backup fällig',
+    // Both lines of the banner for screen readers.
+    bannerName: 'Backup fällig, {zeile}',
+    tage: 'Letztes vor {anzahl} Tagen',
+    nie: 'Noch kein Backup',
+    ergebnisse: '{anzahl} neue Ergebnisse seit dem letzten',
+    ergebnisseNie: '{anzahl} Ergebnisse ohne Backup',
+    text: 'Alle Daten in einer Datei · am besten auch außerhalb des Geräts',
+    spaeter: 'Später',
+    spaeterHinweis: 'Erinnert in 7 Tagen wieder',
+  },
+  // I4-G: installing the app (US-IS-01, US-IS-02); B1: data come along through a backup.
+  installation: {
+    banner: 'App installieren',
+    titel: 'App installieren',
+    vorteil: 'Startet wie eine App, ohne Adressleiste · Daten besser geschützt',
+    installieren: 'Installieren',
+    wegAndroid: 'Browsermenü ⋮ › „App installieren“ oder „Zum Startbildschirm hinzufügen“',
+    wegPc: 'Symbol rechts in der Adressleiste › „Installieren“',
+    wegMac: 'Menü „Ablage“ › „Zum Dock hinzufügen“',
+    wegAnderer:
+      'Dieser Browser installiert keine Apps · in Chrome oder Edge öffnen und dort installieren',
+    besserChrome: 'Am sichersten mit Chrome installiert',
+    backupMit: 'Daten kommen mit: hier ein Backup speichern, in der App unter „Daten“ importieren',
+    nichtMehr: 'Nicht mehr zeigen',
+    iosTitel: 'BoardBrain installieren',
+    iosText: 'Auf iPhone und iPad nur als App vom Home-Bildschirm',
+    iosWarum: 'Browser-Tab und App haben getrennte Speicher',
+    inSafari: 'In Safari',
+    safariTeilen: '„Teilen“ antippen',
+    safariTeilenHinweis: 'Unten oder oben rechts, sonst erst „•••“',
+    safariHome: '„Zum Home-Bildschirm“ wählen',
+    safariHomeHinweis: 'Eventuell weiter unten in der Liste',
+    safariOeffnen: '„Hinzufügen“, dann BoardBrain vom Home-Bildschirm öffnen',
+    andererTitel: 'In Safari öffnen',
+    andererText: 'Nur Safari installiert BoardBrain · diese Adresse in Safari öffnen',
+    datenTitel: 'Schon Daten hier?',
+    datenText: 'Erst ein Backup speichern, dann in der App unter „Daten“ importieren',
   },
   // I4-B: the area "Daten" (design docs/design/i4b-data-export-final-preview.html).
   daten: {

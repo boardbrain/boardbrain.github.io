@@ -14,18 +14,28 @@ export type DeviceAdvice = {
   readonly text: string;
 };
 
-function installAdvice(platform: PlatformInfo): string {
-  if (platform.system === 'android') {
-    return t('datenverlust.installierenAndroid');
-  }
-  if (platform.system === 'desktop') {
-    return t('datenverlust.installierenPc');
-  }
-  return t('datenverlust.installieren');
-}
-
 function sentences(...parts: readonly (string | null)[]): string {
   return parts.filter((part) => part !== null).join(' ');
+}
+
+// B1 of I4-G: advice to install with another browser adds that the data come along through a
+// backup, because every browser has a storage of its own.
+function installAdvice(platform: PlatformInfo): string {
+  if (platform.system === 'android') {
+    return sentences(
+      t('datenverlust.installierenAndroid'),
+      platform.browser === 'Chrome' ? null : t('datenverlust.backupMit'),
+    );
+  }
+  if (platform.system === 'desktop') {
+    return sentences(
+      t('datenverlust.installierenPc'),
+      platform.browser === 'Chrome' || platform.browser === 'Edge'
+        ? null
+        : t('datenverlust.backupMit'),
+    );
+  }
+  return t('datenverlust.installieren');
 }
 
 /**
