@@ -362,16 +362,16 @@ describe('US-PG-02 Bring persons to the table', () => {
 
     await openEditor(user);
     await bring(user, 'Anna', 'Clara');
-    await user.click(screen.getByRole('button', { name: 'Tisch anlegen' }));
+    // Under load the live check may still lock saving; click only once it is enabled.
+    const save = screen.getByRole('button', { name: 'Tisch anlegen' });
+    await waitFor(() => {
+      expect(save).toBeEnabled();
+    });
+    await user.click(save);
 
-    // Saving runs through the service and the database; in the full suite under load it may take
-    // longer than the default second.
-    await waitFor(
-      async () => {
-        expect(await db.groups.count()).toBe(2);
-      },
-      { timeout: 3000 },
-    );
+    // The new table shows once it is saved; under load that may take longer than a second.
+    await screen.findByText('Anna & Clara', undefined, { timeout: 5000 });
+    expect(await db.groups.count()).toBe(2);
   });
 
   it('AK-6: names the same-named persons and prevents saving', async () => {
