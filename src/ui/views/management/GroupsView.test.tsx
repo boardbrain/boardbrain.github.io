@@ -1,10 +1,11 @@
 import { defined } from '@tests/support/defined';
 import { aCustomGame, aGroup, aPerson } from '@tests/support/masterDataFakes';
 import { renderWithApp } from '@tests/support/renderWithApp';
+import { aMatch } from '@tests/support/resultFakes';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { toGroupId, toPersonId } from '@/core/model';
+import { toGroupId, toMatchId, toPersonId } from '@/core/model';
 import type { BoardBrainDb } from '@/infra/db/database';
 import { GroupsView } from './GroupsView';
 
@@ -142,6 +143,28 @@ describe('US-PG-02 The room with all tables', () => {
 
     expect(await screen.findByText('Alle Spiele ohne Catan · 2')).toBeInTheDocument();
     expect(screen.getByText('Uno · 2')).toBeInTheDocument();
+  });
+
+  it('K-41: shows the number of matches of a table in both corners, with a hint', async () => {
+    const { db } = renderWithApp(<GroupsView />);
+    await addPersons(db, 2);
+    await db.games.add(aCustomGame());
+    await db.groups.bulkAdd([
+      aGroup(),
+      aGroup({ id: toGroupId('00000000-0000-4000-8000-0000000000c2'), name: 'Leer' }),
+    ]);
+    await db.matches.bulkAdd([
+      aMatch(),
+      aMatch({ id: toMatchId('00000000-0000-4000-8000-0000000000d2') }),
+    ]);
+
+    const room = await screen.findByRole('list', { name: 'Alle Tische' });
+    const [, played, empty] = within(room).getAllByRole('listitem');
+    await waitFor(() => {
+      expect(played?.textContent).toBe('2Anna & BenAlle Spiele · 22');
+    });
+    expect(empty?.textContent).toBe('0LeerAlle Spiele · 20');
+    expect(screen.getByText('Zahl in der Ecke: Partien')).toBeInTheDocument();
   });
 });
 
@@ -339,11 +362,16 @@ describe('US-PG-02 Bring persons to the table', () => {
 
     await openEditor(user);
     await bring(user, 'Anna', 'Clara');
-    await user.click(screen.getByRole('button', { name: 'Tisch anlegen' }));
-
-    await waitFor(async () => {
-      expect(await db.groups.count()).toBe(2);
+    // Under load the live check may still lock saving; click only once it is enabled.
+    const save = screen.getByRole('button', { name: 'Tisch anlegen' });
+    await waitFor(() => {
+      expect(save).toBeEnabled();
     });
+    await user.click(save);
+
+    // The new table shows once it is saved; under load that may take longer than a second.
+    await screen.findByText('Anna & Clara', undefined, { timeout: 5000 });
+    expect(await db.groups.count()).toBe(2);
   });
 
   it('AK-6: names the same-named persons and prevents saving', async () => {

@@ -9,6 +9,7 @@ import { PlusIcon } from '@/ui/components/Icons';
 import { PressableLink } from '@/ui/components/Pressable';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
 import { cx } from '@/ui/components/classNames';
+import { PageTitle } from '@/ui/components/PageTitle';
 import { CustomGameCard, GameGrid } from '@/ui/views/games/GameCards';
 import gameStyles from '@/ui/views/games/GameCards.module.css';
 import {
@@ -18,9 +19,9 @@ import {
   useGameOrder,
   useSortGlide,
 } from '@/ui/views/games/GameListTools';
-import { localToday } from '@/ui/views/games/dates';
 import shared from '@/ui/views/match/Match.module.css';
 import styles from './ScorePadView.module.css';
+import { useToday } from '@/ui/views/games/useToday';
 
 const PLUS_SIZE = 14;
 
@@ -35,6 +36,7 @@ export function PadGameChoiceView(): React.JSX.Element | null {
   const customGames = useCustomGames(db);
   const played = usePlayedGames(db);
   const current = useCurrentScorePad(db);
+  const today = useToday();
   const { order, orderWord, otherWord, toggle } = useGameOrder();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -51,7 +53,6 @@ export function PadGameChoiceView(): React.JSX.Element | null {
   if (current.status !== 'none') {
     return <Navigate to="/" replace />;
   }
-  const today = localToday();
   const trimmedQuery = query.trim();
   const toggleSearch = (): void => {
     setIsSearchOpen(!isSearchOpen);
@@ -61,10 +62,7 @@ export function PadGameChoiceView(): React.JSX.Element | null {
     <main className={shared.main}>
       <div className={shared.pageHead}>
         <BackButton fallback="/" />
-        <div className={shared.titles}>
-          <h1 className={shared.title}>{t('notizblock.titel')}</h1>
-          <div className={shared.sub}>{t('notizblock.spielwahl')}</div>
-        </div>
+        <PageTitle title={t('notizblock.titel')} subtitle={t('notizblock.spielwahl')} />
         {withPoints.length > 0 && (
           <span className={gameStyles.headActions}>
             <SearchButton

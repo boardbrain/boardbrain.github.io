@@ -1,0 +1,312 @@
+/* Design I4-F: the sheets of the questions. S1 the choice with the search always on top; "Neu
+   anlegen" and the same name first in the same grid. */
+.context {
+  margin: -6px 0 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.search {
+  position: relative;
+  display: block;
+}
+
+.search > svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.search > input {
+  width: 100%;
+  padding-left: 40px;
+}
+
+/* In the sheet the columns follow its width. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 10px;
+  padding: 0;
+  margin: 2px 0 0;
+  list-style: none;
+}
+
+.grid > li {
+  display: grid;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  justify-items: center;
+  min-width: 0;
+  padding: 28px 8px 12px;
+  color: var(--color-text);
+  text-align: center;
+  background: linear-gradient(160deg, var(--color-surface-overlay), var(--color-surface-raised));
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px var(--color-shadow);
+}
+
+.card:disabled {
+  opacity: 0.45;
+}
+
+.newCard {
+  color: var(--color-accent-text);
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--color-accent-text);
+  box-shadow: none;
+}
+
+.chosen {
+  border-color: var(--color-accent-text);
+  box-shadow:
+    0 0 0 2px var(--color-accent-text),
+    0 6px 18px var(--color-shadow);
+}
+
+.newPlus {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 6px;
+  border: 2px dashed var(--color-accent-text);
+  border-radius: 50%;
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+}
+
+.personPicture > span {
+  width: 52px;
+  height: 52px;
+  font-size: 20px;
+}
+
+.cardName {
+  max-width: 100%;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.caption {
+  max-width: 100%;
+  min-height: 2.5em;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.warn {
+  color: var(--color-status-warning);
+}
+
+/* "Wer ist wer?": a new person needs a new table. */
+.newTable {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.same {
+  flex: none;
+  padding: 1px 6px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--color-accent-text);
+  white-space: nowrap;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-accent-text);
+  border-radius: 999px;
+}
+
+/* H5 of I4-F round 6: the best fitting match is framed like a suggestion in a card. */
+.best {
+  position: relative;
+}
+
+.best::after {
+  position: absolute;
+  inset: 4px;
+  pointer-events: none;
+  content: '';
+  border: 1px dashed var(--color-accent-text);
+  border-radius: 10px;
+}
+
+/* F1 of round 6: coins with names, wrapping like words. */
+.seats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.seat {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.seatCoin {
+  font-size: 12px;
+}
+
+/* Read aloud only; the frame or the coin shows it. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.card > .same {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-radius: 50%;
+}
+
+.plusRound {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--color-accent-text);
+  border: 1px dashed currentcolor;
+  border-radius: 50%;
+}
+
+.form {
+  display: grid;
+  gap: 8px;
+}
+
+.buttons {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 16px;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.primary {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+.secondary {
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+}
+
+/* Something is missing: the button only looks disabled, a tap lights up what (nudgeMissing). */
+.looksOff {
+  opacity: 0.5;
+}
+
+.textButton {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-accent-text);
+  background: none;
+  border-radius: 999px;
+}
+
+.line {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.line > svg {
+  flex: none;
+  color: var(--color-status-warning);
+}
+
+/* K2: both versions whole; a note keeps its line breaks. */
+.compareSide {
+  display: grid;
+  gap: 6px;
+}
+
+.compareHead {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+}
+
+.compareFields {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 0;
+  background: var(--color-surface-overlay);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.compareFields dt {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.compareFields dd {
+  margin: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

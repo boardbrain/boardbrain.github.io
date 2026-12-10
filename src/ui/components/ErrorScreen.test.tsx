@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ErrorScreen, type ReloadableLocation } from './ErrorScreen';
+import type { UpdateOffer } from '@/app/services/updateService';
+import { ErrorScreen, type ReloadableLocation, type RescueUpdates } from './ErrorScreen';
 
 type FakeLocation = ReloadableLocation & { readonly reloads: string[] };
 
@@ -131,5 +132,63 @@ describe('K-5 error screen', () => {
       'true',
     );
     expect(screen.getByText(/Error: test error/)).toBeInTheDocument();
+  });
+});
+
+const LATEST: UpdateOffer = {
+  from: '0.4.0',
+  to: '0.4.1',
+  builtAt: '2026-12-05T12:00:00.000Z',
+  cache: 'boardbrain-build-b',
+};
+
+function fakeUpdates(latest: UpdateOffer | null): RescueUpdates & {
+  readonly switched: { readonly shouldTakeSnapshot: boolean }[];
+} {
+  const switched: { readonly shouldTakeSnapshot: boolean }[] = [];
+  return {
+    switched,
+    rescue: () => Promise.resolve({ latest, rollback: null }),
+    switchToLatest: (options) => {
+      switched.push(options);
+      return Promise.resolve(true);
+    },
+    rollback: () => Promise.resolve(false),
+    check: () => Promise.resolve(),
+  };
+}
+
+describe('ADR-035 the error screen with a newer build waiting (design I4-D E1)', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('R3: offers the new version first, with a snapshot tried before', async () => {
+    const user = userEvent.setup();
+    const updates = fakeUpdates(LATEST);
+    render(
+      <ErrorScreen error={new Error('broken')} location={fakeLocation('#/')} updates={updates} />,
+    );
+
+    expect(await screen.findByText('Neue Version 0.4.1 bereit')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Neue Version starten' }));
+
+    expect(updates.switched).toEqual([{ shouldTakeSnapshot: true }]);
+    expect(screen.getByRole('button', { name: 'Neu laden' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Zum Start' })).toBeInTheDocument();
+  });
+
+  it('shows the usual buttons without a newer build', async () => {
+    const updates = fakeUpdates(null);
+    render(
+      <ErrorScreen error={new Error('broken')} location={fakeLocation('#/')} updates={updates} />,
+    );
+
+    expect(await screen.findByRole('button', { name: 'Neu laden' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Neue Version starten' })).toBeNull();
   });
 });

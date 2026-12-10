@@ -84,3 +84,50 @@ test.describe('Design I2-G more room', () => {
     }
   });
 });
+
+// K-35, Architecture 13.1: only the installed app on iPhone and iPad (navigator.standalone) is as
+// high as the large viewport. Installed in Brave on Android, that was higher than the screen after
+// a reload, and the card hand sank below the bottom edge.
+test.describe('K-35 frame height', () => {
+  async function frame(page: Page): Promise<{
+    isMarked: boolean;
+    htmlHeight: number;
+    bodyPosition: string;
+    windowHeight: number;
+  }> {
+    return page.evaluate(() => ({
+      isMarked: document.documentElement.hasAttribute('data-ios-app'),
+      htmlHeight: document.documentElement.getBoundingClientRect().height,
+      bodyPosition: getComputedStyle(document.body).position,
+      windowHeight: window.innerHeight,
+    }));
+  }
+
+  test('outside the iOS home screen app the frame is as high as the document', async ({ page }) => {
+    await page.goto('/');
+    const hand = page.getByRole('navigation', { name: 'Hauptnavigation' });
+    await expect(hand).toBeVisible();
+    const values = await frame(page);
+    expect(values.isMarked).toBe(false);
+    expect(values.bodyPosition).toBe('static');
+    expect(values.htmlHeight).toBe(values.windowHeight);
+    const box = await hand.boundingBox();
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeCloseTo(values.windowHeight, 0);
+  });
+
+  test('the iOS home screen app fills the large viewport', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true });
+    });
+    await page.goto('/');
+    const hand = page.getByRole('navigation', { name: 'Hauptnavigation' });
+    await expect(hand).toBeVisible();
+    const values = await frame(page);
+    expect(values.isMarked).toBe(true);
+    expect(values.bodyPosition).toBe('fixed');
+    // Without browser bars, the large viewport equals the window here.
+    expect(values.htmlHeight).toBe(values.windowHeight);
+    const box = await hand.boundingBox();
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeCloseTo(values.windowHeight, 0);
+  });
+});

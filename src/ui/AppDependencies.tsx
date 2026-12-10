@@ -1,11 +1,19 @@
 import { createContext, use, type ReactNode } from 'react';
+import type { BackupService } from '@/app/services/backupService';
 import type { ErrorLogService } from '@/app/services/errorLogService';
+import type { ExportService } from '@/app/services/exportService';
+import type { ImportService } from '@/app/services/importService';
 import type { MasterDataService } from '@/app/services/masterDataService';
 import type { ResultService } from '@/app/services/resultService';
 import type { ScorePadService } from '@/app/services/scorePadService';
 import type { SessionService } from '@/app/services/sessionService';
+import type { UpdateService } from '@/app/services/updateService';
+import type { UpdateNote } from '@/app/ports';
 import type { RandomSource } from '@/core/random';
 import type { BoardBrainDb } from '@/infra/db/database';
+import type { InstallPrompt } from '@/infra/platform/installPrompt';
+import type { PlatformInfo } from '@/infra/platform/platform';
+import type { StorageProtection } from '@/infra/platform/storage';
 
 /**
  * What the views need: the database for the read hooks and the application services for
@@ -19,6 +27,12 @@ export type AppDependencies = {
   readonly results: ResultService;
   /** Writing in the running score pad (Architecture 10.5). */
   readonly scorePad: ScorePadService;
+  /** Taking and restoring snapshots (Architecture 9). */
+  readonly backups: BackupService;
+  /** Creating export files (Architecture 8). */
+  readonly exports: ExportService;
+  /** Importing export files (Architecture 8.4); the views follow with I4-F. */
+  readonly imports: ImportService;
   /**
    * Decorative chance of the views, e.g. which card is pulled out when mixing (Architecture
    * 13.6, NFA-ZF-01); the same source as for drawing. It never decides a result.
@@ -26,6 +40,16 @@ export type AppDependencies = {
   readonly rng: RandomSource;
   /** The recent unexpected errors of the diagnostics (K-9). */
   readonly errorLog: ErrorLogService;
+  /** Persistent storage of the browser and its state (US-IS-03, Architecture 12.2). */
+  readonly storage: StorageProtection;
+  /** Browser, system and installation, read once for advice (US-DS-04, Architecture 12.1). */
+  readonly platform: PlatformInfo;
+  /** The install dialog of the browser, where it offers one (US-IS-02, Architecture 12.1). */
+  readonly installPrompt: InstallPrompt;
+  /** Controlled updates (Architecture 11.3, ADR-035). */
+  readonly updates: UpdateService;
+  /** What to tell once after the app loaded anew on another build (design I4-D N1). */
+  readonly updateNote: UpdateNote | null;
 };
 
 const AppDependenciesContext = createContext<AppDependencies | null>(null);

@@ -7,12 +7,14 @@ import { defined } from '@tests/support/defined';
 import {
   aCustomGame,
   aGroup,
+  aPerson,
   fixedClock,
   sequentialIds,
   SettableClock,
   TEST_NOW,
 } from '@tests/support/masterDataFakes';
 import { aMatch, InMemoryResultStore, TEST_CUSTOM_GAME_ID } from '@tests/support/resultFakes';
+import { TEST_APP_VERSION } from '@tests/support/backupFakes';
 import { SeededRandomSource } from '@tests/support/seededRandomSource';
 import { aStoredSession } from '@tests/support/sessionFakes';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -63,7 +65,7 @@ const NEW_ID = '00000000-0000-4000-8000-000000000001';
 let store: InMemoryResultStore;
 
 function launch(clock: Clock = fixedClock()): ResultService {
-  return createResultService({ store, ids: sequentialIds(), clock });
+  return createResultService({ store, ids: sequentialIds(), clock, appVersion: TEST_APP_VERSION });
 }
 
 async function value<T>(promise: Promise<Result<T, string>>): Promise<T> {
@@ -544,7 +546,39 @@ describe('US-ER-05 Change and delete a result (service)', () => {
     expect(changed.winnerIds).toEqual([BEN]);
   });
 
-  it('AK-2 (without snapshot until I4), AK-3: deletes a result', async () => {
+  it('FA-DS-04, E-71: takes the snapshot "Vor Bearbeiten" with the old version first', async () => {
+    const stored = aMatch();
+    store.matches = [stored];
+    store.persons = [aPerson()];
+
+    const changed = await value(
+      launch(fixedClock('2026-10-09T08:00:00.000Z')).edit(stored.id, {
+        date: '2026-10-07',
+        winnerIds: [BEN],
+      }),
+    );
+
+    expect(store.snapshots).toHaveLength(1);
+    expect(store.snapshots[0]).toMatchObject({
+      createdAt: '2026-10-09T08:00:00.000Z',
+      reason: 'before-edit',
+      payload: { data: { matches: [stored] } },
+    });
+    expect(store.matches).toEqual([changed]);
+  });
+
+  it('FA-DS-04, E-71: no snapshot if the result stays as it is or is invalid', async () => {
+    const stored = aMatch();
+    store.matches = [stored];
+    const service = launch(fixedClock('2026-10-09T08:00:00.000Z'));
+
+    await value(service.edit(stored.id, { date: '2026-10-07', winnerIds: stored.winnerIds }));
+    await service.edit(stored.id, { date: '2026-10-07', winnerIds: [] });
+
+    expect(store.snapshots).toEqual([]);
+  });
+
+  it('AK-3: deletes a result', async () => {
     const stored = aMatch();
     store.matches = [stored];
 
@@ -554,6 +588,49 @@ describe('US-ER-05 Change and delete a result (service)', () => {
     });
     expect(store.matches).toEqual([]);
     expect(store.changes).toEqual(['2026-10-09T08:00:00.000Z']);
+  });
+
+  it('AK-2: takes the snapshot "Vor Löschen" with the result before deleting it', async () => {
+    const stored = aMatch();
+    store.matches = [stored];
+    store.persons = [aPerson()];
+
+    await value(launch(fixedClock('2026-10-09T08:00:00.000Z')).delete(stored.id));
+
+    expect(store.snapshots).toHaveLength(1);
+    expect(store.snapshots[0]).toMatchObject({
+      createdAt: '2026-10-09T08:00:00.000Z',
+      reason: 'before-delete',
+      payload: {
+        scope: { type: 'snapshot' },
+        data: { persons: [aPerson()], matches: [stored] },
+      },
+    });
+    expect(store.appState.lastSnapshotAt).toBe('2026-10-09T08:00:00.000Z');
+  });
+
+  it('AK-2: applies the retention: 16 deletions in one evening keep 11 (US-DS-01 AK-2)', async () => {
+    const results = Array.from({ length: 16 }, (_, index) =>
+      aMatch({
+        id: toMatchId(`00000000-0000-4000-8000-0000000001${String(index).padStart(2, '0')}`),
+      }),
+    );
+    store.matches = results;
+    const service = launch();
+
+    for (const result of results) {
+      await value(service.delete(result.id));
+    }
+
+    // The 10 newest and the oldest of the day (FA-DS-05).
+    expect(store.snapshots).toHaveLength(11);
+    expect(store.matches).toEqual([]);
+  });
+
+  it('AK-2: takes no snapshot if the result does not exist', async () => {
+    await launch().delete(toMatchId('00000000-0000-4000-8000-0000000000d9'));
+
+    expect(store.snapshots).toEqual([]);
   });
 
   it('AK-4: the form for a change starts with the stored values, group and game fixed', async () => {

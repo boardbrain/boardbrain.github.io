@@ -16494,7 +16494,7 @@
           };
           // US-VW-07 AK-3: changing the direction of a game with points asks first
           if (g && lockN > 0 && r2.newScoring !== g.scoring) {
-            app.dialog = { title: 'Wertung umkehren?', body: [`Plätze und Statistik von ${lockN} Ergebnissen ändern sich`], confirm: 'Umkehren', onConfirm: apply };
+            app.dialog = { title: 'Wertung umkehren?', body: [`Sieger und Plätze von ${lockN} Ergebnissen werden neu bestimmt`], confirm: 'Umkehren', onConfirm: apply };
             render();
             return;
           }
@@ -20640,14 +20640,16 @@
         });
         ms.forEach((p) => {
           const x = P[p];
-          x.quote = n ? x.wins / n : null;
+          // K-36: what is shown decides; averages in hundredths and rates in whole percent,
+          // rounded from the sums, half away from zero.
+          x.quote = n ? stRound(x.wins, n, 100) / 100 : null;
           x.cur = x.run;
-          x.avgPlace = x.placeN ? x.placeSum / x.placeN : null;
-          x.avgPts = x.ptsN ? x.ptsSum / x.ptsN : null;
+          x.avgPlace = x.placeN ? stRound(x.placeSum, x.placeN, 100) / 100 : null;
+          x.avgPts = x.ptsN ? stRound(x.ptsSum, x.ptsN, 100) / 100 : null;
           x.form = x.form.slice(-5);
           x.parade = null;
           if (F.game === 'all') {
-            const cand = Object.entries(x.perGame).filter(([, g]) => g.n >= stMin()).map(([gid, g]) => ({ gid, n: g.n, wins: g.wins, q: g.wins / g.n }));
+            const cand = Object.entries(x.perGame).filter(([, g]) => g.n >= stMin()).map(([gid, g]) => ({ gid, n: g.n, wins: g.wins, q: stRound(g.wins, g.n, 100) / 100 }));
             cand.sort((a, b) => b.q - a.q || b.n - a.n || i3Game(a.gid).name.localeCompare(i3Game(b.gid).name));
             if (cand.length && cand[0].wins > 0) x.parade = cand[0];
           }
@@ -20740,8 +20742,13 @@
         return S.ranking.filter((r) => r.rank === 1).map((r) => r.x.p);
       }
 
+      // K-36: sum · scale / count rounded half away from zero, never -0.
+      function stRound(sum, count, scale) {
+        const r = Math.sign(sum) * Math.round((Math.abs(sum) * scale) / count);
+        return r === 0 ? 0 : r;
+      }
       // ---------- formatting ----------
-      const st1 = (v) => (v === null || v === undefined ? '–' : v.toFixed(1).replace('.', ','));
+      const st1 = (v) => (v === null || v === undefined ? '–' : v.toFixed(2).replace('.', ','));
       const stPct = (v) => (v === null ? '–' : `${Math.round(v * 100)} %`);
       const stSeat = (t, p, size) => {
         const m = t.members.find(([id]) => id === p);
@@ -21112,7 +21119,7 @@
       const SX_SPRING = 'cubic-bezier(.34,1.32,.5,1)';
       function sxFmt(v, fmt) {
         if (v === null || v === undefined || Number.isNaN(v)) return '–';
-        if (fmt === 'dec1') return v.toFixed(1).replace('.', ',');
+        if (fmt === 'dec1') return v.toFixed(2).replace('.', ',');
         if (fmt === 'pct') return `${Math.round(v)} %`;
         if (fmt === 'dur') return stDur(Math.round(v));
         return String(Math.round(v));
@@ -22089,7 +22096,7 @@
       }
       // Favourite games: equal rate and equal number of matches all count, the one played first first.
       function sxParade(x) {
-        const cand = Object.entries(x.perGame).filter(([, g]) => g.n >= stMin() && g.wins > 0).map(([gid, g]) => ({ gid, n: g.n, wins: g.wins, q: g.wins / g.n }));
+        const cand = Object.entries(x.perGame).filter(([, g]) => g.n >= stMin() && g.wins > 0).map(([gid, g]) => ({ gid, n: g.n, wins: g.wins, q: stRound(g.wins, g.n, 100) / 100 }));
         if (!cand.length) return null;
         const best = cand.reduce((a, b) => (b.q > a.q || (b.q === a.q && b.n > a.n) ? b : a));
         return cand.filter((g) => g.q === best.q && g.n === best.n).map((g) => h('div', { class: 'sxParade' }, stArt(g.gid, 34),

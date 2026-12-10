@@ -22,6 +22,64 @@ async function gameNames(page: Page): Promise<string[]> {
     );
 }
 
+// US-ER-05 AK-2, FA-DS-04: the snapshots in the browser's database, with the winners of each
+// match in them, read directly.
+function storedSnapshots(
+  page: Page,
+): Promise<{ readonly reason: string; readonly winnerCounts: readonly number[] }[]> {
+  return page.evaluate(
+    () =>
+      new Promise<{ reason: string; winnerCounts: number[] }[]>((resolve, reject) => {
+        const request = indexedDB.open('boardbrain');
+        request.onerror = () => {
+          reject(new Error(String(request.error)));
+        };
+        request.onsuccess = () => {
+          const db = request.result;
+          const read = db.transaction('snapshots').objectStore('snapshots').getAll();
+          read.onerror = () => {
+            reject(new Error(String(read.error)));
+          };
+          read.onsuccess = () => {
+            const rows: unknown[] = Array.isArray(read.result) ? read.result : [];
+            db.close();
+            resolve(
+              rows.map((row) => {
+                const snapshot = typeof row === 'object' && row !== null ? row : {};
+                const payload =
+                  'payload' in snapshot && typeof snapshot.payload === 'object'
+                    ? snapshot.payload
+                    : null;
+                const data =
+                  payload !== null && 'data' in payload && typeof payload.data === 'object'
+                    ? payload.data
+                    : null;
+                const matches: unknown[] =
+                  data !== null && 'matches' in data && Array.isArray(data.matches)
+                    ? data.matches
+                    : [];
+                return {
+                  reason:
+                    'reason' in snapshot && typeof snapshot.reason === 'string'
+                      ? snapshot.reason
+                      : '',
+                  winnerCounts: matches.map((match) =>
+                    typeof match === 'object' &&
+                    match !== null &&
+                    'winnerIds' in match &&
+                    Array.isArray(match.winnerIds)
+                      ? match.winnerIds.length
+                      : 0,
+                  ),
+                };
+              }),
+            );
+          };
+        };
+      }),
+  );
+}
+
 function saved(page: Page): ReturnType<Page['getByRole']> {
   return page.getByRole('status');
 }
@@ -132,7 +190,7 @@ test.describe('US-SP-01 game list and US-ER-01 entering a result (design I3-B)',
     await expect(saved(page)).toContainText('Catan · Freitagsrunde');
   });
 
-  test('K-22: "Weiter" on the keyboard follows the seats and never leaves its section', async ({
+  test('K-22, K-32: "Weiter" fills the empty points from the top, never leaves its section', async ({
     page,
   }) => {
     await seedDatabase(page, [TABLE]);
@@ -141,21 +199,29 @@ test.describe('US-SP-01 game list and US-ER-01 entering a result (design I3-B)',
     const points = (name: string): ReturnType<Page['getByRole']> =>
       page.getByRole('textbox', { name: `Punkte ${name}` });
     await expect(points('Anna')).toHaveAttribute('enterkeyhint', 'next');
-    await expect(points('David')).toHaveAttribute('enterkeyhint', 'done');
-    await points('Anna').fill('5');
-    await points('Anna').press('Enter');
-    await expect(points('Ben')).toBeFocused();
+    await expect(points('David')).toHaveAttribute('enterkeyhint', 'next');
+    // Clara first: "Weiter" goes to the topmost empty field, Anna, above her.
+    await points('Clara').fill('5');
+    await points('Clara').press('Enter');
+    await expect(points('Anna')).toBeFocused();
     await page.keyboard.type('10');
     await page.keyboard.press('Enter');
-    // Ben moves to the top with his points; "Weiter" still goes to the next seat.
-    await expect(points('Clara')).toBeFocused();
+    // Anna and Clara move to the top with their points; Ben is now the topmost empty field.
+    await expect(points('Ben')).toBeFocused();
     await page.keyboard.type('7');
     await page.keyboard.press('Enter');
     await expect(points('David')).toBeFocused();
+    await expect(points('David')).toHaveAttribute('enterkeyhint', 'done');
     await page.keyboard.type('3');
-    // The last person: the key only closes the keyboard, it neither stores nor moves on.
+    // The last empty field: the key only closes the keyboard, it neither stores nor moves on.
     await page.keyboard.press('Enter');
     await expect(points('David')).not.toBeFocused();
+    await expect(page.getByText('Catan · Freitagsrunde')).toBeVisible();
+    // Correcting a filled field never leads into the other filled ones.
+    await expect(points('Ben')).toHaveAttribute('enterkeyhint', 'done');
+    await points('Ben').fill('8');
+    await points('Ben').press('Enter');
+    await expect(points('Ben')).not.toBeFocused();
     await expect(page.getByText('Catan · Freitagsrunde')).toBeVisible();
 
     // Hours lead to minutes, minutes close the keyboard and never lead to the notes.
@@ -258,6 +324,27 @@ test.describe('US-ER-04 and US-ER-05 the results of a table (design I3-C)', () =
     await expect(page.getByRole('link', { name: 'Uno, Ben gewinnt' })).toBeInViewport();
   });
 
+  test('X1: a swipe sideways closes the note and opens nothing', async ({ page }) => {
+    await seedResults(page, TABLE, [{ date: day(2), game: 'Uno', winners: ['Anna'] }]);
+    await page.getByRole('link', { name: 'Partie' }).click();
+    await page.getByRole('link', { name: 'Uno' }).click();
+    await page.getByRole('button', { name: 'Ben Platz 1' }).click();
+    await page.getByRole('button', { name: 'Ergebnis speichern' }).click();
+
+    const box = await saved(page).getByRole('button').boundingBox();
+    if (box === null) {
+      throw new Error('the note is shown');
+    }
+    await page.mouse.move(box.x + 40, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 160, box.y + box.height / 2, { steps: 6 });
+    await page.mouse.up();
+
+    await expect(saved(page)).toBeHidden();
+    await expect(page.getByRole('navigation', { name: 'Karten' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Freitagsrunde', level: 1 })).toBeHidden();
+  });
+
   test('K-27: a tap on the note just before it disappears keeps the results open', async ({
     page,
   }) => {
@@ -317,6 +404,8 @@ test.describe('US-ER-04 and US-ER-05 the results of a table (design I3-C)', () =
     await expect(
       page.getByRole('list', { name: 'Ergebnis' }).getByRole('listitem').first(),
     ).toContainText('Clara');
+    // FA-DS-04, E-71: only the change took the snapshot "Vor Bearbeiten", with the old version.
+    expect(await storedSnapshots(page)).toEqual([{ reason: 'before-edit', winnerCounts: [1] }]);
   });
 
   test('US-ER-05 AK-2: deleting asks first and removes the result from the list', async ({
@@ -337,6 +426,14 @@ test.describe('US-ER-04 and US-ER-05 the results of a table (design I3-C)', () =
     await expect(page.getByRole('tab', { name: 'Ergebnisse', selected: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Uno, Anna gewinnt' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Uno, David gewinnt' })).toHaveCount(0);
+    // I4-A: the snapshot "Vor Löschen" still holds both results (real browsers, C-W-3).
+    expect(await storedSnapshots(page)).toEqual([
+      { reason: 'before-delete', winnerCounts: [1, 1] },
+    ]);
+    // The diagnostics names it until the list of snapshots follows with I4-C.
+    await page.goto('/#/diagnose');
+    const data = page.getByRole('region', { name: 'Daten' });
+    await expect(data.getByRole('definition').filter({ hasText: 'Vor Löschen' })).toBeVisible();
   });
 });
 
@@ -424,7 +521,9 @@ test.describe('US-AB-06 AK-2 and US-AB-07 the result of the running match', () =
     const question = page.getByRole('alertdialog', { name: 'Änderungen übernehmen?' });
     await question.getByRole('button', { name: 'Übernehmen' }).click();
     await expect(sheet).toBeHidden();
-    expect(before - (await minutesOf())).toBeGreaterThanOrEqual(4);
+    // The timer shows the stored pause once the read hook has the saved session; reading it only
+    // once raced that under load (E2E run of K-39, 10.12.2026).
+    await expect.poll(async () => before - (await minutesOf())).toBeGreaterThanOrEqual(4);
     expect(before - (await minutesOf())).toBeLessThanOrEqual(5);
 
     // Pausing acts at once; "Fertig" without a change just closes, as does going back.
@@ -477,6 +576,6 @@ test.describe('US-AB-06 AK-2 and US-AB-07 the result of the running match', () =
     await page.getByRole('button', { name: 'Ergebnis speichern' }).click();
 
     await expect(saved(page)).toContainText('Anna gewinnt');
-    await expect(page.getByText('spielt gerade')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^Partie/ })).toHaveText('Partie');
   });
 });

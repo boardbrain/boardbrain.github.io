@@ -72,6 +72,8 @@ function compareBy(key: Key, a: PersonStatistics, b: PersonStatistics): number {
  * decide in turn: wins, draws, average place and average points, as far as they occur in the
  * filter. A smaller average place is better, as are fewer average points if the fewest points
  * win. A complete tie shares the rank (1, 1, 3); among each other the seat order stays.
+ * K-36: averages come rounded as shown, so averages shown equal are a tie and the next criterion
+ * decides.
  */
 export function rankPersons(stats: GroupStatistics, criterion: RankingCriterion): RankedPerson[] {
   const isLowScoreBetter = stats.scoring === 'lowest-wins';

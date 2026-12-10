@@ -1,17 +1,17 @@
 import { animate, useReducedMotion } from 'motion/react';
 import { useEffect, useEffectEvent, useRef, type Ref } from 'react';
-import type { CustomGame, GameId, Group, Match, MatchId, Person } from '@/core/model';
-import { CATAN_GAME_ID } from '@/games/catan';
+import type { CustomGame, Group, Match, MatchId, Person } from '@/core/model';
 import { t } from '@/i18n/t';
 import { useMatchesOfGroup } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { ChevronIcon, TrophyIcon } from '@/ui/components/Icons';
 import { PressableLink } from '@/ui/components/Pressable';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
-import { localToday } from '@/ui/views/games/dates';
-import { dayHeading, daysNewestFirst, winnerText } from './resultList';
+import { MatchFilter } from '@/ui/views/statistics/MatchFilter';
+import { dayHeading, daysNewestFirst, gameNameOf, winnerText } from './resultList';
 import overview from './Overview.module.css';
 import styles from './GroupResults.module.css';
+import { useToday } from '@/ui/views/games/useToday';
 
 const CHEVRON_SIZE = 18;
 const BADGE_SIZE = 12;
@@ -24,16 +24,6 @@ const LIGHT_UP = { duration: 2.2, times: [0, 0.2, 1], ease: 'easeOut' as const }
  */
 export function resultHref(groupId: string, matchId: string): string {
   return `/verwaltung/gruppen/${groupId}/ergebnisse/${matchId}`;
-}
-
-/**
- * The name of a game of a result: Catan or a custom game, also an archived one.
- */
-export function gameNameOf(gameId: GameId, customGames: readonly CustomGame[]): string {
-  if (gameId === CATAN_GAME_ID) {
-    return t('spiele.namen.catan');
-  }
-  return customGames.find((game) => game.id === gameId)?.name ?? '';
 }
 
 type GroupResultsProps = {
@@ -49,7 +39,8 @@ type GroupResultsProps = {
 /**
  * The results of a table (US-ER-04 AK-1, design I3-C EM3): newest first, a heading per day, each
  * result as a row with the symbol of the game, its name and time and the coins of the winners;
- * a row opens the result (AK-2). The list updates itself on every change (US-ER-05 AK-3).
+ * a row opens the result (AK-2). The filter of the statistics stands above and applies here as
+ * well (AK-3, K-39). The list updates itself on every change (US-ER-05 AK-3).
  */
 export function GroupResults({
   group,
@@ -94,13 +85,19 @@ export function GroupResults({
     );
   }
   return (
-    <ResultDays
-      ref={listRef}
-      matches={matches}
-      groups={[group]}
-      persons={persons}
-      customGames={customGames}
-    />
+    <div className={styles.filtered}>
+      <MatchFilter matches={matches} customGames={customGames}>
+        {(selection) => (
+          <ResultDays
+            ref={listRef}
+            matches={selection.matches}
+            groups={[group]}
+            persons={persons}
+            customGames={customGames}
+          />
+        )}
+      </MatchFilter>
+    </div>
   );
 }
 
@@ -118,6 +115,7 @@ export function ResultDays({
   customGames,
   hasTable = false,
   outcomeOf,
+  changeOf,
 }: {
   readonly ref?: Ref<HTMLDivElement> | undefined;
   readonly matches: readonly Match[];
@@ -129,8 +127,10 @@ export function ResultDays({
   readonly hasTable?: boolean;
   /** The result of one person in a match, e.g. "Platz 2", put in front of the line. */
   readonly outcomeOf?: ((match: Match, group: Group) => string | null) | undefined;
+  /** What changed at a match, a line of its own below, e.g. "Sieger geändert" (US-EI-06). */
+  readonly changeOf?: ((match: Match) => string | null) | undefined;
 }): React.JSX.Element {
-  const today = localToday();
+  const today = useToday();
   const nameOf = (id: string): string => persons.find((person) => person.id === id)?.name ?? '';
   return (
     <div ref={ref} className={styles.days}>
@@ -152,6 +152,7 @@ export function ResultDays({
                         nameOf={nameOf}
                         hasTable={hasTable}
                         outcome={outcomeOf?.(match, group) ?? null}
+                        change={changeOf?.(match) ?? null}
                       />
                     </li>
                   )
@@ -212,6 +213,7 @@ function ResultRow({
   nameOf,
   hasTable,
   outcome,
+  change,
 }: {
   readonly match: Match;
   readonly group: Group;
@@ -219,6 +221,7 @@ function ResultRow({
   readonly nameOf: (id: string) => string;
   readonly hasTable: boolean;
   readonly outcome: string | null;
+  readonly change: string | null;
 }): React.JSX.Element {
   const winners = match.winnerIds;
   const sieger = winnerText(winners.map(nameOf));
@@ -237,35 +240,52 @@ function ResultRow({
       <span className={overview.rowText}>
         <strong className={overview.rowTitle}>{gameName}</strong>
         {note !== null && <span className={overview.rowNote}>{note}</span>}
+        {change !== null && <span className={overview.rowNote}>{change}</span>}
       </span>
-      {/* EM3: the coins of the winners in their table colour, a trophy at the last. */}
-      <span className={styles.winners} aria-hidden="true">
-        {winners.slice(0, MAX_COINS).map((personId) => {
-          const color = group.members.find((member) => member.personId === personId)?.groupColor;
-          return (
-            <span
-              key={personId}
-              className={styles.coin}
-              style={
-                color === undefined ? undefined : { background: `var(--color-group-${color})` }
-              }
-            >
-              {nameOf(personId).charAt(0)}
-            </span>
-          );
-        })}
-        {winners.length > MAX_COINS && (
-          <span className={styles.more}>
-            {t('ergebnisse.mehr', { anzahl: winners.length - MAX_COINS })}
-          </span>
-        )}
-        <span className={styles.badge}>
-          <TrophyIcon size={BADGE_SIZE} />
-        </span>
-      </span>
+      <WinnerCoins match={match} group={group} nameOf={nameOf} />
       <span className={overview.chevron}>
         <ChevronIcon size={CHEVRON_SIZE} />
       </span>
     </PressableLink>
+  );
+}
+
+/**
+ * The coins of the winners of a match in their table colour, a trophy at the last (design I3-C
+ * EM3). Decorative: the row names the winners.
+ */
+export function WinnerCoins({
+  match,
+  group,
+  nameOf,
+}: {
+  readonly match: Match;
+  readonly group: Group;
+  readonly nameOf: (id: string) => string;
+}): React.JSX.Element {
+  const winners = match.winnerIds;
+  return (
+    <span className={styles.winners} aria-hidden="true">
+      {winners.slice(0, MAX_COINS).map((personId) => {
+        const color = group.members.find((member) => member.personId === personId)?.groupColor;
+        return (
+          <span
+            key={personId}
+            className={styles.coin}
+            style={color === undefined ? undefined : { background: `var(--color-group-${color})` }}
+          >
+            {nameOf(personId).charAt(0)}
+          </span>
+        );
+      })}
+      {winners.length > MAX_COINS && (
+        <span className={styles.more}>
+          {t('ergebnisse.mehr', { anzahl: winners.length - MAX_COINS })}
+        </span>
+      )}
+      <span className={styles.badge}>
+        <TrophyIcon size={BADGE_SIZE} />
+      </span>
+    </span>
   );
 }

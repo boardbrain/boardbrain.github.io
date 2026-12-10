@@ -1,0 +1,229 @@
+/* Design I4-C (docs/design/i4c-backup-area-final-preview.html): the tab "Sicherung". */
+
+/* V1: storage not protected, a box like a notice in the error colour, above everything else. */
+.warning {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: 14px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-left: var(--space-1) solid var(--color-danger-text);
+  border-radius: var(--radius-2);
+}
+
+.warning p {
+  margin: 0;
+}
+
+.warningTitle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--color-danger-text);
+}
+
+.warningTitle > svg {
+  flex: none;
+}
+
+.tips {
+  display: grid;
+  gap: 4px;
+  padding-left: 18px;
+  margin: 0;
+  font-size: var(--font-size-small);
+}
+
+.warning > button {
+  justify-self: start;
+}
+
+.muted {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* J4: over the whole width below the heading. */
+.add {
+  width: 100%;
+  margin: 4px 0 14px;
+}
+
+/* A snapshot: like the rows of the overview, as a button. */
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 14px;
+  color: var(--color-text);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+/* AK-4: like the lock of the game of a table (GroupEditor, design I2-D S1, K-22). */
+.lockNote {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-accent-text);
+  border-radius: var(--radius-2);
+}
+
+.lockNote > svg {
+  flex: none;
+}
+
+.lockText {
+  flex: 1;
+}
+
+.lockPill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  color: var(--color-danger-text);
+  background: var(--color-surface-overlay);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.tabLock {
+  margin: 6px 0 12px;
+}
+
+/* W1: the sheet of a snapshot. */
+.sub {
+  margin: -6px 0 10px;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* The warning when undoing an import stands out (US-EI-06 AK-2, PO 09.12.2026). */
+.lossWarning {
+  font-weight: 700;
+  color: var(--color-danger-text);
+}
+
+/* T1: one box per part, its colour at the left. */
+.consequences {
+  display: grid;
+  gap: 12px;
+}
+
+.part {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--color-surface-raised);
+  border-left: 4px solid var(--color-text-muted);
+  border-radius: 12px;
+}
+
+.lost {
+  border-left-color: var(--color-danger-text);
+}
+
+.back {
+  border-left-color: var(--color-status-ok);
+}
+
+/* A change of my data in the summary of an import (PO 08.12.2026). */
+.changed {
+  border-left-color: var(--color-status-info);
+}
+
+.reset {
+  border-left-color: var(--color-accent-text);
+}
+
+.partLabel {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.partSummary {
+  margin: 0;
+  font-weight: 700;
+}
+
+.item {
+  margin: 0;
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.same {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.same > svg {
+  flex: none;
+}
+
+.before {
+  margin-top: 14px;
+}
+
+.failure {
+  margin: 0;
+  color: var(--color-danger-text);
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.buttons > * {
+  flex: 1;
+}
+
+.secondary,
+.restore {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.secondary {
+  padding: 8px 16px;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+}
+
+/* One red button restores (W1), like "Partie beenden" in its question. */
+.restore {
+  padding: 8px 20px;
+  color: var(--color-on-accent);
+  background: var(--color-danger);
+}
+
+.restore:disabled {
+  cursor: default;
+  opacity: 0.45;
+}

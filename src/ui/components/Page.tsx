@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { BackButton } from './BackButton';
 import styles from './Page.module.css';
+import { PageTitle } from './PageTitle';
 
 type PageProps = {
   readonly title: string;
@@ -13,6 +14,11 @@ type PageProps = {
   readonly actions?: ReactNode;
   /** Fills the visible height instead of scrolling; the content gets the remaining space. */
   readonly isFullHeight?: boolean;
+  /**
+   * The last child is a footer with buttons that stands at the bottom, above the card hand, also
+   * below a short list (design I4-B).
+   */
+  readonly hasFooter?: boolean;
   /** Shows a back button; the address is used when there is no previous page (design D-3). */
   readonly backFallback?: string;
   readonly children?: ReactNode;
@@ -20,7 +26,8 @@ type PageProps = {
 
 /**
  * Main area of a view with heading and optional introduction. Every view but the start has the
- * same width, padding and head height (design I2-G), so the back button keeps its place.
+ * same width, padding and head height (design I2-G), so the back button keeps its place; a long
+ * title keeps that height, too (`PageTitle`, K-42).
  */
 export function Page({
   title,
@@ -29,26 +36,24 @@ export function Page({
   intro,
   actions,
   isFullHeight,
+  hasFooter,
   backFallback,
   children,
 }: PageProps): React.JSX.Element {
   return (
     <main
-      className={[styles.page, isFullHeight === true && styles.fill]
+      className={[
+        styles.page,
+        isFullHeight === true && styles.fill,
+        hasFooter === true && styles.withFooter,
+      ]
         .filter((name) => typeof name === 'string')
         .join(' ')}
     >
       <div className={styles.header}>
         {backFallback !== undefined && <BackButton fallback={backFallback} />}
         {picture}
-        {subtitle === undefined ? (
-          <h1 className={styles.title}>{title}</h1>
-        ) : (
-          <div className={styles.titles}>
-            <h1 className={styles.title}>{title}</h1>
-            <div className={styles.subtitle}>{subtitle}</div>
-          </div>
-        )}
+        <PageTitle title={title} subtitle={subtitle} />
         {actions}
       </div>
       {intro !== undefined && <p className={styles.intro}>{intro}</p>}

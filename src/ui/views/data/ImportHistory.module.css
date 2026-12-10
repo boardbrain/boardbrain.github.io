@@ -1,0 +1,88 @@
+/* US-EI-06: the last imports and the page of one import. */
+
+/* A file name has no spaces: it wraps anywhere instead of being cut (K-42). Doubled to win over
+   the single line of the overview rows, whatever order the styles load in. */
+.fileName.fileName {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* AK-5: an import that no longer takes effect, said once at the top of its page. */
+.notice {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-4);
+}
+
+.noticeTitle {
+  margin: 0;
+  font-weight: 700;
+}
+
+.noticeText {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* A heading with the list below it, like a day of the results. */
+.section {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.undo {
+  width: 100%;
+}
+
+/* Above the day headings of the matches, so the two levels differ. */
+.sectionHead {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* The file name beside "Datei": it wraps instead of widening the row; doubled to win over the
+   values of the list, which stay on one line. */
+.fileValue.fileValue {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* "Datei" keeps its width; the file name beside it wraps. */
+.fileLabel.fileLabel {
+  flex-shrink: 0;
+}
+
+/* PO 09.12.2026: a person, table or game of the import, its name and below what is new or
+   changed; in the box of the list, a line between the rows. */
+.entries {
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+}
+
+.entry + .entry {
+  border-top: 1px solid var(--color-border);
+}
+
+.entryTitle {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.entryNote {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}

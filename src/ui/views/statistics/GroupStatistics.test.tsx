@@ -171,7 +171,7 @@ describe('US-ST-01 Key figures and ranking of a table (design I3-D)', () => {
       within(details)
         .getAllByRole('definition')
         .map((value) => value.textContent),
-    ).toEqual(['4', '80 %', '0längste 1', '4', '1,0', '0']);
+    ).toEqual(['4', '80 %', '0längste 1', '4', '1,00', '0']);
   });
 
   it('AK-6: from two wins in a row the current series has its own card that opens the person', async () => {
@@ -291,6 +291,25 @@ describe('US-ST-03 Filter of the statistics (design I3-D ZE2)', () => {
     expect(screen.getByRole('radio', { name: 'Ø Siegpunkte' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Spiele' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Rang 1, Ben, 1 Sieg' })).toBeInTheDocument();
+  });
+
+  it('K-33: the editions stand in the order of the game, the base game left', async () => {
+    // Cities & Knights was played first.
+    const knights = match(16, {
+      gameId: CATAN_GAME_ID,
+      date: day('2026-10-20'),
+      edition: 'cities-and-knights',
+      mode: 'standard',
+      winnerIds: [ANNA],
+    });
+    await renderStatistics(`${PAGE}?spiel=${CATAN_GAME_ID}`, [knights, CATAN]);
+
+    const editions = await screen.findByRole('radiogroup', { name: 'Spielversion' });
+    expect(
+      within(editions)
+        .getAllByRole('radio')
+        .map((tab) => tab.textContent),
+    ).toEqual(['Gesamt', 'Basisspiel', 'Städte & Ritter']);
   });
 
   it('AK-1: with only one game played the bar names it instead of a choice', async () => {

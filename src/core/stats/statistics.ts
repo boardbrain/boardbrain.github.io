@@ -1,5 +1,6 @@
 import type { GameId, LocalDate, Match, MatchId, PersonId, ScoringDirection } from '@/core/model';
 import { placesOf } from '@/core/results';
+import { roundedAverage, roundedPercent } from './rounding';
 
 /**
  * What the statistics need to know about a game (Architecture 5.1): whether and how it counts
@@ -44,7 +45,8 @@ export type FavoriteGame = {
   readonly gameId: GameId;
   readonly matchCount: number;
   readonly wins: number;
-  readonly winRate: number;
+  /** Wins ÷ matches in whole percent, as shown (K-36). */
+  readonly winPercent: number;
 };
 
 /**
@@ -55,8 +57,8 @@ export type PersonStatistics = {
   /** Matches won alone; a draw is no win (FA-ST-05). */
   readonly wins: number;
   readonly draws: number;
-  /** Wins ÷ matches, from 0 to 1. */
-  readonly winRate: number;
+  /** Wins ÷ matches in whole percent, as shown (K-36). */
+  readonly winPercent: number;
   /** Wins in a row up to the latest match; more than 0 for at most one person (E-57). */
   readonly currentStreak: number;
   readonly longestStreak: MatchRun | null;
@@ -65,9 +67,15 @@ export type PersonStatistics = {
   readonly longestDrought: MatchRun | null;
   /** The latest five matches, oldest first. */
   readonly form: readonly FormEntry[];
-  /** Over matches with places, `null` without such matches (US-ST-01 AK-3). */
+  /**
+   * Over matches with places, rounded to hundredths as shown (K-36); `null` without such
+   * matches (US-ST-01 AK-3).
+   */
   readonly averagePlace: number | null;
-  /** Over matches with points, only for a single game with points; else `null`. */
+  /**
+   * Over matches with points, rounded to hundredths as shown (K-36); only for a single game with
+   * points, else `null`.
+   */
   readonly averageScore: number | null;
   /** Matches with places. */
   readonly placedMatches: number;
@@ -215,26 +223,27 @@ function toRun(run: Run | null, matches: readonly Match[], isOngoing: boolean): 
 
 // FA-ST-09 (3): the highest win rate over games with enough matches and at least one win; on a
 // tie the game with more matches; games equal in both all count, the one played first first.
+// K-36: the rate counts in whole percent as shown, so rates shown equal are a tie.
 function favoritesOf(tally: Tally): FavoriteGame[] {
   const candidates = [...tally.perGame]
     .filter(([, game]) => game.matches >= FAVORITE_GAME_MIN_MATCHES && game.wins > 0)
-    .map(([gameId, game]) => ({ gameId, ...game, winRate: game.wins / game.matches }))
+    .map(([gameId, game]) => ({
+      gameId,
+      ...game,
+      winPercent: roundedPercent(game.wins, game.matches),
+    }))
     .toSorted(
-      (a, b) => b.winRate - a.winRate || b.matches - a.matches || a.firstPlayed - b.firstPlayed,
+      (a, b) =>
+        b.winPercent - a.winPercent || b.matches - a.matches || a.firstPlayed - b.firstPlayed,
     );
   const [best] = candidates;
   return candidates
-    .filter(
-      (game) =>
-        best !== undefined &&
-        game.wins * best.matches === best.wins * game.matches &&
-        game.matches === best.matches,
-    )
+    .filter((game) => game.winPercent === best?.winPercent && game.matches === best.matches)
     .map((game) => ({
       gameId: game.gameId,
       matchCount: game.matches,
       wins: game.wins,
-      winRate: game.winRate,
+      winPercent: game.winPercent,
     }));
 }
 
@@ -436,14 +445,17 @@ export function computeStatistics(
       personId,
       wins: tally.wins,
       draws: tally.draws,
-      winRate: matches.length === 0 ? 0 : tally.wins / matches.length,
+      winPercent: roundedPercent(tally.wins, matches.length),
       currentStreak: tally.run,
       longestStreak: toRun(tally.best, matches, isOngoing(tally.best, tally.run)),
       drought: tally.dry,
       longestDrought: toRun(tally.bestDry, matches, isOngoing(tally.bestDry, tally.dry)),
       form: tally.form.slice(-FORM_LENGTH),
-      averagePlace: tally.placedMatches === 0 ? null : tally.placeSum / tally.placedMatches,
-      averageScore: tally.scoredMatches === 0 ? null : tally.scoreSum / tally.scoredMatches,
+      // K-36: rounded as shown, so ranking and bars compare what the table shows.
+      averagePlace:
+        tally.placedMatches === 0 ? null : roundedAverage(tally.placeSum, tally.placedMatches),
+      averageScore:
+        tally.scoredMatches === 0 ? null : roundedAverage(tally.scoreSum, tally.scoredMatches),
       placedMatches: tally.placedMatches,
       placeCounts: tally.placeCounts,
       lastCount: tally.lastCount,

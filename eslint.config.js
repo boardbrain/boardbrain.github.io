@@ -216,6 +216,9 @@ export default defineConfig([
     'test-results/',
     'blob-report/',
     'docs/',
+    // Frozen builds of releases and test builds of the update (tests/e2e/update)
+    'tests/fixtures/builds/',
+    '.e2e-builds/',
     // Local design previews, not in the repository (.gitignore, Development Guidelines 2.5)
     'previews/',
   ]),
@@ -323,6 +326,28 @@ export default defineConfig([
     files: [...TS_FILES, ...JS_FILES],
     ignores: AREA_FILES,
     rules: areaRules({}),
+  },
+
+  // C-W-3: the repositories return Dexie's own promises and chain them with `then`. Awaiting a
+  // native promise that itself awaited Dexie can let the transaction commit early, so a further
+  // write in the same transaction fails (src/infra/db/userDataChange.ts).
+  {
+    files: [
+      'src/infra/db/*Store.ts',
+      'src/infra/db/*Repositories.ts',
+      'src/infra/db/userDataChange.ts',
+    ],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...BASE_SYNTAX,
+        {
+          selector: ':function[async=true]',
+          message:
+            "Repositories return Dexie's own promises, no async functions (C-W-3, Architecture 7.3).",
+        },
+      ],
+    },
   },
 
   // UI: React, hooks and compiler, replacement rules for eslint-plugin-react
@@ -433,7 +458,10 @@ export default defineConfig([
     rules: {
       'vitest/no-focused-tests': 'error',
       'vitest/no-disabled-tests': 'error',
-      'vitest/expect-expect': ['error', { assertFunctionNames: ['expect', 'fc.assert'] }],
+      'vitest/expect-expect': [
+        'error',
+        { assertFunctionNames: ['expect', 'expectTypeOf', 'fc.assert'] },
+      ],
       // vitest/no-focused-tests only detects Vitest; this rule also catches test.only in Playwright.
       'no-restricted-syntax': [
         'error',

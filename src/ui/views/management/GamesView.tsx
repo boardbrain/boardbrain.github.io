@@ -13,8 +13,8 @@ import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
 import { useGoBack } from '@/ui/components/useGoBack';
 import { GameEditor } from '@/ui/views/games/GameEditor';
 import { CatanGameCard, CustomGameCard, GameGrid, NewGameCard } from '@/ui/views/games/GameCards';
-import { localToday } from '@/ui/views/games/dates';
 import persons from './PersonsView.module.css';
+import { useToday } from '@/ui/views/games/useToday';
 
 const SEARCH_LABELS = {
   open: t('spiele.suchen'),
@@ -47,7 +47,7 @@ export function GamesView({
   const customGames = useCustomGames(db);
   const played = usePlayedGames(db);
   const closeEditor = useGoBack('/verwaltung/spiele');
-  const today = localToday();
+  const today = useToday();
   const active = sortByName((customGames ?? []).filter((game) => !game.archived));
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');

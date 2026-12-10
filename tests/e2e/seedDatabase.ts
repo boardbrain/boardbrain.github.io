@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { StoredSession } from '@/app/ports';
+import { buildFullBackup } from '@/core/exchange';
 import {
   CURRENT_SESSION_ID,
   SESSION_SCHEMA_VERSION,
@@ -10,6 +11,7 @@ import {
 import {
   CATAN_COLOR_KEYS,
   GROUP_COLOR_KEYS,
+  GROUP_MAX_PLAYERS_WITH_COLORS,
   matchColorsOf,
   parseLocalDate,
   toGameId,
@@ -50,8 +52,9 @@ export type SeedTable = {
   readonly members: readonly string[];
 };
 
-function uuid(number: number): string {
-  return `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
+// `space` gives the records of an import file other ids than the seeded ones with the same names.
+function uuid(number: number, space = 0): string {
+  return `00000000-0000-4000-8000-${String(space * 10_000 + number).padStart(12, '0')}`;
 }
 
 type SeedRecords = {
@@ -65,10 +68,13 @@ type SeedRecords = {
 
 // Persons and global tables; members get the group and Catan colours in the order the app gives
 // them.
-function recordsOf(tables: readonly SeedTable[]): { persons: Person[]; groups: Group[] } {
+function recordsOf(
+  tables: readonly SeedTable[],
+  space = 0,
+): { persons: Person[]; groups: Group[] } {
   const names = [...new Set(tables.flatMap((table) => table.members))];
   const persons: Person[] = names.map((name, index) => ({
-    id: toPersonId(uuid(index + 1)),
+    id: toPersonId(uuid(index + 1, space)),
     name,
     archived: false,
     createdAt: NOW,
@@ -76,14 +82,16 @@ function recordsOf(tables: readonly SeedTable[]): { persons: Person[]; groups: G
   }));
   const idOf = new Map(persons.map((person) => [person.name, person.id]));
   const groups: Group[] = tables.map((table, tableIndex) => ({
-    id: toGroupId(uuid(101 + tableIndex)),
+    id: toGroupId(uuid(101 + tableIndex, space)),
     name: table.name,
     archived: false,
     binding: { kind: 'global' },
     members: table.members.map((name, seat) => {
       const personId = idOf.get(name);
       const groupColor = GROUP_COLOR_KEYS[seat];
-      const catanColor = CATAN_COLOR_KEYS[seat];
+      // As in the app: a table too large for Catan has group colours only (FA-PG-10).
+      const catanColor =
+        table.members.length > GROUP_MAX_PLAYERS_WITH_COLORS ? undefined : CATAN_COLOR_KEYS[seat];
       if (personId === undefined || groupColor === undefined) {
         throw new Error(`no person or colour for ${name}`);
       }
@@ -102,7 +110,11 @@ function recordsOf(tables: readonly SeedTable[]): { persons: Person[]; groups: G
 async function writeRecords(page: Page, data: SeedRecords): Promise<void> {
   // The app creates the database with its schema on the first start.
   await page.goto('/#/');
-  await page.getByRole('navigation', { name: 'Karten' }).waitFor();
+  // In a browser tab on iPhone and iPad the app shows only the guide to install (US-IS-01).
+  await page
+    .getByRole('navigation', { name: 'Karten' })
+    .or(page.getByRole('heading', { name: 'BoardBrain installieren' }))
+    .waitFor();
   await page.evaluate(async ({ persons, groups, games = [], matches = [], session, scorePad }) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('boardbrain');
@@ -145,9 +157,13 @@ async function writeRecords(page: Page, data: SeedRecords): Promise<void> {
     });
     db.close();
   }, data);
-  // Read hooks that started before the write show the data after a reload.
-  await page.reload();
-  await page.getByRole('navigation', { name: 'Karten' }).waitFor();
+  // US-DS-04: seeded data count as known, the hint on data loss has its own tests. Read hooks
+  // that started before the write show the data after the reload.
+  await markDataLossNoticeSeen(page);
+  await page
+    .getByRole('navigation', { name: 'Karten' })
+    .or(page.getByRole('heading', { name: 'BoardBrain installieren' }))
+    .waitFor();
 }
 
 /**
@@ -273,6 +289,7 @@ function matchOf(
   group: Group,
   persons: readonly Person[],
   games: readonly CustomGame[],
+  space = 0,
 ): Match {
   const participants = group.members.map((member) => member.personId);
   const idOf = (name: string): PersonId => {
@@ -318,7 +335,7 @@ function matchOf(
   // Recorded one minute apart in the given order (Specification 3.7).
   const recordedAt = new Date(Date.parse(NOW) + index * 60_000).toISOString();
   return {
-    id: toMatchId(uuid(1001 + index)),
+    id: toMatchId(uuid(1001 + index, space)),
     groupId: group.id,
     gameId,
     ...checked.value,
@@ -341,22 +358,74 @@ export async function seedResults(
   /** Custom games that count points, by name (FA-SP-07); the others count none. */
   scoring: Readonly<Record<string, ScoringDirection>> = {},
 ): Promise<void> {
-  const { persons, groups } = recordsOf([table]);
+  await writeRecords(page, resultRecords(table, results, scoring, 0));
+}
+
+function resultRecords(
+  table: SeedTable,
+  results: readonly SeedResult[],
+  scoring: Readonly<Record<string, ScoringDirection>>,
+  space: number,
+): Required<Pick<SeedRecords, 'persons' | 'groups' | 'games' | 'matches'>> {
+  const { persons, groups } = recordsOf([table], space);
   const [group] = groups;
   if (group === undefined) {
     throw new Error('no table for the results');
   }
   const names = [...new Set(results.flatMap((result) => result.game ?? []))];
   const games: CustomGame[] = names.map((name, index) => ({
-    id: toGameId(uuid(201 + index)),
+    id: toGameId(uuid(201 + index, space)),
     name,
     archived: false,
     ...(scoring[name] === undefined ? {} : { scoring: scoring[name] }),
     createdAt: NOW,
     updatedAt: NOW,
   }));
-  const matches = results.map((result, index) => matchOf(result, index, group, persons, games));
-  await writeRecords(page, { persons, groups, games, matches });
+  const matches = results.map((result, index) =>
+    matchOf(result, index, group, persons, games, space),
+  );
+  return { persons, groups, games, matches };
+}
+
+/**
+ * A full backup of a table with its custom games and results, as a file to choose on the import
+ * tab (US-EI-03). Its records get other ids than the seeded ones, so persons, tables and games
+ * with the same name are asked about as on a second device.
+ */
+export function importFileOf(
+  table: SeedTable,
+  results: readonly SeedResult[],
+  scoring: Readonly<Record<string, ScoringDirection>> = {},
+): { name: string; mimeType: string; buffer: Buffer } {
+  return fileOf(resultRecords(table, results, scoring, 1));
+}
+
+type FileRecords = ReturnType<typeof resultRecords>;
+
+/**
+ * A full backup of your own other device (K2): the records keep the ids of the seeded ones and
+ * `change` alters them, e.g. what a table plays.
+ */
+export function ownFileOf(
+  table: SeedTable,
+  results: readonly SeedResult[],
+  scoring: Readonly<Record<string, ScoringDirection>>,
+  change: (records: FileRecords) => FileRecords,
+): { name: string; mimeType: string; buffer: Buffer } {
+  return fileOf(change(resultRecords(table, results, scoring, 0)));
+}
+
+function fileOf(records: FileRecords): { name: string; mimeType: string; buffer: Buffer } {
+  const file = buildFullBackup(
+    records,
+    { appVersion: '0.3.1', exportedAt: '2026-11-20T20:00:00.000Z' },
+    {},
+  );
+  return {
+    name: 'boardbrain_2026-11-20_2000_backup.json.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(JSON.stringify(file)),
+  };
 }
 
 /**
@@ -439,6 +508,15 @@ export const BOUNDARY_CATAN_TABLE: SeedTable = {
   members: BOUNDARY_TABLE.members.slice(0, 4),
 };
 
+/**
+ * K-41: a table of the boundary data that plays only the long game, so its card shows the longest
+ * "Nur ‹Spiel› · 3".
+ */
+export const BOUNDARY_BOUND_TABLE: SeedTable = {
+  name: 'Andor-Abend der Donaudampfschifffahrtskapitänin und ihrer allerbesten Freundinnen',
+  members: BOUNDARY_TABLE.members.slice(0, 3),
+};
+
 /** The custom game with points of the boundary data, with the running score pad. */
 export const BOUNDARY_GAME = 'Wizard';
 
@@ -450,9 +528,10 @@ export const BOUNDARY_LONG_GAME = 'Die Legenden von Andor: Die ewige Kälte der 
  * The ids follow the other seeds: the large table is the first group, Wizard the first game.
  */
 export async function seedBoundary(page: Page): Promise<void> {
-  const { persons, groups } = recordsOf([BOUNDARY_TABLE, BOUNDARY_CATAN_TABLE]);
-  const [large, catan] = groups;
-  if (large === undefined || catan === undefined) {
+  const tables = recordsOf([BOUNDARY_TABLE, BOUNDARY_CATAN_TABLE, BOUNDARY_BOUND_TABLE]);
+  const { persons } = tables;
+  const [large, catan, bound] = tables.groups;
+  if (large === undefined || catan === undefined || bound === undefined) {
     throw new Error('no boundary tables');
   }
   const games: CustomGame[] = [BOUNDARY_GAME, BOUNDARY_LONG_GAME].map((name, index) => ({
@@ -463,6 +542,18 @@ export async function seedBoundary(page: Page): Promise<void> {
     createdAt: NOW,
     updatedAt: NOW,
   }));
+  const longGame = games[1];
+  if (longGame === undefined) throw new Error('no long boundary game');
+  const groups: Group[] = [
+    large,
+    catan,
+    // As in the app: a table of a custom game has group colours only (FA-PG-10).
+    {
+      ...bound,
+      binding: { kind: 'game', gameId: longGame.id },
+      members: bound.members.map(({ personId, groupColor }) => ({ personId, groupColor })),
+    },
+  ];
   const twelve = (offset: number): number[] =>
     BOUNDARY_TABLE.members.map((_, seat) => 100 + ((seat * 37 + offset) % 89));
   const largeResults: SeedResult[] = [
@@ -506,6 +597,24 @@ export async function seedBoundary(page: Page): Promise<void> {
         games,
       ),
     ),
+    // K-36: a second Wizard match far below zero, so the average points show the widest values,
+    // e.g. "-158,50".
+    matchOf(
+      withWinners(
+        {
+          date: '2026-10-30',
+          time: '23:10',
+          game: BOUNDARY_GAME,
+          winners: [],
+          scores: BOUNDARY_TABLE.members.map((_, seat) => -(420 + ((seat * 53) % 97))),
+        },
+        BOUNDARY_TABLE,
+      ),
+      largeResults.length + catanResults.length,
+      large,
+      persons,
+      games,
+    ),
   ];
   const [wizard] = games;
   if (wizard === undefined) throw new Error('no boundary game');
@@ -524,4 +633,57 @@ export async function seedBoundary(page: Page): Promise<void> {
     isTargetNoticed: false,
   };
   await writeRecords(page, { persons, groups, games, matches, scorePad });
+}
+
+/**
+ * Sets fields of the state data straight in the database of the app and reloads the page
+ * (Architecture 7.4), e.g. an old backup for the reminder (US-EI-07); `undefined` removes a field.
+ */
+export async function patchAppState(
+  page: Page,
+  fields: Record<string, string | undefined>,
+): Promise<void> {
+  await page.evaluate(
+    (changes) =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open('boardbrain');
+        request.onerror = () => {
+          reject(new Error(String(request.error)));
+        };
+        request.onsuccess = () => {
+          const db = request.result;
+          const transaction = db.transaction('meta', 'readwrite');
+          const meta = transaction.objectStore('meta');
+          const read = meta.get('state');
+          read.onsuccess = () => {
+            const entry: unknown = read.result;
+            const value =
+              typeof entry === 'object' && entry !== null && 'value' in entry ? entry.value : {};
+            meta.put({
+              key: 'state',
+              value: { ...(typeof value === 'object' ? value : {}), ...changes },
+            });
+          };
+          transaction.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          transaction.onerror = () => {
+            reject(new Error(String(transaction.error)));
+          };
+        };
+      }),
+    fields,
+  );
+  await page.reload();
+}
+
+/**
+ * Notes the hint on data loss as seen, straight in the database of the app, and reloads the page
+ * (US-DS-04). For tests that create data in the user interface and then come to the start; the
+ * hint itself is tested by dataLossNotice.spec.ts. With `isSeen` false it shows again (without a
+ * moment the hint counts as not seen, US-DS-04 AK-1).
+ */
+export async function markDataLossNoticeSeen(page: Page, isSeen = true): Promise<void> {
+  await patchAppState(page, { dataLossNoticeSeenAt: isSeen ? NOW : undefined });
 }

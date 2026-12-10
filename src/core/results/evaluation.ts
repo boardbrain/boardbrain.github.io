@@ -62,6 +62,31 @@ export function bestScorers(
 }
 
 /**
+ * K-38, E-81: the result with winners that follow its points under `scoring`, e.g. once the
+ * direction of its game was turned (US-VW-07 AK-3) or for a game of another direction after an
+ * import (Specification 3.9 rule 9). Winners who are all among the best stay, so a tie at the
+ * top decided by hand is kept; otherwise every person with the best score wins. The same object
+ * without points, while points are missing, or for a game without points; a new one only if the
+ * winners change.
+ */
+export function withWinnersFromScores<R extends ResultOutcome>(
+  result: R,
+  participants: readonly PersonId[],
+  scoring: ScoringDirection | null,
+): R {
+  const { scores, winnerIds } = result;
+  if (scores === undefined || scoring === null) {
+    return result;
+  }
+  const best = bestScorers(scores, participants, scoring);
+  const isFitting = winnerIds.length > 0 && winnerIds.every((personId) => best.includes(personId));
+  if (best.length === 0 || isFitting) {
+    return result;
+  }
+  return { ...result, winnerIds: best };
+}
+
+/**
  * The places of a result (FA-ER-11, FA-ER-12, Specification 3.6). A ranking entered by hand is
  * taken as it is. From points, the winners have place 1 and the other participants follow by
  * their score, the best first (the highest, or the lowest if the fewest points win); the same

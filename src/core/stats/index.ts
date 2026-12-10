@@ -1,6 +1,6 @@
 /**
  * Public interface of the module `core/stats`: filter, key figures, winning streaks, drought,
- * places, ranking, records, favourite games and the progression of the wins of a group (FA-ST-*,
+ * places, ranking, records, favourite games, the rounding of what they show (K-36) and the progression of the wins of a group (FA-ST-*,
  * Specification 3.8).
  *
  * Other modules import only through this file (Architecture 4.3). The statistics know no game:
@@ -26,6 +26,7 @@ export {
   type RankedPerson,
   type RankingCriterion,
 } from './ranking';
+export { AVERAGE_DECIMALS, roundedAverage, roundedPercent } from './rounding';
 export { PROGRESSION_MIN_MATCHES, winProgression, type PersonProgression } from './progression';
 export {
   QUICK_YEAR_COUNT,

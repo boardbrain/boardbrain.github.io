@@ -5,6 +5,7 @@ import type {
   MasterDataStore,
   StoredSession,
 } from '@/app/ports';
+import type { AppState, Snapshot } from '@/core/backup';
 import type { ScorePad } from '@/core/scorepad';
 import {
   parseLocalDate,
@@ -20,6 +21,7 @@ import {
   type Person,
 } from '@/core/model';
 import { assert } from '@/core/shared';
+import { SnapshotDraft } from './backupFakes';
 
 /**
  * Fixed time for tests.
@@ -94,14 +96,28 @@ export class InMemoryMasterDataStore implements MasterDataStore {
   session: StoredSession | undefined = undefined;
   /** The running score pad, only read for the locks (FA-NB-02). */
   scorePad: ScorePad | undefined = undefined;
-  /** Stored matches, only read: whether points of a game may be switched off (FA-SP-07). */
+  /** Stored matches: whether points may be switched off (FA-SP-07), new winners (K-38). */
   matches: readonly Match[] = [];
+  /** Snapshots, e.g. "Vor Bearbeiten" before new winners (K-38, FA-DS-04). */
+  snapshots: readonly Snapshot[] = [];
+  appState: AppState = {};
 
   async transaction<T>(work: (repositories: MasterDataRepositories) => Promise<T>): Promise<T> {
     const persons = [...this.persons];
     const customGames = [...this.customGames];
     const groups = [...this.groups];
+    const matches = this.matches.map((match) => structuredClone(match));
+    const draft = new SnapshotDraft(this.snapshots, this.appState);
     const result = await work({
+      userData: {
+        readAll: () =>
+          Promise.resolve(
+            structuredClone({ persons, groups, games: customGames, matches: [...matches] }),
+          ),
+      },
+      snapshots: draft.snapshotRepository(),
+      appState: draft.appStateRepository(),
+      importHistory: draft.importHistoryRepository(),
       persons: {
         listAll: () => Promise.resolve([...persons]),
         add: (person) => {
@@ -131,8 +147,18 @@ export class InMemoryMasterDataStore implements MasterDataStore {
       matches: {
         hasScores: (gameId) =>
           Promise.resolve(
-            this.matches.some((match) => match.gameId === gameId && match.scores !== undefined),
+            matches.some((match) => match.gameId === gameId && match.scores !== undefined),
           ),
+        listByGame: (gameId) =>
+          Promise.resolve(
+            matches.filter((match) => match.gameId === gameId).map((m) => structuredClone(m)),
+          ),
+        update: (match) => {
+          const index = matches.findIndex((stored) => stored.id === match.id);
+          assert(index !== -1, `the match ${match.id} exists`);
+          matches[index] = structuredClone(match);
+          return Promise.resolve();
+        },
       },
       customGames: {
         listAll: () => Promise.resolve([...customGames]),
@@ -157,6 +183,9 @@ export class InMemoryMasterDataStore implements MasterDataStore {
     this.persons = persons;
     this.customGames = customGames;
     this.groups = groups;
+    this.matches = matches;
+    this.snapshots = draft.snapshots;
+    this.appState = draft.appState;
     return result;
   }
 }

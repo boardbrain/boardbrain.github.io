@@ -1,14 +1,22 @@
-import type { Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import type { Locator, Page } from '@playwright/test';
 import { CATAN_GAME_ID } from '@/games/catan';
-import { expect, test } from './fixtures';
+import { expect, storageNotProtected, test } from './fixtures';
 import {
   BOUNDARY_CATAN_TABLE,
+  BOUNDARY_GAME,
+  BOUNDARY_LONG_GAME,
   BOUNDARY_TABLE,
+  importFileOf,
+  markDataLossNoticeSeen,
+  patchAppState,
   seedBoundary,
+  seedDatabase,
   seedMatch,
   seedResults,
   type SeedResult,
 } from './seedDatabase';
+import { expectNoProblems, NARROWEST } from './boundaryChecks';
 
 // Ids of the boundary data (seedDatabase.ts): the large table and Wizard come first.
 const id = (number: number): string =>
@@ -20,83 +28,71 @@ const LONG_GAME = id(202);
 const SCORED = id(1001);
 const RANKED = id(1002);
 const CATAN_MATCH = id(1004);
+const BOUND_TABLE = id(103);
 const FIRST_PERSON = id(1);
 
-// The narrowest phone the app supports (Architecture 13.1: 320 px).
-const NARROWEST = 320;
+// K-41: every card of a list is as large as the others, in the format 5 : 7.4 of a playing
+// card, and nothing sticks out of it, however long the name.
+const CARD_RATIO = 7.4 / 5;
 
-/**
- * Everything on the page that breaks on a narrow screen (K-22): the page is wider than the
- * screen, a scrolling area also scrolls sideways, a control lies outside the screen or is cut
- * off by a frame, or a shortened name shows hardly anything. Controls in a row that scrolls
- * sideways count as reachable.
- */
-function boundaryProblems(): string[] {
-  const problems: string[] = [];
-  const width = document.documentElement.clientWidth;
-  const name = (element: Element): string =>
-    (element.getAttribute('aria-label') ?? element.textContent.trim().slice(0, 40)).replace(
-      /\s+/g,
-      ' ',
-    );
-  if (document.documentElement.scrollWidth > width + 1) {
-    problems.push(`page wider than the screen: ${String(document.documentElement.scrollWidth)}`);
-  }
-  for (const element of Array.from(document.querySelectorAll('*'))) {
-    if (!(element instanceof HTMLElement)) continue;
-    const style = getComputedStyle(element);
-    const isScrollingSideways =
-      element.scrollWidth > element.clientWidth + 1 &&
-      (style.overflowX === 'auto' || style.overflowX === 'scroll');
-    const isScrollingDown =
-      element.scrollHeight > element.clientHeight + 1 &&
-      (style.overflowY === 'auto' || style.overflowY === 'scroll');
-    if (isScrollingSideways && isScrollingDown) {
-      problems.push(`scrolls sideways and down: ${element.className}`);
-    }
-    // A shortened name shows at least a few letters.
-    if (
-      style.textOverflow === 'ellipsis' &&
-      element.scrollWidth > element.clientWidth + 1 &&
-      element.clientWidth < 2.5 * Number.parseFloat(style.fontSize)
-    ) {
-      problems.push(`name too narrow (${String(element.clientWidth)} px): ${name(element)}`);
-    }
-  }
-  const controls = document.querySelectorAll(
-    'button, a[href], input, textarea, select, [role="switch"]',
+// The differences from that format; empty when every card fits. Measured in the page.
+function cardProblems(list: Element, ratio: number): string[] {
+  const cards = Array.from(list.children, (item) => item.firstElementChild).filter(
+    (card) => card instanceof HTMLElement,
   );
-  for (const control of Array.from(controls)) {
-    const box = control.getBoundingClientRect();
-    if (box.width === 0 || box.height === 0 || control.closest('[aria-hidden="true"]') !== null) {
-      continue;
+  const [first] = cards;
+  if (first === undefined) return ['no cards'];
+  const size = (card: HTMLElement): string => {
+    const box = card.getBoundingClientRect();
+    return `${String(Math.round(box.width))}x${String(Math.round(box.height))}`;
+  };
+  return cards.flatMap((card) => {
+    const box = card.getBoundingClientRect();
+    const firstBox = first.getBoundingClientRect();
+    const problems: string[] = [];
+    if (Math.abs(box.width - firstBox.width) > 1 || Math.abs(box.height - firstBox.height) > 1) {
+      problems.push(`size ${size(card)} instead of ${size(first)}`);
     }
-    let { left, right } = box;
-    for (let frame = control.parentElement; frame !== null; frame = frame.parentElement) {
-      const style = getComputedStyle(frame);
-      if (style.overflowX === 'visible') continue;
-      const frameBox = frame.getBoundingClientRect();
-      if (style.overflowX === 'auto' || style.overflowX === 'scroll') {
-        // Reachable by scrolling, as long as the scrolling row itself can be seen.
-        ({ left, right } = frameBox);
-        continue;
-      }
-      if (left < frameBox.left - 1 || right > frameBox.right + 1) {
-        problems.push(`cut off: ${name(control)}`);
-        break;
-      }
+    if (box.width === 0 || Math.abs(box.height / box.width - ratio) >= 0.02) {
+      problems.push(`format ${size(card)}`);
     }
-    if (left < -1 || right > width + 1) {
-      problems.push(`outside the screen: ${name(control)}`);
+    if (card.scrollHeight > card.clientHeight + 1 || card.scrollWidth > card.clientWidth + 1) {
+      problems.push(`content sticks out: ${card.textContent.trim().slice(0, 40)}`);
     }
-  }
-  return [...new Set(problems)];
+    return problems;
+  });
 }
 
-async function expectNoProblems(page: Page, where: string): Promise<void> {
-  // Entrance animations settle first; the check looks at the resting page.
-  await page.waitForTimeout(600);
-  expect(await page.evaluate(boundaryProblems), where).toEqual([]);
+async function expectUniformCards(page: Page, list: Locator, where: string): Promise<void> {
+  // Asked again until the page rests: after a change of page the old list may still leave.
+  await expect.poll(() => list.evaluate(cardProblems, CARD_RATIO), { message: where }).toEqual([]);
+  await expectNoProblems(page, where);
+}
+
+// K-42: the head of a page keeps its height with every title; a long title gets at most two lines.
+// The differences, measured in the page; empty when the head fits.
+function headProblems(title: Element): string[] {
+  const head = title.parentElement?.parentElement;
+  if (!(title instanceof HTMLElement) || head === null || head === undefined) return ['no head'];
+  const probe = document.createElement('div');
+  probe.style.height = 'var(--page-head-height)';
+  document.body.append(probe);
+  const headHeight = probe.getBoundingClientRect().height;
+  probe.remove();
+  const problems: string[] = [];
+  const height = head.getBoundingClientRect().height;
+  if (height > headHeight + 1) problems.push(`head ${String(Math.round(height))} px high`);
+  const lines = Math.round(
+    title.clientHeight / Number.parseFloat(getComputedStyle(title).lineHeight),
+  );
+  if (lines > 2) problems.push(`title in ${String(lines)} lines`);
+  if (title.scrollWidth > title.clientWidth + 1) problems.push('title wider than the head');
+  return problems;
+}
+
+async function expectHeadKeepsHeight(page: Page, where: string): Promise<void> {
+  const title = page.locator('main h1').first();
+  await expect.poll(() => title.evaluate(headProblems), { message: where }).toEqual([]);
 }
 
 async function visit(page: Page, hash: string): Promise<void> {
@@ -138,6 +134,416 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     ]) {
       await visit(page, hash);
     }
+  });
+
+  test('K-41: the cards of tables, persons and games keep one format with every name', async ({
+    page,
+  }) => {
+    await seedBoundary(page);
+    const lists: [string, string][] = [
+      ['/verwaltung/gruppen', 'Alle Tische'],
+      ['/verwaltung/personen', 'Alle Personen'],
+      ['/verwaltung/spiele', 'Spiele'],
+      ['/partie/neu', 'Spiele'],
+    ];
+    for (const [hash, label] of lists) {
+      await page.goto(`/#${hash}`);
+      await expectUniformCards(page, page.getByRole('list', { name: label }), hash);
+    }
+    // The table choices of Catan and of a result.
+    for (const hash of ['/partie/neu/tisch', `/ergebnis/neu/${WIZARD}`]) {
+      await page.goto(`/#${hash}`);
+      await expectUniformCards(page, page.locator('main ul').first(), hash);
+    }
+    // A search that hits many persons of a table: the line of hits stays one line.
+    await page.goto('/#/verwaltung/gruppen');
+    await page.getByRole('button', { name: 'Gruppen suchen' }).click();
+    await page.getByRole('searchbox', { name: 'Gruppe oder Person suchen' }).fill('ine');
+    await expect(page.getByText(/sitzen hier$/u).first()).toBeVisible();
+    await expectUniformCards(page, page.getByRole('list', { name: 'Alle Tische' }), 'table search');
+  });
+
+  test('K-42: the head of every page keeps its height with the longest names', async ({ page }) => {
+    await seedBoundary(page);
+    for (const hash of [
+      `/verwaltung/gruppen/${LARGE}`,
+      `/verwaltung/gruppen/${BOUND_TABLE}`,
+      `/statistik/${LARGE}`,
+      `/verwaltung/gruppen/${LARGE}/ergebnis`,
+      `/verwaltung/gruppen/${LARGE}/ergebnisse/${RANKED}`,
+      `/verwaltung/personen/${FIRST_PERSON}`,
+      `/verwaltung/spiele/${LONG_GAME}`,
+      `/ergebnis/neu/${LONG_GAME}`,
+      `/daten/partien/${LARGE}`,
+      '/notizblock',
+    ]) {
+      await page.goto(`/#${hash}`);
+      await expectHeadKeepsHeight(page, hash);
+    }
+    // A short title keeps its full size.
+    await page.goto(`/#/verwaltung/spiele/${WIZARD}`);
+    await expect(page.getByRole('heading', { level: 1, name: BOUNDARY_GAME })).toHaveCSS(
+      'font-size',
+      '24px',
+    );
+    // On the page of a game its tables are no longer named after it again.
+    await page.goto(`/#/verwaltung/spiele/${LONG_GAME}`);
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Tische nur für dieses Spiel · 1' }),
+    ).toBeVisible();
+  });
+
+  test('I4-B: the area "Daten" with its lists, tabs and sheets', async ({ page }) => {
+    await seedBoundary(page);
+    for (const hash of [
+      '/daten',
+      '/daten/partien',
+      `/daten/partien/${LARGE}`,
+      '/daten/tische',
+      '/daten/spiele',
+    ]) {
+      await visit(page, hash);
+    }
+    await visit(page, '/daten');
+    for (const tab of ['Sicherung', 'Import']) {
+      await page.getByRole('tab', { name: tab }).click();
+      await expectNoProblems(page, `tab ${tab}`);
+    }
+    await page.getByRole('tab', { name: 'Export' }).click();
+    for (const info of ['So funktioniert das Backup', 'So funktioniert der Teilexport']) {
+      await page.getByRole('button', { name: info }).click();
+      await expectNoProblems(page, info);
+      await page.getByRole('button', { name: 'Schließen' }).click();
+      await expect(page.getByRole('dialog')).toBeHidden();
+    }
+    await visit(page, `/daten/partien/${LARGE}`);
+    for (const mark of await page.getByRole('checkbox').all()) {
+      await mark.click();
+    }
+    await expectNoProblems(page, 'all matches marked');
+  });
+
+  test('I4-F: every page and sheet of an import of twelve persons with long names', async ({
+    page,
+  }) => {
+    // The whole way of an import, its page and its undo, with every check: on WebKit on GitHub
+    // longer than the usual 30 s.
+    test.slow();
+    await seedBoundary(page);
+    // The friend's file: Clara has another long name there, a new game with a long name, and the
+    // Wizard match of the same evening with the same points as yours (seedBoundary).
+    const NEWCOMER = 'Kunigunde Mechthild von Wolkenstein';
+    const NEW_GAME = 'Die Baumeister von Arkadia: Erweiterung für fünf bis sechs Personen';
+    const members = BOUNDARY_TABLE.members.map((name) => (name === 'Clara' ? NEWCOMER : name));
+    const twelve = members.map((_, seat) => 100 + ((seat * 37 + 3) % 89));
+    const best = Math.max(...twelve);
+    const file = importFileOf(
+      { name: BOUNDARY_TABLE.name, members },
+      [
+        {
+          date: '2026-10-30',
+          time: '21:45',
+          game: BOUNDARY_GAME,
+          winners: members.filter((_, seat) => twelve[seat] === best),
+          scores: twelve,
+        },
+        { date: '2026-11-20', game: BOUNDARY_LONG_GAME, winners: [NEWCOMER] },
+        { date: '2026-11-20', time: '22:30', game: NEW_GAME, winners: [NEWCOMER] },
+      ],
+      { [BOUNDARY_GAME]: 'highest-wins' },
+    );
+    // The running score pad of the boundary data locks the import until it ends.
+    await visit(page, '/daten?reiter=import');
+    await expect(page.getByText(/Import erst danach$/u)).toBeVisible();
+    await page.getByRole('button', { name: 'Beenden' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Beenden' }).click();
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Datei wählen' }).click();
+    await (await chooser).setFiles(file);
+    await expect(page.getByRole('button', { name: 'Alles übernehmen' })).toBeVisible();
+    await expectNoProblems(page, 'import, the file');
+    await page.getByRole('button', { name: 'Alles übernehmen' }).click();
+    const next = page.getByRole('button', { name: /^(Weiter|Noch \d+ offen)/u });
+
+    await expect(page.getByText(/^Schritt 1 von/u)).toBeVisible();
+    await expectNoProblems(page, 'import, games');
+    for (const game of [BOUNDARY_GAME, BOUNDARY_LONG_GAME]) {
+      await page.getByRole('radio', { name: `${game}: ${game}` }).click();
+    }
+    // A game only in the file: its sheet offers "Neu anlegen" first, then your games (S1).
+    await page.getByRole('button', { name: `${NEW_GAME}: Wählen …` }).click();
+    await expectNoProblems(page, 'import, sheet of a game');
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /^Neu anlegen/u })
+      .click();
+    const create = page.getByRole('dialog', { name: 'Neues Spiel' });
+    await expect(create.getByRole('textbox', { name: 'Name' })).toHaveValue(NEW_GAME);
+    await expectNoProblems(page, 'import, sheet of a new game');
+    await create.getByRole('button', { name: 'Spiel anlegen' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expectNoProblems(page, 'import, games answered');
+    await next.click();
+
+    await expect(page.getByText(/· Tische$/u)).toBeVisible();
+    await expectNoProblems(page, 'import, tables');
+    await page
+      .getByRole('radiogroup', { name: BOUNDARY_TABLE.name })
+      .getByRole('radio')
+      .first()
+      .click();
+    await expect(page.getByText(/^Wer ist wer\?/u)).toBeVisible();
+    for (const name of members.filter((name) => name !== NEWCOMER)) {
+      await page.getByRole('radio', { name: `${name}: ${name}` }).click();
+    }
+    await page.getByRole('button', { name: `${NEWCOMER}: Wählen …` }).click();
+    await expectNoProblems(page, 'import, sheet of a person');
+    await page
+      .getByRole('dialog', { name: `${NEWCOMER} zuordnen` })
+      .getByRole('button', { name: /^Clara/u })
+      .click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expectNoProblems(page, 'import, tables and persons');
+    // "Weiter" lies below the twelve persons; the next step starts at its top (PO 08.12.2026).
+    const view = page.locator('main').first().locator('..');
+    await view.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    await next.click();
+
+    await expect(page.getByText(/· Partien$/u)).toBeVisible();
+    expect(await view.evaluate((element) => element.scrollTop)).toBe(0);
+    await expectNoProblems(page, 'import, matches');
+    await page.getByRole('radio', { name: /^Wizard · 21:45: / }).click();
+    await next.click();
+
+    await expect(page.getByRole('heading', { name: 'Das passiert' })).toBeVisible();
+    await expectNoProblems(page, 'import, summary');
+    await page.getByRole('button', { name: 'Importieren' }).click();
+    await expect(page.getByRole('heading', { name: 'Import fertig' })).toBeVisible();
+    await expectNoProblems(page, 'import, done');
+
+    // US-EI-06: the last imports, one import with its matches, its undo and after it.
+    await page.getByRole('button', { name: 'Fertig' }).click();
+    await expect(page.getByRole('heading', { name: 'Letzte Importe' })).toBeVisible();
+    await expectNoProblems(page, 'import, last imports');
+    await page.getByRole('link', { name: /^Heute, /u }).click();
+    await expect(page.getByRole('heading', { name: 'Neue Partien' })).toBeVisible();
+    await expectNoProblems(page, 'import, one import');
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    const undo = page.getByRole('dialog', { name: 'Import rückgängig machen?' });
+    await expect(undo.getByRole('button', { name: 'Rückgängig' })).toBeVisible();
+    await expectNoProblems(page, 'import, undoing an import');
+    await undo.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(page.getByText('Wirkt nicht mehr')).toBeVisible();
+    await expectNoProblems(page, 'import, an import undone');
+  });
+
+  test('I4-F: a changed game and match with the longest values, cut in two lines and compared', async ({
+    page,
+  }) => {
+    await seedBoundary(page);
+    // The running score pad of the boundary data locks the import until it ends.
+    await visit(page, '/daten?reiter=import');
+    await page.getByRole('button', { name: 'Beenden' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Beenden' }).click();
+    // Your own backup, changed on another device: a note of 1000 characters and another long name.
+    await visit(page, '/daten');
+    const downloading = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Backup speichern' }).click();
+    const backup = readFileSync(await (await downloading).path(), 'utf8');
+    const NOTE =
+      'Sehr lange Notiz ohne Absatz, die über mehrere Zeilen läuft und trotzdem lesbar bleibt';
+    const LONG_NOTE = 'Revanche beim nächsten Mal, diesmal ganz ohne Glück beim Würfeln. '
+      .repeat(16)
+      .slice(0, 1000)
+      .trim();
+    const RENAMED = 'Die Legenden von Andor: Die ewige Kälte der Nordlande und der Ruf des Drachen';
+    expect(backup).toContain(NOTE);
+    const changed = backup
+      .replace(NOTE, LONG_NOTE)
+      .replace(`"${BOUNDARY_LONG_GAME}"`, `"${RENAMED}"`);
+
+    await visit(page, '/daten?reiter=import');
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Datei wählen' }).click();
+    await (
+      await chooser
+    ).setFiles({
+      name: 'boardbrain_backup.json.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from(changed),
+    });
+    await page.getByRole('button', { name: 'Alles übernehmen' }).click();
+    const next = page.getByRole('button', { name: /^(Weiter|Noch \d+ offen)/u });
+    const compare = page.getByRole('button', { name: /vergleichen$/u });
+    const sheet = page.getByRole('dialog', { name: /vergleichen$/u });
+
+    // The game: both long names stay two lines; the sheet shows them whole.
+    await expect(page.getByText(/· Spiele$/u)).toBeVisible();
+    await expectNoProblems(page, 'import, a changed game with long names');
+    await compare.click();
+    await expect(sheet.getByRole('definition').getByText(RENAMED, { exact: true })).toBeVisible();
+    await expectNoProblems(page, 'import, comparing a game');
+    await sheet.getByRole('button', { name: 'Schließen' }).click();
+    await expect(sheet).toBeHidden();
+    await page.getByRole('radiogroup').first().getByRole('radio').last().click();
+    await next.click();
+
+    // The match: the note of 1000 characters stays two lines; the sheet shows it whole.
+    await expect(page.getByText(/· Partien$/u)).toBeVisible();
+    await expectNoProblems(page, 'import, a changed match with a long note');
+    await compare.click();
+    await expect(
+      sheet.getByRole('definition').getByText(`„${LONG_NOTE}“`, { exact: true }),
+    ).toBeVisible();
+    await expectNoProblems(page, 'import, comparing a match');
+    await sheet.getByRole('button', { name: 'Schließen' }).click();
+    await expect(sheet).toBeHidden();
+    await page.getByRole('radiogroup').first().getByRole('radio').last().click();
+    await next.click();
+
+    // US-EI-06 AK-3 (PO 09.12.2026): the page of the import names the long names and what changed.
+    await page.getByRole('button', { name: 'Importieren' }).click();
+    await page.getByRole('button', { name: 'Fertig' }).click();
+    await page.getByRole('link', { name: /^Heute, /u }).click();
+    const games = page.getByRole('list', { name: 'Spiele' });
+    await expect(games).toContainText(RENAMED);
+    await expect(games).toContainText(`Vorher „${BOUNDARY_LONG_GAME}“`);
+    await expect(page.getByText('Notiz geändert')).toBeVisible();
+    await expectNoProblems(page, 'import, one import with changed records');
+  });
+
+  test('I4-C: the tab "Sicherung", the lock, restoring and the bar after it', async ({ page }) => {
+    await storageNotProtected(page);
+    // A snapshot of the empty app: restoring it would remove all the boundary data.
+    await page.goto('/#/daten?reiter=sicherung');
+    await page.getByRole('button', { name: 'Sicherungspunkt anlegen' }).click();
+    await expect(page.getByRole('button', { name: /^Manuell/ })).toBeVisible();
+    await seedBoundary(page);
+    await visit(page, '/daten?reiter=sicherung');
+    await expect(page.getByRole('alert')).toContainText('Speicher nicht geschützt');
+
+    await page.getByRole('button', { name: 'So funktionieren Sicherungspunkte' }).click();
+    await expectNoProblems(page, 'sheet ⓘ');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    // The boundary data have a running score pad: restoring waits for its end.
+    await expect(page.getByText(/Wiederherstellen erst danach/)).toBeVisible();
+    await page.getByRole('button', { name: /^Manuell/ }).click();
+    const sheet = page.getByRole('dialog', { name: /^Stand von / });
+    await expect(sheet.getByText('Geht verloren')).toBeVisible();
+    await expectNoProblems(page, 'locked consequences of restoring');
+    await sheet.getByRole('button', { name: 'Beenden' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Beenden' }).click();
+    await expect(page.getByText(/Wiederherstellen erst danach/)).toBeHidden();
+
+    await page.getByRole('button', { name: /^Manuell/ }).click();
+    await sheet.getByRole('button', { name: 'Wiederherstellen' }).click();
+    await expect(page.getByRole('status')).toContainText('wiederhergestellt');
+    await expectNoProblems(page, 'bar after restoring');
+  });
+
+  test('I4-C: the hint on data loss, its banner on the start and its own page', async ({
+    page,
+  }) => {
+    await storageNotProtected(page);
+    await seedBoundary(page);
+    await page.goto('/#/verwaltung');
+    await markDataLossNoticeSeen(page, false);
+    await page.getByRole('link', { name: 'Start' }).click();
+    await expect(page.getByRole('button', { name: 'Warum ein Backup?' })).toBeVisible();
+    await expectNoProblems(page, 'banner of the hint on data loss');
+    await page.getByRole('button', { name: 'Warum ein Backup?' }).click();
+    await expect(page.getByRole('dialog', { name: /^Deine Daten/ })).toBeVisible();
+    await expectNoProblems(page, 'hint on data loss');
+  });
+
+  test('I4-G: the reminder of a backup on the start and its sheet', async ({ page }) => {
+    await seedBoundary(page);
+    await patchAppState(page, {
+      lastFullBackupAt: new Date(Date.now() - 400 * 24 * 60 * 60 * 1000).toISOString(),
+      lastUserDataChangeAt: new Date().toISOString(),
+      dataLossNoticeSeenAt: new Date().toISOString(),
+    });
+    await expect(page.getByRole('button', { name: /^Backup fällig/ })).toBeVisible();
+    await expectNoProblems(page, 'banner of the reminder');
+    await page.getByRole('button', { name: /^Backup fällig/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Backup fällig' })).toBeVisible();
+    await expectNoProblems(page, 'sheet of the reminder');
+  });
+
+  test.describe('I4-G in a browser tab', () => {
+    test.use({ isInstalledApp: false });
+
+    test('the hint to install in Brave on the start and its sheet', async ({ page }) => {
+      // The longest way: Brave on Android advises Chrome and the backup (B1).
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'brave', { value: {}, configurable: true });
+        Object.defineProperty(navigator, 'userAgent', {
+          value:
+            'Mozilla/5.0 (Linux; Android 15; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36',
+        });
+      });
+      await page.goto('/');
+      await expect(page.getByRole('button', { name: 'App installieren' })).toBeVisible();
+      await expectNoProblems(page, 'banner of the hint to install');
+      await page.getByRole('button', { name: 'App installieren' }).click();
+      await expect(page.getByText('Am sichersten mit Chrome installiert')).toBeVisible();
+      await expectNoProblems(page, 'sheet of the hint to install');
+    });
+
+    test('the guide on iPhone and iPad in another browser, with data', async ({ page }) => {
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'userAgent', {
+          value:
+            'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/138.0.7204.156 Mobile/15E148 Safari/604.1',
+        });
+      });
+      await seedBoundary(page);
+      await expect(page.getByText('Schon Daten hier?')).toBeVisible();
+      await expectNoProblems(page, 'guide to install in another browser');
+    });
+  });
+
+  test('K-37: a hint and a running match with the longest table move nothing on the start', async ({
+    page,
+  }) => {
+    // Without the score pad of the boundary data: "Partie" leads back instead of asking (E-51).
+    await seedDatabase(page, [BOUNDARY_CATAN_TABLE]);
+    const places = async (): Promise<(number | undefined)[]> => {
+      const boxes = await Promise.all(
+        [
+          // With a running match "Notizblock" asks first, so it is a button (E-51).
+          page
+            .getByRole('link', { name: /^Notizblock/ })
+            .or(page.getByRole('button', { name: /^Notizblock/ })),
+          page.getByRole('link', { name: /^Partie/ }),
+          page.getByRole('navigation', { name: 'Karten' }),
+          page.getByText('BoardBrain', { exact: true }),
+        ].map((element) => element.boundingBox()),
+      );
+      return boxes.flatMap((box) => [box?.y, box?.height]);
+    };
+    const before = await places();
+
+    await seedMatch(page, { table: BOUNDARY_CATAN_TABLE });
+    await markDataLossNoticeSeen(page, false);
+    await page.goto('/#/');
+
+    await expect(page.getByRole('button', { name: 'Warum ein Backup?' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Partie/ })).toContainText(
+      `Catan · ${BOUNDARY_CATAN_TABLE.name}`,
+    );
+    expect(await places()).toEqual(before);
+    await expectNoProblems(page, 'start with a hint and a running match');
+
+    // What a hint opens fills the screen, never the narrow place of the hint.
+    await page.getByRole('button', { name: 'Warum ein Backup?' }).click();
+    const notice = await page.getByRole('dialog', { name: /^Deine Daten/ }).boundingBox();
+    const screen = page.viewportSize();
+    expect(notice?.width).toBe(screen?.width);
+    expect(notice?.height).toBe(screen?.height);
   });
 
   test('K-21: the place bars of 12 persons after 140 matches show every number', async ({
@@ -234,6 +640,23 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     for (const hash of ['/statistik', `/statistik/${LARGE}`, `/statistik/${CATAN_TABLE}`]) {
       await visit(page, hash);
     }
+    // K-36: average points with two decimals far below zero, e.g. "-158,50", on podium and list.
+    await visit(page, `/statistik/${LARGE}?spiel=${WIZARD}`);
+    await page.getByRole('radio', { name: 'Ø Punkte' }).click();
+    await expect(
+      page.getByRole('button', { name: /^Rang 1, .+, -\d{3},\d\d Ø Punkte$/ }),
+    ).toBeVisible();
+    await expectNoProblems(page, 'statistics, average points below zero');
+    // K-39: the filter above the results: all, one game, the Catan table, a period without any.
+    for (const hash of [
+      `/verwaltung/gruppen/${LARGE}?reiter=ergebnisse`,
+      `/verwaltung/gruppen/${LARGE}?reiter=ergebnisse&spiel=${WIZARD}`,
+      `/verwaltung/gruppen/${CATAN_TABLE}?reiter=ergebnisse`,
+      `/verwaltung/gruppen/${LARGE}?reiter=ergebnisse&zeitraum=2020`,
+    ]) {
+      await visit(page, hash);
+    }
+    await expect(page.getByText('Keine Partien im Zeitraum')).toBeVisible();
   });
 
   test('entering a result: points, ranking, without points and Catan', async ({ page }) => {

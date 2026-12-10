@@ -4,10 +4,10 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.29 |
+| Version | 0.42 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 30.11.2026 |
-| Grundlage | BoardBrain_Anforderungsdokumentation.md, Version 0.8; technische Umsetzung in BoardBrain_Architektur.md, Version 0.2; Arbeitsregeln in Entwicklungsrichtlinien.md |
+| Stand | 10.12.2026 |
+| Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
 ## Änderungshistorie
@@ -43,6 +43,19 @@
 | 0.27 | 30.11.2026 | Bündel I3-E2 (Anforderungsdokumentation 0.33, E-61): neu US-VW-09 „Partien einer Person“ (Should, I3) zu FA-VW-08, Personenseite mit den Reitern „Tische“ und „Ergebnisse“, Rang nach Siegen je Tisch, Partien aller Tische mit ihrem Ergebnis und Suche; keine Statistik über mehrere Tische (US-ST-01 AK-5 bleibt) (2.3, 2.5, 4.3, 6) |
 | 0.28 | 30.11.2026 | K-21 (Anforderungsdokumentation 0.34, E-62): Im Platzbalken bilden die Plätze ab 4 einen gemeinsamen grauen Abschnitt; jede Zahl steht im Abschnitt, der Balken ist dafür nicht ganz maßstabsgetreu (3.8, US-ST-06 AK-1) |
 | 0.29 | 30.11.2026 | K-10 (Entscheidung des Product Owners): Die Startperson ist nur beim Losen der Reihenfolge gekennzeichnet, die Karte von Platz 1 zeigt „Start“; in der Übersicht und bei einer selbst festgelegten Reihenfolge genügt die Platznummer 1 (US-LS-03 AK-3, US-AB-04 AK-1, US-PL-05 AK-2) |
+| 0.30 | 02.12.2026 | Zuschnitt von I4 (Anforderungsdokumentation 0.36, E-63): Unter iOS und iPadOS bietet die Installationsanleitung im Browser-Tab „Daten sichern“ an, wenn dort schon Daten liegen (3.13, US-IS-01 AK-1, AK-2, neu AK-4); Kopfzeile „Grundlage“ ohne veraltete Versionsnummern (K-13) |
+| 0.31 | 03.12.2026 | Designrunde von I4-B (Anforderungsdokumentation 0.37, E-64, E-65): Exportdateien wahlweise teilen oder speichern, am PC nur speichern, in der installierten App auf iPhone und iPad ein Knopf über das Teilen-Menü; Dateiname mit Uhrzeit (3.9, US-EI-01 AK-4); ein abgebrochenes Teilen-Menü ist keine Vollsicherung (US-EI-01 AK-5); neu US-EI-02 AK-5 „Zuletzt eingetragen“ und AK-6 „Gedrückt halten und ziehen“; Exportdateien enden auf `.json.txt`, der Import nimmt auch `.json` (3.9, US-EI-01 AK-4, E-66) |
+| 0.32 | 04.12.2026 | K-36 (Anforderungsdokumentation 0.38, E-67): Die Statistik vergleicht, was sie anzeigt; Ø Platz und Ø Punkte mit zwei Nachkommastellen, Siegquote in ganzen Prozent; Rangliste, Folgekriterien, Podest und Paradespiel vergleichen den angezeigten Wert (3.8, neu US-ST-01 AK-8, US-ST-02 AK-3) |
+| 0.34 | 04.12.2026 | Gestaltung von I4-C (Entscheidungen des Product Owners in den Vorschau-Runden): Schaltfläche „Sicherungspunkt anlegen“ (US-DS-03 AK-1); Speicherstatus im Erklärblatt des Bereichs „Sicherung“, oben nur die Warnung, wenn er nicht geschützt ist (US-IS-03 AK-2); Hinweis zum Datenverlust über ein Banner auf dem Start, bis er gelesen ist, als eigene Seite mit Rat für das Gerät, dem Backup mindestens im Download-Ordner und dem Hinweis, dass es für verlorene Daten keine Haftung gibt, erst nach 15 Sekunden zu schließen (US-DS-04 AK-1, AK-2, neu AK-3, AK-4; im Browser-Tab nie als gut); „Rückgängig“ in einer Leiste für 10 Sekunden (US-DS-02 AK-6); Sicherungspunkt „Vor Bearbeiten“ vor dem Speichern eines geänderten Ergebnisses (3.10, neu US-ER-05 AK-5; Anforderungsdokumentation E-71) |
+| 0.33 | 04.12.2026 | Planung von I4-C (Anforderungsdokumentation 0.39, E-68 bis E-70): Sicherungspunkte nach Zeitstaffel, höchstens 29 (3.10, US-DS-01 AK-2); vor dem Wiederherstellen die Folgen je Art, gleicher Stand ohne Wiederherstellen (US-DS-02 AK-2, neu AK-5); „Rückgängig“ direkt danach (neu US-DS-02 AK-6); Sperre auch während eines Notizblocks (US-DS-02 AK-4); Hinweis zum Datenverlust einmalig, sobald Daten da sind (US-DS-04 AK-2); Rückverfolgbarkeit (6) |
+| 0.35 | 05.12.2026 | Planung und Gestaltung von I4-D (Anforderungsdokumentation 0.40, E-72 bis E-74): Hinweis „Neue Version“ mit „Aktualisieren“, während einer Partie oder eines Notizblocks ohne Knopf mit „Zum Aktualisieren … beenden“ (3.12, US-UP-01 AK-1, AK-2; A-06); Dialog mit den Versionen, „Mit Backup aktualisieren“ und „Ohne Backup aktualisieren“, ein nicht erstelltes Backup stoppt das Update (US-UP-02 AK-1, AK-3); neue Abnahmekriterien zu den Wegen nach einem Fehler, zur Datenbankversion, zur Bestätigung danach und zu anderen Fenstern (US-UP-01 neu AK-6 bis AK-11) sowie zu gescheitertem Sicherungspunkt, Sperre und Ladekreis (US-UP-02 neu AK-6 bis AK-8) |
+| 0.36 | 06.12.2026 | K-37 (Anforderungsdokumentation 0.41, E-75): Hinweise auf dem Start verschieben nie den Inhalt; sie liegen als Stapel über dem Logo (neu US-DS-04 AK-5); die laufende Partie zeigt der Stapel „Partie“ mit Spiel und Tisch statt eines Hinweises oben (US-AB-04 AK-2); ein Tipp auf den ganzen Hinweis öffnet ihn statt der Knöpfe „Lesen“ und „Aktualisieren“, der Hinweis zum Datenverlust heißt „Warum ein Backup?“ (US-DS-04 AK-3, US-UP-01 AK-1, AK-2, US-UP-02 AK-1, 3.12) |
+| 0.37 | 06.12.2026 | Planung von I4-E (Anforderungsdokumentation 0.42, FA-EI-13, E-76 bis E-80): beim Import alles oder ausgewählte Tische, Spiele und einzelne Partien, Benötigtes kommt mit (3.9 Regel 13, neu US-EI-03 AK-11); Tisch zuordnen nur nach Mitgliederzahl, die Spielbindung zählt nicht (3.9 Regel 2, US-EI-05 AK-1); je importierter Person eine Zuordnung für die ganze Datei, bekannte Personen bleiben sie selbst, neuer Tisch mit zugeordneten Personen bekommt eine neue Kennung (3.9 Regel 2, US-EI-05 AK-2); Partien, die nach „Meine behalten“ bei einem Spiel nicht zu dessen Regeln passen, kommen nicht mit (3.9 Regel 9); Zeitpunkte importierter Datensätze, „Zuletzt eingetragen“ (neu 3.9 Regel 14); vollständig in leere Daten übernommene Vollsicherung gilt als letzte Vollsicherung, Einstellungen erst ab I6 (3.9 Regel 10); ein Import ohne Änderung schreibt nichts (3.9 Regel 11, neu US-EI-03 AK-12); Rückverfolgbarkeit (6) |
+| 0.38 | 06.12.2026 | Nach der Planung von I4-E (Anforderungsdokumentation 0.43, E-81 bis E-83): beim Umkehren der Wertung folgen die Sieger den Punkten, Sieger unter den Besten bleiben, vorher „Vor Bearbeiten“, wenn sich ein Sieger ändert (US-VW-07 AK-3, neu AK-5, 3.10); ein geändertes eigenes Spiel wird beim Import je Einstellung entschieden, mit den Regeln von „Spiel bearbeiten“, keine importierte Partie wird weggelassen (3.9 Regel 9, US-EI-04 neu AK-6); die letzten drei Importe zeigen, was sie übernommen haben (US-EI-06 neu AK-3, AK-4); Rückverfolgbarkeit (6) |
+| 0.39 | 08.12.2026 | Planung und Umsetzung von I4-F (Anforderungsdokumentation 0.44, E-84 bis E-90): eine mögliche Dublette wird einer meiner Partien zugeordnet, jede höchstens einmal, ein Vorschlag nur ohne Widerspruch (3.9 K4, US-EI-04 AK-2); gleiche Namen markiert, nichts vorbelegt (3.9 Regel 3, US-EI-05 AK-1, AK-2); ein eigenes Spiel ohne Punkte übernimmt nach Rückfrage die Punkte der Datei, ebenso ein geändertes eigenes Spiel (3.9 Regel 9, neu US-EI-04 AK-7, AK-6); Fragen in Schritten, nach einer geänderten Antwort „Neu gefragt“ (neu 3.9 Regel 15, neu US-EI-05 AK-8); „Das passiert“ vor der Übernahme (neu 3.9 Regel 16, neu US-EI-03 AK-13); die letzten Importe zeigen, ob sie noch wirken (US-EI-06 neu AK-5); ein geändertes eigenes Spiel kann ein anderes Spiel sein (3.9 Regel 9, neu US-EI-04 AK-8, E-88); Farben am Tisch zählen nicht, meine bleiben (3.9 Regel 7, E-89); die Spielbindung, die mehr offen lässt, und die passendste Dublette wie ein Vorschlag gezeichnet, Catan-Farben als Münzen, bei K4 die Frage „Dieselbe Partie bei dir?“ mit „deine bleibt“, mögliche Dubletten auch über Mitternacht, kein Vorschlag bei Gleichstand (3.9 K4, Regel 3, E-90) und Farben auf „Das passiert“ (3.9 Regel 16) |
+| 0.40 | 09.12.2026 | Umsetzung des Verlaufs der Importe in I4-F: Die Liste der letzten Importe kommt aus einem eigenen Verlauf, nicht aus den Sicherungspunkten, wie in E-86 entschieden (3.10); die Seite eines Imports nennt Personen, Tische und Spiele einzeln und bei geänderten Partien, was sich geändert hat (US-EI-06 AK-3, E-91) |
+| 0.41 | 09.12.2026 | K-39: Der Filter der Statistik gilt auch für die Ergebnisse einer Gruppe und bleibt beim Wechsel der Reiter stehen (neu US-ER-04 AK-3, ergänzt US-ST-03 AK-3 und 3.8; Anforderungsdokumentation 0.45, FA-ER-13, E-92) |
+| 0.42 | 10.12.2026 | I4-G: Die Export-Erinnerung liegt wie jeder Hinweis auf dem Start im Stapel über dem Logo und öffnet mit einem Tipp ein Blatt mit „Speichern“ und „Später“ (Anforderungsdokumentation E-75); statt „Jetzt sichern“ und „Daten sichern“ heißt es „Backup speichern“, weil „sichern“ in der App nur zu Sicherungspunkten gehört (E-64) (3.11, 3.13, US-EI-07 AK-1, AK-3, US-IS-01 AK-1, AK-2, AK-4) |
 
 ## Inhaltsverzeichnis
 
@@ -332,26 +345,26 @@ Alle Kennzahlen beziehen sich auf eine Gruppe und den aktuell gewählten Filter 
 |---|---|---|
 | Partien | Gruppe | Anzahl der Partien im Filter. Sie ist für alle Mitglieder gleich und wird deshalb einmal für die Gruppe angegeben. |
 | Siege | Person | Anzahl der Partien, in denen die Person alleiniger Sieger ist |
-| Siegquote | Person | Siege ÷ Partien, in Prozent |
+| Siegquote | Person | Siege ÷ Partien, in ganzen Prozent *(präzisiert in 0.32)* |
 | Unentschieden | Person | Anzahl der Partien, in denen die Person zu mehreren Siegern gehört; nur angezeigt, wenn im Filter Unentschieden vorkommen (bei Catan nie, 3.6) |
 | Aktuelle Siegesserie | Gruppe | Anzahl aufeinanderfolgender Siege der Person, die die letzte Partie allein gewonnen hat; nur sie kann eine haben. Angezeigt ab 2 als eigener Hinweis mit Person, nicht als Kennzahl je Person und nicht als Kriterium der Rangliste (E-57); nur, wenn der Filter bis zur neuesten Partie seines Spiels reicht, denn in einem vergangenen Zeitraum ist nichts „aktuell“ (Product Owner 26.11.2026). Ebenso „läuft“ eine Serie oder Durststrecke nur dann noch („seit“) *(geändert in 0.24)* |
 | Längste Siegesserie | Person | Größte Anzahl aufeinanderfolgender Siege |
 | Aktuelle Durststrecke | Person | Anzahl der Partien seit dem letzten Sieg der Person; ohne Sieg im Filter alle Partien. Ein Unentschieden ist kein Sieg. |
 | Längste Durststrecke | Person | Die längste Folge von Partien ohne Sieg der Person im Filter, klein unter der aktuellen *(neu in 0.24, Product Owner 26.11.2026)* |
 | Form | Person | Ergebnis der letzten fünf Partien im Filter, die jüngste zuletzt: Sieg, Unentschieden oder keins *(neu in 0.24)* |
-| Durchschnittspunkte | Person | Mittelwert der Punkte über alle Partien mit erfassten Punkten; nur wenn der Filter ein einzelnes Spiel mit Punkten zeigt, bei Catan als „Durchschnittssiegpunkte“; ohne Daten „–“ *(geändert in 0.21)* |
-| Durchschnittsplatz | Person | Mittelwert der Plätze (3.6) über alle Partien mit Plätzen, aus Punkten oder aus einer Rangfolge, auch über mehrere Spiele; ohne Daten „–“ *(geändert in 0.21)* |
+| Durchschnittspunkte | Person | Mittelwert der Punkte über alle Partien mit erfassten Punkten; nur wenn der Filter ein einzelnes Spiel mit Punkten zeigt, bei Catan als „Durchschnittssiegpunkte“; mit zwei Nachkommastellen; ohne Daten „–“ *(geändert in 0.21 und 0.32)* |
+| Durchschnittsplatz | Person | Mittelwert der Plätze (3.6) über alle Partien mit Plätzen, aus Punkten oder aus einer Rangfolge, auch über mehrere Spiele; mit zwei Nachkommastellen; ohne Daten „–“ *(geändert in 0.21 und 0.32)* |
 | Durchschnittliche Spieldauer | Gruppe | Mittelwert der Spieldauer über alle Partien mit erfasster Dauer, in Minuten; nur bei Catan; ohne Daten „–“ |
 | Platzverteilung | Person | Wie oft die Person Platz 1, 2, 3 usw. belegt hat und wie oft sie Letzter war, über alle Partien mit Plätzen; eine Partie als Letzter zählt nur dort, nicht zusätzlich bei ihrer Platzzahl (E-58). Im Balken stehen die Plätze ab 4 zusammen (E-62) *(neu in 0.21, geändert in 0.24 und 0.28)* |
 | Letzter | Person | Wie oft die Person Letzter war, also den größten Platz einer Partie hatte, über alle Partien mit Plätzen; stehen alle auf Platz 1, ist niemand Letzter (bis 0.23 „Rote Laterne“) *(neu in 0.21, umbenannt in 0.24)* |
-| Paradespiel | Person | Das Spiel mit der höchsten Siegquote der Person; nur im Filter „Alle Spiele“, nur über Spiele mit mindestens 5 Partien und nur mit mindestens einem Sieg; bei gleicher Quote das Spiel mit mehr Partien; sind auch die Partien gleich, alle diese Spiele, das zuerst gespielte zuerst *(neu in 0.21, ergänzt und geändert in 0.24)* |
+| Paradespiel | Person | Das Spiel mit der höchsten Siegquote der Person; nur im Filter „Alle Spiele“, nur über Spiele mit mindestens 5 Partien und nur mit mindestens einem Sieg; bei gleicher Quote (in ganzen Prozent, wie angezeigt) das Spiel mit mehr Partien; sind auch die Partien gleich, alle diese Spiele, das zuerst gespielte zuerst *(neu in 0.21, ergänzt und geändert in 0.24, präzisiert in 0.32)* |
 | Partien je Spiel | Gruppe | Anzahl der Partien je Spiel, das meistgespielte zuerst, bei Gleichstand das zuerst gespielte; nur im Filter „Alle Spiele“ *(neu in 0.21, ergänzt in 0.24)* |
 
 Niederlagen und Unentschieden beenden eine Siegesserie. Mit einem Sieg endet die Durststrecke; ist die aktuelle Siegesserie größer als 0, ist die aktuelle Durststrecke 0.
 
-**Filter** *(neu in 0.24)*: Spiel (nur Spiele, von denen die Gruppe im Zeitraum Partien hat, und nur bei mehr als einem; bei einer Gruppe mit einem Spiel steht es fest), bei Catan die Spielversion (nur wenn im Zeitraum beide gespielt wurden) und der Zeitraum: Gesamt, ein Kalenderjahr mit Partien, die letzten 3 oder 12 Monate (bis einschließlich heute) oder ein eigener Zeitraum mit Beginn und Ende, beide einschließlich. Ein eigener Zeitraum braucht Beginn und Ende, der Beginn liegt nicht nach dem Ende und das Ende nicht nach heute. Als Schnellwahl stehen nur die Jahre mit Partien im laufenden und in den zwei vorigen Kalenderjahren bereit; ältere Jahre wählt man über den eigenen Zeitraum, ein ganzes Kalenderjahr heißt dann wie das Jahr (Product Owner 26.11.2026).
+**Filter** *(neu in 0.24)*: Spiel (nur Spiele, von denen die Gruppe im Zeitraum Partien hat, und nur bei mehr als einem; bei einer Gruppe mit einem Spiel steht es fest), bei Catan die Spielversion (nur wenn im Zeitraum beide gespielt wurden) und der Zeitraum: Gesamt, ein Kalenderjahr mit Partien, die letzten 3 oder 12 Monate (bis einschließlich heute) oder ein eigener Zeitraum mit Beginn und Ende, beide einschließlich. Ein eigener Zeitraum braucht Beginn und Ende, der Beginn liegt nicht nach dem Ende und das Ende nicht nach heute. Als Schnellwahl stehen nur die Jahre mit Partien im laufenden und in den zwei vorigen Kalenderjahren bereit; ältere Jahre wählt man über den eigenen Zeitraum, ein ganzes Kalenderjahr heißt dann wie das Jahr (Product Owner 26.11.2026). Der Filter gilt auch für die Liste der Ergebnisse der Gruppe; Statistik und Liste teilen ihn, er bleibt beim Wechsel zwischen „Am Tisch“, „Ergebnisse“ und „Statistik“ stehen, bis man die Gruppe verlässt. Die Sortierung der Rangliste betrifft nur die Statistik (E-92). *(ergänzt in 0.41)*
 
-**Rangliste:** Das Sortierkriterium ist manuell wählbar: Siege (Standard), Durchschnittsplatz (wenn im Filter Partien mit Plätzen liegen), Durchschnittspunkte (nur bei einem einzelnen Spiel mit Punkten), längste Siegesserie. Die aktuelle Siegesserie ist kein Kriterium (E-57). *(geändert in 0.24)* Bei Gleichstand im gewählten Kriterium entscheiden nacheinander Siege, Unentschieden, Durchschnittsplatz und Durchschnittspunkte, soweit sie im Filter vorkommen. Ein kleinerer Durchschnittsplatz ist besser, ebenso kleinere Durchschnittspunkte bei „Wenigste Punkte gewinnen“; Personen ohne Wert („–“) stehen hinter denen mit Wert. *(geändert in 0.21)* Bei vollständigem Gleichstand teilen sich Personen einen Rang. **Podest:** die Ränge 1 bis 3; wer einen Rang teilt, steht mit auf dessen Stufe, und wer bei Siegen oder der längsten Serie 0 hat, steht nicht darauf (Product Owner 26.11.2026). Unter dem Podest stehen die Zahl der Partien und „seit“ der ersten Partie; reicht der Filter nicht bis zur neuesten Partie, die Spanne von der ersten bis zur letzten. Siegquote und Siege ergeben in einer Gruppe stets dieselbe Reihenfolge und sind deshalb kein eigenes Kriterium; Unentschieden sind kein Sortierkriterium.
+**Rangliste:** Das Sortierkriterium ist manuell wählbar: Siege (Standard), Durchschnittsplatz (wenn im Filter Partien mit Plätzen liegen), Durchschnittspunkte (nur bei einem einzelnen Spiel mit Punkten), längste Siegesserie. Die aktuelle Siegesserie ist kein Kriterium (E-57). *(geändert in 0.24)* Bei Gleichstand im gewählten Kriterium entscheiden nacheinander Siege, Unentschieden, Durchschnittsplatz und Durchschnittspunkte, soweit sie im Filter vorkommen. Ein kleinerer Durchschnittsplatz ist besser, ebenso kleinere Durchschnittspunkte bei „Wenigste Punkte gewinnen“; Personen ohne Wert („–“) stehen hinter denen mit Wert. *(geändert in 0.21)* **Was angezeigt wird, entscheidet:** Verglichen wird überall der angezeigte, gerundete Wert, also Durchschnitte auf zwei Nachkommastellen; gleich angezeigte Werte sind Gleichstand, dann entscheiden die Folgekriterien. Gerundet wird aus den ganzen Zahlen (Summe · 100 ÷ Anzahl), halbe Stellen weg von der Null, also 2,045 zu 2,05 und −2,045 zu −2,05. Das gilt ebenso für Podest, Spitzenreiter der Tischkarte und die Länge der Balken (E-67). *(neu in 0.32)* Bei vollständigem Gleichstand teilen sich Personen einen Rang. **Podest:** die Ränge 1 bis 3; wer einen Rang teilt, steht mit auf dessen Stufe, und wer bei Siegen oder der längsten Serie 0 hat, steht nicht darauf (Product Owner 26.11.2026). Unter dem Podest stehen die Zahl der Partien und „seit“ der ersten Partie; reicht der Filter nicht bis zur neuesten Partie, die Spanne von der ersten bis zur letzten. Siegquote und Siege ergeben in einer Gruppe stets dieselbe Reihenfolge und sind deshalb kein eigenes Kriterium; Unentschieden sind kein Sortierkriterium.
 
 **Rekorde** (→ US-ST-05):
 
@@ -371,7 +384,7 @@ Niederlagen und Unentschieden beenden eine Siegesserie. Mit einem Sieg endet die
 
 **Vollsicherung:** Enthält alle Personen, Gruppen, eigenen Spiele, Partien und Ergebnisse sowie die Einstellungen (Design, Akzentfarbe; Ton erst nach Version 1, E-38) und den Stand von Hinweisen und Erinnerungen. Nicht enthalten sind Sicherungspunkte und eine laufende Partie. Teilexporte enthalten keine Einstellungen.
 
-**Austausch:** Das Format ist JSON. Exportdateien werden über das Teilen-Menü des Systems weitergegeben oder, wo dieses fehlt, heruntergeladen; der Dateiname nennt Datum und Umfang. Importiert wird über die Dateiauswahl. Einen Austausch per QR-Code gibt es nicht.
+**Austausch:** Das Format ist JSON. Exportdateien werden über das Teilen-Menü des Systems weitergegeben oder auf dem Gerät gespeichert; wo das Teilen-Menü fehlt und am PC wird nur gespeichert (E-65). Der Dateiname nennt Datum, Uhrzeit und Umfang und endet auf `.json.txt` (E-66). *(präzisiert in 0.31)* Importiert wird über die Dateiauswahl; sie nimmt Dateien mit `.json.txt`, `.txt` und `.json` an. Einen Austausch per QR-Code gibt es nicht.
 
 **Konfliktfälle beim Import:**
 
@@ -380,22 +393,26 @@ Niederlagen und Unentschieden beenden eine Siegesserie. Mit einem Sieg endet die
 | K1 | Gleiche Kennung, gleicher Inhalt | Dieselbe Partie wird erneut importiert | Kein Konflikt, wird übersprungen |
 | K2 | Gleiche Kennung, anderer Inhalt (ohne Archivstatus, nach Anwendung der Zuordnungen) | Ein übertragenes Ergebnis wurde auf einem Gerät nachträglich korrigiert | „Meine behalten“ oder „Importierte übernehmen“; die Unterschiede werden angezeigt |
 | K3 | Unbekannte Kennung bei Gruppe, Person oder eigenem Spiel | Freunde haben dieselbe Gruppe auf ihrem Gerät selbst angelegt | „Vorhandenem zuordnen“ (manuelle Auswahl ohne Vorbelegung) oder „Neu anlegen“ |
-| K4 | Unbekannte Kennung bei einer Partie, aber gleiche Gruppe, gleiches Spiel, gleiches Datum und gleiche Sieger | Zwei Personen haben dieselbe Partie unabhängig erfasst | „Beide behalten“ oder „Importierte überspringen“ |
+| K4 | Unbekannte Kennung bei einer Partie, aber gleiche Gruppe, gleiches Spiel, gleiche Sieger und gleiches Datum oder über Mitternacht der Vortag oder Folgetag: beide mit Uhrzeit höchstens 120 Minuten auseinander oder die spätere ohne Uhrzeit (E-90) | Zwei Personen haben dieselbe Partie unabhängig erfasst, eine trägt sie nach Mitternacht von Hand ein | „Beide behalten“ oder „Importierte überspringen“: Die Partie wird einer dieser Partien von mir zugeordnet; jede meiner Partien steht höchstens für eine Partie der Datei (E-87) *(präzisiert in 0.39)* |
 
 Regeln:
 
 1. Jeder Konflikt wird einzeln entschieden; eine Sammelentscheidung wird nicht angeboten.
-2. Bei K3 für eine Gruppe ist eine Zuordnung nur zu einer Gruppe mit gleicher Mitgliederzahl und verträglicher Spielbindung möglich. Anschließend wird jede importierte Person genau einem Mitglied der Zielgruppe zugeordnet.
-3. Zuordnungen werden bei jedem Import manuell getroffen. Die App belegt keine Auswahl vor, weder aus früheren Importen noch aufgrund gleicher Namen, und speichert keine Zuordnungen. Eine fehlerhafte Zuordnung wird behoben, indem der Import rückgängig gemacht wird (Sicherungspunkt vor dem Import).
+2. Bei K3 für eine Gruppe ist eine Zuordnung nur zu einer Gruppe mit gleicher Mitgliederzahl möglich; die Spielbindung zählt nicht, wie bei Ergebnissen, deren Spiel nicht mehr zur Bindung passt (E-48). Anschließend wird jede importierte Person genau einem Mitglied der Zielgruppe zugeordnet. Jede importierte Person hat für die ganze Datei genau eine Zuordnung, und keine Person hier wird zwei importierten Personen zugeordnet; eine Person, deren Kennung es hier schon gibt, bleibt sie selbst. Über die Personen eines neu angelegten Tischs wird bei den übrigen Personen entschieden. Ein neu angelegter Tisch, dessen Personen ganz oder teilweise zugeordnet wurden, erhält eine neue Kennung, weil derselbe Tisch sonst auf zwei Geräten verschiedene Personen hätte; eine Datei mit einem Tisch, den es hier mit gleicher Kennung, aber anderen Personen gibt, wird vollständig abgelehnt (E-77). *(geändert in 0.37)*
+3. Zuordnungen werden bei jedem Import manuell getroffen. Die App belegt keine Auswahl vor, weder aus früheren Importen noch aufgrund gleicher Namen, und speichert keine Zuordnungen. Datensätze mit gleichem Namen (Vergleich wie in 3.4) sind in der Auswahl markiert und stehen nach „Neu anlegen“ vorn (E-85). Bei K4 schlägt die App höchstens eine meiner Partien vor, und nur, wenn nichts dagegen spricht: noch frei, Punkte nicht verschieden, höchstens 60 Minuten auseinander oder ohne Uhrzeit am selben Tag; sind zwei gleich gut, schlägt sie keine vor; die Uhrzeit entscheidet nie, ob zwei Partien dieselben sind (E-87, E-90). Unterscheidet sich ein Tisch nur darin, was an ihm gespielt wird, ist die Wahl, die mehr Spiele zulässt, wie ein Vorschlag gezeichnet (gold gestrichelt, die andere mit normalem Rahmen); vorbelegt ist auch sie nicht. Ebenso ist in der Auswahl einer möglichen Dublette die am besten passende meiner Partien gold gestrichelt umrandet. Diese Hinweise verschieben nichts in der Karte; Bildschirmleser nennen den Grund („lässt mehr offen“, „passt am besten“). Bei K4 fragt jede Partie der Datei „Dieselbe Partie bei dir?“; meine Partien heißen „Deine von ‹Uhrzeit›“ und nennen, dass meine bleibt („deine bleibt“), die erste Wahl der Auswahl heißt „Nein · neue Partie“. Liegt meine Partie an einem anderen Tag, steht ihr Tag im Hinweis vorn und ist hervorgehoben wie „andere Punkte“, auch nach der Wahl. Catan-Farben erscheinen in der Karte als Münzen in der Farbe mit Anfangsbuchstaben, in „Vergleichen“ als Münzen mit Namen, auf beiden Seiten in derselben Reihenfolge. Eine fehlerhafte Zuordnung wird behoben, indem der Import rückgängig gemacht wird (Sicherungspunkt vor dem Import). *(ergänzt in 0.39)*
 4. Ein Import fügt nur hinzu oder aktualisiert. Er löscht nie lokale Daten.
 5. Wird der Import vor Abschluss abgebrochen, bleibt der Datenbestand unverändert.
 6. Das Exportformat ist versioniert. Exporte älterer Formatversionen werden übernommen; Exporte neuerer Formatversionen werden mit dem Hinweis abgelehnt, die App zu aktualisieren. Eine fehlerhafte oder unvollständige Datei wird vollständig abgelehnt.
-7. Der Archivstatus zählt beim Vergleich nicht zum Inhalt. Bei vorhandenen Datensätzen bleibt der lokale Archivstatus erhalten; neu angelegte Datensätze übernehmen den Status aus der Datei.
+7. Der Archivstatus zählt beim Vergleich nicht zum Inhalt. Bei vorhandenen Datensätzen bleibt der lokale Archivstatus erhalten; neu angelegte Datensätze übernehmen den Status aus der Datei. Ebenso zählen die Farben der Personen eines Tischs (Tischfarbe, Catan-Farbe) nicht: Bei vorhandenen Tischen bleiben meine Farben, auch wenn eine andere Änderung des Tischs übernommen wird; neu angelegte Tische übernehmen die Farben der Datei (E-89). *(ergänzt in 0.39)*
 8. Importierte Partien behalten ihre Kennung. Bei einem erneuten Import werden sie nach Anwendung der neu getroffenen Zuordnungen verglichen; bei gleicher Zuordnung ergibt sich K1, bei abweichender K2.
-9. Würde eine Option eine Regel verletzen (z. B. doppelte Personennamen in einer Gruppe, eine Spielbindung, die nicht zu den Partien passt, oder die Zuordnung zweier importierter Personen zu gleichnamigen Personen), wird sie deaktiviert und mit Begründung angezeigt. Mindestens eine zulässige Option („Meine behalten“ bzw. „Neu anlegen“) bleibt stets verfügbar. Ist der Name einer neu anzulegenden Person oder Gruppe schon vergeben, verlangt „Neu anlegen“ einen anderen Namen (→ 3.4). *(ergänzt in 0.11)*
-10. Enthält die Datei Einstellungen, fragt die App einmal, ob sie übernommen werden sollen. In einen leeren Datenbestand werden alle Datensätze ohne Rückfrage mit ihren Kennungen übernommen.
-11. Der Sicherungspunkt „Vor Import“ wird unmittelbar vor der Übernahme angelegt, nachdem alle Entscheidungen getroffen sind. Ein abgebrochener Import erzeugt keinen Sicherungspunkt und erscheint nicht in der Liste der letzten Importe.
+9. Würde eine Option eine Regel verletzen (z. B. ein schon vergebener Name, Partien, die nicht zu den Regeln eines Spiels passen, etwa Punkte bei einem Spiel ohne Punkte, oder die Zuordnung zweier importierter Personen zu derselben Person), wird sie deaktiviert und mit Begründung angezeigt. Mindestens eine zulässige Option („Meine behalten“ bzw. „Neu anlegen“) bleibt stets verfügbar. Ist der Name einer neu anzulegenden Person, Gruppe oder eines Spiels schon vergeben, verlangt „Neu anlegen“ einen anderen Namen (→ 3.4). Unterscheidet sich ein eigenes Spiel der Datei von meinem, wird je Einstellung (Name, Punkte) „Meine behalten“ oder „Importierte übernehmen“ gewählt; es gelten die Regeln von „Spiel bearbeiten“ (US-VW-07): „Keine Punkte“ ist gesperrt, solange Partien des Spiels hier oder aus der Datei Punkte hätten, und bei anderer Richtung folgen die Sieger den Punkten (E-81); die Frage nennt vorher, wie viele Ergebnisse neu bestimmt werden. Geänderte Spiele werden vor unbekannten Spielen gefragt, damit eine Zuordnung schon die gewählten Einstellungen kennt. Keine importierte Partie wird weggelassen (E-82). Ein unbekanntes Spiel, dessen Partien Punkte haben, lässt sich einem eigenen Spiel ohne Punkte zuordnen, wenn eine Rückfrage bestätigt, dass dieses ab jetzt Punkte in der Richtung der Datei zählt; meine Partien ohne Punkte behalten ihre Sieger (E-84). Eine meiner Partien, die schon für eine andere Partie der Datei gewählt ist, ist bei K4 gesperrt und nennt, für welche (E-87). Ist ein geändertes eigenes Spiel in Wahrheit ein anderes Spiel, wird es statt je Einstellung einem anderen eigenen Spiel zugeordnet oder neu angelegt; mein Spiel und meine Partien bleiben unverändert, von den Partien der Datei kommen nur die mit, die ich noch nicht habe (E-88). *(ergänzt in 0.11, geändert in 0.37, 0.38 und 0.39)*
+10. Enthält die Datei Einstellungen, fragt die App einmal, ob sie übernommen werden sollen; Einstellungen gibt es erst ab I6, bis dahin entfällt die Frage. In einen leeren Datenbestand werden alle Datensätze ohne Rückfrage mit ihren Kennungen übernommen. Wird eine Vollsicherung vollständig in einen leeren Datenbestand übernommen, gilt sie als letzte Vollsicherung (mit dem Zeitpunkt der Datei, höchstens jetzt). Den Stand von Hinweisen und Erinnerungen übernimmt ein Import nie (E-79). *(ergänzt in 0.37)*
+11. Der Sicherungspunkt „Vor Import“ wird unmittelbar vor der Übernahme angelegt, nachdem alle Entscheidungen getroffen sind; er trägt den Namen der Datei. Ein abgebrochener Import erzeugt keinen Sicherungspunkt und erscheint nicht in der Liste der letzten Importe, ebenso ein Import, der nichts ändert (E-80). *(ergänzt in 0.37)*
 12. Während einer laufenden Partie ist der Import gesperrt (→ 3.5).
+13. Vor den Fragen wird gewählt, was importiert wird: alles oder ausgewählte Tische, Spiele und einzelne Partien der Datei. Benötigte Personen, Tische und Spiele kommen wie beim Teilexport automatisch mit; gefragt wird nur zum gewählten Teil (FA-EI-13, E-76). *(neu in 0.37)*
+14. Importierte Datensätze behalten den Zeitpunkt ihrer Anlage und ihres Eintrags aus der Datei, höchstens jetzt; als zuletzt geändert gilt der Import. Importierte Partien zählen deshalb für „Zuletzt eingetragen“ (US-EI-02 AK-5) nach ihrem Eintrag auf dem anderen Gerät (E-78). *(neu in 0.37)*
+15. Gefragt wird in Schritten: Spiele, Tische mit ihren Personen, übrige Personen, Partien. Ein Schritt erscheint erst, wenn die Schritte davor beantwortet sind, weil jede Antwort die späteren Fragen ändern kann. Wird eine frühere Antwort geändert, bleiben spätere Antworten nur, wenn ihre Frage gleich geblieben ist; sonst wird die Frage mit „Neu gefragt“ wieder gestellt. *(neu in 0.39)*
+16. Vor der Übernahme zeigt „Das passiert“, was der Import mit den gegebenen Antworten anlegt, zuordnet und überspringt, und nennt zuerst, was sich an meinen eigenen Daten ändert (z. B. ein Spiel, das ab jetzt Punkte zählt). Neues ist grün, eine Änderung meiner Daten blau, nur was bleibt, ist grau. Erst „Importieren“ schreibt. Wer den Import mit Antworten verlässt, wird vorher gefragt (Regel 5). *(neu in 0.39)*
 
 **Rückgängig:** Ein Import wird rückgängig gemacht, indem der vor ihm angelegte Sicherungspunkt wiederhergestellt wird. Möglich für die letzten 3 Importe. Alle Änderungen nach dem Import gehen dabei verloren; darauf wird vorher gewarnt.
 
@@ -406,26 +423,35 @@ Regeln:
 | Vor jedem Import | „Vor Import“ |
 | Vor jeder Wiederherstellung eines Sicherungspunkts | „Vor Wiederherstellung“ |
 | Vor jedem Löschen von Person, Gruppe, Spiel oder Ergebnis | „Vor Löschen“ |
+| Vor dem Speichern eines bearbeiteten Ergebnisses, wenn sich etwas ändert *(neu in 0.34, E-71)*, und vor dem Umkehren der Wertung eines Spiels, wenn sich dabei ein Sieger ändert *(ergänzt in 0.38, E-81)* | „Vor Bearbeiten“ |
 | Vor jedem Update, unmittelbar vor dem Wechsel auf die neue Version | „Vor Update“ |
 | Beim ersten Start oder der ersten Rückkehr der App in den Vordergrund an einem Kalendertag, sofern sich seit dem letzten Sicherungspunkt etwas geändert hat | „Täglich“ |
 | Manuell durch den Nutzer | „Manuell“ |
 
-Es werden höchstens 15 Sicherungspunkte aufbewahrt. Bei Überschreitung wird der älteste entfernt; ausgenommen sind die Sicherungspunkte der letzten 3 Importe. Sicherungspunkte liegen auf dem Gerät und schützen nicht vor Deinstallation, Gerätewechsel oder Defekt.
+Aufbewahrt werden *(geändert in 0.33, E-68)*:
 
-Sicherungspunkte umfassen Personen, Gruppen, eigene Spiele, Partien und Ergebnisse, aber keine Einstellungen und keine laufende Partie. Eine Wiederherstellung lässt die Einstellungen unverändert. Während einer laufenden Partie ist die Wiederherstellung gesperrt (→ 3.5). Die Liste der letzten 3 Importe (US-EI-06) ergibt sich aus den Sicherungspunkten „Vor Import“.
+- die 10 neuesten Sicherungspunkte,
+- von jedem der letzten 14 Kalendertage, den heutigen eingeschlossen, der älteste,
+- von jeder der letzten 4 Wochen (Montag bis Sonntag), die laufende eingeschlossen, der älteste,
+- immer die Sicherungspunkte der letzten 3 Importe.
+
+Alle übrigen werden entfernt, sobald ein neuer entsteht; das sind höchstens 29. Der neu entstandene wird nie entfernt, auch wenn die Uhr des Geräts zurückgestellt wurde. Die Liste im Bereich „Sicherung“ nennt die Regel in einer Zeile. Sicherungspunkte liegen auf dem Gerät und schützen nicht vor Deinstallation, Gerätewechsel oder Defekt.
+
+Sicherungspunkte umfassen Personen, Gruppen, eigene Spiele, Partien und Ergebnisse, aber keine Einstellungen und keine laufende Partie. Eine Wiederherstellung lässt die Einstellungen unverändert. Während einer laufenden Partie ist die Wiederherstellung gesperrt (→ 3.5). Die Liste der letzten 3 Importe (US-EI-06) liegt in einem eigenen Verlauf auf dem Gerät (E-86); rückgängig gemacht wird ein Import über seinen Sicherungspunkt „Vor Import“. *(geändert in 0.40)*
 
 ### 3.11 Export-Erinnerung
 
-Die Erinnerung erscheint, wenn seit der letzten Vollsicherung Daten geändert wurden **und** entweder die letzte Vollsicherung (bzw. die erste Datenanlage) mehr als 30 Tage zurückliegt oder seitdem mindestens 10 neue Ergebnisse erfasst wurden. Sie erscheint als kleines Banner auf dem Startbildschirm mit „Jetzt sichern“ und „Später“. „Später“ blendet sie für 7 Tage aus. Nur eine Vollsicherung setzt die Erinnerung zurück, Teilexporte nicht.
+Die Erinnerung erscheint, wenn seit der letzten Vollsicherung Daten geändert wurden **und** entweder die letzte Vollsicherung (bzw. die erste Datenanlage) mehr als 30 Tage zurückliegt oder seitdem mindestens 10 neue Ergebnisse erfasst wurden. Sie erscheint als kleines Banner „Backup fällig“ auf dem Startbildschirm; ein Tipp darauf öffnet ein Blatt mit „Backup speichern“ und „Später“ *(geändert in 0.42)*. „Später“ blendet sie für 7 Tage aus. Nur eine Vollsicherung setzt die Erinnerung zurück, Teilexporte nicht.
 
 ### 3.12 Updates
 
 | Nr. | Ablauf |
 |---|---|
 | 1 | Die App prüft beim Start und bei der Rückkehr in den Vordergrund, ob eine neue Version verfügbar ist (nur mit Internetverbindung). Die neue Version wird im Hintergrund geladen, aber nicht aktiv. |
-| 2 | Ist keine Partie in Vorbereitung, Generierung oder laufend, zeigt die App einen unaufdringlichen Hinweis mit „Jetzt aktualisieren“. |
-| 3 | „Jetzt aktualisieren“ öffnet immer den Sicherungsdialog mit dem Datum der letzten Vollsicherung und der Anzahl der seitdem erfassten Ergebnisse bzw. dem Hinweis, dass es keine Änderungen gab. Optionen: „Sichern und aktualisieren“, „Ohne Sicherung aktualisieren“, „Abbrechen“. |
-| 4 | Vor dem Wechsel legt die App den Sicherungspunkt „Vor Update“ an. Anschließend wird die neue Version aktiv, und notwendige Datenmigrationen laufen beim ersten Start. |
+| 2 | Ist keine Partie in Vorbereitung, Generierung oder laufend und kein Notizblock offen, zeigt der Start oben den Hinweis „Neue Version“ mit dem Pfeil „›“, den man antippt; sonst lässt er sich nicht antippen und hat die zweite Zeile „Zum Aktualisieren Partie beenden“ bzw. „Zum Aktualisieren Notizblock beenden“. Angeboten wird nur eine Version, die das Datenformat der laufenden lesen kann (E-73). *(geändert in 0.35 und 0.36)* |
+| 3 | Ein Tipp auf den Hinweis „Neue Version“ öffnet immer den Sicherungsdialog mit den Versionen, dem Datum der letzten Vollsicherung und der Anzahl der seitdem erfassten Ergebnisse bzw. dem Hinweis, dass es keine Änderungen gab. Optionen: „Mit Backup aktualisieren“, „Ohne Backup aktualisieren“, „Abbrechen“. Wird das Backup nicht erstellt, gibt es kein Update (E-74). *(geändert in 0.35 und 0.36)* |
+| 4 | Vor dem Wechsel legt die App den Sicherungspunkt „Vor Update“ an. Anschließend wird die neue Version aktiv, und notwendige Datenmigrationen laufen beim ersten Start. Danach bestätigt eine kurze Meldung die neue Version. |
+| 5 | Nur eine laufende Partie oder ein Notizblock hält das Update auf. Scheitert der Sicherungspunkt, kann man trotzdem aktualisieren; öffnet die neue Version die Daten nicht, startet die vorige wieder; stammen die Daten von einer neueren Version, startet die neueste (E-72). *(neu in 0.35)* |
 
 Eine neue Version wird nie ohne diese Bestätigung aktiv, auch nicht nach einem vollständigen Neustart der App.
 
@@ -433,7 +459,7 @@ Eine neue Version wird nie ohne diese Bestätigung aktiv, auch nicht nach einem 
 
 | Plattform | Nutzung im Browser-Tab | Installierte App |
 |---|---|---|
-| iOS und iPadOS | Nicht möglich. In Safari erscheint ausschließlich eine bebilderte Installationsanleitung („Teilen“ → „Zum Home-Bildschirm“), in anderen Browsern der Hinweis, die Seite in Safari zu öffnen. | Volle Nutzung |
+| iOS und iPadOS | Nicht möglich. In Safari erscheint ausschließlich eine bebilderte Installationsanleitung („Teilen“ → „Zum Home-Bildschirm“), in anderen Browsern der Hinweis, die Seite in Safari zu öffnen. Sind im Tab schon Daten gespeichert, bieten beide zusätzlich „Backup speichern“ an, damit sie sich in die installierte App übernehmen lassen *(ergänzt in 0.30, geändert in 0.42)*. | Volle Nutzung |
 | Android, Windows | Volle Nutzung mit wegklickbarem Installationshinweis; Browser-Tab und installierte App teilen dieselben Daten. | Volle Nutzung |
 
 Die App fordert beim Start persistenten Speicher an. Der Status erscheint im Bereich „Sicherung“. Ist er nicht gewährt, erscheint eine deutliche Warnung mit möglichen Ursachen, etwa einer Browsereinstellung, die Websitedaten beim Schließen löscht.
@@ -595,8 +621,9 @@ Bezug: FA-VW-04, FA-SP-07
 
 - **AK-1:** Gegeben ein eigenes Spiel, dann kann ich es umbenennen (eindeutiger Name wie in US-SP-02). *(bisher US-VW-04 AK-1)*
 - **AK-2:** Gegeben Catan, dann gibt es kein Umbenennen. *(bisher Teil von US-VW-04 AK-5)*
-- **AK-3:** Gegeben ein eigenes Spiel, dann kann ich die Einstellung „Punkte“ ändern (US-SP-02 AK-4). Haben Ergebnisse des Spiels Punkte, warnt die App vor dem Wechsel der Richtung, dass sich Plätze und Statistik dieser Ergebnisse ändern; nach Bestätigung wird gespeichert. *(neu in 0.21)*
+- **AK-3:** Gegeben ein eigenes Spiel, dann kann ich die Einstellung „Punkte“ ändern (US-SP-02 AK-4). Haben Ergebnisse des Spiels Punkte, warnt die App vor dem Wechsel der Richtung, dass Sieger und Plätze dieser Ergebnisse neu bestimmt werden; nach Bestätigung wird gespeichert. *(neu in 0.21, geändert in 0.38)*
 - **AK-4:** Gegeben ein Ergebnis des Spiels hat Punkte, dann ist „Keine“ nicht wählbar, und die App nennt den Grund. *(neu in 0.21)*
+- **AK-5:** Gegeben ich kehre die Richtung um, dann folgen die Sieger jedes Ergebnisses mit vollständigen Punkten der neuen Richtung: Sind alle bisherigen Sieger unter den Besten, bleiben sie, sonst gewinnen alle mit der besten Punktzahl. Ändert sich dabei ein Sieger, wird vorher der Sicherungspunkt „Vor Bearbeiten“ angelegt; stelle ich die Richtung zurück, kommen die alten Sieger wieder, außer einer Wahl von Hand bei Gleichstand (E-81). *(neu in 0.38)*
 
 #### US-VW-08 Letzte Partien · S *(neu in 0.25)*
 Als Nutzer möchte ich alle Partien aller Tische in einer Liste sehen und durchsuchen, damit ich eine Partie finde, ohne zu wissen, an welchem Tisch sie war.
@@ -656,7 +683,7 @@ Als bedienende Person möchte ich das Ergebnis der Generierung während der Part
 Bezug: FA-AB-05
 
 - **AK-1:** Gegeben die Generierung ist abgeschlossen, dann zeigt eine Übersicht das Brett mit allen Gebäuden und Straßen, die Ergebnisse von LS-01, LS-03 und LS-04, die Platzierungsreihenfolge mit Platznummern und ggf. die Startrohstoffe. *(geändert in 0.29, K-10)*
-- **AK-2:** Gegeben eine Partie in Generierung oder laufend, wenn ich die Startansicht öffne, dann nennt ein Hinweis „‹Gruppe› spielt gerade“, und ich gelange mit einem Tipp zurück zum aktuellen Schritt bzw. zur Übersicht. *(präzisiert in 0.14)*
+- **AK-2:** Gegeben eine Partie in Generierung oder laufend, wenn ich die Startansicht öffne, dann zeigt der Stapel „Partie“ in der Akzentfarbe Spiel und Tisch („Catan · ‹Tisch›“) wie die Zeile „Notizblock“ bei einem laufenden Notizblock, und ich gelange mit einem Tipp zurück zum aktuellen Schritt bzw. zur Übersicht. *(präzisiert in 0.14, geändert in 0.36: vorher ein Hinweis „‹Gruppe› spielt gerade“ oben, K-37)*
 - **AK-3:** Gegeben die Generierung läuft und ich bin nicht auf der ersten Ansicht, wenn ich „Zurück“ wähle, dann zeigt die App die vorherige Ansicht mit ihren gespeicherten Ergebnissen und dem Hinweis „Rückblick“ mit „Zum aktuellen Schritt“; es wird nichts gelost. Eine Ansicht ist ein Losschritt, die ganze Reihenfolge, die ganze Platzierung oder die Startrohstoffe einer Person. *(neu in 0.13, FA-AB-10, geändert in 0.15)*
 - **AK-4:** Gegeben der Rückblick oder die Wiederholung eines früheren Schritts, dann führt „Blättern“ genau eine Ansicht weiter bis zur neuesten; erst dort lost der Knopf wieder bzw. führt mit „Weiter“ zur nächsten Ansicht. *(neu in 0.13, ergänzt in 0.14, geändert in 0.15)*
 
@@ -848,10 +875,11 @@ Bezug: FA-ER-09
 
 #### US-ER-04 Ergebnisse einer Gruppe ansehen · M
 Als Nutzer möchte ich alle Ergebnisse einer Gruppe chronologisch sehen, damit ich die Historie nachvollziehen kann.
-Bezug: FA-ER-08 → 3.7
+Bezug: FA-ER-08, FA-ER-13 → 3.7, 3.8
 
 - **AK-1:** Gegeben eine Gruppe, dann zeigt eine Liste alle Ergebnisse mit Datum, ggf. Uhrzeit, Spiel und Sieger bzw. Unentschieden, neueste zuerst gemäß 3.7.
 - **AK-2:** Gegeben ein Eintrag, wenn ich ihn öffne, dann sehe ich alle erfassten Daten.
+- **AK-3:** Gegeben ein Filter nach Spiel, Spielversion oder Zeitraum (US-ST-03), dann zeigt die Liste nur die passenden Ergebnisse; der Filter steht über der Liste wie in der Statistik und bleibt beim Wechsel zwischen Liste und Statistik stehen, auch beim Weg über „Am Tisch“ und zurück aus einem geöffneten Ergebnis. Gibt es im Zeitraum kein Ergebnis, erscheint derselbe Hinweis wie in der Statistik (US-ST-03 AK-6). *(neu in 0.41, E-92)*
 
 #### US-ER-05 Ergebnis bearbeiten und löschen · M
 Als Nutzer möchte ich Ergebnisse korrigieren oder löschen, damit Fehler die Statistik nicht verfälschen.
@@ -859,6 +887,7 @@ Bezug: FA-ER-04
 
 - **AK-1:** Gegeben ich habe ein Ergebnis bearbeitet, wenn ich speichere, dann erscheint vorher eine ausdrückliche Warnung, dass dies die Statistik verändert.
 - **AK-2:** Gegeben ich lösche ein Ergebnis und bestätige die Warnung, dann wird zuvor ein Sicherungspunkt angelegt und das Ergebnis entfernt.
+- **AK-5:** Gegeben ich speichere ein bearbeitetes Ergebnis mit einer Änderung, dann wird zuvor der Sicherungspunkt „Vor Bearbeiten“ mit dem bisherigen Stand angelegt; ohne Änderung entsteht keiner (E-71). *(neu in 0.34)*
 - **AK-3:** Gegeben eine Änderung oder Löschung, dann sind alle Statistiken sofort aktualisiert.
 - **AK-4:** Gegeben ich bearbeite ein Ergebnis, dann stehen Gruppe und Spiel fest, alle übrigen Felder sind änderbar, auch wenn die Gruppe inzwischen archiviert ist. Ein Ergebnis mit falscher Gruppe oder falschem Spiel lösche ich und trage es neu ein. *(neu in 0.20)*
 
@@ -885,6 +914,7 @@ Bezug: FA-ST-01, FA-ST-02, FA-ST-05 → 3.8
 - **AK-5:** Gegeben die App, dann gibt es keine gruppenübergreifende Statistik.
 - **AK-6:** Gegeben eine Person hat die letzten zwei oder mehr Partien im Filter allein gewonnen, dann zeigt die Statistik unter dem Podest einen eigenen Hinweis mit Person und Zahl der Siege in Folge; antippen zeigt ihre Kennzahlen. Bei weniger als zwei entfällt er (E-57). *(neu in 0.24)*
 - **AK-7:** Gegeben die Karte „Statistik“ in der Kartenhand, wenn ich sie antippe, dann sehe ich die Tische als Karten mit Partien, letztem Spieltag, Spitzenreiter und den ersten drei genau wie auf dem Podest der Statistikseite des Tisches (Rangliste nach Siegen über alle Partien mit denselben Folgekriterien; nur bei vollständigem Gleichstand „Gleichstand“ und gemeinsam auf einer Stufe, ohne Sieg „noch kein Sieg“; Product Owner 27.11.2026), zuletzt gespielte zuerst; ein Tisch öffnet seinen Reiter „Statistik“. *(neu in 0.24, E-56)*
+- **AK-8:** Gegeben Durchschnittsplatz oder Durchschnittspunkte, dann stehen sie überall mit zwei Nachkommastellen da, etwa „2,00“ oder „-12,35“, die Siegquote in ganzen Prozent; Rangliste und Podest vergleichen genau diese Werte (3.8, E-67). *(neu in 0.32)*
 
 #### US-ST-02 Rangliste · M
 Als Spielende möchten wir eine Rangliste, deren Sortierung wir wählen können, damit wir uns aus verschiedenen Blickwinkeln vergleichen können.
@@ -892,7 +922,7 @@ Bezug: FA-ST-03 → 3.8
 
 - **AK-1:** Gegeben die Rangliste, dann ist sie standardmäßig nach Siegen sortiert.
 - **AK-2:** Gegeben die Rangliste, dann kann ich das Sortierkriterium aus den in 3.8 genannten Kriterien wählen.
-- **AK-3:** Gegeben Gleichstand im gewählten Kriterium, dann entscheiden die Folgekriterien aus 3.8; bei vollständigem Gleichstand teilen sich die Personen einen Rang.
+- **AK-3:** Gegeben Gleichstand im gewählten Kriterium, auch nur im angezeigten, gerundeten Wert (E-67), dann entscheiden die Folgekriterien aus 3.8; bei vollständigem Gleichstand teilen sich die Personen einen Rang. *(ergänzt in 0.32)*
 
 #### US-ST-03 Statistik filtern · S
 Als Spielende möchten wir die Statistik nach Spiel und Spielversion filtern, damit wir Vergleichbares vergleichen.
@@ -900,7 +930,7 @@ Bezug: FA-ST-06, FA-ST-07, FA-ST-10
 
 - **AK-1:** Gegeben eine globale Gruppe, dann kann ich zwischen „Alle Spiele“ und einem einzelnen Spiel filtern.
 - **AK-2:** Gegeben der Filter steht auf Catan (oder die Gruppe ist an Catan gebunden), dann kann ich zusätzlich zwischen „Gesamt“, „Basisspiel“ und „Städte & Ritter“ wählen.
-- **AK-3:** Gegeben ein Filter, dann gilt er für Kennzahlen, Rangliste und Diagramme gleichermaßen.
+- **AK-3:** Gegeben ein Filter, dann gilt er für Kennzahlen, Rangliste und Diagramme gleichermaßen und ebenso für die Liste der Ergebnisse der Gruppe (US-ER-04 AK-3). *(ergänzt in 0.41)*
 - **AK-4:** Gegeben der Filter umfasst mehrere Spiele, dann werden keine Durchschnittspunkte, keine durchschnittliche Spieldauer und keine Rekorde einzelner Spiele angezeigt; der Durchschnittsplatz bleibt, weil an einem festen Tisch stets gleich viele Personen spielen (E-45). *(ergänzt in 0.19, geändert in 0.21 und 0.24)*
 - **AK-5:** Gegeben die Statistik, dann kann ich den Zeitraum nach 3.8 wählen (Gesamt, Jahre mit Partien bis zwei Jahre zurück, letzte 3 oder 12 Monate, eigener Zeitraum); der Zeitraum gilt wie der übrige Filter für alles. *(neu in 0.24, FA-ST-10)*
 - **AK-6:** Gegeben ein eigener Zeitraum ohne Beginn oder Ende, mit Beginn nach dem Ende oder Ende nach heute, dann sehe ich den Fehler sofort und kann ihn nicht übernehmen; sonst zeigt die Schaltfläche, wie viele Partien darin liegen. Gibt es im Zeitraum keine Partie, erscheint ein Hinweis mit einer Schaltfläche, den Zeitraum zu ändern. *(neu in 0.24)*
@@ -946,8 +976,8 @@ Bezug: FA-EI-01, FA-EI-09, FA-EI-12, NFA-DH-02, NFA-DH-04 → 3.9
 - **AK-1:** Gegeben „Exportieren“ mit Umfang „Vollsicherung“, dann entsteht eine Datei mit allen Personen, Gruppen, eigenen Spielen, Partien, Ergebnissen, den Einstellungen, dem Stand von Hinweisen und Erinnerungen und der Formatversion.
 - **AK-2:** Gegeben eine Vollsicherung, dann enthält sie weder Sicherungspunkte noch eine laufende Partie.
 - **AK-3:** Gegeben die App, dann verlassen Daten das Gerät nur durch eine vom Nutzer ausgelöste Export-Aktion.
-- **AK-4:** Gegeben das Teilen-Menü des Systems ist verfügbar, dann wird die Datei darüber angeboten; andernfalls wird sie heruntergeladen. Der Dateiname nennt Datum und Umfang.
-- **AK-5:** Gegeben eine Vollsicherung ist abgeschlossen, dann gilt ihr Zeitpunkt als letzte Vollsicherung (→ 3.11, 3.12).
+- **AK-4:** Gegeben das Teilen-Menü des Systems kann Dateien weitergeben und das Gerät ist kein PC, dann kann ich die Datei teilen oder auf dem Gerät speichern; andernfalls wird sie gespeichert (Download). In der installierten App auf iPhone und iPad öffnet ein einziger Knopf das Teilen-Menü, das auch „In Dateien sichern“ anbietet; ein geschlossenes Menü ist kein Backup. Der Dateiname nennt Datum, Uhrzeit und Umfang und endet auf `.json.txt`. *(präzisiert in 0.31, E-65, E-66)*
+- **AK-5:** Gegeben eine Vollsicherung ist abgeschlossen, dann gilt ihr Zeitpunkt als letzte Vollsicherung (→ 3.11, 3.12). Bricht der Nutzer das Teilen-Menü ab, ändert sich nichts. *(ergänzt in 0.31)*
 
 #### US-EI-02 Teilumfang exportieren · S
 Als Nutzer möchte ich gezielt einzelne Gruppen, Spiele oder Partien exportieren, damit ich Freunden nur das schicke, was sie betrifft.
@@ -957,10 +987,12 @@ Bezug: FA-EI-02, FA-EI-08 → 3.9
 - **AK-2:** Gegeben ein Teilexport, dann enthält er automatisch alle benötigten Personen, Gruppen und Spiele.
 - **AK-3:** Gegeben der Umfang „Ausgewählte Partien“ und eine gewählte Gruppe, dann zeigt die App eine nach Spiel filterbare Liste aller Partien dieser Gruppe, in der ich beliebig viele Partien einzeln markieren kann; die Anzahl der markierten Partien wird angezeigt.
 - **AK-4:** Gegeben ein Teilexport, dann enthält er keine Einstellungen und setzt die Export-Erinnerung nicht zurück.
+- **AK-5:** Gegeben es gibt Partien, dann bietet der Export „Zuletzt eingetragen“ an: die Partien des Tischs mit der zuletzt eingetragenen Partie, rückwärts so weit, wie zwischen zwei aufeinanderfolgend eingetragenen Partien höchstens 6 Stunden liegen. Es öffnet die Liste aus AK-3 mit diesen Partien markiert; die Zeile nennt Tisch, Anzahl und Tag. *(neu in 0.31)*
+- **AK-6:** Gegeben eine Liste zum Markieren (Partien, Tische, Spiele) mit mehr als einer Zeile, dann kann ich eine Zeile gedrückt halten und ohne Loslassen über weitere ziehen: Alle Zeilen zwischen der ersten und der aktuellen bekommen den Zustand, den die erste bekommt (markiert oder gelöst), am oberen und unteren Rand scrollt die Liste mit. Ein kurzes Wischen scrollt wie gewohnt. *(neu in 0.31)*
 
 #### US-EI-03 Daten importieren · M
 Als Nutzer möchte ich eine Exportdatei importieren, damit ich Daten von einem anderen Gerät übernehmen kann.
-Bezug: FA-EI-01, FA-EI-07, FA-EI-10, FA-EI-12, FA-DS-02, FA-AB-09, NFA-DH-04 → 3.9
+Bezug: FA-EI-01, FA-EI-07, FA-EI-10, FA-EI-12, FA-EI-13, FA-DS-02, FA-AB-09, NFA-DH-04 → 3.9
 
 - **AK-1:** Gegeben alle Entscheidungen zu Konflikten und Zuordnungen sind getroffen, wenn die Übernahme beginnt, dann wird zuerst der Sicherungspunkt „Vor Import“ angelegt; Sicherungspunkt und Übernahme erfolgen gemeinsam oder gar nicht.
 - **AK-2:** Gegeben Datensätze, die bereits identisch vorhanden sind (K1), dann werden sie ohne Rückfrage übersprungen.
@@ -972,28 +1004,35 @@ Bezug: FA-EI-01, FA-EI-07, FA-EI-10, FA-EI-12, FA-DS-02, FA-AB-09, NFA-DH-04 →
 - **AK-8:** Gegeben die Datei enthält Einstellungen, dann fragt die App einmal, ob sie übernommen werden sollen.
 - **AK-9:** Gegeben der Datenbestand ist leer, wenn ich eine Vollsicherung importiere, dann werden alle Datensätze ohne Rückfrage mit ihren Kennungen übernommen.
 - **AK-10:** Gegeben eine fehlerhafte oder unvollständige Datei, dann lehnt die App sie vollständig ab und ändert nichts.
+- **AK-11:** Gegeben eine Datei, wenn ich importiere, dann wähle ich alles oder einzelne Tische, Spiele und Partien daraus; benötigte Personen, Tische und Spiele kommen mit, und die App fragt nur zum gewählten Teil (FA-EI-13). *(neu in 0.37)*
+- **AK-12:** Gegeben der Import würde nichts ändern, wenn ich ihn abschließe, dann schreibt die App nichts: kein Sicherungspunkt, kein Eintrag in der Liste der letzten Importe; die Zusammenfassung zeigt alles als übersprungen. *(neu in 0.37)*
+- **AK-13:** Gegeben alle Fragen sind beantwortet, dann zeigt die App vor der Übernahme „Das passiert“ mit dem, was sich an meinen Daten ändert, und den Zahlen je Art; erst „Importieren“ schreibt, und verlasse ich den Import mit Antworten, fragt die App vorher (3.9 Regel 16). *(neu in 0.39)*
 
 #### US-EI-04 Konflikte beim Import im Einzelfall lösen · M
 Als Nutzer möchte ich bei jedem Konflikt selbst entscheiden, damit nichts ungewollt überschrieben wird.
 Bezug: FA-EI-03, FA-EI-11 → 3.9
 
 - **AK-1:** Gegeben ein Datensatz mit gleicher Kennung, aber anderem Inhalt (K2), dann zeigt die App die Unterschiede und bietet „Meine behalten“ oder „Importierte übernehmen“.
-- **AK-2:** Gegeben eine mögliche Dublette einer Partie (K4), dann bietet die App „Beide behalten“ oder „Importierte überspringen“.
+- **AK-2:** Gegeben eine mögliche Dublette einer Partie (K4), dann bietet die App „Beide behalten“ oder „Importierte überspringen“, indem ich sie einer meiner Partien zuordne; jede meiner Partien ist nur für eine Partie der Datei wählbar (E-87). *(präzisiert in 0.39)*
 - **AK-3:** Gegeben mehrere Konflikte, dann wird jeder einzeln entschieden; eine Sammelentscheidung gibt es nicht.
 - **AK-4:** Gegeben zwei Datensätze unterscheiden sich nur im Archivstatus, dann gelten sie als identisch (K1); der lokale Archivstatus bleibt erhalten.
 - **AK-5:** Gegeben eine Option würde eine Regel verletzen (→ 3.9, Regel 9), dann ist sie deaktiviert und nennt den Grund; mindestens eine zulässige Option bleibt verfügbar.
+- **AK-6:** Gegeben ein eigenes Spiel der Datei unterscheidet sich von meinem, dann wähle ich je Einstellung (Name, Punkte) meine oder die importierte, nach den Regeln von „Spiel bearbeiten“; die Frage nennt, wie viele Ergebnisse neu bestimmt werden, und alle importierten Partien kommen mit (E-82). Übernehme ich die Punkte der Datei, fragt die App vorher wie bei AK-7, was sich an meinem Spiel ändert. *(neu in 0.38, ergänzt in 0.39)*
+- **AK-7:** Gegeben ein unbekanntes Spiel der Datei mit Punkten, wenn ich es einem eigenen Spiel ohne Punkte zuordne, dann fragt die App vorher, ob mein Spiel ab jetzt Punkte zählt, oder ich lege es neu an; ohne Bestätigung ändert sich mein Spiel nicht (E-84). *(neu in 0.39)*
+- **AK-8:** Gegeben ein eigenes Spiel der Datei unterscheidet sich von meinem, wenn es ein anderes Spiel ist, dann kann ich es mit „Eigenes Spiel wählen“ einem anderen eigenen Spiel zuordnen oder neu anlegen; mein Spiel bleibt, wie es ist, meine Partien bleiben bei ihm, und von den Partien der Datei kommen nur die mit, die ich noch nicht habe. Eine geänderte Partie, die nicht zu den Regeln meines Spiels passt, kann ich nicht übernehmen (E-88). *(neu in 0.39)*
 
 #### US-EI-05 Importierte Daten vorhandenen Daten zuordnen · M
 Als Nutzer möchte ich importierte Partien meiner Freunde meiner eigenen Gruppe mit denselben Personen zuordnen, damit unsere Partien in einer gemeinsamen Statistik landen.
 Bezug: FA-EI-06 → 3.9
 
-- **AK-1:** Gegeben eine importierte Gruppe mit unbekannter Kennung (K3), dann kann ich sie einer vorhandenen Gruppe mit gleicher Mitgliederzahl und verträglicher Spielbindung zuordnen oder neu anlegen; die Auswahl ist nicht vorbelegt.
-- **AK-2:** Gegeben ich ordne eine Gruppe zu, dann ordne ich jede importierte Person genau einem Mitglied der Zielgruppe zu; die Auswahl ist nicht vorbelegt, und keine Person darf doppelt zugeordnet werden.
+- **AK-1:** Gegeben eine importierte Gruppe mit unbekannter Kennung (K3), dann kann ich sie einer vorhandenen Gruppe mit gleicher Mitgliederzahl zuordnen, gleich mit welcher Spielbindung, oder neu anlegen; die Auswahl ist nicht vorbelegt, ein Tisch mit gleichem Namen ist markiert (E-85). *(geändert in 0.37 und 0.39)*
+- **AK-2:** Gegeben ich ordne eine Gruppe zu, dann ordne ich jede importierte Person genau einem Mitglied der Zielgruppe zu; die Auswahl ist nicht vorbelegt, und keine Person darf doppelt zugeordnet werden. Eine Person, die es hier schon gibt oder die ich schon zugeordnet habe, steht fest; sitzt sie nicht am Zieltisch, ist dieser gesperrt. Eine Person mit gleichem Namen ist markiert; ist ein Mitglied schon vergeben, kann ich tauschen (E-85). *(ergänzt in 0.37 und 0.39)*
 - **AK-3:** Gegeben eine unbekannte Person außerhalb einer Gruppenzuordnung oder ein unbekanntes eigenes Spiel, dann kann ich es einem vorhandenen Datensatz zuordnen oder neu anlegen.
 - **AK-4:** Gegeben Daten mit denselben Kennungen wurden bei einem früheren Import bereits zugeordnet, wenn sie erneut importiert werden, dann muss die Zuordnung erneut manuell getroffen werden; die App merkt sich keine Zuordnungen.
 - **AK-5:** Gegeben Catan, dann wird es immer automatisch erkannt.
 - **AK-6:** Gegeben eine Zuordnung erweist sich nach dem Import als falsch, dann kann ich den Import über US-EI-06 vollständig rückgängig machen.
 - **AK-7:** Gegeben Partien wurden nach einer Zuordnung importiert, wenn dieselbe Datei erneut importiert und dieselbe Zuordnung getroffen wird, dann werden die Partien als identisch erkannt (K1) und nicht doppelt angelegt.
+- **AK-8:** Gegeben ich ändere eine frühere Antwort, dann bleiben spätere Antworten, deren Frage gleich bleibt; die übrigen fragt die App mit „Neu gefragt“ erneut (3.9 Regel 15). *(neu in 0.39)*
 
 #### US-EI-06 Import rückgängig machen · M
 Als Nutzer möchte ich einen Import vollständig rückgängig machen, damit ein fehlerhafter Import keinen Schaden anrichtet.
@@ -1001,14 +1040,17 @@ Bezug: FA-EI-04, FA-DS-02 → 3.9
 
 - **AK-1:** Gegeben die letzten 3 Importe, dann werden sie mit Datum und Uhrzeit angezeigt und haben jeweils „Rückgängig“.
 - **AK-2:** Gegeben ich wähle „Rückgängig“, dann warnt die App, dass alle Änderungen seit diesem Import verloren gehen; nach Bestätigung wird der Sicherungspunkt vor dem Import wiederhergestellt.
+- **AK-3:** Gegeben einer der letzten 3 Importe, dann zeigt die App, was er übernommen hat: die neuen und geänderten Partien, die sich öffnen und bearbeiten lassen, bei geänderten mit dem, was sich geändert hat, die Zahl neuer und geänderter Personen, Tische und Spiele und jede davon einzeln: neu, geändert mit dem, was sich geändert hat, oder unter anderem Namen zugeordnet (E-83, E-91). *(neu in 0.38, geändert in 0.40)*
+- **AK-4:** Gegeben ein Backup, dann enthält es diesen Verlauf nicht; er bleibt auf dem Gerät (E-83). *(neu in 0.38)*
+- **AK-5:** Gegeben ein Import wurde rückgängig gemacht oder ein Sicherungspunkt von vor ihm wiederhergestellt, dann zeigt die Liste ihn nicht mehr als wirksam und bietet kein „Rückgängig“; wird das wieder rückgängig gemacht, wirkt er wieder (E-86). *(neu in 0.39)*
 
 #### US-EI-07 Export-Erinnerung · S
 Als Nutzer möchte ich unaufdringlich an einen Export erinnert werden, damit ich meine Daten nicht verliere.
 Bezug: FA-EI-05 → 3.11
 
-- **AK-1:** Gegeben die Bedingungen aus 3.11 sind erfüllt, dann erscheint auf dem Startbildschirm ein kleines Banner mit „Jetzt sichern“ und „Später“.
+- **AK-1:** Gegeben die Bedingungen aus 3.11 sind erfüllt, dann erscheint auf dem Startbildschirm ein kleines Banner „Backup fällig“ mit dem Grund; ein Tipp darauf öffnet ein Blatt mit „Backup speichern“ und „Später“. *(geändert in 0.42)*
 - **AK-2:** Gegeben ich wähle „Später“, dann erscheint das Banner frühestens nach 7 Tagen wieder.
-- **AK-3:** Gegeben ich wähle „Jetzt sichern“, dann wird eine Vollsicherung erstellt.
+- **AK-3:** Gegeben ich wähle „Backup speichern“, dann wird eine Vollsicherung erstellt. *(geändert in 0.42)*
 - **AK-4:** Gegeben es gibt seit der letzten Vollsicherung keine Änderungen, dann erscheint keine Erinnerung.
 - **AK-5:** Gegeben ich erstelle nur einen Teilexport, dann bleibt die Erinnerung bestehen.
 
@@ -1019,31 +1061,36 @@ Als Nutzer möchte ich, dass die App automatisch Sicherungspunkte anlegt, damit 
 Bezug: FA-DS-01, FA-DS-02, FA-DS-04, FA-DS-05, FA-DS-07 → 3.10
 
 - **AK-1:** Gegeben einer der automatischen Auslöser aus 3.10, dann wird vor der Aktion ein Sicherungspunkt mit Datum, Uhrzeit und Anlass angelegt.
-- **AK-2:** Gegeben 15 Sicherungspunkte, wenn ein weiterer entsteht, dann wird der älteste entfernt, mit Ausnahme der Sicherungspunkte der letzten 3 Importe.
+- **AK-2:** Gegeben ein neuer Sicherungspunkt entsteht, dann bleiben die 10 neuesten, von jedem der letzten 14 Kalendertage und jeder der letzten 4 Wochen der älteste und die Sicherungspunkte der letzten 3 Importe erhalten; alle übrigen werden entfernt (3.10). *(geändert in 0.33)*
 - **AK-3:** Gegeben die App bleibt über Mitternacht geöffnet, wenn sie am neuen Kalendertag in den Vordergrund zurückkehrt und sich seit dem letzten Sicherungspunkt etwas geändert hat, dann entsteht ein Sicherungspunkt „Täglich“.
 - **AK-4:** Gegeben ein Sicherungspunkt, dann enthält er alle Nutzerdaten, aber weder Einstellungen noch eine laufende Partie.
 
 #### US-DS-02 Sicherungspunkt wiederherstellen · M
 Als Nutzer möchte ich einen früheren Datenstand wiederherstellen, damit Fehler rückgängig zu machen sind.
-Bezug: FA-DS-01, FA-DS-04, FA-DS-07, FA-AB-09 → 3.10
+Bezug: FA-DS-01, FA-DS-04, FA-DS-07, FA-DS-08, FA-AB-09 → 3.10
 
 - **AK-1:** Gegeben der Bereich „Sicherung“, dann sehe ich alle Sicherungspunkte mit Datum, Uhrzeit und Anlass.
-- **AK-2:** Gegeben ich wähle einen Sicherungspunkt, dann warnt die App, dass alle späteren Änderungen verloren gehen; nach Bestätigung wird zuerst ein Sicherungspunkt „Vor Wiederherstellung“ angelegt und dann der gewählte Stand wiederhergestellt.
+- **AK-2:** Gegeben ich wähle einen Sicherungspunkt, dann nennt die App je Art (Partien, Personen, Tische, Spiele), was seitdem neu ist und danach fehlt, was seitdem gelöscht wurde und wieder da ist und was seitdem geändert wurde und wieder wie damals ist; nach Bestätigung wird zuerst ein Sicherungspunkt „Vor Wiederherstellung“ angelegt und dann der gewählte Stand wiederhergestellt. *(geändert in 0.33)*
 - **AK-3:** Gegeben eine Wiederherstellung, dann bleiben die Einstellungen unverändert.
-- **AK-4:** Gegeben eine Partie in Generierung oder laufend, dann ist die Wiederherstellung gesperrt, und die App bietet an, die Partie vorher zu beenden.
+- **AK-4:** Gegeben eine Partie in Generierung oder laufend oder ein laufender Notizblock, dann ist die Wiederherstellung gesperrt, und die App bietet an, die Partie bzw. den Notizblock vorher zu beenden. *(ergänzt in 0.33)*
+- **AK-5:** Gegeben der gewählte Sicherungspunkt hat denselben Stand wie jetzt, dann sagt die App das und bietet kein Wiederherstellen an. *(neu in 0.33)*
+- **AK-6:** Gegeben eine Wiederherstellung ist gerade erfolgt, dann bietet die App 10 Sekunden lang in einer Leiste „Rückgängig“ an; es stellt den Sicherungspunkt „Vor Wiederherstellung“ wieder her, dabei entsteht wie bei jeder Wiederherstellung zuerst ein Sicherungspunkt. Danach bleibt „Vor Wiederherstellung“ in der Liste wählbar. *(neu in 0.33, präzisiert in 0.34)*
 
 #### US-DS-03 Manuellen Sicherungspunkt anlegen · C
 Als Nutzer möchte ich selbst einen Sicherungspunkt anlegen, damit ich vor größeren Änderungen einen definierten Stand habe.
 Bezug: FA-DS-06
 
-- **AK-1:** Gegeben der Bereich „Sicherung“, wenn ich „Jetzt sichern“ wähle, dann entsteht ein Sicherungspunkt mit Anlass „Manuell“.
+- **AK-1:** Gegeben der Bereich „Sicherung“, wenn ich „Sicherungspunkt anlegen“ wähle, dann entsteht ein Sicherungspunkt mit Anlass „Manuell“. *(geändert in 0.34)*
 
 #### US-DS-04 Hinweis zum Schutz vor Datenverlust · S
 Als Nutzer möchte ich verständlich erfahren, wovor Sicherungspunkte schützen und wovor nicht, damit ich rechtzeitig exportiere.
 Bezug: FA-DS-03
 
-- **AK-1:** Gegeben der Bereich „Sicherung“, dann erklärt ein kurzer Text, dass Sicherungspunkte auf dem Gerät liegen und nur eine Vollsicherung vor Deinstallation, Gerätewechsel, Defekt oder dem Löschen von Browserdaten schützt, und dass das Entfernen des App-Symbols einer Deinstallation gleichkommt.
-- **AK-2:** Gegeben der erste Start der App, dann erscheint dieser Hinweis einmalig.
+- **AK-1:** Gegeben der Bereich „Sicherung“, dann erklärt sein Erklärblatt (ⓘ), dass Sicherungspunkte auf dem Gerät liegen und nur eine Vollsicherung vor Deinstallation, Gerätewechsel, Defekt oder dem Löschen von Browserdaten schützt, und dass das Entfernen des App-Symbols einer Deinstallation gleichkommt.
+- **AK-2:** Gegeben es sind erstmals Daten gespeichert, dann wird dieser Hinweis einmalig von selbst angeboten (AK-3), auch nach einem Update aus einer Version ohne den Hinweis; die leere App zeigt ihn nicht (E-70). *(geändert in 0.33)*
+- **AK-3:** Gegeben es sind Daten gespeichert und der Hinweis ist noch nicht gelesen, dann bietet ihn auf dem Start der Hinweis „Warum ein Backup?“ mit Info-Symbol und Pfeil „›“ an, bis er gelesen ist; ein Tipp darauf öffnet ihn als eigene Seite über dem Start. Oben steht, ob der Speicher auf diesem Gerät geschützt ist, im Browser-Tab auch bei geschütztem Speicher nie als gut, sondern als Hinweis, dass die installierte App sicherer ist, und was hier hilft (z. B. die App installieren, unter Android am besten mit Chrome), darunter, dass auch die installierte App ihre Daten über den Browser verlieren kann, dass nur ein Backup schützt, mindestens im Download-Ordner, besser außerhalb des Geräts, und dass es für verlorene Daten keine Haftung gibt. *(neu in 0.34, geändert in 0.36)*
+- **AK-4:** Gegeben der Hinweis ist geöffnet, dann lassen sich „Verstanden“ und „Zum Backup“ erst nach 15 Sekunden wählen, und bis dahin lässt sich die Seite nicht verlassen; „Zum Backup“ öffnet den Bereich „Daten“. *(neu in 0.34)*
+- **AK-5:** Gegeben dauerhafte Hinweise auf dem Start (dieser Hinweis, „Neue Version“ aus US-UP-01), dann liegen sie in normaler Größe über dem Logo, das an seinem Platz bleibt, und verschieben nichts: „Notizblock“, „Partie“ und die Karten stehen mit und ohne Hinweis an derselben Stelle. Mehrere bilden einen Stapel: Dahinter liegt sichtbar der nächste Hinweis, darunter steht „1/2“; ein Tipp auf „1/2“ oder seitliches Wischen irgendwo auf dem Stapel zeigt den nächsten, ein Tipp auf den vorderen Hinweis öffnet ihn. Vorn liegt der Hinweis zum Datenverlust, ein Hinweis, der erscheint, während der Start offen ist, einmal vorn. Kurze Meldungen wie „Aktualisiert auf …“ oder nach dem Speichern eines Ergebnisses schweben genau über diesem Platz. *(neu in 0.36, K-37)*
 
 ### 4.13 Updates (UP)
 
@@ -1051,21 +1098,30 @@ Bezug: FA-DS-03
 Als Nutzer möchte ich selbst entscheiden, wann ein Update angewendet wird, damit kein Spieleabend gestört wird.
 Bezug: FA-UP-01, FA-UP-02 → 3.12
 
-- **AK-1:** Gegeben eine neue Version ist verfügbar und keine Partie läuft, dann zeigt die App einen unaufdringlichen Hinweis mit „Jetzt aktualisieren“, der zum Sicherungsdialog (US-UP-02) führt.
-- **AK-2:** Gegeben eine Partie in Vorbereitung, Generierung oder laufend, dann wird kein Update angewendet und der Hinweis erst nach dem Ende der Partie angezeigt.
+- **AK-1:** Gegeben eine neue Version ist verfügbar und keine Partie läuft, dann zeigt der Start oben den Hinweis „Neue Version“ mit dem Pfeil „›“; ein Tipp darauf führt zum Sicherungsdialog (US-UP-02). *(geändert in 0.35 und 0.36)*
+- **AK-2:** Gegeben eine Partie in Vorbereitung, Generierung oder laufend oder ein laufender Notizblock, dann wird kein Update angewendet; der Hinweis lässt sich nicht antippen, hat keinen Pfeil und sagt „Zum Aktualisieren Partie beenden“ bzw. „Zum Aktualisieren Notizblock beenden“; nach ihrem Ende lässt er sich antippen. *(ergänzt in 0.35, geändert in 0.36)*
 - **AK-3:** Gegeben ein Update wurde angewendet, dann sind alle Daten und Einstellungen unverändert vorhanden.
 - **AK-4:** Gegeben eine neue Version wurde geladen, aber nicht bestätigt, wenn die App vollständig geschlossen und neu gestartet wird, dann läuft weiterhin die bisherige Version.
 - **AK-5:** Gegeben die Einstellungen, dann wird dort die aktuelle Versionsnummer angezeigt.
+- **AK-6:** Gegeben die neue Version kann die Daten beim ersten Start nicht öffnen, dann zeigt die App „Update fehlgeschlagen“ mit „Vorige Version starten“; danach läuft die vorige Version mit unveränderten Daten (E-72). *(neu in 0.35)*
+- **AK-7:** Gegeben die Daten stammen von einer neueren Version als der laufenden, dann ändert die App nichts an ihnen und bietet „Neueste Version starten“ an, ohne Internet „Neu laden“ (E-72). *(neu in 0.35)*
+- **AK-8:** Gegeben ein unerwarteter Fehler und eine neue Version liegt bereit, dann bietet die Fehlerseite „Neue Version starten“ als ersten Weg an (E-72). *(neu in 0.35)*
+- **AK-9:** Gegeben eine neue Version mit älterem Datenformat als die laufende, dann wird sie nicht angeboten, unabhängig von Versionsnummer und Datum (E-73). *(neu in 0.35)*
+- **AK-10:** Gegeben ein Update oder der Weg zurück wurde ausgeführt, dann bestätigt eine kurze Meldung oben die Version: „Aktualisiert auf 0.4.0“ bzw. „Vorige Version 0.3.1 · Daten unverändert“. *(neu in 0.35)*
+- **AK-11:** Gegeben die App ist in mehreren Fenstern geöffnet, wenn in einem aktualisiert wird, dann laden die anderen die neue Version. *(neu in 0.35)*
 
 #### US-UP-02 Sicherung vor dem Update · M
 Als Nutzer möchte ich vor jedem Update an eine Sicherung erinnert werden, damit ich bei einem Problem nichts verliere.
 Bezug: FA-UP-03, FA-DS-04 → 3.12
 
-- **AK-1:** Gegeben ich wähle „Jetzt aktualisieren“, dann erscheint immer ein Dialog mit „Sichern und aktualisieren“, „Ohne Sicherung aktualisieren“ und „Abbrechen“.
+- **AK-1:** Gegeben ich tippe auf den Hinweis „Neue Version“, dann erscheint immer ein Dialog mit der bisherigen und der neuen Version, bei gleicher Versionsnummer mit dem Zeitpunkt der neuen, und mit „Mit Backup aktualisieren“, „Ohne Backup aktualisieren“ und „Abbrechen“. *(geändert in 0.35 und 0.36)*
 - **AK-2:** Gegeben der Dialog, dann nennt er das Datum der letzten Vollsicherung und die Anzahl der seitdem erfassten Ergebnisse bzw. den Hinweis, dass es seitdem keine Änderungen gab; gab es noch nie eine Vollsicherung, sagt er das.
-- **AK-3:** Gegeben ich wähle „Sichern und aktualisieren“, dann wird zuerst eine Vollsicherung erstellt und weitergegeben (US-EI-01), danach wird aktualisiert.
+- **AK-3:** Gegeben ich wähle „Mit Backup aktualisieren“, dann wird zuerst eine Vollsicherung erstellt und weitergegeben (US-EI-01), danach wird aktualisiert; wird sie nicht erstellt, etwa weil das Teilen-Menü ohne Speichern geschlossen wurde, gibt es kein Update, und der Dialog sagt das (E-74). *(geändert in 0.35)*
 - **AK-4:** Gegeben ich wähle eine der beiden Aktualisieren-Optionen, dann wird vor dem Wechsel der Sicherungspunkt „Vor Update“ angelegt.
 - **AK-5:** Gegeben ich wähle „Abbrechen“, dann bleibt die bisherige Version aktiv, und der Hinweis bleibt bestehen.
+- **AK-6:** Gegeben der Sicherungspunkt „Vor Update“ lässt sich nicht anlegen, dann sagt der Dialog das und bietet „Trotzdem aktualisieren“ und „Abbrechen“ an (E-72). *(neu in 0.35)*
+- **AK-7:** Gegeben beim Bestätigen läuft eine Partie oder ein Notizblock, etwa in einem anderen Fenster begonnen, dann wird nicht aktualisiert, und der Dialog zeigt die Sperre mit „Beenden“. *(neu in 0.35)*
+- **AK-8:** Gegeben das Update läuft, dann steht an Stelle der Knöpfe ein Ladekreis in gleicher Höhe, und der Dialog lässt sich nicht schließen. *(neu in 0.35)*
 
 ### 4.14 Installation und Speicherschutz (IS)
 
@@ -1073,9 +1129,10 @@ Bezug: FA-UP-03, FA-DS-04 → 3.12
 Als Nutzer möchte ich unter iOS sicher zur installierten App geführt werden, damit meine Daten nicht unbemerkt in einem getrennten Browserspeicher landen.
 Bezug: FA-IS-01 → 3.13
 
-- **AK-1:** Gegeben iOS oder iPadOS und die App läuft in einem Safari-Tab, dann zeigt sie ausschließlich eine bebilderte Installationsanleitung und keine weiteren Funktionen.
-- **AK-2:** Gegeben iOS oder iPadOS und ein anderer Browser als Safari, dann zeigt die App ausschließlich den Hinweis, die Seite in Safari zu öffnen und dort zu installieren.
+- **AK-1:** Gegeben iOS oder iPadOS und die App läuft in einem Safari-Tab, dann zeigt sie ausschließlich eine bebilderte Installationsanleitung und keine weiteren Funktionen, abgesehen von „Backup speichern“ nach AK-4.
+- **AK-2:** Gegeben iOS oder iPadOS und ein anderer Browser als Safari, dann zeigt die App ausschließlich den Hinweis, die Seite in Safari zu öffnen und dort zu installieren, abgesehen von „Backup speichern“ nach AK-4.
 - **AK-3:** Gegeben die App wurde zum Home-Bildschirm hinzugefügt und von dort gestartet, dann sind alle Funktionen verfügbar.
+- **AK-4:** Gegeben iOS oder iPadOS, die App läuft in einem Browser-Tab, und dort sind schon Personen, Tische, eigene Spiele oder Ergebnisse gespeichert, dann bieten Anleitung bzw. Hinweis aus AK-1 und AK-2 zusätzlich „Backup speichern“ an; es erstellt eine Vollsicherung (US-EI-01), die sich in der installierten App importieren lässt (US-EI-03). Ohne gespeicherte Daten erscheint es nicht. *(neu in 0.30, E-63, geändert in 0.42)*
 
 #### US-IS-02 Installationshinweis unter Android und Windows · S
 Als Nutzer möchte ich erfahren, dass ich die App installieren kann, damit ich sie wie eine normale App starten kann.
@@ -1090,7 +1147,7 @@ Als Nutzer möchte ich wissen, ob meine Daten vor automatischer Löschung gesch�
 Bezug: FA-IS-03 → 3.13
 
 - **AK-1:** Gegeben der Start der App, dann fordert sie persistenten Speicher an, sofern er noch nicht gewährt ist.
-- **AK-2:** Gegeben der Bereich „Sicherung“, dann zeigt er, ob der Speicher geschützt ist.
+- **AK-2:** Gegeben der Bereich „Sicherung“, dann zeigt er, ob der Speicher geschützt ist: im Erklärblatt (ⓘ) mit dem belegten Speicher, oben im Bereich nur dann, wenn er nicht geschützt ist (AK-3). *(präzisiert in 0.34)*
 - **AK-3:** Gegeben der Speicher ist nicht geschützt, dann erscheint eine deutliche Warnung mit möglichen Ursachen und Abhilfen, z. B. eine Ausnahme für die App, wenn der Browser Websitedaten beim Schließen löscht, und der Empfehlung einer Vollsicherung.
 
 ### 4.15 Erscheinungsbild (GB)
@@ -1243,6 +1300,7 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-ER-10 | US-ER-01, US-AB-06, US-AB-07 |
 | FA-ER-11 | US-ER-02 |
 | FA-ER-12 | US-ER-06 |
+| FA-ER-13 | US-ER-04 |
 | FA-NB-01 | US-NB-01 |
 | FA-NB-02 | US-NB-01, US-NB-04 |
 | FA-NB-03, FA-NB-04 | US-NB-02 |
@@ -1267,12 +1325,14 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-EI-10 | US-EI-03 |
 | FA-EI-11 | US-EI-04 |
 | FA-EI-12 | US-EI-01, US-EI-03 |
+| FA-EI-13 | US-EI-03 |
 | FA-DS-01 | US-DS-01, US-DS-02 |
 | FA-DS-02 | US-DS-01, US-EI-03, US-EI-06 |
 | FA-DS-03 | US-DS-04 |
-| FA-DS-04, FA-DS-05 | US-DS-01, US-DS-02, US-UP-02 |
+| FA-DS-04, FA-DS-05 | US-DS-01, US-DS-02, US-UP-02, US-VW-07 |
 | FA-DS-06 | US-DS-03 |
 | FA-DS-07 | US-DS-01, US-DS-02 |
+| FA-DS-08 | US-DS-02 |
 | FA-UP-01, FA-UP-02 | US-UP-01 |
 | FA-UP-03 | US-UP-02 |
 | FA-IS-01 | US-IS-01 |
@@ -1294,7 +1354,7 @@ Die folgenden Punkte wurden in der Klärung nicht ausdrücklich entschieden, in 
 | A-03 | Der Export eines Spiels umfasst alle Partien dieses Spiels über alle Gruppen. |
 | A-04 | Schritte können wiederholt werden, solange die Partie läuft, also auch nach Abschluss der Generierung. |
 | A-05 | Die Wiederholung von LS-02 verwirft die Platzierung, nicht aber bereits gezogene Startrohstoffe. |
-| A-06 | Während einer Partie wird kein Update angeboten oder angewendet. |
+| A-06 | Während einer Partie wird kein Update angewendet; der Hinweis sagt, dass sie zuerst beendet werden muss. *(geändert in 0.35)* |
 | A-07 | Die Catan-Farben einer Partie werden im Ergebnis gespeichert, gehen aber nicht in die Statistik ein. |
 | A-08 | Bei Catan ist „Basisspiel“ vorausgewählt; die zuletzt gewählten Optionen werden nicht gemerkt. |
 | A-09 | LS-02 ist immer aktiv, weil die Platzierung zum Kern gehört; ohne Platzierung bestimmt LS-02 weiterhin die Startperson und die Reihenfolge der Startrohstoffe. |

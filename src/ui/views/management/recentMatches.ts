@@ -9,7 +9,7 @@ import {
 } from '@/core/model';
 import { t } from '@/i18n/t';
 import { dayLabel, daysBetween } from '@/ui/views/games/dates';
-import { gameNameOf } from './GroupResults';
+import { gameNameOf } from './resultList';
 
 /**
  * The day of a match on the card "Letzte Partien" (US-VW-08 AK-1, design K-23 N1): "heute",

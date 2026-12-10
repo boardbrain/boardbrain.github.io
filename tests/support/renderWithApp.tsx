@@ -7,22 +7,34 @@ import {
   type RouteObject,
 } from 'react-router';
 import { onTestFinished } from 'vitest';
-import type { Clock } from '@/app/ports';
+import type { Clock, FileDelivery, UpdateChannel, UpdateNote } from '@/app/ports';
+import { createBackupService, type BackupService } from '@/app/services/backupService';
 import { createErrorLogService } from '@/app/services/errorLogService';
+import { createExportService } from '@/app/services/exportService';
+import { createImportService } from '@/app/services/importService';
 import { createMasterDataService, type MasterDataService } from '@/app/services/masterDataService';
 import { createResultService } from '@/app/services/resultService';
 import { createScorePadService, type ScorePadService } from '@/app/services/scorePadService';
 import { createSessionService, type SessionService } from '@/app/services/sessionService';
+import { createUpdateService, type ThisBuild } from '@/app/services/updateService';
+import { createDexieBackupStore } from '@/infra/db/backupStore';
 import type { BoardBrainDb } from '@/infra/db/database';
 import { createDexieErrorLogStore } from '@/infra/db/errorLogStore';
 import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
 import { createDexieResultStore } from '@/infra/db/resultStore';
 import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
+import { isStorageFullError } from '@/infra/db/storageFull';
+import type { InstallPrompt } from '@/infra/platform/installPrompt';
+import type { PlatformInfo } from '@/infra/platform/platform';
+import { createStorageProtection, type StorageManagerLike } from '@/infra/platform/storage';
 import { AppDependenciesProvider } from '@/ui/AppDependencies';
+import { StartDataProvider } from '@/ui/views/start/StartDataProvider';
+import { RecordingDelivery, SUPPORTED_GAME_NAMES } from './deliveryFakes';
 import { fixedClock, sequentialIds } from './masterDataFakes';
 import { SeededRandomSource } from './seededRandomSource';
 import { createTestDb } from './testDatabase';
+import { FakeChannel, FakeNotes } from './updateFakes';
 
 type RenderOptions = {
   /** Start address of the router. */
@@ -35,6 +47,36 @@ type RenderOptions = {
   readonly wrapMasterData?: (service: MasterDataService) => MasterDataService;
   /** Clock of the session service; the timer tests use the real time, like the views. */
   readonly sessionClock?: Clock;
+  /** Passing files on; keeps the delivered files for the test. */
+  readonly delivery?: FileDelivery;
+  /** `navigator.storage` of the test; by default persistent with 1.2 MB used. */
+  readonly storage?: StorageManagerLike;
+  /** Browser, system and installation; by default the installed app with Chrome on Android. */
+  readonly platform?: PlatformInfo;
+  /** The install dialog of the browser; by default never offered. */
+  readonly installPrompt?: InstallPrompt;
+  /** The service worker; by default none of the new kind, so no update is offered. */
+  readonly updateChannel?: UpdateChannel;
+  /** The build of the app; by default `id-a`, version 0.4.a. */
+  readonly build?: ThisBuild;
+  /** What the app tells after a reload (design I4-D N1). */
+  readonly updateNote?: UpdateNote | null;
+};
+
+/** The build of the app in the tests, matching `aBuild('a')`. */
+export const TEST_BUILD: ThisBuild = { buildId: 'id-a', version: '0.4.a', dbVersion: 3 };
+
+const INSTALLED_CHROME: PlatformInfo = { browser: 'Chrome', system: 'android', isInstalled: true };
+
+const NO_INSTALL_PROMPT: InstallPrompt = {
+  canPrompt: () => false,
+  onChange: () => () => undefined,
+  prompt: () => Promise.resolve('unavailable'),
+};
+
+const PERSISTENT_STORAGE: StorageManagerLike = {
+  persisted: () => Promise.resolve(true),
+  estimate: () => Promise.resolve({ usage: 1_200_000, quota: 100_000_000 }),
 };
 
 /**
@@ -50,12 +92,20 @@ export function renderWithApp(
     seed = 1,
     wrapMasterData = (service) => service,
     sessionClock = fixedClock(),
+    delivery = new RecordingDelivery(),
+    storage = PERSISTENT_STORAGE,
+    platform = INSTALLED_CHROME,
+    installPrompt = NO_INSTALL_PROMPT,
+    updateChannel = new FakeChannel(),
+    build = TEST_BUILD,
+    updateNote = null,
   }: RenderOptions = {},
 ): {
   db: BoardBrainDb;
   session: SessionService;
   scorePad: ScorePadService;
   router: DataRouter;
+  backups: BackupService;
 } {
   const db = createTestDb();
   onTestFinished(() => {
@@ -67,8 +117,11 @@ export function renderWithApp(
       ids: sequentialIds(),
       clock: fixedClock(),
       supportedGameNames: ['Catan'],
+      appVersion: '0.1.0',
     }),
   );
+  // Results and snapshots share the store of snapshots, so they share one source of ids.
+  const resultIds = sequentialIds();
   const session = createSessionService({
     store: createDexieSessionStore(db),
     clock: sessionClock,
@@ -77,6 +130,12 @@ export function renderWithApp(
   const scorePad = createScorePadService({
     store: createDexieScorePadStore(db),
     clock: sessionClock,
+  });
+  const backups = createBackupService({
+    store: createDexieBackupStore(db),
+    ids: resultIds,
+    clock: fixedClock(),
+    appVersion: '0.1.0',
   });
   const router = createMemoryRouter(routes ?? [{ path: '*', element }], {
     initialEntries: [path],
@@ -89,20 +148,53 @@ export function renderWithApp(
         session,
         results: createResultService({
           store: createDexieResultStore(db),
-          ids: sequentialIds(),
+          ids: resultIds,
           clock: fixedClock(),
+          appVersion: '0.1.0',
         }),
         scorePad,
+        backups,
+        exports: createExportService({
+          store: createDexieBackupStore(db),
+          clock: fixedClock(),
+          appVersion: '0.1.0',
+          delivery,
+          supportedGameNames: SUPPORTED_GAME_NAMES,
+        }),
+        imports: createImportService({
+          store: createDexieBackupStore(db),
+          ids: resultIds,
+          clock: fixedClock(),
+          appVersion: '0.1.0',
+          supportedGameNames: SUPPORTED_GAME_NAMES,
+          isStorageFull: isStorageFullError,
+        }),
         rng: new SeededRandomSource(seed + 1),
         errorLog: createErrorLogService({
           store: createDexieErrorLogStore(db),
           clock: fixedClock(),
           version: '0.1.0',
         }),
+        storage: createStorageProtection(storage),
+        platform,
+        installPrompt,
+        updates: createUpdateService({
+          channel: updateChannel,
+          notes: new FakeNotes(),
+          store: createDexieBackupStore(db),
+          build,
+          report: () => undefined,
+          ids: resultIds,
+          clock: fixedClock(),
+          appVersion: '0.1.0',
+        }),
+        updateNote,
       }}
     >
-      <RouterProvider router={router} />
+      <StartDataProvider>
+        <RouterProvider router={router} />
+      </StartDataProvider>
     </AppDependenciesProvider>,
   );
-  return { db, session, scorePad, router };
+  return { db, session, scorePad, router, backups };
 }

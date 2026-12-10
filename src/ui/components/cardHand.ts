@@ -1,5 +1,6 @@
 // Design D-3 (docs/design/d3-start-navigation-final-preview.html): the main navigation is a fan of
-// cards. From this many cards they get narrower and the fan flatter, so all fit on a phone.
+// cards. From this many cards they get narrower and the fan flatter, so all fit on a phone; on a
+// screen narrower than 360 px always (I4-B: four cards stuck out at 320 px).
 const COMPACT_FROM = 6;
 const STEP_DEGREES = 9;
 const COMPACT_STEP_DEGREES = 6;
@@ -32,17 +33,22 @@ export type HandState = 'fanned' | 'folded' | 'open';
 export type CardPose = { readonly rotate: number; readonly y: number };
 
 /**
- * Whether the hand holds so many cards that they must be narrower (70 instead of 86 px).
+ * Whether the cards must be narrower (70 instead of 86 px) and the fan flatter: with many cards
+ * or on a narrow screen below 360 px.
  */
-export function isCompactHand(count: number): boolean {
-  return count >= COMPACT_FROM;
+export function isCompactHand(count: number, isNarrowScreen = false): boolean {
+  return isNarrowScreen || count >= COMPACT_FROM;
 }
 
 /**
  * Rotation of a card in degrees: 9° per card from the middle, 6° in a compact hand.
  */
-export function cardRotation(index: number, count: number): number {
-  const step = isCompactHand(count) ? COMPACT_STEP_DEGREES : STEP_DEGREES;
+export function cardRotation(
+  index: number,
+  count: number,
+  isCompact = isCompactHand(count),
+): number {
+  const step = isCompact ? COMPACT_STEP_DEGREES : STEP_DEGREES;
   return (index - (count - 1) / 2) * step;
 }
 
@@ -72,12 +78,18 @@ function mix(from: number, to: number, progress: number): number {
  * (`active` 0) or active card (`active` 1). Card and symbol are computed from the same two values
  * in every frame, so the symbol can never run ahead of its card.
  */
-export function cardPoseAt(index: number, count: number, fold: number, active: number): CardPose {
+export function cardPoseAt(
+  index: number,
+  count: number,
+  fold: number,
+  active: number,
+  isCompact = isCompactHand(count),
+): CardPose {
   const fannedY = mix(FANNED_Y, FANNED_ACTIVE_Y, active);
   const foldedY = CARD_HEIGHT - mix(FOLDED_VISIBLE, FOLDED_ACTIVE_VISIBLE, active);
   const foldedRotate = (index - (count - 1) / 2) * FOLDED_STEP_DEGREES;
   return {
-    rotate: mix(cardRotation(index, count), foldedRotate, fold),
+    rotate: mix(cardRotation(index, count, isCompact), foldedRotate, fold),
     y: mix(fannedY, foldedY, fold),
   };
 }

@@ -1,9 +1,27 @@
-import type { LocalDate, Match, PersonId, ScoringDirection } from '@/core/model';
+import type {
+  CustomGame,
+  GameId,
+  LocalDate,
+  Match,
+  PersonId,
+  ScoringDirection,
+} from '@/core/model';
+import { CATAN_GAME_ID } from '@/games/catan';
 import { placesOf } from '@/core/results';
 import { t } from '@/i18n/t';
 import { dayLabel } from '@/ui/views/games/dates';
 
 const MINUTES_PER_HOUR = 60;
+
+/**
+ * The name of a game of a result: Catan or a custom game, also an archived one.
+ */
+export function gameNameOf(gameId: GameId, customGames: readonly CustomGame[]): string {
+  if (gameId === CATAN_GAME_ID) {
+    return t('spiele.namen.catan');
+  }
+  return customGames.find((game) => game.id === gameId)?.name ?? '';
+}
 
 /**
  * The results of one day in the list of a table (design I3-C EM3).

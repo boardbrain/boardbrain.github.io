@@ -11,6 +11,7 @@ import { BackButton } from '@/ui/components/BackButton';
 import { cx } from '@/ui/components/classNames';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
 import { PlusIcon, TrophyIcon } from '@/ui/components/Icons';
+import { PageTitle } from '@/ui/components/PageTitle';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { CatanGameCard, CustomGameCard, GameGrid } from '@/ui/views/games/GameCards';
 import {
@@ -20,11 +21,11 @@ import {
   useGameOrder,
   useSortGlide,
 } from '@/ui/views/games/GameListTools';
-import { localToday } from '@/ui/views/games/dates';
 import gameStyles from '@/ui/views/games/GameCards.module.css';
 import { DevCard } from './DevCard';
 import shared from './Match.module.css';
 import styles from './GameChoiceView.module.css';
+import { useToday } from '@/ui/views/games/useToday';
 
 const PLUS_SIZE = 14;
 const TROPHY_SIZE = 40;
@@ -64,7 +65,7 @@ export function GameChoiceView(): React.JSX.Element | null {
   const [isAsking, setIsAsking] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const today = localToday();
+  const today = useToday();
   const active = (customGames ?? []).filter((game) => !game.archived);
   const fixed = table ?? null;
   const all: ListedGame[] = [
@@ -103,16 +104,14 @@ export function GameChoiceView(): React.JSX.Element | null {
         <BackButton
           fallback={fixed === null ? '/' : `/verwaltung/gruppen/${fixed.id}?reiter=ergebnisse`}
         />
-        <div className={shared.titles}>
-          <h1 className={shared.title}>
-            {fixed === null ? t('spielliste.titel') : t('ergebnisse.eintragen')}
-          </h1>
-          <div className={shared.sub}>
-            {fixed === null
+        <PageTitle
+          title={fixed === null ? t('spielliste.titel') : t('ergebnisse.eintragen')}
+          subtitle={
+            fixed === null
               ? orderWord
-              : t('ergebnisse.spielwahl', { tisch: fixed.name, sortierung: orderWord })}
-          </div>
-        </div>
+              : t('ergebnisse.spielwahl', { tisch: fixed.name, sortierung: orderWord })
+          }
+        />
         <span className={gameStyles.headActions}>
           {/* A table plays few games: no search there, so the title keeps one line (I3-C). */}
           {fixed === null && (

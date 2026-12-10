@@ -6,6 +6,7 @@ import { ExitDoorIcon } from '@/ui/components/Icons';
 import { Notice } from '@/ui/components/Notice';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
+import { PageTitle } from '@/ui/components/PageTitle';
 import { EndMatchDialog } from './EndMatchDialog';
 import shared from './Match.module.css';
 
@@ -21,9 +22,7 @@ export function UnsupportedSession(): React.JSX.Element {
   return (
     <main className={shared.main}>
       <div className={shared.pageHead}>
-        <div className={shared.titles}>
-          <h1 className={shared.title}>{t('partie.laufendePartie')}</h1>
-        </div>
+        <PageTitle title={t('partie.laufendePartie')} />
       </div>
       <Notice tone="warning">{t('partie.unbekannteVersion')}</Notice>
       <div>

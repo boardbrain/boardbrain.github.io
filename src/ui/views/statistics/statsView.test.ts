@@ -6,6 +6,7 @@ import { CATAN_GAME_ID } from '@/games/catan';
 import {
   averageText,
   criterionText,
+  editionOrder,
   matchCountText,
   percentText,
   periodLabel,
@@ -97,11 +98,16 @@ describe('Design I3-D texts of the statistics', () => {
     expect([0, 1, 2, 7].map(runUnit)).toEqual(['', 'Sieg', 'Siege in Folge', 'Siege in Folge']);
   });
 
-  it('counts in singular and plural, averages with one decimal and rates in whole percent', () => {
+  it('K-36: counts in singular and plural, averages with two decimals and rates in whole percent', () => {
     expect([matchCountText(1), matchCountText(12)]).toEqual(['1 Partie', '12 Partien']);
     expect([winsText(1), winsText(0), winsText(19)]).toEqual(['1 Sieg', '0 Siege', '19 Siege']);
-    expect([averageText(2), averageText(8.44), averageText(null)]).toEqual(['2,0', '8,4', '–']);
-    expect(percentText(2 / 3)).toBe('67 %');
+    expect([averageText(2), averageText(8.45), averageText(-0.67), averageText(null)]).toEqual([
+      '2,00',
+      '8,45',
+      '-0,67',
+      '–',
+    ]);
+    expect(percentText(67)).toBe('67 %');
   });
 
   it('average points of Catan are victory points', () => {
@@ -166,5 +172,23 @@ describe('US-ST-06 the place bar (K-21, E-62)', () => {
       { tone: 3, count: 1 },
     ]);
     expect(label).toBe('1. Platz 40, 3. Platz 1, Letzter 0');
+  });
+});
+
+describe('K-33 the editions in the order of the game', () => {
+  it('shows the base game first, also when Cities & Knights was played first', () => {
+    expect(editionOrder(CATAN_GAME_ID, ['cities-and-knights', 'base'])).toEqual([
+      'base',
+      'cities-and-knights',
+    ]);
+  });
+
+  it('puts an unknown edition last and keeps the order without a game', () => {
+    expect(editionOrder(CATAN_GAME_ID, ['other', 'cities-and-knights', 'base'])).toEqual([
+      'base',
+      'cities-and-knights',
+      'other',
+    ]);
+    expect(editionOrder(null, ['b', 'a'])).toEqual(['b', 'a']);
   });
 });

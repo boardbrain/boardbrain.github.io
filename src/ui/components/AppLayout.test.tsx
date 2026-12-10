@@ -1,13 +1,16 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { UpdateNote } from '@/app/ports';
+import { renderWithApp } from '@tests/support/renderWithApp';
 import { AppLayout } from './AppLayout';
 import { LONG_PRESS_MS } from './cardHand';
 
-function renderAt(path: string): void {
-  const router = createMemoryRouter(
-    [
+function renderAt(path: string, updateNote: UpdateNote | null = null): void {
+  renderWithApp(null, {
+    path,
+    updateNote,
+    routes: [
       {
         element: <AppLayout />,
         children: [
@@ -18,14 +21,34 @@ function renderAt(path: string): void {
         ],
       },
     ],
-    { initialEntries: [path] },
-  );
-  render(<RouterProvider router={router} />);
+  });
 }
 
 function navigation(): HTMLElement {
   return screen.getByRole('navigation', { name: 'Hauptnavigation' });
 }
+
+describe('US-UP-02 the note after an update (design I4-D N1, S1)', () => {
+  it('tells the new version once', () => {
+    renderAt('/', { kind: 'updated', version: '0.4.0' });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Aktualisiert auf 0.4.0');
+  });
+
+  it('tells the way back with the previous version', () => {
+    renderAt('/', { kind: 'back', version: '0.3.1' });
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Vorige Version 0.3.1 · Daten unverändert',
+    );
+  });
+
+  it('tells nothing after a normal start', () => {
+    renderAt('/');
+
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+});
 
 describe('Architecture 13.1 app frame and navigation', () => {
   it('shows the main navigation without the diagnostics view and no header (design I2-G)', () => {
@@ -34,7 +57,12 @@ describe('Architecture 13.1 app frame and navigation', () => {
     expect(screen.queryByRole('banner')).not.toBeInTheDocument();
     expect(screen.queryByText('BoardBrain')).not.toBeInTheDocument();
     const links = within(navigation()).getAllByRole('link');
-    expect(links.map((link) => link.textContent)).toEqual(['Start', 'Verwaltung', 'Statistik']);
+    expect(links.map((link) => link.textContent)).toEqual([
+      'Start',
+      'Verwaltung',
+      'Statistik',
+      'Daten',
+    ]);
   });
 
   it('NFA-PL-04: contains the hint to turn the phone, shown by the layout only in low landscape', () => {
@@ -109,7 +137,7 @@ describe('Design K-3 folded card hand', () => {
       within(navigation())
         .getAllByRole('link')
         .map((card) => card.textContent),
-    ).toEqual(['Start', 'Verwaltung', 'Statistik']);
+    ).toEqual(['Start', 'Verwaltung', 'Statistik', 'Daten']);
   });
 
   it('leads straight to the area with a tap on a folded card and fans out on the start view', async () => {

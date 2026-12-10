@@ -1,3 +1,4 @@
+import { isSameRecord } from '@/core/backup';
 import { elapsedMilliseconds, SESSION_SCHEMA_VERSION } from '@/core/generation';
 import {
   matchColorsOf,
@@ -24,14 +25,9 @@ import {
 import { SCORE_PAD_SCHEMA_VERSION, totalsOf, type ScorePad } from '@/core/scorepad';
 import { assert, err, ok, type Result } from '@/core/shared';
 import { canGroupPlay, findSupportedGame, gameCapabilities } from '@/games/registry';
-import type {
-  Clock,
-  IdGenerator,
-  ResultRepositories,
-  ResultStore,
-  StoredSession,
-} from '@/app/ports';
+import type { ResultRepositories, ResultStore, StoredSession } from '@/app/ports';
 import type { ScorePadAccessError } from './scorePadService';
+import { takeSnapshot, type SnapshotDependencies } from './snapshots';
 import type { GroupNotEligibleError, SessionAccessError } from './sessionService';
 
 /**
@@ -126,15 +122,16 @@ export type ResultService = {
   ): Promise<Result<Match, ScorePadAccessError | ScorePadEmptyError | ResultError>>;
   /**
    * Changes a result (US-ER-05, FA-ER-04). Group and game stay fixed (AK-4), also for a group
-   * archived since; the time of recording is kept.
+   * archived since; the time of recording is kept. If anything changes, the snapshot
+   * "Vor Bearbeiten" is taken first, in the same transaction (FA-DS-04, E-71).
    */
   edit(
     matchId: MatchId,
     input: ResultInput,
   ): Promise<Result<Match, MatchNotFoundError | ResultError>>;
   /**
-   * Deletes a result (US-ER-05). The snapshot "Vor Löschen" (AK-2) follows with I4; until then a
-   * deleted result is gone (decision of the Product Owner, 15.11.2026, variant A).
+   * Deletes a result (US-ER-05). The snapshot "Vor Löschen" is taken first, in the same
+   * transaction (AK-2, FA-DS-04): snapshot and deletion happen together or not at all.
    */
   delete(matchId: MatchId): Promise<Result<void, MatchNotFoundError>>;
 };
@@ -147,10 +144,8 @@ export type ResultTargetError = GroupNotEligibleError | GameNotEligibleError;
 /**
  * Dependencies of the result service, composed in `src/main.tsx`.
  */
-export type ResultServiceDependencies = {
+export type ResultServiceDependencies = SnapshotDependencies & {
   readonly store: ResultStore;
-  readonly ids: IdGenerator;
-  readonly clock: Clock;
 };
 
 // C-T-1: Dexie keeps its transaction through one level of native async function, not through
@@ -509,6 +504,10 @@ export function createResultService(deps: ResultServiceDependencies): ResultServ
           recordedAt: previous.recordedAt,
           updatedAt: clock.now(),
         };
+        // FA-DS-04, E-71: a correction can lose points, places or rounds.
+        if (!isSameRecord({ ...previous, updatedAt: match.updatedAt }, match)) {
+          await takeSnapshot(repositories, 'before-edit', deps);
+        }
         await repositories.matches.update(match);
         return ok(match);
       });
@@ -519,6 +518,7 @@ export function createResultService(deps: ResultServiceDependencies): ResultServ
         if ((await repositories.matches.get(matchId)) === undefined) {
           return err('match-not-found');
         }
+        await takeSnapshot(repositories, 'before-delete', deps);
         await repositories.matches.delete(matchId, clock.now());
         return ok(undefined);
       });

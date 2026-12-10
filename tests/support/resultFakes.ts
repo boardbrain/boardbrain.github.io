@@ -1,4 +1,5 @@
 import type { ResultRepositories, ResultStore, StoredSession } from '@/app/ports';
+import type { AppState, Snapshot } from '@/core/backup';
 import {
   parseLocalDate,
   toGameId,
@@ -6,9 +7,11 @@ import {
   type CustomGame,
   type Group,
   type Match,
+  type Person,
 } from '@/core/model';
 import type { ScorePad } from '@/core/scorepad';
 import { assert } from '@/core/shared';
+import { SnapshotDraft } from './backupFakes';
 import { aGroup, TEST_NOW } from './masterDataFakes';
 
 /**
@@ -50,6 +53,10 @@ export class InMemoryResultStore implements ResultStore {
   scorePad: ScorePad | undefined = undefined;
   /** Moments of the recorded changes of user data (Architecture 7.4). */
   changes: readonly string[] = [];
+  /** Only read: the content of the snapshot "Vor Löschen" (US-ER-05 AK-2). */
+  persons: readonly Person[] = [];
+  snapshots: readonly Snapshot[] = [];
+  appState: AppState = {};
 
   constructor(groups: readonly Group[] = [], customGames: readonly CustomGame[] = []) {
     this.groups = groups;
@@ -61,7 +68,22 @@ export class InMemoryResultStore implements ResultStore {
     let session = this.session;
     let scorePad = this.scorePad;
     const changes = [...this.changes];
+    const draft = new SnapshotDraft(this.snapshots, this.appState);
     const result = await work({
+      userData: {
+        readAll: () =>
+          Promise.resolve(
+            structuredClone({
+              persons: this.persons,
+              groups: this.groups,
+              games: this.customGames,
+              matches: [...matches.values()],
+            }),
+          ),
+      },
+      snapshots: draft.snapshotRepository(),
+      appState: draft.appStateRepository(),
+      importHistory: draft.importHistoryRepository(),
       matches: {
         get: (id) => Promise.resolve(structuredClone(matches.get(id))),
         add: (match) => {
@@ -103,6 +125,8 @@ export class InMemoryResultStore implements ResultStore {
     this.session = session;
     this.scorePad = scorePad;
     this.changes = changes;
+    this.snapshots = draft.snapshots;
+    this.appState = draft.appState;
     return result;
   }
 }

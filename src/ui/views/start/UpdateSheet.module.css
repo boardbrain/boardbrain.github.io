@@ -1,0 +1,98 @@
+/* Design I4-D D1, W1, A1 (docs/design/i4d-updates-final-preview.html): the sheet before an update. */
+.box {
+  margin-top: 4px;
+}
+
+.note {
+  margin: 10px 0 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* The loading circle lies over the buttons, which stay in place invisibly: nothing moves. */
+.actions {
+  position: relative;
+}
+
+.busy > :not(.spin) {
+  visibility: hidden;
+}
+
+.stack {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* A1: the message right above the buttons. */
+.message {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 14px 0 -4px;
+  font-weight: 700;
+  color: var(--color-danger-text);
+}
+
+.message > svg {
+  flex: none;
+}
+
+.lock {
+  margin: 14px 0 0;
+}
+
+.primary,
+.secondary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 16px;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.primary {
+  padding: 8px 20px;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+.primary > svg {
+  flex: none;
+}
+
+.secondary {
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+}
+
+.spin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.track,
+.arc {
+  fill: none;
+  stroke-width: 4;
+}
+
+.track {
+  stroke: var(--color-border);
+}
+
+.arc {
+  stroke: var(--color-accent-text);
+  stroke-linecap: round;
+  stroke-dasharray: 40 200;
+}

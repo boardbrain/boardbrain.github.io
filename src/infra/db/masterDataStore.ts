@@ -2,49 +2,54 @@ import type { MasterDataRepositories, MasterDataStore } from '@/app/ports';
 import { CURRENT_SESSION_ID } from '@/core/generation';
 import { SCORE_PAD_ID } from '@/core/scorepad';
 import { assert } from '@/core/shared';
+import {
+  appStateRepository,
+  importHistoryRepository,
+  snapshotRepository,
+  userDataRepository,
+} from './backupRepositories';
 import type { BoardBrainDb } from './database';
 import { recordUserDataChange } from './userDataChange';
 
+// C-W-3: every repository returns Dexie's own promises (see `userDataChange.ts`).
 function repositories(db: BoardBrainDb): MasterDataRepositories {
   return {
     persons: {
       listAll: () => db.persons.toArray(),
-      add: async (person) => {
-        await db.persons.add(person);
-        await recordUserDataChange(db, person.updatedAt);
-      },
-      update: async (person) => {
-        const stored = await db.persons.get(person.id);
-        assert(stored !== undefined, `the person ${person.id} exists`);
-        await db.persons.put(person);
-        await recordUserDataChange(db, person.updatedAt);
-      },
+      add: (person) =>
+        db.persons.add(person).then(() => recordUserDataChange(db, person.updatedAt)),
+      update: (person) =>
+        db.persons
+          .get(person.id)
+          .then((stored) => {
+            assert(stored !== undefined, `the person ${person.id} exists`);
+            return db.persons.put(person);
+          })
+          .then(() => recordUserDataChange(db, person.updatedAt)),
     },
     groups: {
       listAll: () => db.groups.toArray(),
-      add: async (group) => {
-        await db.groups.add(group);
-        await recordUserDataChange(db, group.updatedAt);
-      },
-      update: async (group) => {
-        const stored = await db.groups.get(group.id);
-        assert(stored !== undefined, `the group ${group.id} exists`);
-        await db.groups.put(group);
-        await recordUserDataChange(db, group.updatedAt);
-      },
+      add: (group) => db.groups.add(group).then(() => recordUserDataChange(db, group.updatedAt)),
+      update: (group) =>
+        db.groups
+          .get(group.id)
+          .then((stored) => {
+            assert(stored !== undefined, `the group ${group.id} exists`);
+            return db.groups.put(group);
+          })
+          .then(() => recordUserDataChange(db, group.updatedAt)),
     },
     customGames: {
       listAll: () => db.games.toArray(),
-      add: async (game) => {
-        await db.games.add(game);
-        await recordUserDataChange(db, game.updatedAt);
-      },
-      update: async (game) => {
-        const stored = await db.games.get(game.id);
-        assert(stored !== undefined, `the game ${game.id} exists`);
-        await db.games.put(game);
-        await recordUserDataChange(db, game.updatedAt);
-      },
+      add: (game) => db.games.add(game).then(() => recordUserDataChange(db, game.updatedAt)),
+      update: (game) =>
+        db.games
+          .get(game.id)
+          .then((stored) => {
+            assert(stored !== undefined, `the game ${game.id} exists`);
+            return db.games.put(game);
+          })
+          .then(() => recordUserDataChange(db, game.updatedAt)),
     },
     matches: {
       // A Dexie promise, so the transaction stays open (Architecture 7.3).
@@ -55,7 +60,21 @@ function repositories(db: BoardBrainDb): MasterDataRepositories {
           .filter((match) => match.scores !== undefined)
           .count()
           .then((count) => count > 0),
+      listByGame: (gameId) => db.matches.where('gameId').equals(gameId).toArray(),
+      update: (match) =>
+        db.matches
+          .get(match.id)
+          .then((stored) => {
+            assert(stored !== undefined, `the match ${match.id} exists`);
+            return db.matches.put(match);
+          })
+          .then(() => recordUserDataChange(db, match.updatedAt)),
     },
+    // K-38: the snapshot "Vor Bearbeiten" before new winners (FA-DS-04).
+    userData: userDataRepository(db),
+    snapshots: snapshotRepository(db),
+    appState: appStateRepository(db),
+    importHistory: importHistoryRepository(db),
     session: {
       get: () => db.session.get(CURRENT_SESSION_ID),
     },
@@ -67,7 +86,8 @@ function repositories(db: BoardBrainDb): MasterDataRepositories {
 
 /**
  * Master data storage on IndexedDB (Architecture 7.3). A transaction spans persons, groups, custom
- * games, `meta`, the matches (only read, FA-SP-07) and, for the locks during a match, the
+ * games, `meta`, the matches (FA-SP-07, new winners after a new direction, K-38), the snapshots
+ * (the snapshot "Vor Bearbeiten" before new winners) and, for the locks during a match, the
  * session and the score pad; Dexie rolls it back completely if `work` throws.
  */
 export function createDexieMasterDataStore(db: BoardBrainDb): MasterDataStore {
@@ -76,7 +96,16 @@ export function createDexieMasterDataStore(db: BoardBrainDb): MasterDataStore {
     transaction: (work) =>
       db.transaction(
         'rw',
-        [db.persons, db.groups, db.games, db.matches, db.meta, db.session, db.scorePad],
+        [
+          db.persons,
+          db.groups,
+          db.games,
+          db.matches,
+          db.meta,
+          db.session,
+          db.scorePad,
+          db.snapshots,
+        ],
         () => work(repos),
       ),
   };

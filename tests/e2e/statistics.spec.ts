@@ -53,7 +53,9 @@ test.describe('US-ST-01 to US-ST-05 statistics of a table (design I3-D)', () => 
       .click();
     await expect(page.getByRole('radio', { name: 'Ø Siegpunkte' })).toBeVisible();
     await page.getByRole('radio', { name: 'Ø Siegpunkte' }).click();
-    await expect(page.getByRole('button', { name: 'Rang 1, Ben, 9,0 Ø Siegpunkte' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Rang 1, Ben, 9,00 Ø Siegpunkte' }),
+    ).toBeVisible();
 
     // US-ST-05: a record opens its match; back returns to the same view.
     await page.getByRole('link', { name: 'Kürzeste Partie: 50 min, Partie ansehen' }).click();
@@ -95,6 +97,9 @@ test.describe('US-ST-01 to US-ST-05 statistics of a table (design I3-D)', () => 
 
     // AK-5, AK-6: a coin highlights its person, a second tap shows all again.
     const ben = progression.getByRole('button', { name: 'Ben, 3 Siege' });
+    // The coins pop up only after the lines are drawn; before, a coin is invisible and small,
+    // and a tap on it may land while the page still settles (lost on webkit-phone, 1 in 30).
+    await expect.poll(async () => (await ben.boundingBox())?.width).toBe(20);
     await ben.click();
     await expect(ben).toHaveAttribute('aria-pressed', 'true');
     await expect(progression.getByText('· 3 Siege in 5 Partien')).toBeVisible();
@@ -130,6 +135,45 @@ test.describe('US-ST-01 to US-ST-05 statistics of a table (design I3-D)', () => 
       .getByRole('radio', { name: /Catan/u })
       .click();
     await expect(progression).toBeHidden();
+  });
+
+  test('K-39, US-ER-04 AK-3: the filter of the statistics applies to the results', async ({
+    page,
+  }) => {
+    await seedResults(page, TABLE, RESULTS);
+    await page.goto('/#/statistik');
+    await page.getByRole('link', { name: 'Freitagsrunde, 5 Partien, vorn Ben, 3 Siege' }).click();
+
+    // Uno in the statistics, then the tab "Ergebnisse": the filter stays and keeps three of five.
+    await page
+      .getByRole('radiogroup', { name: 'Spiel' })
+      .getByRole('radio', { name: /Uno/u })
+      .click();
+    await page.getByRole('tab', { name: 'Ergebnisse' }).click();
+    const results = page.getByRole('tabpanel', { name: 'Ergebnisse' });
+    const rows = results.getByRole('link', { name: /gewinnt/u });
+    await expect(rows).toHaveCount(3);
+    await expect(results.getByRole('link', { name: /^Catan/u })).toHaveCount(0);
+    await expect(
+      results.getByRole('radiogroup', { name: 'Spiel' }).getByRole('radio', { name: /Uno/u }),
+    ).toBeChecked();
+
+    // A result opens; back returns to the filtered list.
+    await rows.first().click();
+    await expect(page.getByRole('heading', { name: 'Uno', level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Zurück' }).click();
+    await expect(rows).toHaveCount(3);
+
+    // All games again in the list, also back in the statistics.
+    await results
+      .getByRole('radiogroup', { name: 'Spiel' })
+      .getByRole('radio', { name: /Alle/u })
+      .click();
+    await expect(rows).toHaveCount(5);
+    await page.getByRole('tab', { name: 'Statistik' }).click();
+    await expect(
+      page.getByRole('radiogroup', { name: 'Spiel' }).getByRole('radio', { name: /Alle/u }),
+    ).toBeChecked();
   });
 
   test('a table without results invites to enter the first one', async ({ page }) => {

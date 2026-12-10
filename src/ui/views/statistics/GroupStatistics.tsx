@@ -8,14 +8,12 @@ import {
   PROGRESSION_MIN_MATCHES,
   rankingCriteria,
   rankPersons,
-  selectMatches,
   type GroupStatistics as Statistics,
   type MatchRecord,
   type PersonStatistics,
   type RankedPerson,
   type RankingCriterion,
   type RunRecord,
-  type StatsPeriod,
   type StatsSelection,
   winProgression,
 } from '@/core/stats';
@@ -25,8 +23,6 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import {
   BoltIcon,
   CactusIcon,
-  CalendarIcon,
-  ChevronDownIcon,
   ChevronIcon,
   ClockIcon,
   CrownIcon,
@@ -39,10 +35,9 @@ import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { Unfold } from '@/ui/components/Unfold';
 import { cx } from '@/ui/components/classNames';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
-import { localToday } from '@/ui/views/games/dates';
-import { gameNameOf, resultHref } from '@/ui/views/management/GroupResults';
-import { durationText } from '@/ui/views/management/resultList';
-import { PeriodSheet } from './PeriodSheet';
+import { resultHref } from '@/ui/views/management/GroupResults';
+import { durationText, gameNameOf } from '@/ui/views/management/resultList';
+import { EmptyArt, MatchFilter } from './MatchFilter';
 import { RecordMatchesSheet } from './RecordMatchesSheet';
 import { StatsInfoSheet } from './StatsInfoSheet';
 import { WinsChart } from './WinsChart';
@@ -58,14 +53,12 @@ import {
   averageText,
   criterionText,
   GROUPED_PLACE,
-  editionText,
   fullDate,
   initialOf,
   matchCountText,
   metricOf,
   namesOf,
   percentText,
-  periodLabel,
   placeBarOf,
   readStatsParams,
   runText,
@@ -76,6 +69,7 @@ import {
   writeStatsParams,
 } from './statsView';
 import styles from './GroupStatistics.module.css';
+import filter from './MatchFilter.module.css';
 
 const RISE = { duration: 0.5, ease: [0.22, 1, 0.36, 1] } as const;
 const RISE_STEP = 0.04;
@@ -109,11 +103,10 @@ export function GroupStatistics({
   const matches = useMatchesOfGroup(db, group.id);
   const [searchParams, setSearchParams] = useSearchParams();
   const [openPerson, setOpenPerson] = useState<PersonId | null>(null);
-  const [isPeriodOpen, setPeriodOpen] = useState(false);
   const [isInfoOpen, setInfoOpen] = useState(false);
   const [shownRecord, setShownRecord] = useState<ShownRecord | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const { request, criterion: requested } = readStatsParams(searchParams);
+  const { criterion: requested } = readStatsParams(searchParams);
   useGlide(rootRef, searchParams.toString());
   // New rows also come with the loaded matches, not only with another filter.
   useRowReveal(rootRef, `${searchParams.toString()}|${String(matches?.length ?? -1)}`);
@@ -121,19 +114,7 @@ export function GroupStatistics({
   if (matches === undefined) {
     return null;
   }
-  const today = localToday();
-  const selection = selectMatches(matches, request, today);
   const participants = group.members.map((member) => member.personId);
-  const stats = computeStatistics(
-    selection.matches,
-    participants,
-    selection.gameId,
-    statsGameOf(customGames),
-    selection.isCurrent,
-  );
-  const criteria = rankingCriteria(stats);
-  const criterion = criteria.includes(requested) ? requested : 'wins';
-  const ranking = rankPersons(stats, criterion);
   const nameOf = namesOf(persons);
   const colorOf = (personId: PersonId): string => {
     const color = group.members.find((member) => member.personId === personId)?.groupColor;
@@ -160,12 +141,12 @@ export function GroupStatistics({
 
   if (matches.length === 0) {
     return (
-      <div className={styles.empty}>
+      <div className={filter.empty}>
         <EmptyArt />
         <strong>{t('statistik.leer')}</strong>
         <span className={styles.muted}>{t('statistik.leerText')}</span>
         {!group.archived && (
-          <PressableLink to={`/verwaltung/gruppen/${group.id}/ergebnis`} className={styles.pill}>
+          <PressableLink to={`/verwaltung/gruppen/${group.id}/ergebnis`} className={filter.pill}>
             <PlusIcon size={15} />
             {t('ergebnisse.eintragen')}
           </PressableLink>
@@ -174,194 +155,171 @@ export function GroupStatistics({
     );
   }
 
-  const singleGame = selection.gameId;
-  return (
-    <div ref={rootRef} className={styles.stats}>
-      <FilterBar
-        selection={selection}
-        period={request.period}
-        customGames={customGames}
-        onGame={(gameId) => {
-          update({ gameId });
-        }}
-        onEdition={(edition) => {
-          update({ edition });
-        }}
-        onPeriod={() => {
-          setPeriodOpen(true);
-        }}
-      />
-      {selection.matches.length === 0 ? (
-        <div className={styles.empty}>
-          <EmptyArt />
-          <strong>{t('statistik.keineImZeitraum')}</strong>
-          <span className={styles.muted}>{t('statistik.andererZeitraum')}</span>
-          <PressableButton
-            type="button"
-            className={styles.pill}
-            onClick={() => {
-              setPeriodOpen(true);
-            }}
+  const content = (selection: StatsSelection): React.JSX.Element => {
+    const stats = computeStatistics(
+      selection.matches,
+      participants,
+      selection.gameId,
+      statsGameOf(customGames),
+      selection.isCurrent,
+    );
+    const criteria = rankingCriteria(stats);
+    const criterion = criteria.includes(requested) ? requested : 'wins';
+    const ranking = rankPersons(stats, criterion);
+    const singleGame = selection.gameId;
+    return (
+      <>
+        <Rise order={0}>
+          <section
+            className={styles.hero}
+            aria-label={t('statistik.podest', {
+              kriterium: criterionText(criterion, singleGame),
+            })}
           >
-            <CalendarIcon size={15} />
-            {t('statistik.zeitraumAendern')}
-          </PressableButton>
-        </div>
-      ) : (
-        <>
-          <Rise order={0}>
-            <section
-              className={styles.hero}
-              aria-label={t('statistik.podest', {
-                kriterium: criterionText(criterion, singleGame),
-              })}
-            >
-              <span className={styles.glow} aria-hidden="true" />
-              <SlidingSegments
-                label={t('statistik.kriterium')}
-                options={criteria.map((key) => ({ key, label: criterionText(key, singleGame) }))}
-                selected={criterion}
-                onSelect={(key) => {
-                  update({ criterion: key });
-                }}
-                className={styles.criteria}
-              />
-              <Podium
-                ranking={ranking}
-                criterion={criterion}
-                gameId={singleGame}
-                nameOf={nameOf}
-                coin={coin}
-              />
-              <Overview stats={stats} />
-            </section>
-          </Rise>
-          {stats.currentStreak !== null && (
-            <Rise order={1} className={styles.streakPart}>
-              <PressableButton
-                type="button"
-                className={styles.streak}
-                aria-label={t('statistik.serieKarte', {
-                  name: nameOf(stats.currentStreak.personId),
-                  anzahl: stats.currentStreak.length,
-                })}
-                onClick={() => {
-                  setOpenPerson(stats.currentStreak?.personId ?? null);
-                }}
-              >
-                <span className={styles.streakIcon}>
-                  <FlameIcon size={18} />
-                </span>
-                {coin(stats.currentStreak.personId, 30)}
-                <span className={styles.streakText}>
-                  <strong>{nameOf(stats.currentStreak.personId)}</strong>
-                  <small>{t('statistik.aktuelleSerie')}</small>
-                </span>
-                <span className={styles.streakValue}>
-                  <CountUp value={stats.currentStreak.length} format={wholeNumber} />
-                  <small>{t('statistik.einheit.inFolge')}</small>
-                </span>
-              </PressableButton>
-            </Rise>
-          )}
-          <div className={styles.part}>
-            <Ranking
-              stats={stats}
+            <span className={styles.glow} aria-hidden="true" />
+            <SlidingSegments
+              label={t('statistik.kriterium')}
+              options={criteria.map((key) => ({ key, label: criterionText(key, singleGame) }))}
+              selected={criterion}
+              onSelect={(key) => {
+                update({ criterion: key });
+              }}
+              className={styles.criteria}
+            />
+            <Podium
               ranking={ranking}
               criterion={criterion}
               gameId={singleGame}
-              customGames={customGames}
-              openPerson={openPerson}
-              onToggle={(personId) => {
-                setOpenPerson(openPerson === personId ? null : personId);
-              }}
-              onInfo={() => {
-                setInfoOpen(true);
-              }}
               nameOf={nameOf}
               coin={coin}
             />
-          </div>
-          {selection.matches.length >= PROGRESSION_MIN_MATCHES && (
-            <div className={styles.part}>
-              <section className={styles.section} aria-label={t('statistik.verlauf')}>
-                <div className={styles.sectionHead}>
-                  <h3 className={styles.sectionTitle}>{t('statistik.verlauf')}</h3>
-                  <span className={styles.note}>{t('statistik.verlaufHinweis')}</span>
-                </div>
-                <WinsChart
-                  progression={winProgression(selection.matches, participants)}
-                  matches={selection.matches}
-                  nameOf={nameOf}
-                  colorOf={colorOf}
-                  gameNameOf={(gameId) => gameNameOf(gameId, customGames)}
-                />
-              </section>
-            </div>
-          )}
+            <Overview stats={stats} />
+          </section>
+        </Rise>
+        {stats.currentStreak !== null && (
+          <Rise order={1} className={styles.streakPart}>
+            <PressableButton
+              type="button"
+              className={styles.streak}
+              aria-label={t('statistik.serieKarte', {
+                name: nameOf(stats.currentStreak.personId),
+                anzahl: stats.currentStreak.length,
+              })}
+              onClick={() => {
+                setOpenPerson(stats.currentStreak?.personId ?? null);
+              }}
+            >
+              <span className={styles.streakIcon}>
+                <FlameIcon size={18} />
+              </span>
+              {coin(stats.currentStreak.personId, 30)}
+              <span className={styles.streakText}>
+                <strong>{nameOf(stats.currentStreak.personId)}</strong>
+                <small>{t('statistik.aktuelleSerie')}</small>
+              </span>
+              <span className={styles.streakValue}>
+                <CountUp value={stats.currentStreak.length} format={wholeNumber} />
+                <small>{t('statistik.einheit.inFolge')}</small>
+              </span>
+            </PressableButton>
+          </Rise>
+        )}
+        <div className={styles.part}>
+          <Ranking
+            stats={stats}
+            ranking={ranking}
+            criterion={criterion}
+            gameId={singleGame}
+            customGames={customGames}
+            openPerson={openPerson}
+            onToggle={(personId) => {
+              setOpenPerson(openPerson === personId ? null : personId);
+            }}
+            onInfo={() => {
+              setInfoOpen(true);
+            }}
+            nameOf={nameOf}
+            coin={coin}
+          />
+        </div>
+        {selection.matches.length >= PROGRESSION_MIN_MATCHES && (
           <div className={styles.part}>
-            <Records
-              stats={stats}
-              groupId={group.id}
-              nameOf={nameOf}
-              coin={coin}
-              onShow={setShownRecord}
-            />
-          </div>
-          <div className={styles.part}>
-            <Places stats={stats} ranking={ranking} nameOf={nameOf} coin={coin} />
-          </div>
-          {singleGame === null && selection.games.length > 1 && (
-            <div className={styles.part}>
-              <Games
-                selection={selection}
-                customGames={customGames}
-                onGame={(gameId) => {
-                  update({ gameId });
-                }}
+            <section className={styles.section} aria-label={t('statistik.verlauf')}>
+              <div className={styles.sectionHead}>
+                <h3 className={styles.sectionTitle}>{t('statistik.verlauf')}</h3>
+                <span className={styles.note}>{t('statistik.verlaufHinweis')}</span>
+              </div>
+              <WinsChart
+                progression={winProgression(selection.matches, participants)}
+                matches={selection.matches}
+                nameOf={nameOf}
+                colorOf={colorOf}
+                gameNameOf={(gameId) => gameNameOf(gameId, customGames)}
               />
-            </div>
-          )}
-        </>
-      )}
-      {shownRecord !== null && (
-        <RecordMatchesSheet
-          title={shownRecord.title}
-          head={
-            <>
-              <strong className={styles.recordValue}>{shownRecord.value}</strong>
-              <RecordHolder entry={shownRecord.entry} nameOf={nameOf} coin={coin} />
-            </>
-          }
-          matchIds={shownRecord.entry.matchIds}
-          matches={selection.matches}
-          group={group}
-          persons={persons}
-          customGames={customGames}
-          onClose={() => {
-            setShownRecord(null);
-          }}
-        />
-      )}
+            </section>
+          </div>
+        )}
+        <div className={styles.part}>
+          <Records
+            stats={stats}
+            groupId={group.id}
+            nameOf={nameOf}
+            coin={coin}
+            onShow={setShownRecord}
+          />
+        </div>
+        <div className={styles.part}>
+          <Places stats={stats} ranking={ranking} nameOf={nameOf} coin={coin} />
+        </div>
+        {singleGame === null && selection.games.length > 1 && (
+          <div className={styles.part}>
+            <Games
+              selection={selection}
+              customGames={customGames}
+              onGame={(gameId) => {
+                update({ gameId });
+              }}
+            />
+          </div>
+        )}
+        {shownRecord !== null && (
+          <RecordMatchesSheet
+            title={shownRecord.title}
+            head={
+              <>
+                <strong className={styles.recordValue}>{shownRecord.value}</strong>
+                <RecordHolder entry={shownRecord.entry} nameOf={nameOf} coin={coin} />
+              </>
+            }
+            matchIds={shownRecord.entry.matchIds}
+            matches={selection.matches}
+            group={group}
+            persons={persons}
+            customGames={customGames}
+            onClose={() => {
+              setShownRecord(null);
+            }}
+          />
+        )}
+      </>
+    );
+  };
+
+  return (
+    <div ref={rootRef} className={styles.stats}>
+      <MatchFilter
+        matches={matches}
+        customGames={customGames}
+        onChange={() => {
+          setOpenPerson(null);
+        }}
+      >
+        {content}
+      </MatchFilter>
       {isInfoOpen && (
         <StatsInfoSheet
           onClose={() => {
             setInfoOpen(false);
-          }}
-        />
-      )}
-      {isPeriodOpen && (
-        <PeriodSheet
-          matches={matches}
-          period={request.period}
-          years={selection.years}
-          today={today}
-          onChoose={(period: StatsPeriod) => {
-            setPeriodOpen(false);
-            update({ period });
-          }}
-          onClose={() => {
-            setPeriodOpen(false);
           }}
         />
       )}
@@ -393,16 +351,6 @@ function Rise({
     >
       {children}
     </m.div>
-  );
-}
-
-function EmptyArt(): React.JSX.Element {
-  return (
-    <span className={styles.emptyArt} aria-hidden="true">
-      <i className={styles.emptyBar1} />
-      <i className={styles.emptyBar2} />
-      <i className={styles.emptyBar3} />
-    </span>
   );
 }
 
@@ -452,96 +400,6 @@ type CoinOf = (
   rank?: number,
   hasCrown?: boolean,
 ) => React.JSX.Element;
-
-function FilterBar({
-  selection,
-  period,
-  customGames,
-  onGame,
-  onEdition,
-  onPeriod,
-}: {
-  readonly selection: StatsSelection;
-  readonly period: StatsPeriod;
-  readonly customGames: readonly CustomGame[];
-  readonly onGame: (gameId: GameId | null) => void;
-  readonly onEdition: (edition: string | null) => void;
-  readonly onPeriod: () => void;
-}): React.JSX.Element {
-  const total = selection.games.reduce((sum, game) => sum + game.matchCount, 0);
-  const label = periodLabel(period);
-  return (
-    <div className={styles.filterBar}>
-      <div className={styles.filterRow}>
-        {selection.canChooseGame ? (
-          <SlidingSegments
-            label={t('statistik.spiel')}
-            options={[
-              { key: 'all', label: t('statistik.alle'), note: String(total) },
-              ...selection.games.map((game) => ({
-                key: game.gameId,
-                label: gameNameOf(game.gameId, customGames),
-                note: String(game.matchCount),
-              })),
-            ]}
-            selected={selection.gameId ?? 'all'}
-            onSelect={(key) => {
-              onGame(
-                key === 'all'
-                  ? null
-                  : (selection.games.find((game) => game.gameId === key)?.gameId ?? null),
-              );
-            }}
-            className={styles.games}
-          />
-        ) : (
-          <>
-            {/* Only one game played: it stands where the choice would be, as the chosen one. */}
-            {selection.gameId !== null && (
-              <SlidingSegments
-                label={t('statistik.spiel')}
-                options={[
-                  {
-                    key: selection.gameId,
-                    label: gameNameOf(selection.gameId, customGames),
-                    note: String(total),
-                  },
-                ]}
-                selected={selection.gameId}
-                onSelect={() => undefined}
-              />
-            )}
-            <span className={styles.grow} />
-          </>
-        )}
-        <PressableButton
-          type="button"
-          className={cx(styles.pill, period.kind !== 'all' && styles.pillOn)}
-          aria-label={t('statistik.zeitraumWaehlen', { zeitraum: label })}
-          onClick={onPeriod}
-        >
-          <CalendarIcon size={15} />
-          <span className={styles.pillText}>{label}</span>
-          <ChevronDownIcon size={14} />
-        </PressableButton>
-      </div>
-      {selection.editions.length > 1 && (
-        <SlidingSegments
-          label={t('statistik.spielversion')}
-          options={[
-            { key: 'all', label: t('statistik.gesamt') },
-            ...selection.editions.map((edition) => ({ key: edition, label: editionText(edition) })),
-          ]}
-          selected={selection.edition ?? 'all'}
-          onSelect={(key) => {
-            onEdition(key === 'all' ? null : key);
-          }}
-          isSmall
-        />
-      )}
-    </div>
-  );
-}
 
 // Coin sizes on the podium: alone, two together, three or more (PO 26.11.2026).
 const STEP_COIN = { 1: [68, 46, 38], 2: [54, 40, 32], 3: [54, 40, 32] } as const;
@@ -768,7 +626,7 @@ function Ranking({
           const metric = metricOf(person, criterion, gameId);
           const isOpen = openPerson === person.personId;
           const name = nameOf(person.personId);
-          const note = criterion === 'wins' ? percentText(person.winRate) : metric.unit;
+          const note = criterion === 'wins' ? percentText(person.winPercent) : metric.unit;
           return (
             <li
               key={person.personId}
@@ -879,7 +737,9 @@ function PersonDetails({
       </div>
       <dl className={styles.figures}>
         <Figure label={t('statistik.kennzahlen.siege')}>{person.wins}</Figure>
-        <Figure label={t('statistik.kennzahlen.siegquote')}>{percentText(person.winRate)}</Figure>
+        <Figure label={t('statistik.kennzahlen.siegquote')}>
+          {percentText(person.winPercent)}
+        </Figure>
         <Figure label={t('statistik.kennzahlen.durststrecke')}>
           {person.drought}
           {person.longestDrought !== null && (
@@ -929,7 +789,7 @@ function PersonDetails({
             <strong>{gameNameOf(favorite.gameId, customGames)}</strong>
           </span>
           <span className={styles.favoriteRate}>
-            <b>{percentText(favorite.winRate)}</b>
+            <b>{percentText(favorite.winPercent)}</b>
             <small>
               {t('statistik.paradeAnteil', { siege: favorite.wins, partien: favorite.matchCount })}
             </small>

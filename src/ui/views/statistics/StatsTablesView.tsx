@@ -7,9 +7,10 @@ import { CrownIcon } from '@/ui/components/Icons';
 import { Page } from '@/ui/components/Page';
 import { PressableLink } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
-import { localToday, shortDate } from '@/ui/views/games/dates';
+import { shortDate } from '@/ui/views/games/dates';
 import { defaultStatisticsOf, initialOf, matchCountText, namesOf, winsText } from './statsView';
 import styles from './StatsTablesView.module.css';
+import { useToday } from '@/ui/views/games/useToday';
 
 const SEAT_COINS = 4;
 const SEAT_COINS_ON_STEP = 2;
@@ -79,6 +80,7 @@ function Card({
   readonly customGames: readonly CustomGame[];
 }): React.JSX.Element {
   const { group, matches } = card;
+  const today = useToday();
   const nameOf = namesOf(persons);
   const colorOf = (personId: PersonId): string => {
     const color = group.members.find((member) => member.personId === personId)?.groupColor;
@@ -122,7 +124,6 @@ function Card({
   }
   // The podium by wins exactly as the page of the table shows it first, with its filter: a table
   // with a single game counts that game, e.g. its points (PO 27.11.2026).
-  const today = localToday();
   const stats = defaultStatisticsOf(
     matches,
     group.members.map((member) => member.personId),

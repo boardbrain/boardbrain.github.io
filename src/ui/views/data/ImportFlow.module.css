@@ -1,0 +1,234 @@
+/* Design I4-F (docs/design/i4f-import-final-preview.html): the pages of an import. */
+
+/* The file input is opened by "Datei wählen"; it is never seen. */
+.fileInput {
+  display: none;
+}
+
+.tabLock {
+  margin-bottom: 4px;
+}
+
+.fileBox {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-4);
+}
+
+.fileText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fileText strong {
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.fileText span {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.footer {
+  gap: 10px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 20px;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.primary {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+.secondary {
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+}
+
+.primary:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* The bar of the steps: one track per step, filled as far as answered. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0;
+  margin: -6px 0 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  list-style: none;
+}
+
+/* A label in two lines (e.g. "Personen 0/2" at 320 px) leaves the others on their line. */
+.stepItem {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  justify-items: center;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.stepItem b {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stepNow {
+  font-weight: 700;
+  color: var(--color-accent-text);
+}
+
+.stepTrack {
+  display: block;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  background: var(--color-border);
+  border-radius: 2px;
+}
+
+.stepFill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent-text);
+  transform-origin: left;
+}
+
+.stepPast {
+  background: var(--color-import-step-past);
+}
+
+/* The choice of tables, games and matches: one area to hold and drag over (design I4-B Z1). */
+.pickLists {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.lists {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.listHead {
+  margin: 6px 0 0;
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+}
+
+.listCount {
+  margin-inline-start: 0.3em;
+  font-weight: 500;
+}
+
+/* One card per line on phones, more beside each other on wider screens. */
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+@media (width >= 600px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1000px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (width < 22.5rem) {
+  .cards {
+    gap: 8px;
+  }
+}
+
+/* E1: what changes at my data, first on "Das passiert". */
+.changes {
+  display: grid;
+  gap: 8px;
+}
+
+.changesHead {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color-status-warning);
+}
+
+.warnBox {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--color-status-warning);
+  background: var(--color-surface-overlay);
+  border-radius: 10px;
+}
+
+/* After importing: a big check that pops in, the list of what was taken over below. */
+.doneHero {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 8px 0 0;
+}
+
+.doneMark {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  color: var(--color-surface-raised);
+  background: var(--color-status-ok);
+  border-radius: 50%;
+}
+
+.doneHead {
+  margin: 0;
+  font-size: 1.1rem;
+}

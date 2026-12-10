@@ -8,3 +8,6 @@ declare const __BUILD_COMMIT__: string;
 
 /** Time of the build as a UTC timestamp (K-9). */
 declare const __BUILD_TIME__: string;
+
+/** Identifier of the build, also in `build-info.json` and `index.html` (Architecture 11.2). */
+declare const __BUILD_ID__: string;

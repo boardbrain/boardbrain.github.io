@@ -1,0 +1,17 @@
+/* Design I4-B P1: the game filter stays at the top while the matches scroll, like the filter of
+   the statistics (MatchFilter.module.css), as a StickyBar (K-39). */
+.filterBar {
+  display: grid;
+  gap: 8px;
+  margin: -8px calc(-1 * var(--page-padding-side)) -10px;
+  padding: 8px var(--page-padding-side) 10px;
+}
+
+@media (width >= 62.5rem) {
+  .filterBar {
+    margin-right: 0;
+    margin-left: 0;
+    padding-right: 0;
+    padding-left: 0;
+  }
+}

@@ -16,37 +16,27 @@
   height: 100%;
 }
 
+/* A footer as last child stands at the bottom of the visible area, also below a short list. */
+.withFooter {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.withFooter > * {
+  min-width: 0;
+}
+
+.withFooter > :last-child {
+  margin-top: auto;
+}
+
 .header {
   display: flex;
   gap: var(--space-3);
   min-height: var(--page-head-height);
   align-items: center;
   justify-content: space-between;
-}
-
-.title {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-
-  /* A long name without spaces breaks instead of widening the page (K-22). */
-  overflow-wrap: anywhere;
-  hyphens: auto;
-  font-size: var(--font-size-title);
-  line-height: 1.25;
-}
-
-.titles {
-  flex: 1;
-  min-width: 0;
-}
-
-.subtitle {
-  overflow: hidden;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .intro {

@@ -47,6 +47,12 @@
   padding: 0 4px;
 }
 
+/* PO 08.12.2026: the "i" sits in the middle of the letters, not of the line box; the system font
+   differs per device, so the line box is cut to cap height and baseline instead of a fixed shift. */
+.modeLine > span {
+  text-box: trim-both cap alphabetic;
+}
+
 .infoBtn {
   display: grid;
   place-items: center;

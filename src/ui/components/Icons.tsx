@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 type IconProps = {
   readonly size?: number | undefined;
@@ -98,6 +98,17 @@ export function HomeIcon({ size }: IconProps): React.JSX.Element {
   return (
     <Outline size={size}>
       <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
+    </Outline>
+  );
+}
+
+/**
+ * Open box for the area "Daten" (design D-3, I4-B). Decorative.
+ */
+export function BoxIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M3 7h18v4H3zM5 11v9h14v-9M10 15h4" />
     </Outline>
   );
 }
@@ -316,12 +327,36 @@ export function WarningIcon({ size }: IconProps): React.JSX.Element {
 }
 
 /**
+ * Shield of the protected storage (design I4-C, hint on data loss). Decorative: the text beside it
+ * says it.
+ */
+export function ShieldIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z" />
+    </Outline>
+  );
+}
+
+/**
  * Circular arrow for "Neu laden" (design K-5). Decorative: the button around it carries the label.
  */
 export function ReloadIcon({ size }: IconProps): React.JSX.Element {
   return (
     <Outline size={size}>
       <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" />
+    </Outline>
+  );
+}
+
+/**
+ * Arrow turning back for "Vorige Version starten" (design I4-D). Decorative: the button around it
+ * carries the label.
+ */
+export function UndoIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M9 14l-5-5 5-5M4 9h11a5 5 0 0 1 0 10h-3" />
     </Outline>
   );
 }
@@ -346,6 +381,19 @@ export function ShareIcon({ size }: IconProps): React.JSX.Element {
   return (
     <Outline size={size}>
       <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+    </Outline>
+  );
+}
+
+/**
+ * Rounded square with a plus, like "Zum Home-Bildschirm" in the share menu of iOS, for installing
+ * the app (I4-G). Decorative.
+ */
+export function AddToHomeIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <rect x="4" y="4" width="16" height="16" rx="4" />
+      <path d="M12 8.5v7M8.5 12h7" />
     </Outline>
   );
 }
@@ -545,5 +593,98 @@ export function ChevronDownIcon({ size }: IconProps): React.JSX.Element {
     <Outline size={size}>
       <path d="M6 9l6 6 6-6" />
     </Outline>
+  );
+}
+
+/**
+ * Arrow into a tray for "Speichern" of an export file (design I4-B S5). Decorative.
+ */
+export function DownloadIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M5 19h14" />
+    </Outline>
+  );
+}
+
+/**
+ * Sheet with an arrow up for choosing a file to import (design I4-B). Decorative.
+ */
+export function FileIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9.5 13.5 12 11l2.5 2.5" />
+    </Outline>
+  );
+}
+
+// The card of the fan, 9 × 12.4 like the playing cards; the cards behind turn around a point far
+// below, so only their tops peek out (design I4-B R1).
+const FAN_CARD = { x: 7.5, y: 7.2, width: 9, height: 12.4, rx: 2 } as const;
+// Everything but the front card grown by 2.5 on each side: the cards behind stop short of it.
+const FAN_GAP =
+  'M-4 0h32v24h-32z M9.5 4.7h5a4.5 4.5 0 0 1 4.5 4.5v8.4a4.5 4.5 0 0 1-4.5 4.5h-5a4.5 4.5 0 0 1-4.5-4.5v-8.4a4.5 4.5 0 0 1 4.5-4.5z';
+
+/**
+ * Three cards fanned out for single matches (design I4-B R1). Decorative.
+ */
+export function CardsFanIcon({ size }: IconProps): React.JSX.Element {
+  // One clip per icon on the page; the id of React holds signs an address of SVG cannot.
+  const clipId = `fan${useId().replace(/[^\w-]/g, '')}`;
+  return (
+    <Outline size={size}>
+      <defs>
+        <clipPath id={clipId}>
+          <path clipRule="evenodd" d={FAN_GAP} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${clipId})`}>
+        <rect {...FAN_CARD} transform="rotate(-18 12 30)" />
+        <rect {...FAN_CARD} transform="rotate(18 12 30)" />
+      </g>
+      <rect {...FAN_CARD} />
+    </Outline>
+  );
+}
+
+/** Symbols of a floating message, drawn for its circle (design I4-D K1, W2). */
+const SYMBOL_SIZE = 18;
+
+export type SymbolKind = 'check' | 'alert' | 'lock' | 'reload' | 'back';
+
+// Measured for the circle on 05.12.2026 (previews/tools/i4d/warn-r3.mjs): the centre of the ink
+// lies within 0.6 px of the middle. The lock is smaller than LockIcon and raised, the warning is
+// an exclamation mark, since a triangle in a circle looks low and crowded.
+const SYMBOLS: Readonly<Record<SymbolKind, { readonly path: string; readonly width: number }>> = {
+  check: { path: 'M5 12.5l4.5 4.5L19 7', width: 2.4 },
+  alert: { path: 'M12 6.5v6.5M12 17.3v.2', width: 3 },
+  lock: { path: 'M8.75 10.25V8a3.25 3.25 0 0 1 6.5 0v2.25M6.75 10.25h10.5v7.5H6.75z', width: 2.4 },
+  reload: { path: 'M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5', width: 2.4 },
+  back: { path: 'M9 14l-5-5 5-5M4 9h11a5 5 0 0 1 0 10h-3', width: 2.4 },
+};
+
+/**
+ * The symbol in the circle of a floating message (design I4-D K1): done, a warning, a lock during
+ * a match or score pad (W2), an update, the way back. Decorative: the text beside it says it.
+ */
+export function SymbolIcon({
+  kind,
+  size = SYMBOL_SIZE,
+}: IconProps & { readonly kind: SymbolKind }): React.JSX.Element {
+  const { path, width } = SYMBOLS[kind];
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={width}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={path} />
+    </svg>
   );
 }

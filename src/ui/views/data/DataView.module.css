@@ -1,0 +1,196 @@
+/* Design I4-B (docs/design/i4b-data-export-final-preview.html): the area "Daten" like the
+   management overview, A2 tabs, W1 one column over the whole width. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-content: start;
+  width: 100%;
+  max-width: var(--page-max-width);
+  padding: var(--page-padding-top) var(--page-padding-side) 28px;
+  margin: 0 auto;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  min-height: var(--page-head-height);
+  margin: 0;
+  font-size: var(--font-size-title);
+  line-height: 1.25;
+}
+
+/* Like a section of the diagnostics: heading, box and rows close together. */
+.panel {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* "Backup" and "Teil exportieren" like the headings of the days, with the info symbol at the right;
+   the "i" sits on the middle of the capitals on every system font (PO 09.12.2026), see .info. */
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.heading {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+/* Like the info symbol of the statistics: no extra height, a tap area of 44 px. Its bottom (the
+   baseline of the symbol) on the baseline of the heading, then down by half the symbol and up by
+   half the capitals, measured in the font of the heading (font-size like .heading, cap). */
+.info {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  min-height: 26px;
+  height: 26px;
+  padding: 0;
+  margin: -13px -4px -13px 0;
+  font-size: 0.85rem;
+  translate: 0 calc(8.5px - 0.5cap);
+  color: var(--color-text-muted);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+.info::before {
+  position: absolute;
+  inset: -9px;
+  content: '';
+}
+
+.backupBox {
+  display: grid;
+  gap: 12px;
+}
+
+/* V2: label and value rows like the diagnostics. */
+.list {
+  position: relative;
+  display: grid;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-4);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-4);
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-border);
+}
+
+.row dt {
+  min-width: 0;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.row dd {
+  flex-shrink: 0;
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Decision 04.12.2026: "noch nie" and the value that makes a backup due warn in the error colour,
+   apart from the orange accent (F1); "keine Änderungen" stays pale (B1). */
+.due {
+  color: var(--color-danger-text);
+}
+
+.row .quiet {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+/* R1: the box lights up once after a backup; Motion fades it out. */
+.flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--color-backup-flash);
+}
+
+.status {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* L1: "Zuletzt eingetragen" may wrap to a second line on a small phone instead of being cut. */
+.wrap {
+  white-space: normal;
+}
+
+/* A kind of export without data: visible, but it cannot be tapped. */
+.off {
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.dimmed {
+  opacity: 0.55;
+}
+
+.pill {
+  position: relative;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-self: start;
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  color: var(--color-accent-text);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.choose {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-radius: 10px;
+}
+
+/* The buttons stay above the card hand while the list scrolls below it (like a result). */
+.footer {
+  position: sticky;
+  bottom: calc(-1 * var(--hand-height, 0px));
+  z-index: 2;
+  display: grid;
+  padding: 14px var(--page-padding-side) calc(16px + var(--hand-height, 0px));
+  margin: auto calc(-1 * var(--page-padding-side)) calc(-24px - var(--hand-height, 0px));
+  background: linear-gradient(180deg, transparent, var(--color-surface) 18px);
+}
+
+/* Dimmed by the box around them, not twice. */
+.pill:disabled,
+.choose:disabled {
+  cursor: default;
+  opacity: 1;
+}

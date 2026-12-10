@@ -1,0 +1,48 @@
+/* Design I4-B M1: a row of the list as a checkbox, the circle at the right; marked, it fills
+   golden with a tick. */
+.row {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: transparent;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+}
+
+.row[aria-checked='true'] .mark {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* H3: archived tables and games dimmed at the end. */
+.dimmed {
+  opacity: 0.55;
+}
+
+/* The symbol of a table or a kind of export in a small box (design I4-B). */
+.iconBox {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--color-accent-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.mark > svg {
+  stroke-width: 3;
+}

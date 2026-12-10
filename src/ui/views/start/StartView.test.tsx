@@ -1,7 +1,9 @@
 import { aCustomGame, aGroup, aPerson } from '@tests/support/masterDataFakes';
 import { renderWithApp } from '@tests/support/renderWithApp';
+import { aStoredSession } from '@tests/support/sessionFakes';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SESSION_SCHEMA_VERSION } from '@/core/generation';
 import { toGameId, toPersonId } from '@/core/model';
 import { CATAN_DEFAULT_OPTIONS } from '@/games/catan';
 import { StartView } from './StartView';
@@ -80,20 +82,28 @@ describe('US-AB-04 the match pile on the start', () => {
       colors: prepared.value.colors,
     });
 
-    await waitFor(() => {
-      expect(screen.getByRole('link', { name: 'Partie' })).toHaveAttribute('href', '/partie');
-    });
-    // Design I2-D: a banner names the table and leads back as well.
-    expect(await screen.findByText(aGroup().name)).toBeInTheDocument();
-    expect(screen.getByText(/spielt gerade/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Weiter' })).toHaveAttribute('href', '/partie');
+    // K-37 P2: the pile names game and table, like a running score pad, and leads back.
+    const pile = await screen.findByRole('link', { name: new RegExp(`Catan · ${aGroup().name}`) });
+    expect(pile).toHaveAttribute('href', '/partie');
   });
 
-  it('shows no banner while no match runs', async () => {
+  it('C-W-5: a match of an unknown version still names its table and leads back', async () => {
+    const { db } = renderWithApp(<StartView />);
+    await db.groups.add(aGroup());
+    await db.session.put({
+      ...aStoredSession({ groupId: aGroup().id }),
+      schemaVersion: SESSION_SCHEMA_VERSION + 1,
+    });
+
+    const pile = await screen.findByRole('link', { name: new RegExp(`Catan · ${aGroup().name}`) });
+    expect(pile).toHaveAttribute('href', '/partie');
+  });
+
+  it('K-37 P2: shows neither game nor table while no match runs', async () => {
     renderWithApp(<StartView />);
 
     await screen.findByRole('link', { name: 'Partie' });
-    expect(screen.queryByText(/spielt gerade/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Catan ·/)).not.toBeInTheDocument();
   });
 });
 
@@ -146,6 +156,27 @@ describe('K-27 the note after storing a result', () => {
     expect(router.state.location.pathname).toBe(`/verwaltung/gruppen/${aGroup().id}`);
     expect(router.state.location.search).toBe('?reiter=ergebnisse');
     expect(router.state.location.state).toEqual({ highlight: NOTE.saved.matchId });
+  });
+
+  it('X1: a swipe sideways closes it and opens nothing; a short move springs back', async () => {
+    const router = await startWithNote();
+    const card = screen.getByRole('button', { name: NOTE_NAME });
+
+    fireEvent.pointerDown(card, { pointerId: 1, clientX: 100, clientY: 20 });
+    fireEvent.pointerMove(card, { pointerId: 1, clientX: 130, clientY: 22 });
+    fireEvent.pointerUp(card, { pointerId: 1, clientX: 130, clientY: 22 });
+    fireEvent.click(card);
+    await act(() => vi.advanceTimersByTimeAsync(500));
+    expect(screen.getByRole('button', { name: NOTE_NAME })).toBeInTheDocument();
+
+    fireEvent.pointerDown(card, { pointerId: 2, clientX: 100, clientY: 20 });
+    fireEvent.pointerUp(card, { pointerId: 2, clientX: 220, clientY: 20 });
+    fireEvent.click(card);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: NOTE_NAME })).not.toBeInTheDocument();
+    });
+    expect(router.state.location.pathname).toBe('/');
   });
 
   it('leaves the address as it is when another page is shown as the time passes', async () => {

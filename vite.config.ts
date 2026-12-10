@@ -8,6 +8,7 @@ import { defineConfig, type Plugin, type ServerOptions } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import packageJson from './package.json' with { type: 'json' };
 import { de } from './src/i18n/de.ts';
+import { latestSchemaVersion } from './src/infra/db/schema.ts';
 
 // Architecture 12.4: own origin only. Directives that only work as HTTP headers
 // (e.g. frame-ancestors) are omitted because GitHub Pages does not allow custom headers.
@@ -125,6 +126,57 @@ function homeScreenTags(identity: AppIdentity): Plugin {
   };
 }
 
+// Architecture 11.2 (ADR-035): every build carries its information in `build-info.json` and its
+// identifier in `index.html`. The service worker stores a build only if both name it (R2), and it
+// tells the app version and schema version of every stored build (R7, R8).
+type BuildInfo = Readonly<{
+  buildId: string;
+  version: string;
+  commit: string;
+  builtAt: string;
+  dbVersion: number;
+}>;
+
+function buildInformation(info: BuildInfo): Plugin {
+  return {
+    name: 'boardbrain-build-information',
+    apply: 'build',
+    transformIndexHtml: () => [
+      { tag: 'meta', attrs: { name: 'boardbrain-build', content: info.buildId }, injectTo: 'head' },
+    ],
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'build-info.json',
+        source: `${JSON.stringify(info, null, 2)}\n`,
+      });
+    },
+  };
+}
+
+// Only for the end-to-end tests of the update (tests/e2e/update): BOARDBRAIN_TEST_SCHEMA appends
+// a version of the database schema to the build, one whose upgrade works ("upgrade") or fails
+// ("failing-upgrade"). Never set for a published build; the published code does not change.
+const TEST_SCHEMA = process.env.BOARDBRAIN_TEST_SCHEMA ?? '';
+
+function testSchema(): Plugin {
+  const upgrade =
+    TEST_SCHEMA === 'failing-upgrade'
+      ? "() => Promise.reject(new Error('Upgrade of the test build fails'))"
+      : '() => Promise.resolve()';
+  return {
+    name: 'boardbrain-test-schema',
+    apply: () => TEST_SCHEMA !== '',
+    transform(code, id) {
+      if (!id.replaceAll('\\', '/').endsWith('/src/infra/db/schema.ts')) {
+        return null;
+      }
+      const version = String(latestSchemaVersion() + 1);
+      return `${code}\nSCHEMA_VERSIONS.push({ version: ${version}, stores: {}, upgrade: ${upgrade} });\n`;
+    },
+  };
+}
+
 // Architecture 11, 12.1 and 19 (increment I1): manifest and own service worker (injectManifest).
 // The service worker is registered by infra/update in the production build only; the dev server
 // runs without it (Architecture 11.4).
@@ -136,7 +188,7 @@ function progressiveWebApp(identity: AppIdentity): Plugin[] {
     injectRegister: false,
     injectManifest: {
       rollupFormat: 'iife',
-      globPatterns: ['**/*.{html,js,css,svg,png,webp,woff2,webmanifest}'],
+      globPatterns: ['**/*.{html,js,css,svg,png,webp,woff2,webmanifest,json}'],
     },
     manifest: {
       id: '/',
@@ -205,6 +257,15 @@ function buildCommit(): string {
 
 export default defineConfig(({ mode }) => {
   const identity = appIdentity(mode);
+  const commit = buildCommit();
+  const builtAt = new Date().toISOString();
+  const info: BuildInfo = {
+    buildId: `${builtAt}-${commit === '' ? 'unknown' : commit}`,
+    version: packageJson.version,
+    commit,
+    builtAt,
+    dbVersion: latestSchemaVersion() + (TEST_SCHEMA === '' ? 0 : 1),
+  };
   return {
     base: '/',
     plugins: [
@@ -213,6 +274,8 @@ export default defineConfig(({ mode }) => {
       contentSecurityPolicy(),
       homeScreenTags(identity),
       acceptanceIcons(mode),
+      buildInformation(info),
+      testSchema(),
       progressiveWebApp(identity),
     ],
     resolve: {
@@ -220,8 +283,9 @@ export default defineConfig(({ mode }) => {
     },
     define: {
       __APP_VERSION__: JSON.stringify(packageJson.version),
-      __BUILD_COMMIT__: JSON.stringify(buildCommit()),
-      __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+      __BUILD_COMMIT__: JSON.stringify(commit),
+      __BUILD_TIME__: JSON.stringify(builtAt),
+      __BUILD_ID__: JSON.stringify(info.buildId),
     },
     server: { ...serverOptions, port: 5173, strictPort: true },
     build: { outDir: identity.outDir },

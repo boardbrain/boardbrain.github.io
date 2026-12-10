@@ -22,14 +22,16 @@ import {
 } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { BackButton } from '@/ui/components/BackButton';
+import { PageTitle } from '@/ui/components/PageTitle';
 import { useGoBack } from '@/ui/components/useGoBack';
-import { localToday } from '@/ui/views/games/dates';
-import { gameNameOf, resultHref } from '@/ui/views/management/GroupResults';
+import { resultHref } from '@/ui/views/management/GroupResults';
+import { gameNameOf } from '@/ui/views/management/resultList';
 import { groupResultsHref } from '@/ui/views/management/ResultDetailView';
 import shared from '@/ui/views/match/Match.module.css';
 import { ResultForm, type SavedNote } from './ResultForm';
 import type { ResultPerson } from './ResultRows';
 import { useGameName } from './ResultTableView';
+import { useToday } from '@/ui/views/games/useToday';
 
 type Loaded =
   { readonly draft: ResultDraft } | { readonly failed: true } | { readonly error: unknown };
@@ -116,6 +118,7 @@ function FormPage({
   backFallback,
 }: FormPageProps): React.JSX.Element | null {
   const { db } = useAppDependencies();
+  const today = useToday();
   const group = useGroup(db, draft.groupId);
   const persons = usePersons(db);
   if (group === undefined || group === null || persons === undefined) {
@@ -135,17 +138,14 @@ function FormPage({
     <main className={shared.main}>
       <div className={shared.pageHead}>
         <BackButton fallback={backFallback} />
-        <div className={shared.titles}>
-          <h1 className={shared.title}>{title}</h1>
-          <div className={shared.sub}>{subtitle}</div>
-        </div>
+        <PageTitle title={title} subtitle={subtitle} />
       </div>
       <ResultForm
         draft={draft}
         persons={personsOf(draft, persons, colors)}
         gameName={gameName}
         tableName={group.name}
-        today={localToday()}
+        today={today}
         save={save}
         onSaved={onSaved}
         onUnchanged={onUnchanged}
