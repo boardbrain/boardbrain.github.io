@@ -200,7 +200,9 @@ describe('Development Guidelines 8.2 no data lost by updates', () => {
 
       for (const snapshot of recordsOf(fixture, 'snapshots')) {
         const id =
-          typeof snapshot === 'object' && snapshot !== null ? Reflect.get(snapshot, 'id') : null;
+          typeof snapshot === 'object' && snapshot !== null && 'id' in snapshot
+            ? snapshot.id
+            : null;
         if (typeof id !== 'string') throw new Error('a snapshot has an id');
         expect(await backups.restore(id)).toMatchObject({ ok: true });
       }
