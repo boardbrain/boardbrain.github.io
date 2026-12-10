@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.41 |
+| Version | 0.42 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 09.12.2026 |
+| Stand | 10.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -55,6 +55,7 @@
 | 0.39 | 08.12.2026 | Planung und Umsetzung von I4-F (Anforderungsdokumentation 0.44, E-84 bis E-90): eine mögliche Dublette wird einer meiner Partien zugeordnet, jede höchstens einmal, ein Vorschlag nur ohne Widerspruch (3.9 K4, US-EI-04 AK-2); gleiche Namen markiert, nichts vorbelegt (3.9 Regel 3, US-EI-05 AK-1, AK-2); ein eigenes Spiel ohne Punkte übernimmt nach Rückfrage die Punkte der Datei, ebenso ein geändertes eigenes Spiel (3.9 Regel 9, neu US-EI-04 AK-7, AK-6); Fragen in Schritten, nach einer geänderten Antwort „Neu gefragt“ (neu 3.9 Regel 15, neu US-EI-05 AK-8); „Das passiert“ vor der Übernahme (neu 3.9 Regel 16, neu US-EI-03 AK-13); die letzten Importe zeigen, ob sie noch wirken (US-EI-06 neu AK-5); ein geändertes eigenes Spiel kann ein anderes Spiel sein (3.9 Regel 9, neu US-EI-04 AK-8, E-88); Farben am Tisch zählen nicht, meine bleiben (3.9 Regel 7, E-89); die Spielbindung, die mehr offen lässt, und die passendste Dublette wie ein Vorschlag gezeichnet, Catan-Farben als Münzen, bei K4 die Frage „Dieselbe Partie bei dir?“ mit „deine bleibt“, mögliche Dubletten auch über Mitternacht, kein Vorschlag bei Gleichstand (3.9 K4, Regel 3, E-90) und Farben auf „Das passiert“ (3.9 Regel 16) |
 | 0.40 | 09.12.2026 | Umsetzung des Verlaufs der Importe in I4-F: Die Liste der letzten Importe kommt aus einem eigenen Verlauf, nicht aus den Sicherungspunkten, wie in E-86 entschieden (3.10); die Seite eines Imports nennt Personen, Tische und Spiele einzeln und bei geänderten Partien, was sich geändert hat (US-EI-06 AK-3, E-91) |
 | 0.41 | 09.12.2026 | K-39: Der Filter der Statistik gilt auch für die Ergebnisse einer Gruppe und bleibt beim Wechsel der Reiter stehen (neu US-ER-04 AK-3, ergänzt US-ST-03 AK-3 und 3.8; Anforderungsdokumentation 0.45, FA-ER-13, E-92) |
+| 0.42 | 10.12.2026 | I4-G: Die Export-Erinnerung liegt wie jeder Hinweis auf dem Start im Stapel über dem Logo und öffnet mit einem Tipp ein Blatt mit „Speichern“ und „Später“ (Anforderungsdokumentation E-75); statt „Jetzt sichern“ und „Daten sichern“ heißt es „Backup speichern“, weil „sichern“ in der App nur zu Sicherungspunkten gehört (E-64) (3.11, 3.13, US-EI-07 AK-1, AK-3, US-IS-01 AK-1, AK-2, AK-4) |
 
 ## Inhaltsverzeichnis
 
@@ -440,7 +441,7 @@ Sicherungspunkte umfassen Personen, Gruppen, eigene Spiele, Partien und Ergebnis
 
 ### 3.11 Export-Erinnerung
 
-Die Erinnerung erscheint, wenn seit der letzten Vollsicherung Daten geändert wurden **und** entweder die letzte Vollsicherung (bzw. die erste Datenanlage) mehr als 30 Tage zurückliegt oder seitdem mindestens 10 neue Ergebnisse erfasst wurden. Sie erscheint als kleines Banner auf dem Startbildschirm mit „Jetzt sichern“ und „Später“. „Später“ blendet sie für 7 Tage aus. Nur eine Vollsicherung setzt die Erinnerung zurück, Teilexporte nicht.
+Die Erinnerung erscheint, wenn seit der letzten Vollsicherung Daten geändert wurden **und** entweder die letzte Vollsicherung (bzw. die erste Datenanlage) mehr als 30 Tage zurückliegt oder seitdem mindestens 10 neue Ergebnisse erfasst wurden. Sie erscheint als kleines Banner „Backup fällig“ auf dem Startbildschirm; ein Tipp darauf öffnet ein Blatt mit „Backup speichern“ und „Später“ *(geändert in 0.42)*. „Später“ blendet sie für 7 Tage aus. Nur eine Vollsicherung setzt die Erinnerung zurück, Teilexporte nicht.
 
 ### 3.12 Updates
 
@@ -458,7 +459,7 @@ Eine neue Version wird nie ohne diese Bestätigung aktiv, auch nicht nach einem 
 
 | Plattform | Nutzung im Browser-Tab | Installierte App |
 |---|---|---|
-| iOS und iPadOS | Nicht möglich. In Safari erscheint ausschließlich eine bebilderte Installationsanleitung („Teilen“ → „Zum Home-Bildschirm“), in anderen Browsern der Hinweis, die Seite in Safari zu öffnen. Sind im Tab schon Daten gespeichert, bieten beide zusätzlich „Daten sichern“ an, damit sie sich in die installierte App übernehmen lassen *(ergänzt in 0.30)*. | Volle Nutzung |
+| iOS und iPadOS | Nicht möglich. In Safari erscheint ausschließlich eine bebilderte Installationsanleitung („Teilen“ → „Zum Home-Bildschirm“), in anderen Browsern der Hinweis, die Seite in Safari zu öffnen. Sind im Tab schon Daten gespeichert, bieten beide zusätzlich „Backup speichern“ an, damit sie sich in die installierte App übernehmen lassen *(ergänzt in 0.30, geändert in 0.42)*. | Volle Nutzung |
 | Android, Windows | Volle Nutzung mit wegklickbarem Installationshinweis; Browser-Tab und installierte App teilen dieselben Daten. | Volle Nutzung |
 
 Die App fordert beim Start persistenten Speicher an. Der Status erscheint im Bereich „Sicherung“. Ist er nicht gewährt, erscheint eine deutliche Warnung mit möglichen Ursachen, etwa einer Browsereinstellung, die Websitedaten beim Schließen löscht.
@@ -1047,9 +1048,9 @@ Bezug: FA-EI-04, FA-DS-02 → 3.9
 Als Nutzer möchte ich unaufdringlich an einen Export erinnert werden, damit ich meine Daten nicht verliere.
 Bezug: FA-EI-05 → 3.11
 
-- **AK-1:** Gegeben die Bedingungen aus 3.11 sind erfüllt, dann erscheint auf dem Startbildschirm ein kleines Banner mit „Jetzt sichern“ und „Später“.
+- **AK-1:** Gegeben die Bedingungen aus 3.11 sind erfüllt, dann erscheint auf dem Startbildschirm ein kleines Banner „Backup fällig“ mit dem Grund; ein Tipp darauf öffnet ein Blatt mit „Backup speichern“ und „Später“. *(geändert in 0.42)*
 - **AK-2:** Gegeben ich wähle „Später“, dann erscheint das Banner frühestens nach 7 Tagen wieder.
-- **AK-3:** Gegeben ich wähle „Jetzt sichern“, dann wird eine Vollsicherung erstellt.
+- **AK-3:** Gegeben ich wähle „Backup speichern“, dann wird eine Vollsicherung erstellt. *(geändert in 0.42)*
 - **AK-4:** Gegeben es gibt seit der letzten Vollsicherung keine Änderungen, dann erscheint keine Erinnerung.
 - **AK-5:** Gegeben ich erstelle nur einen Teilexport, dann bleibt die Erinnerung bestehen.
 
@@ -1128,10 +1129,10 @@ Bezug: FA-UP-03, FA-DS-04 → 3.12
 Als Nutzer möchte ich unter iOS sicher zur installierten App geführt werden, damit meine Daten nicht unbemerkt in einem getrennten Browserspeicher landen.
 Bezug: FA-IS-01 → 3.13
 
-- **AK-1:** Gegeben iOS oder iPadOS und die App läuft in einem Safari-Tab, dann zeigt sie ausschließlich eine bebilderte Installationsanleitung und keine weiteren Funktionen, abgesehen von „Daten sichern“ nach AK-4.
-- **AK-2:** Gegeben iOS oder iPadOS und ein anderer Browser als Safari, dann zeigt die App ausschließlich den Hinweis, die Seite in Safari zu öffnen und dort zu installieren, abgesehen von „Daten sichern“ nach AK-4.
+- **AK-1:** Gegeben iOS oder iPadOS und die App läuft in einem Safari-Tab, dann zeigt sie ausschließlich eine bebilderte Installationsanleitung und keine weiteren Funktionen, abgesehen von „Backup speichern“ nach AK-4.
+- **AK-2:** Gegeben iOS oder iPadOS und ein anderer Browser als Safari, dann zeigt die App ausschließlich den Hinweis, die Seite in Safari zu öffnen und dort zu installieren, abgesehen von „Backup speichern“ nach AK-4.
 - **AK-3:** Gegeben die App wurde zum Home-Bildschirm hinzugefügt und von dort gestartet, dann sind alle Funktionen verfügbar.
-- **AK-4:** Gegeben iOS oder iPadOS, die App läuft in einem Browser-Tab, und dort sind schon Personen, Tische, eigene Spiele oder Ergebnisse gespeichert, dann bieten Anleitung bzw. Hinweis aus AK-1 und AK-2 zusätzlich „Daten sichern“ an; es erstellt eine Vollsicherung (US-EI-01), die sich in der installierten App importieren lässt (US-EI-03). Ohne gespeicherte Daten erscheint „Daten sichern“ nicht. *(neu in 0.30, E-63)*
+- **AK-4:** Gegeben iOS oder iPadOS, die App läuft in einem Browser-Tab, und dort sind schon Personen, Tische, eigene Spiele oder Ergebnisse gespeichert, dann bieten Anleitung bzw. Hinweis aus AK-1 und AK-2 zusätzlich „Backup speichern“ an; es erstellt eine Vollsicherung (US-EI-01), die sich in der installierten App importieren lässt (US-EI-03). Ohne gespeicherte Daten erscheint es nicht. *(neu in 0.30, E-63, geändert in 0.42)*
 
 #### US-IS-02 Installationshinweis unter Android und Windows · S
 Als Nutzer möchte ich erfahren, dass ich die App installieren kann, damit ich sie wie eine normale App starten kann.

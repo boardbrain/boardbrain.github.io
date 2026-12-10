@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Manuelle Abnahme auf echten Geräten vor jedem Release |
-| Version | 0.11 |
+| Version | 0.12 |
 | Status | Angelegt mit Bündel I1-D; die Punkte späterer Inkremente gelten ab dem genannten Inkrement |
-| Stand | 06.12.2026 |
+| Stand | 10.12.2026 |
 | Grundlage | BoardBrain_Architektur.md (12.1, 13.1, 13.6, 14.6), BoardBrain_Spezifikation.md (2.5, Kapitel 5), Entwicklungsrichtlinien.md (3.8) |
 | Sprache | Deutsch |
 
@@ -25,6 +25,7 @@
 | 0.9 | 04.12.2026 | I4-C: K-11 nennt den Ort des Speicherstatus (Erklärblatt ⓘ, Warnung oben); K-17 neu: Hinweis zum Datenverlust auf dem Gerät |
 | 0.10 | 05.12.2026 | I4-D: V-4 neu (Update in der Abnahme-App), K-10 mit dem neuen Ablauf (Hinweis „Neue Version“, während der Partie ohne Knopf, Blatt, Sperre, Bestätigung); Übergang von 0.3.x unter Safari (5) |
 | 0.11 | 06.12.2026 | K-37: K-10 und K-17 mit dem Tipp auf den ganzen Hinweis („Neue Version ›“, „Warum ein Backup?“) statt „Aktualisieren“ und „Lesen“; laufende Partie am Stapel „Partie“ |
+| 0.12 | 10.12.2026 | I4-G: K-12 mit „Backup speichern“ statt „Daten sichern“ (Spezifikation 0.42); die Sperre zeigt nur die Abnahme-App oder die veröffentlichte App |
 
 ## 1. Zweck
 
@@ -65,7 +66,7 @@ Ein Punkt gilt erst ab dem Inkrement in der Spalte „ab“. Ein Punkt, der sche
 | K-9 | I4 | Vollsicherung über das Teilen-Menü (US-EI-01) und Import auf einem zweiten Gerät (US-EI-03) | Datei lässt sich teilen; nach dem Import sind die Daten auf dem zweiten Gerät vollständig | ☐ | ☐ | ☐ | ☐ |
 | K-10 | I4 | Update (US-UP-01, US-UP-02; V-4): Partie starten, App schließen und wieder öffnen; Partie beenden; auf „Neue Version“ tippen, im Blatt einmal „Abbrechen“, dann „Mit Backup aktualisieren“ | Während der Partie steht oben „Neue Version“ ohne Pfeil mit „Zum Aktualisieren Partie beenden“ und lässt sich nicht antippen, die alte Version bleibt auch nach dem Neustart; nach dem Ende zeigt der Hinweis „Neue Version ›“ und öffnet beim Tipp das Blatt; „Abbrechen“ ändert nichts; das Backup lässt sich teilen bzw. speichern, dann lädt die App neu und meldet kurz „Aktualisiert auf …“; Daten vollständig, unter Sicherung der Sicherungspunkt „Vor Update“; die Diagnose nennt unter „Builds“ den neuen Build, wie in `docs/design/i4d-updates-final-preview.html` | ☐ | ☐ | ☐ | ☐ |
 | K-11 | I4 | Persistenter Speicher (US-IS-03) | In der installierten App zeigt das Erklärblatt (ⓘ) im Reiter „Sicherung“ „Geschützt“ und keine Warnung; im Browser-Tab ohne Schutz steht oben die Warnung mit Ursachen | ☐ | ☐ | ☐ | ☐ |
-| K-12 | I4 | iOS: Seite im Safari-Tab öffnen (US-IS-01) | Ausschließlich die bebilderte Installationsanleitung; liegen im Tab schon Daten, zusätzlich „Daten sichern“ (US-IS-01 AK-4) | – | ☐ | ☐ | – |
+| K-12 | I4 | iOS: Seite im Safari-Tab öffnen (US-IS-01) | Ausschließlich die bebilderte Installationsanleitung; liegen im Tab schon Daten, zusätzlich „Schon Daten hier?“ mit „Backup speichern“ (US-IS-01 AK-4); nicht im Entwicklungsserver, nur in der Abnahme-App oder der veröffentlichten App | – | ☐ | ☐ | – |
 | K-13 | nach Version 1 | Ton mit und ohne Stummschaltung, während Musik läuft (US-IN-03, FA-IN-07); zurückgestellt in 0.6, E-38 | Stummschalter wird respektiert; laufende Musik wird nicht unterbrochen | – | – | – | – |
 | K-14 | I4 | Installationshinweis im Browser-Tab (US-IS-02) | Erscheint unter Android und Windows, lässt sich wegklicken und kommt nicht wieder | ☐ | – | – | ☐ |
 | K-15 | I1 | Smartphone: auf einer Unterseite (z. B. Personen) kurz auf das kleine „Start“ tippen; zurück, dann lange auf eine kleine Karte drücken und daneben tippen. Tablet und PC: eine Unterseite öffnen (Architektur 13.1, K-3) | Smartphone: Tippen führt sofort zum Start, dort ist die Hand aufgefächert; langes Drücken fächert die Hand mit Namen über abgedunkeltem Inhalt auf, ohne Browsermenü, ohne blaue Markierung und ohne Seitenwechsel; Tipp daneben fährt sie wieder ein; wie in `docs/design/k3-card-hand-final-preview.html`. Tablet und PC: Die Hand bleibt aufgefächert wie in D-3 | ☐ | ☐ | ☐ | ☐ |
