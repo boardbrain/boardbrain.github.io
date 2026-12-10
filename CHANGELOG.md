@@ -4,7 +4,11 @@ Alle nennenswerten Änderungen an BoardBrain stehen in dieser Datei. Der Aufbau 
 
 Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *Entfernt* und *Sicherheit*.
 
-## [Unveröffentlicht]
+## [0.4.0] – 2026-12-10
+
+Dritte Testversion: Daten sichern, mitnehmen und zusammenführen. Backups als Datei, Sicherungspunkte zum Zurückgehen, Import von Backups und Dateien von Freunden, Updates erst nach Bestätigung. Gespeicherte Daten bleiben erhalten.
+
+**Wichtig vor dem Update:** 0.4.0 wird noch nach der alten Art aktiv, sobald alle Fenster der App geschlossen waren, und legt dabei keinen Sicherungspunkt „Vor Update“ an. Eine laufende Partie deshalb vorher beenden. Ab 0.4.0 fragt jedes weitere Update vorher.
 
 ### Neu
 
@@ -19,18 +23,32 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 - Startet eine neue Version nicht, führt „Vorige Version starten“ zurück; die Daten bleiben unverändert. Wurden die Daten schon von einer neueren Version geändert, führt „Neueste Version starten“ zu ihr.
 - Die Diagnose nennt die Builds (aktiv, neuester, Rückweg) und einen laufenden Notizblock.
 - Hinweise auf dem Start liegen über dem Logo und verschieben nichts. Mehrere bilden einen Stapel; seitliches Wischen oder ein Tipp auf „1/2“ zeigt den nächsten.
+- Import unter „Daten“, „Import“: ein Backup oder eine Datei von Freunden einlesen, alles oder nur ausgewählte Tische, Spiele und Partien. Schritt für Schritt werden Spiele, Tische mit „Wer ist wer?“, Personen und Partien zugeordnet oder neu angelegt; nichts ist vorbelegt, gleiche Namen stehen vorn. Bei Unterschieden gilt „Meine behalten“ oder „Übernehmen“, mögliche doppelte Partien fragt die App nach. „Das passiert“ zeigt vorher, was sich ändert. Ein Import löscht nie etwas und legt vorher den Sicherungspunkt „Vor Import“ an.
+- „Letzte Importe“: Die letzten drei Importe zeigen, was sie übernommen haben, mit den neuen und geänderten Partien zum Öffnen. „Rückgängig“ stellt den Stand vor dem Import wieder her.
+- Auf iPhone und iPad zeigt BoardBrain im Browser-Tab eine bebilderte Anleitung zum Installieren über Safari, in anderen Browsern den Rat, die Seite in Safari zu öffnen. Liegen im Tab schon Daten, bietet die Anleitung „Backup speichern“ an, damit sie in die installierte App mitkommen.
+- Unter Android und am Computer erinnert ein Hinweis auf dem Start im Browser-Tab daran, die App zu installieren; „Installieren“ öffnet den Dialog des Browsers, wo er ihn anbietet. Der Hinweis lässt sich dauerhaft wegklicken.
+- Export-Erinnerung: Ist das letzte Backup älter als 30 Tage oder sind seitdem 10 Ergebnisse dazugekommen, zeigt der Start „Backup fällig“ mit „Backup speichern“ oder „Später“ (eine Woche Ruhe).
+- Der Filter der Statistik (Spiel, Spielversion, Zeitraum) gilt auch im Reiter „Ergebnisse“ eines Tisches und bleibt beim Wechsel der Reiter stehen.
 
 ### Geändert
 
 - Die Statistik zeigt Ø Platz und Ø Punkte mit zwei Nachkommastellen, etwa „1,96“ statt „2,0“.
 - Die Karte nach dem Speichern eines Ergebnisses erscheint ganz oben über dem Logo und lässt sich nach oben oder zur Seite wegwischen.
 - Eine laufende Partie zeigt der Start nicht mehr oben als „… spielt gerade“, sondern am Stapel „Partie“ mit Spiel und Tisch, wie beim Notizblock.
+- Tische, Personen und Spiele stehen überall als gleich große Karten im Format einer Spielkarte, auch mit langen Namen. Auf dem Tablet quer sind die Spielkarten nicht mehr übergroß.
+- Die Filterleiste der Statistik hat keinen dunklen Streifen mehr; erst beim Scrollen bekommt sie einen durchscheinenden Hintergrund.
+- „Weiter“ auf der Bildschirmtastatur springt bei den Punkten zum obersten leeren Feld. Ist keines mehr leer, schließt „Fertig“ die Tastatur.
+- In der Statistik steht das Basisspiel immer vor Städte & Ritter.
+- Verständlicherer Hinweis zum Würfeltest in der Diagnose.
 
 ### Behoben
 
 - Die Rangliste der Statistik ordnet nach dem Wert, den sie anzeigt. Zeigen zwei Personen denselben Wert, entscheiden die Siege; vorher konnte eine Person mit weniger Siegen vorn stehen, obwohl beide gleich dastanden. Ebenso beim Paradespiel mit gleicher Siegquote.
 - Lange Namen in der Zeile „Notizblock“ auf dem Start enden mit „…“, statt mitten im Wort abgeschnitten zu werden.
 - In der installierten App unter Android (Brave) bleibt die Kartenhand nach dem Neuladen, etwa über „Zum Start“ nach einem Fehler, sichtbar und sitzt am unteren Rand.
+- Wird bei einem eigenen Spiel die Wertung umgekehrt (meiste statt wenigste Punkte oder umgekehrt), folgen die Sieger der Ergebnisse den Punkten. Widersprüchliche Ergebnisse aus 0.3.x korrigiert das Update.
+- Der Kopf einer Seite bleibt mit langen Namen so hoch wie mit kurzen; lange Titel stehen kleiner auf höchstens zwei Zeilen.
+- Der Start springt beim Öffnen nicht mehr, wenn die Karten nachladen.
 
 ## [0.3.1] – 2026-12-02
 
@@ -110,7 +128,7 @@ Erste Veröffentlichung: ein technischer Platzhalter, der zeigt, dass Aufbau, Pr
 
 - Die App lädt Inhalte nur von ihrer eigenen Adresse (Content Security Policy).
 
-[Unveröffentlicht]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.3.1...HEAD
+[0.4.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.1.0...v0.2.0

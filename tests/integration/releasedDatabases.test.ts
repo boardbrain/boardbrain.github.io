@@ -79,8 +79,10 @@ function recordsOf(fixture: DatabaseFixture, store: string): readonly unknown[] 
 }
 
 describe('Development Guidelines 8.2 no data lost by updates', () => {
-  it('has the database of release 0.3.0', () => {
-    expect(FIXTURES.map((fixture) => fixture.release)).toContain('0.3.0');
+  it('has the databases of releases 0.3.0 and 0.4.0', () => {
+    expect(FIXTURES.map((fixture) => fixture.release)).toEqual(
+      expect.arrayContaining(['0.3.0', '0.4.0']),
+    );
   });
 
   it('R8 (ADR-035): the schema of this app is not lower than the one of any release', () => {
@@ -182,6 +184,28 @@ describe('Development Guidelines 8.2 no data lost by updates', () => {
       expect(await backups.restore(id)).toMatchObject({ ok: true });
       // I4-C: a restore brings back every record exactly, field by field.
       expect(await userDataOf(db)).toEqual(before);
+      db.close();
+    });
+
+    it('I4-C: every snapshot it stored restores', async () => {
+      const db = await openReleased(fixture);
+      await db.session.clear();
+      await db.scorePad.clear();
+      const backups = createBackupService({
+        store: createDexieBackupStore(db),
+        clock: fixedClock('2026-12-10T20:00:00.000Z'),
+        ids: sequentialIds(),
+        appVersion: TEST_APP_VERSION,
+      });
+
+      for (const snapshot of recordsOf(fixture, 'snapshots')) {
+        const id =
+          typeof snapshot === 'object' && snapshot !== null && 'id' in snapshot
+            ? snapshot.id
+            : null;
+        if (typeof id !== 'string') throw new Error('a snapshot has an id');
+        expect(await backups.restore(id)).toMatchObject({ ok: true });
+      }
       db.close();
     });
 
