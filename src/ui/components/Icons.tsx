@@ -386,6 +386,19 @@ export function ShareIcon({ size }: IconProps): React.JSX.Element {
 }
 
 /**
+ * Rounded square with a plus, like "Zum Home-Bildschirm" in the share menu of iOS, for installing
+ * the app (I4-G). Decorative.
+ */
+export function AddToHomeIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <rect x="4" y="4" width="16" height="16" rx="4" />
+      <path d="M12 8.5v7M8.5 12h7" />
+    </Outline>
+  );
+}
+
+/**
  * Trophy for the winner and for "Ergebnis eintragen" (design I3-B). Decorative.
  */
 export function TrophyIcon({ size }: IconProps): React.JSX.Element {

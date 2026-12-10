@@ -29,7 +29,7 @@ describe('US-DS-04, US-IS-03 AK-3 advice for this device (design I4-C S1)', () =
 
     expect(advice).toMatchObject({ tone: 'bad', head: 'Speicher nicht geschützt' });
     expect(advice.text).toBe(
-      'Du nutzt BoardBrain in Brave im Browser-Tab. Installiere die App, am besten mit Chrome. Bleibst du bei Brave, schalte dort „Websitedaten beim Schließen löschen“ aus oder trage BoardBrain als Ausnahme ein.',
+      'Du nutzt BoardBrain in Brave im Browser-Tab. Installiere die App, am besten mit Chrome. Deine Daten nimmst du mit einem Backup mit. Bleibst du bei Brave, schalte dort „Websitedaten beim Schließen löschen“ aus oder trage BoardBrain als Ausnahme ein.',
     );
   });
 
@@ -53,8 +53,21 @@ describe('US-DS-04, US-IS-03 AK-3 advice for this device (design I4-C S1)', () =
 
     expect(advice).toMatchObject({ tone: 'caution', head: 'Im Browser-Tab' });
     expect(advice.text).toBe(
-      'Du nutzt BoardBrain in Brave im Browser-Tab. Der Speicher ist hier zwar geschützt, die installierte App ist aber sicherer. Installiere die App, am besten mit Chrome. Bleibst du bei Brave, schalte dort „Websitedaten beim Schließen löschen“ aus oder trage BoardBrain als Ausnahme ein.',
+      'Du nutzt BoardBrain in Brave im Browser-Tab. Der Speicher ist hier zwar geschützt, die installierte App ist aber sicherer. Installiere die App, am besten mit Chrome. Deine Daten nimmst du mit einem Backup mit. Bleibst du bei Brave, schalte dort „Websitedaten beim Schließen löschen“ aus oder trage BoardBrain als Ausnahme ein.',
     );
     expect(deviceAdvice(on({ browser: 'Firefox', system: 'desktop' }), true).tone).toBe('caution');
+  });
+
+  it('B1 of I4-G: advice for another browser says that the data come along through a backup', () => {
+    const backup = 'Deine Daten nimmst du mit einem Backup mit.';
+
+    expect(deviceAdvice(on({}), false).text).not.toContain(backup);
+    expect(deviceAdvice(on({ browser: 'Firefox' }), false).text).toContain(backup);
+    expect(deviceAdvice(on({ browser: 'Edge', system: 'desktop' }), false).text).not.toContain(
+      backup,
+    );
+    expect(deviceAdvice(on({ browser: 'Firefox', system: 'desktop' }), false).text).toContain(
+      backup,
+    );
   });
 });

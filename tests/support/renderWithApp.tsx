@@ -25,6 +25,7 @@ import { createDexieResultStore } from '@/infra/db/resultStore';
 import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
 import { isStorageFullError } from '@/infra/db/storageFull';
+import type { InstallPrompt } from '@/infra/platform/installPrompt';
 import type { PlatformInfo } from '@/infra/platform/platform';
 import { createStorageProtection, type StorageManagerLike } from '@/infra/platform/storage';
 import { AppDependenciesProvider } from '@/ui/AppDependencies';
@@ -52,6 +53,8 @@ type RenderOptions = {
   readonly storage?: StorageManagerLike;
   /** Browser, system and installation; by default the installed app with Chrome on Android. */
   readonly platform?: PlatformInfo;
+  /** The install dialog of the browser; by default never offered. */
+  readonly installPrompt?: InstallPrompt;
   /** The service worker; by default none of the new kind, so no update is offered. */
   readonly updateChannel?: UpdateChannel;
   /** The build of the app; by default `id-a`, version 0.4.a. */
@@ -64,6 +67,12 @@ type RenderOptions = {
 export const TEST_BUILD: ThisBuild = { buildId: 'id-a', version: '0.4.a', dbVersion: 3 };
 
 const INSTALLED_CHROME: PlatformInfo = { browser: 'Chrome', system: 'android', isInstalled: true };
+
+const NO_INSTALL_PROMPT: InstallPrompt = {
+  canPrompt: () => false,
+  onChange: () => () => undefined,
+  prompt: () => Promise.resolve('unavailable'),
+};
 
 const PERSISTENT_STORAGE: StorageManagerLike = {
   persisted: () => Promise.resolve(true),
@@ -86,6 +95,7 @@ export function renderWithApp(
     delivery = new RecordingDelivery(),
     storage = PERSISTENT_STORAGE,
     platform = INSTALLED_CHROME,
+    installPrompt = NO_INSTALL_PROMPT,
     updateChannel = new FakeChannel(),
     build = TEST_BUILD,
     updateNote = null,
@@ -167,6 +177,7 @@ export function renderWithApp(
         }),
         storage: createStorageProtection(storage),
         platform,
+        installPrompt,
         updates: createUpdateService({
           channel: updateChannel,
           notes: new FakeNotes(),

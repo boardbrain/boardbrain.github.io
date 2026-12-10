@@ -395,3 +395,30 @@ describe('US-DS-04 AK-2 one-time hint on data loss (service)', () => {
     expect(store.snapshots).toEqual([]);
   });
 });
+
+describe('US-EI-07 AK-2 "Später" at the export reminder (service)', () => {
+  it('hides the reminder for 7 days and keeps the other state data', async () => {
+    store.appState = { lastFullBackupAt: '2026-11-01T10:00:00.000Z' };
+
+    await launch().snoozeExportReminder();
+
+    expect(store.appState).toEqual({
+      lastFullBackupAt: '2026-11-01T10:00:00.000Z',
+      reminderSnoozedUntil: '2026-12-10T20:00:00.000Z',
+    });
+  });
+});
+
+describe('US-IS-02 AK-3 hint to install the app (service)', () => {
+  it('notes when the hint was put away and keeps the other state data', async () => {
+    store.appState = { lastFullBackupAt: '2026-11-01T10:00:00.000Z' };
+
+    await launch().dismissInstallHint();
+
+    expect(store.appState).toEqual({
+      lastFullBackupAt: '2026-11-01T10:00:00.000Z',
+      installHintDismissedAt: '2026-12-03T20:00:00.000Z',
+    });
+    expect(store.snapshots).toEqual([]);
+  });
+});

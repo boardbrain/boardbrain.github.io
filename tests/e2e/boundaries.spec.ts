@@ -9,6 +9,7 @@ import {
   BOUNDARY_TABLE,
   importFileOf,
   markDataLossNoticeSeen,
+  patchAppState,
   seedBoundary,
   seedDatabase,
   seedMatch,
@@ -456,6 +457,53 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await page.getByRole('button', { name: 'Warum ein Backup?' }).click();
     await expect(page.getByRole('dialog', { name: /^Deine Daten/ })).toBeVisible();
     await expectNoProblems(page, 'hint on data loss');
+  });
+
+  test('I4-G: the reminder of a backup on the start and its sheet', async ({ page }) => {
+    await seedBoundary(page);
+    await patchAppState(page, {
+      lastFullBackupAt: new Date(Date.now() - 400 * 24 * 60 * 60 * 1000).toISOString(),
+      lastUserDataChangeAt: new Date().toISOString(),
+      dataLossNoticeSeenAt: new Date().toISOString(),
+    });
+    await expect(page.getByRole('button', { name: /^Backup fällig/ })).toBeVisible();
+    await expectNoProblems(page, 'banner of the reminder');
+    await page.getByRole('button', { name: /^Backup fällig/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Backup fällig' })).toBeVisible();
+    await expectNoProblems(page, 'sheet of the reminder');
+  });
+
+  test.describe('I4-G in a browser tab', () => {
+    test.use({ isInstalledApp: false });
+
+    test('the hint to install in Brave on the start and its sheet', async ({ page }) => {
+      // The longest way: Brave on Android advises Chrome and the backup (B1).
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'brave', { value: {}, configurable: true });
+        Object.defineProperty(navigator, 'userAgent', {
+          value:
+            'Mozilla/5.0 (Linux; Android 15; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36',
+        });
+      });
+      await page.goto('/');
+      await expect(page.getByRole('button', { name: 'App installieren' })).toBeVisible();
+      await expectNoProblems(page, 'banner of the hint to install');
+      await page.getByRole('button', { name: 'App installieren' }).click();
+      await expect(page.getByText('Am sichersten mit Chrome installiert')).toBeVisible();
+      await expectNoProblems(page, 'sheet of the hint to install');
+    });
+
+    test('the guide on iPhone and iPad in another browser, with data', async ({ page }) => {
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'userAgent', {
+          value:
+            'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/138.0.7204.156 Mobile/15E148 Safari/604.1',
+        });
+      });
+      await seedBoundary(page);
+      await expect(page.getByText('Schon Daten hier?')).toBeVisible();
+      await expectNoProblems(page, 'guide to install in another browser');
+    });
   });
 
   test('K-37: a hint and a running match with the longest table move nothing on the start', async ({

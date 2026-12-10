@@ -11,8 +11,35 @@ export const test = base.extend<{
   networkGuard: undefined;
   consoleGuard: undefined;
   expectedConsoleErrors: RegExp | undefined;
+  isInstalledApp: boolean;
+  appWindow: undefined;
 }>({
   expectedConsoleErrors: [undefined, { option: true }],
+  // US-IS-01, US-IS-02 (decision of the Product Owner 10.12.2026): the tests run as the installed
+  // app, the only way to use BoardBrain on iPhone and iPad, whose user agents the WebKit projects
+  // carry; a browser tab would show only the guide to install there. Tests of the tab set
+  // `test.use({ isInstalledApp: false })`.
+  isInstalledApp: [true, { option: true }],
+  appWindow: [
+    async ({ page, isInstalledApp }, run) => {
+      if (isInstalledApp) {
+        // Only the reading of the platform asks for it (Architecture 12.1); the layout of the
+        // app on the home screen of iOS (navigator.standalone) stays that of the tab.
+        await page.addInitScript(() => {
+          const original = window.matchMedia.bind(window);
+          window.matchMedia = (query) => {
+            const list = original(query);
+            if (query === '(display-mode: standalone)') {
+              Object.defineProperty(list, 'matches', { value: true });
+            }
+            return list;
+          };
+        });
+      }
+      await run(undefined);
+    },
+    { auto: true },
+  ],
   networkGuard: [
     async ({ page, baseURL }, run) => {
       const ownOrigin = new URL(baseURL ?? 'http://localhost').origin;

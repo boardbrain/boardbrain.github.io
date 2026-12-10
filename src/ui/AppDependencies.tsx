@@ -11,6 +11,7 @@ import type { UpdateService } from '@/app/services/updateService';
 import type { UpdateNote } from '@/app/ports';
 import type { RandomSource } from '@/core/random';
 import type { BoardBrainDb } from '@/infra/db/database';
+import type { InstallPrompt } from '@/infra/platform/installPrompt';
 import type { PlatformInfo } from '@/infra/platform/platform';
 import type { StorageProtection } from '@/infra/platform/storage';
 
@@ -43,6 +44,8 @@ export type AppDependencies = {
   readonly storage: StorageProtection;
   /** Browser, system and installation, read once for advice (US-DS-04, Architecture 12.1). */
   readonly platform: PlatformInfo;
+  /** The install dialog of the browser, where it offers one (US-IS-02, Architecture 12.1). */
+  readonly installPrompt: InstallPrompt;
   /** Controlled updates (Architecture 11.3, ADR-035). */
   readonly updates: UpdateService;
   /** What to tell once after the app loaded anew on another build (design I4-D N1). */

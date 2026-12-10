@@ -13,10 +13,7 @@ const SRC = path.join(ROOT, 'src');
  * Exports that stay although production code does not use them yet, with the reason.
  * Keep this list short; an entry needs a requirement or ADR that uses it later.
  */
-const KEEP_EXPORTS = new Map([
-  ['isExportReminderDue', 'I4-G: banner of the export reminder on the start (US-EI-07)'],
-  ['snoozeExportReminder', 'I4-G: "Später" at the export reminder (US-EI-07 AK-2)'],
-]);
+const KEEP_EXPORTS = new Map([]);
 
 function filesIn(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
