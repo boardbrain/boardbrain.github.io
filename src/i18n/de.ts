@@ -1021,7 +1021,6 @@ export const de = {
     ergebnisseNie: '{anzahl} Ergebnisse ohne Backup',
     text: 'Alle Daten in einer Datei · am besten auch außerhalb des Geräts',
     spaeter: 'Später',
-    spaeterHinweis: 'Erinnert in 7 Tagen wieder',
   },
   // I4-G: installing the app (US-IS-01, US-IS-02); B1: data come along through a backup.
   installation: {
