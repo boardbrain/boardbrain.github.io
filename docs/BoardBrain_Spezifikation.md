@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.40 |
+| Version | 0.41 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
 | Stand | 09.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
@@ -54,6 +54,7 @@
 | 0.38 | 06.12.2026 | Nach der Planung von I4-E (Anforderungsdokumentation 0.43, E-81 bis E-83): beim Umkehren der Wertung folgen die Sieger den Punkten, Sieger unter den Besten bleiben, vorher „Vor Bearbeiten“, wenn sich ein Sieger ändert (US-VW-07 AK-3, neu AK-5, 3.10); ein geändertes eigenes Spiel wird beim Import je Einstellung entschieden, mit den Regeln von „Spiel bearbeiten“, keine importierte Partie wird weggelassen (3.9 Regel 9, US-EI-04 neu AK-6); die letzten drei Importe zeigen, was sie übernommen haben (US-EI-06 neu AK-3, AK-4); Rückverfolgbarkeit (6) |
 | 0.39 | 08.12.2026 | Planung und Umsetzung von I4-F (Anforderungsdokumentation 0.44, E-84 bis E-90): eine mögliche Dublette wird einer meiner Partien zugeordnet, jede höchstens einmal, ein Vorschlag nur ohne Widerspruch (3.9 K4, US-EI-04 AK-2); gleiche Namen markiert, nichts vorbelegt (3.9 Regel 3, US-EI-05 AK-1, AK-2); ein eigenes Spiel ohne Punkte übernimmt nach Rückfrage die Punkte der Datei, ebenso ein geändertes eigenes Spiel (3.9 Regel 9, neu US-EI-04 AK-7, AK-6); Fragen in Schritten, nach einer geänderten Antwort „Neu gefragt“ (neu 3.9 Regel 15, neu US-EI-05 AK-8); „Das passiert“ vor der Übernahme (neu 3.9 Regel 16, neu US-EI-03 AK-13); die letzten Importe zeigen, ob sie noch wirken (US-EI-06 neu AK-5); ein geändertes eigenes Spiel kann ein anderes Spiel sein (3.9 Regel 9, neu US-EI-04 AK-8, E-88); Farben am Tisch zählen nicht, meine bleiben (3.9 Regel 7, E-89); die Spielbindung, die mehr offen lässt, und die passendste Dublette wie ein Vorschlag gezeichnet, Catan-Farben als Münzen, bei K4 die Frage „Dieselbe Partie bei dir?“ mit „deine bleibt“, mögliche Dubletten auch über Mitternacht, kein Vorschlag bei Gleichstand (3.9 K4, Regel 3, E-90) und Farben auf „Das passiert“ (3.9 Regel 16) |
 | 0.40 | 09.12.2026 | Umsetzung des Verlaufs der Importe in I4-F: Die Liste der letzten Importe kommt aus einem eigenen Verlauf, nicht aus den Sicherungspunkten, wie in E-86 entschieden (3.10); die Seite eines Imports nennt Personen, Tische und Spiele einzeln und bei geänderten Partien, was sich geändert hat (US-EI-06 AK-3, E-91) |
+| 0.41 | 09.12.2026 | K-39: Der Filter der Statistik gilt auch für die Ergebnisse einer Gruppe und bleibt beim Wechsel der Reiter stehen (neu US-ER-04 AK-3, ergänzt US-ST-03 AK-3 und 3.8; Anforderungsdokumentation 0.45, FA-ER-13, E-92) |
 
 ## Inhaltsverzeichnis
 
@@ -360,7 +361,7 @@ Alle Kennzahlen beziehen sich auf eine Gruppe und den aktuell gewählten Filter 
 
 Niederlagen und Unentschieden beenden eine Siegesserie. Mit einem Sieg endet die Durststrecke; ist die aktuelle Siegesserie größer als 0, ist die aktuelle Durststrecke 0.
 
-**Filter** *(neu in 0.24)*: Spiel (nur Spiele, von denen die Gruppe im Zeitraum Partien hat, und nur bei mehr als einem; bei einer Gruppe mit einem Spiel steht es fest), bei Catan die Spielversion (nur wenn im Zeitraum beide gespielt wurden) und der Zeitraum: Gesamt, ein Kalenderjahr mit Partien, die letzten 3 oder 12 Monate (bis einschließlich heute) oder ein eigener Zeitraum mit Beginn und Ende, beide einschließlich. Ein eigener Zeitraum braucht Beginn und Ende, der Beginn liegt nicht nach dem Ende und das Ende nicht nach heute. Als Schnellwahl stehen nur die Jahre mit Partien im laufenden und in den zwei vorigen Kalenderjahren bereit; ältere Jahre wählt man über den eigenen Zeitraum, ein ganzes Kalenderjahr heißt dann wie das Jahr (Product Owner 26.11.2026).
+**Filter** *(neu in 0.24)*: Spiel (nur Spiele, von denen die Gruppe im Zeitraum Partien hat, und nur bei mehr als einem; bei einer Gruppe mit einem Spiel steht es fest), bei Catan die Spielversion (nur wenn im Zeitraum beide gespielt wurden) und der Zeitraum: Gesamt, ein Kalenderjahr mit Partien, die letzten 3 oder 12 Monate (bis einschließlich heute) oder ein eigener Zeitraum mit Beginn und Ende, beide einschließlich. Ein eigener Zeitraum braucht Beginn und Ende, der Beginn liegt nicht nach dem Ende und das Ende nicht nach heute. Als Schnellwahl stehen nur die Jahre mit Partien im laufenden und in den zwei vorigen Kalenderjahren bereit; ältere Jahre wählt man über den eigenen Zeitraum, ein ganzes Kalenderjahr heißt dann wie das Jahr (Product Owner 26.11.2026). Der Filter gilt auch für die Liste der Ergebnisse der Gruppe; Statistik und Liste teilen ihn, er bleibt beim Wechsel zwischen „Am Tisch“, „Ergebnisse“ und „Statistik“ stehen, bis man die Gruppe verlässt. Die Sortierung der Rangliste betrifft nur die Statistik (E-92). *(ergänzt in 0.41)*
 
 **Rangliste:** Das Sortierkriterium ist manuell wählbar: Siege (Standard), Durchschnittsplatz (wenn im Filter Partien mit Plätzen liegen), Durchschnittspunkte (nur bei einem einzelnen Spiel mit Punkten), längste Siegesserie. Die aktuelle Siegesserie ist kein Kriterium (E-57). *(geändert in 0.24)* Bei Gleichstand im gewählten Kriterium entscheiden nacheinander Siege, Unentschieden, Durchschnittsplatz und Durchschnittspunkte, soweit sie im Filter vorkommen. Ein kleinerer Durchschnittsplatz ist besser, ebenso kleinere Durchschnittspunkte bei „Wenigste Punkte gewinnen“; Personen ohne Wert („–“) stehen hinter denen mit Wert. *(geändert in 0.21)* **Was angezeigt wird, entscheidet:** Verglichen wird überall der angezeigte, gerundete Wert, also Durchschnitte auf zwei Nachkommastellen; gleich angezeigte Werte sind Gleichstand, dann entscheiden die Folgekriterien. Gerundet wird aus den ganzen Zahlen (Summe · 100 ÷ Anzahl), halbe Stellen weg von der Null, also 2,045 zu 2,05 und −2,045 zu −2,05. Das gilt ebenso für Podest, Spitzenreiter der Tischkarte und die Länge der Balken (E-67). *(neu in 0.32)* Bei vollständigem Gleichstand teilen sich Personen einen Rang. **Podest:** die Ränge 1 bis 3; wer einen Rang teilt, steht mit auf dessen Stufe, und wer bei Siegen oder der längsten Serie 0 hat, steht nicht darauf (Product Owner 26.11.2026). Unter dem Podest stehen die Zahl der Partien und „seit“ der ersten Partie; reicht der Filter nicht bis zur neuesten Partie, die Spanne von der ersten bis zur letzten. Siegquote und Siege ergeben in einer Gruppe stets dieselbe Reihenfolge und sind deshalb kein eigenes Kriterium; Unentschieden sind kein Sortierkriterium.
 
@@ -873,10 +874,11 @@ Bezug: FA-ER-09
 
 #### US-ER-04 Ergebnisse einer Gruppe ansehen · M
 Als Nutzer möchte ich alle Ergebnisse einer Gruppe chronologisch sehen, damit ich die Historie nachvollziehen kann.
-Bezug: FA-ER-08 → 3.7
+Bezug: FA-ER-08, FA-ER-13 → 3.7, 3.8
 
 - **AK-1:** Gegeben eine Gruppe, dann zeigt eine Liste alle Ergebnisse mit Datum, ggf. Uhrzeit, Spiel und Sieger bzw. Unentschieden, neueste zuerst gemäß 3.7.
 - **AK-2:** Gegeben ein Eintrag, wenn ich ihn öffne, dann sehe ich alle erfassten Daten.
+- **AK-3:** Gegeben ein Filter nach Spiel, Spielversion oder Zeitraum (US-ST-03), dann zeigt die Liste nur die passenden Ergebnisse; der Filter steht über der Liste wie in der Statistik und bleibt beim Wechsel zwischen Liste und Statistik stehen, auch beim Weg über „Am Tisch“ und zurück aus einem geöffneten Ergebnis. Gibt es im Zeitraum kein Ergebnis, erscheint derselbe Hinweis wie in der Statistik (US-ST-03 AK-6). *(neu in 0.41, E-92)*
 
 #### US-ER-05 Ergebnis bearbeiten und löschen · M
 Als Nutzer möchte ich Ergebnisse korrigieren oder löschen, damit Fehler die Statistik nicht verfälschen.
@@ -927,7 +929,7 @@ Bezug: FA-ST-06, FA-ST-07, FA-ST-10
 
 - **AK-1:** Gegeben eine globale Gruppe, dann kann ich zwischen „Alle Spiele“ und einem einzelnen Spiel filtern.
 - **AK-2:** Gegeben der Filter steht auf Catan (oder die Gruppe ist an Catan gebunden), dann kann ich zusätzlich zwischen „Gesamt“, „Basisspiel“ und „Städte & Ritter“ wählen.
-- **AK-3:** Gegeben ein Filter, dann gilt er für Kennzahlen, Rangliste und Diagramme gleichermaßen.
+- **AK-3:** Gegeben ein Filter, dann gilt er für Kennzahlen, Rangliste und Diagramme gleichermaßen und ebenso für die Liste der Ergebnisse der Gruppe (US-ER-04 AK-3). *(ergänzt in 0.41)*
 - **AK-4:** Gegeben der Filter umfasst mehrere Spiele, dann werden keine Durchschnittspunkte, keine durchschnittliche Spieldauer und keine Rekorde einzelner Spiele angezeigt; der Durchschnittsplatz bleibt, weil an einem festen Tisch stets gleich viele Personen spielen (E-45). *(ergänzt in 0.19, geändert in 0.21 und 0.24)*
 - **AK-5:** Gegeben die Statistik, dann kann ich den Zeitraum nach 3.8 wählen (Gesamt, Jahre mit Partien bis zwei Jahre zurück, letzte 3 oder 12 Monate, eigener Zeitraum); der Zeitraum gilt wie der übrige Filter für alles. *(neu in 0.24, FA-ST-10)*
 - **AK-6:** Gegeben ein eigener Zeitraum ohne Beginn oder Ende, mit Beginn nach dem Ende oder Ende nach heute, dann sehe ich den Fehler sofort und kann ihn nicht übernehmen; sonst zeigt die Schaltfläche, wie viele Partien darin liegen. Gibt es im Zeitraum keine Partie, erscheint ein Hinweis mit einer Schaltfläche, den Zeitraum zu ändern. *(neu in 0.24)*
@@ -1297,6 +1299,7 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-ER-10 | US-ER-01, US-AB-06, US-AB-07 |
 | FA-ER-11 | US-ER-02 |
 | FA-ER-12 | US-ER-06 |
+| FA-ER-13 | US-ER-04 |
 | FA-NB-01 | US-NB-01 |
 | FA-NB-02 | US-NB-01, US-NB-04 |
 | FA-NB-03, FA-NB-04 | US-NB-02 |

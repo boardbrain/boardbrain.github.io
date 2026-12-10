@@ -24,12 +24,18 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import { ChevronIcon, TableIcon } from '@/ui/components/Icons';
 import { Page } from '@/ui/components/Page';
 import { PressableLink } from '@/ui/components/Pressable';
+import { StickyBar } from '@/ui/components/StickyBar';
 import { cx } from '@/ui/components/classNames';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
-import { gameNameOf, WinnerCoins } from '@/ui/views/management/GroupResults';
+import { WinnerCoins } from '@/ui/views/management/GroupResults';
 import overview from '@/ui/views/management/Overview.module.css';
 import results from '@/ui/views/management/GroupResults.module.css';
-import { dayHeading, daysNewestFirst, winnerText } from '@/ui/views/management/resultList';
+import {
+  dayHeading,
+  daysNewestFirst,
+  gameNameOf,
+  winnerText,
+} from '@/ui/views/management/resultList';
 import { SlidingSegments } from '@/ui/views/statistics/StatsMotion';
 import {
   gameChoices,
@@ -332,14 +338,14 @@ function MatchMarkList({
   return (
     <Page title={group.name} backFallback="/daten/partien" hasFooter>
       {options.length > 0 && (
-        <div className={styles.filterBar}>
+        <StickyBar className={styles.filterBar}>
           <SlidingSegments
             label={t('daten.spiel')}
             options={options}
             selected={chosen}
             onSelect={setFilter}
           />
-        </div>
+        </StickyBar>
       )}
       <div ref={listRef} className={results.days}>
         {days.map((day) => {

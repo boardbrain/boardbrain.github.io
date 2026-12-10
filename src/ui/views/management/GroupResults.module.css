@@ -1,3 +1,10 @@
+/* The filter of the statistics above the list (K-39), spaced as in the tab "Statistik". */
+.filtered {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
 /* Design I3-C EM3: a heading per day, below the results of the day as a card of rows. */
 .days {
   display: grid;

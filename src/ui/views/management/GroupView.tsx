@@ -40,6 +40,17 @@ function tabOf(value: string | null, home: TableTab): TableTab {
   return value === 'am-tisch' || value === 'ergebnisse' || value === 'statistik' ? value : home;
 }
 
+// The address with another tab; everything else in it, the filter, stays (K-39).
+function withTab(current: URLSearchParams, tab: TableTab | null): URLSearchParams {
+  const next = new URLSearchParams(current);
+  if (tab === null) {
+    next.delete('reiter');
+  } else {
+    next.set('reiter', tab);
+  }
+  return next;
+}
+
 // The result just stored, passed along by the form (design I3-C HL1); anything else is ignored.
 function highlightOf(state: unknown): MatchId | null {
   if (typeof state !== 'object' || state === null || !('highlight' in state)) {
@@ -131,8 +142,9 @@ export function GroupView({
   const count = group.members.length;
   const selectTab = (key: TableTab): void => {
     // The tab is part of the address, so the back key from a result returns to it; switching
-    // tabs adds no entry to the history.
-    setSearchParams(key === home ? {} : { reiter: key }, { replace: true });
+    // tabs adds no entry to the history. The filter stays, "Statistik" and "Ergebnisse" share it
+    // until the page is left (K-39).
+    setSearchParams(withTab(searchParams, key === home ? null : key), { replace: true });
   };
   return (
     <Page

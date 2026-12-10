@@ -1,0 +1,109 @@
+/* The filter of the matches of a table (design I3-D ZE2): the bar above the tabs "Statistik" and
+   "Ergebnisse" (K-39), the hint for a period without matches; docs/design/i3e-charts-final-preview.html. */
+
+/* Pills as in the app (PillButton): the period, "Ergebnis eintragen", "Zeitraum ändern". */
+.pill {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--color-accent-text);
+  white-space: nowrap;
+  text-decoration: none;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.pillOn {
+  border-color: var(--color-accent-text);
+}
+
+.pillText {
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Filter bar: stays at the top while scrolling (design I3-D), as a StickyBar with its backdrop
+   only while the content runs beneath it (K-39). */
+.filterBar {
+  display: grid;
+  gap: 8px;
+  margin: -8px calc(-1 * var(--page-padding-side)) -10px;
+  padding: 8px var(--page-padding-side) 10px;
+}
+
+@media (width >= 62.5rem) {
+  .filterBar {
+    margin-right: 0;
+    margin-left: 0;
+    padding-right: 0;
+    padding-left: 0;
+  }
+}
+
+.grow {
+  flex: 1;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.filterRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.games {
+  flex: 1;
+}
+
+/* Without results */
+.empty {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 44px 20px;
+  text-align: center;
+  border: 1px dashed var(--color-border);
+  border-radius: 16px;
+}
+
+.empty .pill {
+  margin-top: 8px;
+}
+
+.emptyArt {
+  display: flex;
+  gap: 6px;
+  align-items: end;
+  height: 54px;
+  margin-bottom: 8px;
+}
+
+.emptyArt i {
+  width: 16px;
+  background: var(--color-accent-text);
+  border-radius: 5px 5px 2px 2px;
+  opacity: 0.5;
+}
+
+.emptyBar1 {
+  height: 45%;
+}
+
+.emptyBar2 {
+  height: 80%;
+}
+
+.emptyBar3 {
+  height: 60%;
+}

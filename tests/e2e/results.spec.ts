@@ -521,7 +521,9 @@ test.describe('US-AB-06 AK-2 and US-AB-07 the result of the running match', () =
     const question = page.getByRole('alertdialog', { name: 'Änderungen übernehmen?' });
     await question.getByRole('button', { name: 'Übernehmen' }).click();
     await expect(sheet).toBeHidden();
-    expect(before - (await minutesOf())).toBeGreaterThanOrEqual(4);
+    // The timer shows the stored pause once the read hook has the saved session; reading it only
+    // once raced that under load (E2E run of K-39, 10.12.2026).
+    await expect.poll(async () => before - (await minutesOf())).toBeGreaterThanOrEqual(4);
     expect(before - (await minutesOf())).toBeLessThanOrEqual(5);
 
     // Pausing acts at once; "Fertig" without a change just closes, as does going back.

@@ -192,6 +192,11 @@
   /* Translucent tag in front of a picture, e.g. "nur Catan" on a table (design I2-C, L2) */
   --color-tag-glass: color-mix(in srgb, var(--color-surface-raised) 45%, transparent);
 
+  /* Backdrop of a bar that stays at the top while content scrolls beneath it, e.g. the filter
+     of the statistics and the results (K-39) */
+  --color-sticky-glass: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  --shadow-sticky-bar: 0 10px 16px -12px #000c;
+
   /*
    * Illustrations (design I2-C, docs/design/i2-match-final-preview.html): landscape of the Catan
    * card, pictures of the draws (hexes, harbours, number tokens), resource symbols and resource

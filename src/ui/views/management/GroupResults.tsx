@@ -1,14 +1,14 @@
 import { animate, useReducedMotion } from 'motion/react';
 import { useEffect, useEffectEvent, useRef, type Ref } from 'react';
-import type { CustomGame, GameId, Group, Match, MatchId, Person } from '@/core/model';
-import { CATAN_GAME_ID } from '@/games/catan';
+import type { CustomGame, Group, Match, MatchId, Person } from '@/core/model';
 import { t } from '@/i18n/t';
 import { useMatchesOfGroup } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { ChevronIcon, TrophyIcon } from '@/ui/components/Icons';
 import { PressableLink } from '@/ui/components/Pressable';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
-import { dayHeading, daysNewestFirst, winnerText } from './resultList';
+import { MatchFilter } from '@/ui/views/statistics/MatchFilter';
+import { dayHeading, daysNewestFirst, gameNameOf, winnerText } from './resultList';
 import overview from './Overview.module.css';
 import styles from './GroupResults.module.css';
 import { useToday } from '@/ui/views/games/useToday';
@@ -26,16 +26,6 @@ export function resultHref(groupId: string, matchId: string): string {
   return `/verwaltung/gruppen/${groupId}/ergebnisse/${matchId}`;
 }
 
-/**
- * The name of a game of a result: Catan or a custom game, also an archived one.
- */
-export function gameNameOf(gameId: GameId, customGames: readonly CustomGame[]): string {
-  if (gameId === CATAN_GAME_ID) {
-    return t('spiele.namen.catan');
-  }
-  return customGames.find((game) => game.id === gameId)?.name ?? '';
-}
-
 type GroupResultsProps = {
   readonly group: Group;
   readonly persons: readonly Person[];
@@ -49,7 +39,8 @@ type GroupResultsProps = {
 /**
  * The results of a table (US-ER-04 AK-1, design I3-C EM3): newest first, a heading per day, each
  * result as a row with the symbol of the game, its name and time and the coins of the winners;
- * a row opens the result (AK-2). The list updates itself on every change (US-ER-05 AK-3).
+ * a row opens the result (AK-2). The filter of the statistics stands above and applies here as
+ * well (AK-3, K-39). The list updates itself on every change (US-ER-05 AK-3).
  */
 export function GroupResults({
   group,
@@ -94,13 +85,19 @@ export function GroupResults({
     );
   }
   return (
-    <ResultDays
-      ref={listRef}
-      matches={matches}
-      groups={[group]}
-      persons={persons}
-      customGames={customGames}
-    />
+    <div className={styles.filtered}>
+      <MatchFilter matches={matches} customGames={customGames}>
+        {(selection) => (
+          <ResultDays
+            ref={listRef}
+            matches={selection.matches}
+            groups={[group]}
+            persons={persons}
+            customGames={customGames}
+          />
+        )}
+      </MatchFilter>
+    </div>
   );
 }
 

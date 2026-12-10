@@ -137,6 +137,45 @@ test.describe('US-ST-01 to US-ST-05 statistics of a table (design I3-D)', () => 
     await expect(progression).toBeHidden();
   });
 
+  test('K-39, US-ER-04 AK-3: the filter of the statistics applies to the results', async ({
+    page,
+  }) => {
+    await seedResults(page, TABLE, RESULTS);
+    await page.goto('/#/statistik');
+    await page.getByRole('link', { name: 'Freitagsrunde, 5 Partien, vorn Ben, 3 Siege' }).click();
+
+    // Uno in the statistics, then the tab "Ergebnisse": the filter stays and keeps three of five.
+    await page
+      .getByRole('radiogroup', { name: 'Spiel' })
+      .getByRole('radio', { name: /Uno/u })
+      .click();
+    await page.getByRole('tab', { name: 'Ergebnisse' }).click();
+    const results = page.getByRole('tabpanel', { name: 'Ergebnisse' });
+    const rows = results.getByRole('link', { name: /gewinnt/u });
+    await expect(rows).toHaveCount(3);
+    await expect(results.getByRole('link', { name: /^Catan/u })).toHaveCount(0);
+    await expect(
+      results.getByRole('radiogroup', { name: 'Spiel' }).getByRole('radio', { name: /Uno/u }),
+    ).toBeChecked();
+
+    // A result opens; back returns to the filtered list.
+    await rows.first().click();
+    await expect(page.getByRole('heading', { name: 'Uno', level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Zurück' }).click();
+    await expect(rows).toHaveCount(3);
+
+    // All games again in the list, also back in the statistics.
+    await results
+      .getByRole('radiogroup', { name: 'Spiel' })
+      .getByRole('radio', { name: /Alle/u })
+      .click();
+    await expect(rows).toHaveCount(5);
+    await page.getByRole('tab', { name: 'Statistik' }).click();
+    await expect(
+      page.getByRole('radiogroup', { name: 'Spiel' }).getByRole('radio', { name: /Alle/u }),
+    ).toBeChecked();
+  });
+
   test('a table without results invites to enter the first one', async ({ page }) => {
     await seedDatabase(page, [TABLE]);
 

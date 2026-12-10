@@ -68,6 +68,87 @@ async function seed(db: BoardBrainDb, matches: readonly Match[]): Promise<void> 
   await db.matches.bulkAdd([...matches]);
 }
 
+describe('US-ER-04 AK-3 The filter of the statistics applies to the results (K-39)', () => {
+  const ROWS = /gewinnt|Unentschieden/u;
+
+  it('AK-3: a game in the filter keeps only its results', async () => {
+    const { db } = renderWithApp(<OverviewRoutes />, {
+      path: `${RESULTS}&spiel=${CATAN_GAME_ID}`,
+    });
+    await seed(db, [UNO_DRAW, CATAN, UNO_LATER]);
+
+    const games = await screen.findByRole('radiogroup', { name: 'Spiel' });
+    expect(within(games).getByRole('radio', { name: /Catan/u })).toBeChecked();
+    const rows = await screen.findAllByRole('link', { name: ROWS });
+    expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual([
+      'Catan, 19:00, Ben gewinnt',
+    ]);
+  });
+
+  it('AK-3: the filter stays when switching tabs, also by way of "Am Tisch"', async () => {
+    const user = userEvent.setup();
+    const { db, router } = renderWithApp(<OverviewRoutes />, { path: RESULTS });
+    await seed(db, [UNO_DRAW, CATAN, UNO_LATER]);
+
+    await user.click(
+      within(await screen.findByRole('radiogroup', { name: 'Spiel' })).getByRole('radio', {
+        name: /Uno/u,
+      }),
+    );
+    expect(
+      (await screen.findAllByRole('link', { name: ROWS })).map((row) =>
+        row.getAttribute('aria-label'),
+      ),
+    ).toEqual(['Uno, Ben gewinnt', 'Uno, 20:15, Unentschieden: Anna und Ben']);
+    const filter = new URLSearchParams(router.state.location.search).get('spiel');
+    expect(filter).not.toBeNull();
+
+    await user.click(screen.getByRole('tab', { name: 'Statistik' }));
+    const statistics = within(screen.getByRole('tabpanel', { name: 'Statistik' }));
+    expect(
+      within(await statistics.findByRole('radiogroup', { name: 'Spiel' })).getByRole('radio', {
+        name: /Uno/u,
+      }),
+    ).toBeChecked();
+
+    await user.click(screen.getByRole('tab', { name: 'Am Tisch' }));
+    expect(new URLSearchParams(router.state.location.search).get('spiel')).toBe(filter);
+    await user.click(screen.getByRole('tab', { name: 'Ergebnisse' }));
+    expect(await screen.findAllByRole('link', { name: ROWS })).toHaveLength(2);
+  });
+
+  it('AK-3: back from a result the filter still stands', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<OverviewRoutes />, {
+      path: `${RESULTS}&spiel=${CATAN_GAME_ID}`,
+    });
+    await seed(db, [UNO_DRAW, CATAN, UNO_LATER]);
+
+    await user.click(await screen.findByRole('link', { name: 'Catan, 19:00, Ben gewinnt' }));
+    await screen.findByRole('heading', { name: 'Catan', level: 1 });
+    await user.click(screen.getByRole('button', { name: 'Zurück' }));
+
+    expect(await screen.findAllByRole('link', { name: ROWS })).toHaveLength(1);
+  });
+
+  it('AK-3: a period without results says so and offers another one', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<OverviewRoutes />, { path: `${RESULTS}&zeitraum=2024` });
+    await seed(db, [UNO_DRAW, CATAN, UNO_LATER]);
+
+    expect(await screen.findByText('Keine Partien im Zeitraum')).toBeVisible();
+    expect(screen.queryByRole('link', { name: ROWS })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Zeitraum ändern' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Zeitraum' })).getByRole('button', {
+        name: /Gesamt/u,
+      }),
+    );
+
+    expect(await screen.findAllByRole('link', { name: ROWS })).toHaveLength(3);
+  });
+});
+
 describe('US-ER-04 Results of a table (table page, design I3-C)', () => {
   it('AK-1: the tab "Ergebnisse" lists the results newest first with game, time and winner', async () => {
     const { db } = renderWithApp(<OverviewRoutes />, { path: RESULTS });

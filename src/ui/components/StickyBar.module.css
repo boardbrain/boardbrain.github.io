@@ -1,0 +1,20 @@
+/* A bar that stays at the top while the content scrolls below it (K-39): without a background of
+   its own at rest; the backdrop fades in (Motion) only once content runs beneath it. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+}
+
+/* Translucent and blurred, so the light of the page shows through; a soft shadow instead of a
+   hard line at the bottom. Behind the content of the bar (the bar is its own stacking context). */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--color-sticky-glass);
+  box-shadow: var(--shadow-sticky-bar);
+  opacity: 0;
+  backdrop-filter: blur(14px);
+}
