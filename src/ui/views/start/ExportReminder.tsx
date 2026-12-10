@@ -8,8 +8,7 @@ import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import { DeliverButtons } from '@/ui/views/data/DeliverButtons';
 import data from '@/ui/views/data/DataView.module.css';
-import { reminderLine } from './reminderModel';
-import { backupRows } from './updateModel';
+import { reminderLine, reminderRows } from './reminderModel';
 import styles from './InstallHint.module.css';
 import sheet from './UpdateSheet.module.css';
 import start from './StartView.module.css';
@@ -75,7 +74,7 @@ export function ExportReminderSheet({
     throw failure.error;
   }
   const title = t('erinnerung.banner');
-  const rows = backupRows({ ...reminder, hasChanges: true }, now);
+  const rows = reminderRows(reminder, now);
 
   function later(): void {
     if (isBusy) {

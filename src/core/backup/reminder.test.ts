@@ -173,13 +173,18 @@ describe('US-EI-07 what the reminder tells (design I4-G)', () => {
       lastFullBackupAt: LONG_AGO,
       resultsSince: 3,
       isOld: true,
+      hasManyResults: false,
     });
   });
 
   it('AK-1: tells many results without a full backup, which is not old yet', () => {
     const state: AppState = { firstDataAt: RECENT, lastUserDataChangeAt: RECENT };
 
-    expect(exportReminderOf(state, NOW, results(10))).toEqual({ resultsSince: 10, isOld: false });
+    expect(exportReminderOf(state, NOW, results(10))).toEqual({
+      resultsSince: 10,
+      isOld: false,
+      hasManyResults: true,
+    });
   });
 
   it('AK-2, AK-4: is null when not due or hidden with "Später"', () => {

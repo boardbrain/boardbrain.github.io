@@ -86,6 +86,8 @@ export type ExportReminder = {
   readonly resultsSince: number;
   /** The last full backup (or the first data) is more than 30 days ago. */
   readonly isOld: boolean;
+  /** At least 10 results were recorded since the last full backup. */
+  readonly hasManyResults: boolean;
 };
 
 /**
@@ -105,7 +107,7 @@ export function exportReminderOf(
   return {
     ...(lastFullBackupAt === undefined ? {} : { lastFullBackupAt }),
     resultsSince,
-    isOld: backupDue(state, now, recordedAt).isOld,
+    ...backupDue(state, now, recordedAt),
   };
 }
 
