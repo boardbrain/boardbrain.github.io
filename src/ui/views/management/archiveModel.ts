@@ -1,4 +1,4 @@
-import type { GameId, Group, GroupId } from '@/core/model';
+import { isSameName, type GameId, type Group, type GroupId } from '@/core/model';
 import { t } from '@/i18n/t';
 import type { CurrentScorePad, CurrentSession } from '@/infra/db/readHooks';
 import type { LockKind } from '@/ui/views/data/RestoreLock';
@@ -214,4 +214,16 @@ export function gameLock(
     (pad.status === 'unsupported' && isLockReported)
     ? 'score-pad'
     : null;
+}
+
+/**
+ * The archived one that holds a name (design I5-B N1): a new or changed name may not be the name of
+ * an archived person, table or game either (E-31), so the hint leads to it; `undefined` if no
+ * archived one holds the name.
+ */
+export function archivedNamed<T extends { readonly name: string; readonly archived: boolean }>(
+  records: readonly T[],
+  name: string,
+): T | undefined {
+  return records.find((record) => record.archived && isSameName(record.name, name));
 }

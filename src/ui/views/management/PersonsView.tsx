@@ -15,6 +15,8 @@ import { CloseIcon, PlusIcon, SearchIcon } from '@/ui/components/Icons';
 import { NameForm } from '@/ui/components/NameForm';
 import { Notice } from '@/ui/components/Notice';
 import { Page } from '@/ui/components/Page';
+import { ArchivedNameText, ArchiveFold } from './ArchiveControls';
+import { archivedNamed } from './archiveModel';
 import { PersonCard } from './PersonCard';
 import styles from './PersonsView.module.css';
 import { PressableButton } from '@/ui/components/Pressable';
@@ -71,6 +73,20 @@ export function PersonsView(): React.JSX.Element {
   const isFormOpen = isAdding || persons?.length === 0;
   const matches = findPersons(persons ?? [], query);
   const trimmedQuery = query.trim();
+  // Design I5-B C: archived persons folded at the end; a search finds them too.
+  const active = matches.filter((person) => !person.archived);
+  const archived = matches.filter((person) => person.archived);
+  // N1: a name of an archived person leads to her.
+  const archivedHolder = archivedNamed(persons ?? [], name);
+  const takenError =
+    archivedHolder === undefined ? (
+      t('personen.gleicherName', { name: cleanName(name) })
+    ) : (
+      <ArchivedNameText
+        name={archivedHolder.name}
+        href={`/verwaltung/personen/${archivedHolder.id}`}
+      />
+    );
 
   function handleNameChange(value: string): void {
     setName(value);
@@ -146,7 +162,7 @@ export function PersonsView(): React.JSX.Element {
             isFocused={isAdding}
             onValueChange={handleNameChange}
             onSubmit={save}
-            error={isTaken ? t('personen.gleicherName', { name: cleanName(name) }) : null}
+            error={isTaken ? takenError : null}
           >
             {/* Only if a person was created in the meantime; the live check shows it right after. */}
             {visibleMessage?.error === 'name-duplicate' && !isTaken && (
@@ -184,13 +200,22 @@ export function PersonsView(): React.JSX.Element {
               </PressableButton>
             </CardItem>
           )}
-          {matches.map((person) => (
+          {active.map((person) => (
             <CardItem key={person.id}>
               <PersonCard person={person} tables={tablesOfPerson(groups ?? [], person.id)} />
             </CardItem>
           ))}
         </CardGrid>
       )}
+      <ArchiveFold count={archived.length} isOpenAnyway={trimmedQuery !== ''}>
+        <CardGrid size="small" label={t('archiv.archiviert')}>
+          {archived.map((person) => (
+            <CardItem key={person.id}>
+              <PersonCard person={person} tables={tablesOfPerson(groups ?? [], person.id)} />
+            </CardItem>
+          ))}
+        </CardGrid>
+      </ArchiveFold>
     </Page>
   );
 }

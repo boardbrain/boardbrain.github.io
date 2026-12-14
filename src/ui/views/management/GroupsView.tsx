@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { findGroups, type Group, type Person } from '@/core/model';
+import { findGroups, type Group, type GroupMatch, type Person } from '@/core/model';
 import { t } from '@/i18n/t';
 import { useCustomGames, useGroups, useMatchesByGroup, usePersons } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
@@ -9,6 +9,7 @@ import { EditorDialog } from '@/ui/components/EditorDialog';
 import { CloseIcon, PlusIcon, SearchIcon } from '@/ui/components/Icons';
 import { Notice } from '@/ui/components/Notice';
 import { Page } from '@/ui/components/Page';
+import { ArchiveFold } from './ArchiveControls';
 import { GroupEditor } from './GroupEditor';
 import { bindingLabel } from './groupBinding';
 import { GroupTable, type TableSeat } from './GroupTable';
@@ -50,6 +51,49 @@ export function GroupsView(): React.JSX.Element {
   const canCreate = activePersons.length >= MIN_PERSONS_FOR_GROUP;
   const matches = findGroups(groups ?? [], persons ?? [], query);
   const trimmedQuery = query.trim();
+  const activeMatches = matches.filter(({ group }) => !group.archived);
+  const archivedMatches = matches.filter(({ group }) => group.archived);
+
+  function card({ group, memberNames }: GroupMatch): React.JSX.Element {
+    // K-41: the number of matches in the corners, like on the game cards (PO 09.12.2026).
+    const count = matchesByGroup?.get(group.id)?.length ?? 0;
+    return (
+      <CardItem key={group.id}>
+        {/* US-VW-05 AK-3: a table opens its page. */}
+        <PressableLink
+          to={`/verwaltung/gruppen/${group.id}`}
+          look="card"
+          className={cx(cardParts.card, styles.card)}
+        >
+          <span className={cardParts.corner} aria-hidden="true">
+            {count}
+          </span>
+          <GroupTable seats={seatsOf(group, persons ?? [])} size="small" />
+          {/* K-41: the name at most two lines, the lines below one each; the card keeps its
+                size with every name. */}
+          <span className={cardParts.nameSlot}>
+            <strong className={cardParts.name}>{group.name}</strong>
+          </span>
+          <span className={cx(cardParts.line, styles.meta)}>
+            {t('gruppen.bindungText', {
+              bindung: bindingLabel(group, customGames ?? []),
+              anzahl: group.members.length,
+            })}
+          </span>
+          {/* Always there, so a hit of the search does not move the other parts. */}
+          <span className={cx(cardParts.line, styles.match)}>
+            {memberNames.length > 0 &&
+              t(memberNames.length === 1 ? 'gruppen.treffer.einer' : 'gruppen.treffer.mehrere', {
+                namen: memberNames.join(', '),
+              })}
+          </span>
+          <span className={cardParts.cornerBottom} aria-hidden="true">
+            {count}
+          </span>
+        </PressableLink>
+      </CardItem>
+    );
+  }
 
   function toggleSearch(): void {
     setIsSearchOpen(!isSearchOpen);
@@ -138,50 +182,14 @@ export function GroupsView(): React.JSX.Element {
             <strong className={cardParts.newLabel}>{t('gruppen.neu')}</strong>
           </PressableButton>
         </CardItem>
-        {matches.map(({ group, memberNames }) => {
-          // K-41: the number of matches in the corners, like on the game cards (PO 09.12.2026).
-          const count = matchesByGroup?.get(group.id)?.length ?? 0;
-          return (
-            <CardItem key={group.id}>
-              {/* US-VW-05 AK-3: a table opens its page. */}
-              <PressableLink
-                to={`/verwaltung/gruppen/${group.id}`}
-                look="card"
-                className={cx(cardParts.card, styles.card)}
-              >
-                <span className={cardParts.corner} aria-hidden="true">
-                  {count}
-                </span>
-                <GroupTable seats={seatsOf(group, persons ?? [])} size="small" />
-                {/* K-41: the name at most two lines, the lines below one each; the card keeps its
-                  size with every name. */}
-                <span className={cardParts.nameSlot}>
-                  <strong className={cardParts.name}>{group.name}</strong>
-                </span>
-                <span className={cx(cardParts.line, styles.meta)}>
-                  {t('gruppen.bindungText', {
-                    bindung: bindingLabel(group, customGames ?? []),
-                    anzahl: group.members.length,
-                  })}
-                </span>
-                {/* Always there, so a hit of the search does not move the other parts. */}
-                <span className={cx(cardParts.line, styles.match)}>
-                  {memberNames.length > 0 &&
-                    t(
-                      memberNames.length === 1
-                        ? 'gruppen.treffer.einer'
-                        : 'gruppen.treffer.mehrere',
-                      { namen: memberNames.join(', ') },
-                    )}
-                </span>
-                <span className={cardParts.cornerBottom} aria-hidden="true">
-                  {count}
-                </span>
-              </PressableLink>
-            </CardItem>
-          );
-        })}
+        {activeMatches.map(card)}
       </CardGrid>
+      {/* Design I5-B C: archived tables folded at the end; a search finds them too. */}
+      <ArchiveFold count={archivedMatches.length} isOpenAnyway={trimmedQuery !== ''}>
+        <CardGrid size="large" label={t('archiv.archiviert')}>
+          {archivedMatches.map(card)}
+        </CardGrid>
+      </ArchiveFold>
       {groups?.length === 0 && trimmedQuery === '' && (
         <p className={styles.hint}>{t('gruppen.leer')}</p>
       )}
@@ -195,7 +203,7 @@ export function GroupsView(): React.JSX.Element {
           <GroupEditor
             persons={activePersons}
             customGames={customGames ?? []}
-            takenNames={(groups ?? []).map((group) => group.name)}
+            otherGroups={groups ?? []}
             onSaved={() => {
               setIsEditing(false);
             }}

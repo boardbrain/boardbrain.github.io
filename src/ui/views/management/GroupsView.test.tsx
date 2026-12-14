@@ -639,7 +639,7 @@ describe('US-VW-05 Tables in the room open their page', () => {
 });
 
 describe('US-PG-02 AK-8 Unique table names', () => {
-  it('shows a taken suggested name at once and blocks saving', async () => {
+  it('shows a taken suggested name at once and blocks saving, an archived one with the way to it (I5-B N1)', async () => {
     const user = userEvent.setup();
     const { db } = renderWithApp(<GroupsView />);
     await addPersons(db, 2);
@@ -650,7 +650,11 @@ describe('US-PG-02 AK-8 Unique table names', () => {
 
     const editor = screen.getByRole('dialog', { name: 'Neuer Tisch' });
     expect(within(editor).getByRole('alert')).toHaveTextContent(
-      'Es gibt bereits einen Tisch namens „Anna & Ben“. Bitte wähle einen anderen Namen.',
+      '„Anna & Ben“ ist archiviert · Ansehen',
+    );
+    expect(within(editor).getByRole('link', { name: 'Ansehen' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/\/verwaltung\/gruppen\//),
     );
     expect(within(editor).getByRole('button', { name: 'Tisch anlegen' })).toHaveAttribute(
       'aria-disabled',

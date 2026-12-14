@@ -15,6 +15,8 @@ import { closeKeyboardOnEnter } from '@/ui/components/fieldChain';
 import { nudgeMissing } from '@/ui/components/nudge';
 import { PressableButton } from '@/ui/components/Pressable';
 import { Unfold } from '@/ui/components/Unfold';
+import { ArchivedNameText } from '@/ui/views/management/ArchiveControls';
+import { archivedNamed } from '@/ui/views/management/archiveModel';
 import styles from './GameEditor.module.css';
 
 type Scoring = ScoringDirection | null;
@@ -36,6 +38,8 @@ type GameEditorProps = {
   readonly game?: CustomGame | undefined;
   /** Names of all other games, Catan included (US-SP-02 AK-2). */
   readonly otherNames: readonly string[];
+  /** The other custom games, archived ones included, for the way to an archived one (N1). */
+  readonly otherGames: readonly CustomGame[];
   /** Results of the game with points: "Keine" is locked and a new direction asks (US-VW-07). */
   readonly scoredCount: number;
   readonly onSaved: (gameId: GameId) => void;
@@ -49,6 +53,7 @@ type GameEditorProps = {
 export function GameEditor({
   game,
   otherNames,
+  otherGames,
   scoredCount,
   onSaved,
 }: GameEditorProps): React.JSX.Element {
@@ -64,6 +69,8 @@ export function GameEditor({
   const [isNoneRefused, setIsNoneRefused] = useState(false);
   const [isPending, startTransition] = useTransition();
   const isTaken = !isSaved && (containsName(otherNames, name) || isTakenOnSave);
+  // Design I5-B N1: a name of an archived game leads to it.
+  const archivedHolder = archivedNamed(otherGames, name);
   const isNoneLocked = scoredCount > 0;
   const isChanged = cleanName(name) !== game?.name || scoring !== (game.scoring ?? null);
   const canSave = cleanName(name) !== '' && !isTaken && isChanged && !isPending;
@@ -151,7 +158,16 @@ export function GameEditor({
           }}
         />
         <Unfold isOpen={isTaken} isQuick>
-          <p className={styles.error}>{t('spiele.nameGibtEs')}</p>
+          <p className={styles.error}>
+            {archivedHolder === undefined ? (
+              t('spiele.nameGibtEs')
+            ) : (
+              <ArchivedNameText
+                name={archivedHolder.name}
+                href={`/verwaltung/spiele/${archivedHolder.id}`}
+              />
+            )}
+          </p>
         </Unfold>
       </div>
       <div className={styles.section}>

@@ -365,7 +365,7 @@ function GroupPage({
           <GroupEditor
             group={group}
             persons={persons}
-            takenNames={groups.filter((other) => other.id !== group.id).map((other) => other.name)}
+            otherGroups={groups.filter((other) => other.id !== group.id)}
             customGames={customGames}
             onSaved={closeEditor}
           />

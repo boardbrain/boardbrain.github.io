@@ -165,7 +165,29 @@ export function TableLinks({
 }
 
 /**
- * "„X“ ist archiviert · Ansehen" (design I5-B N1): a name taken by an archived one, or the archived
+ * "„X“ ist archiviert · Ansehen" as the text of an error (design I5-B N1): a name taken by an
+ * archived person, table or game, with the way to its page.
+ */
+export function ArchivedNameText({
+  name,
+  href,
+}: {
+  readonly name: string;
+  readonly href: string;
+}): React.JSX.Element {
+  return (
+    <>
+      {t('archiv.nameArchiviert', { name })}
+      {' · '}
+      <PressableLink to={href} className={styles.noteLink}>
+        {t('archiv.ansehen')}
+      </PressableLink>
+    </>
+  );
+}
+
+/**
+ * "„X“ ist archiviert · Ansehen" (design I5-B): a name taken by an archived one, or the archived
  * game of a table, with the way to its page.
  */
 export function ArchivedNote({

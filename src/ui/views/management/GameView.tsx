@@ -205,6 +205,7 @@ function GamePage({
           <GameEditor
             game={game}
             otherNames={otherGameNames(customGames, game)}
+            otherGames={customGames.filter((other) => other.id !== game.id)}
             scoredCount={scoredCount}
             onSaved={closeEditor}
           />

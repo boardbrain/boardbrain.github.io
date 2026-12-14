@@ -33,7 +33,8 @@ import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
 import { TabPanel, Tabs, type TabItem } from '@/ui/components/Tabs';
 import { cx } from '@/ui/components/classNames';
 import { winsText } from '@/ui/views/statistics/statsView';
-import { ArchivedStripe, ArchiveFold, ManageActions } from './ArchiveControls';
+import { ArchivedNameText, ArchivedStripe, ArchiveFold, ManageActions } from './ArchiveControls';
+import { archivedNamed } from './archiveModel';
 import { ResultDays } from './GroupResults';
 import { bindingLabel } from './groupBinding';
 import { matchesOfPerson, outcomeText, tableStanding, type TableStanding } from './personPage';
@@ -241,8 +242,18 @@ function PersonRename({
     initialName: person.name,
     fieldLabel: t('personen.neuerName'),
     // AK-2, E-31: no other person may have the name; checked while typing.
-    liveError: (name) =>
-      containsName(otherNames, name) ? t('personen.gleicherName', { name: cleanName(name) }) : null,
+    liveError: (name) => {
+      if (!containsName(otherNames, name)) {
+        return null;
+      }
+      // Design I5-B N1: a name of an archived person leads to her.
+      const holder = archivedNamed(persons, name);
+      return holder === undefined || holder.id === person.id ? (
+        t('personen.gleicherName', { name: cleanName(name) })
+      ) : (
+        <ArchivedNameText name={holder.name} href={`/verwaltung/personen/${holder.id}`} />
+      );
+    },
     save: (name) => masterData.renamePerson({ personId: person.id, name }),
     // Only if a person was created in the meantime; the live check shows it right after.
     messageFor: (error, name) =>

@@ -17,7 +17,7 @@ type NameFormProps = {
   readonly onValueChange: (value: string) => void;
   readonly onSubmit: () => void;
   /** Found while typing, e.g. a name that is taken; it blocks saving (E-31). */
-  readonly error?: string | null;
+  readonly error?: string | React.JSX.Element | null;
   /** Hints below the form, e.g. after a failed save. */
   readonly children?: ReactNode;
 };
