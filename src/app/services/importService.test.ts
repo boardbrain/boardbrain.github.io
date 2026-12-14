@@ -592,7 +592,7 @@ describe('US-EI-06 the history of imports (service)', () => {
       newGames: 0,
       changedGames: 1,
     });
-    expect(store.importHistory.records[0]?.details?.games).toEqual([
+    expect(store.importHistory.records[0]?.details.games).toEqual([
       {
         id: DICE,
         name: 'Würfeln',
