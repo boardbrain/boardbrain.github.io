@@ -1,6 +1,6 @@
 import { TEST_APP_VERSION } from '@tests/support/backupFakes';
 import { RecordingDelivery, SUPPORTED_GAME_NAMES } from '@tests/support/deliveryFakes';
-import { fixedClock, sequentialIds } from '@tests/support/masterDataFakes';
+import { fixedClock, sequentialIds, SettableClock } from '@tests/support/masterDataFakes';
 import { createTestDb, createTestIndexedDb } from '@tests/support/testDatabase';
 import { Dexie } from 'dexie';
 import { IDBKeyRange } from 'fake-indexeddb';
@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { createBackupService } from '@/app/services/backupService';
 import { createExportService } from '@/app/services/exportService';
 import { createImportService } from '@/app/services/importService';
+import { createMasterDataService } from '@/app/services/masterDataService';
 import { NO_DECISIONS, readExportFile, SELECT_ALL } from '@/core/exchange';
 import { SUPPORTED_GAME_IDS } from '@/games/registry';
 import { createDexieBackupStore } from '@/infra/db/backupStore';
@@ -206,6 +207,93 @@ describe('Development Guidelines 8.2 no data lost by updates', () => {
         if (typeof id !== 'string') throw new Error('a snapshot has an id');
         expect(await backups.restore(id)).toMatchObject({ ok: true });
       }
+      db.close();
+    });
+
+    it('I5-A: archives, revives and deletes everything, and "Vor Löschen" brings it all back', async () => {
+      const db = await openReleased(fixture);
+      await db.session.clear();
+      await db.scorePad.clear();
+      const ids = sequentialIds();
+      const clock = new SettableClock('2026-12-20T18:00:00.000Z');
+      const masterData = createMasterDataService({
+        store: createDexieMasterDataStore(db),
+        ids,
+        clock,
+        supportedGameNames: [...SUPPORTED_GAME_NAMES.values()],
+        appVersion: TEST_APP_VERSION,
+      });
+      const before = await userDataOf(db);
+      const { persons, groups, games, matches } = {
+        persons: await db.persons.toArray(),
+        groups: await db.groups.toArray(),
+        games: await db.games.toArray(),
+        matches: await db.matches.count(),
+      };
+      const value = async (result: Promise<{ readonly ok: boolean }>): Promise<void> => {
+        expect(await result).toMatchObject({ ok: true });
+        clock.advance(1);
+      };
+
+      // Each record goes there and back and ends as it was, archived or not.
+      for (const { id, archived: isArchived } of persons) {
+        await value(isArchived ? masterData.revivePerson(id) : masterData.archivePerson(id));
+        await value(isArchived ? masterData.archivePerson(id) : masterData.revivePerson(id));
+      }
+      for (const { id, archived: isArchived } of groups) {
+        await value(isArchived ? masterData.reviveGroup(id) : masterData.archiveGroup(id));
+        await value(isArchived ? masterData.archiveGroup(id) : masterData.reviveGroup(id));
+      }
+      for (const { id, archived: isArchived } of games) {
+        await value(
+          isArchived ? masterData.reviveCustomGame(id) : masterData.archiveCustomGame(id),
+        );
+        await value(
+          isArchived ? masterData.archiveCustomGame(id) : masterData.reviveCustomGame(id),
+        );
+      }
+      expect(withoutUpdatedAt((await userDataOf(db)).groups ?? [])).toEqual(
+        withoutUpdatedAt(before.groups ?? []),
+      );
+      const firstDeletion = new Set((await db.snapshots.toArray()).map((snapshot) => snapshot.id));
+      let deletedMatches = 0;
+      for (const group of groups) {
+        const deleted = await masterData.deleteGroup(group.id);
+        if (!deleted.ok) throw new Error(deleted.error);
+        deletedMatches += deleted.value;
+        clock.advance(1);
+      }
+      for (const person of persons) {
+        await value(masterData.deletePerson(person.id));
+      }
+      for (const game of games) {
+        await value(masterData.deleteCustomGame(game.id));
+      }
+
+      expect(deletedMatches).toBe(matches);
+      expect(await userDataOf(db)).toEqual({ persons: [], groups: [], games: [], matches: [] });
+      // The oldest snapshot of the day stays (Architecture 9.3): the one before the first deletion.
+      const snapshot = (await db.snapshots.orderBy('createdAt').toArray()).find(
+        (candidate) => !firstDeletion.has(candidate.id) && candidate.reason === 'before-delete',
+      );
+      if (snapshot === undefined) throw new Error('the first deletion stored a snapshot');
+      const backups = createBackupService({
+        store: createDexieBackupStore(db),
+        clock,
+        ids,
+        appVersion: TEST_APP_VERSION,
+      });
+      expect(await backups.restore(snapshot.id)).toMatchObject({ ok: true });
+      expect(withoutUpdatedAt((await userDataOf(db)).persons ?? [])).toEqual(
+        withoutUpdatedAt(before.persons ?? []),
+      );
+      expect(withoutUpdatedAt((await userDataOf(db)).groups ?? [])).toEqual(
+        withoutUpdatedAt(before.groups ?? []),
+      );
+      expect(withoutUpdatedAt((await userDataOf(db)).games ?? [])).toEqual(
+        withoutUpdatedAt(before.games ?? []),
+      );
+      expect((await userDataOf(db)).matches).toEqual(before.matches);
       db.close();
     });
 

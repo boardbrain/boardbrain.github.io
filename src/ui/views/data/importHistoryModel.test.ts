@@ -169,6 +169,52 @@ describe('US-EI-06 AK-3: record by record what an import took over (PO 09.12.202
     ]);
   });
 
+  it('I5-A: a bound game deleted since keeps the name the import brought', () => {
+    const deleted = toGameId('00000000-0000-4000-8000-0000000000e9');
+    const record = aRecord({
+      details: {
+        ...NO_DETAILS,
+        groups: [
+          {
+            id: 'g1',
+            name: 'Skyjo-Runde',
+            change: 'new',
+            binding: { kind: 'game', gameId: deleted },
+          },
+        ],
+        games: [{ id: deleted, name: 'Skyjo', change: 'new' }],
+      },
+    });
+
+    expect(detailSections(record, GAMES)[0]?.rows).toEqual([
+      { id: 'g1', title: 'Skyjo-Runde', note: 'Neu · Nur Skyjo' },
+    ]);
+  });
+
+  it('I5-A: a bound game deleted since that the import did not bring is not named', () => {
+    const deleted = toGameId('00000000-0000-4000-8000-0000000000e9');
+    const record = aRecord({
+      details: {
+        ...NO_DETAILS,
+        groups: [
+          { id: 'g1', name: 'Neu', change: 'new', binding: { kind: 'game', gameId: deleted } },
+          {
+            id: 'g2',
+            name: 'Geändert',
+            change: 'changed',
+            fields: ['binding'],
+            binding: { kind: 'game', gameId: deleted },
+          },
+        ],
+      },
+    });
+
+    expect(detailSections(record, GAMES)[0]?.rows).toEqual([
+      { id: 'g1', title: 'Neu', note: 'Neu' },
+      { id: 'g2', title: 'Geändert', note: 'Was gespielt wird geändert' },
+    ]);
+  });
+
   it('kinds without records are left out', () => {
     expect(detailSections(aRecord(), GAMES)).toEqual([]);
   });

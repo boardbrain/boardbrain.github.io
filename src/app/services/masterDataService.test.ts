@@ -189,6 +189,7 @@ describe('Architecture 4.4 transaction boundary', () => {
               listAll: () => repositories.persons.listAll(),
               add: () => Promise.reject(new Error('disk full')),
               update: () => Promise.reject(new Error('disk full')),
+              delete: () => Promise.reject(new Error('disk full')),
             },
           }),
         ),

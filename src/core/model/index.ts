@@ -86,7 +86,9 @@ export {
   countFellowPlayers,
   findByName,
   findPersons,
+  tablesOfGame,
   tablesOfPerson,
   type PersonTable,
 } from './overview';
+export { withArchived } from './archive';
 export { cleanName, containsName, isBlankName, isSameName, sortByName } from './names';
