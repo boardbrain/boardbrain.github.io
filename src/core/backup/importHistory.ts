@@ -26,11 +26,8 @@ export type ImportRecord = {
   readonly changedGroups: number;
   readonly newGames: number;
   readonly changedGames: number;
-  /**
-   * Record by record what it took over (PO 09.12.2026); missing for imports from before, which
-   * show the numbers only.
-   */
-  readonly details?: ImportDetails;
+  /** Record by record what it took over (PO 09.12.2026). */
+  readonly details: ImportDetails;
 };
 
 /**
@@ -63,8 +60,7 @@ export function recordImport(history: ImportHistory, record: ImportRecord): Impo
  * The history after restoring a snapshot (US-EI-06 AK-5, E-86): exactly the imports that took
  * effect when the snapshot was taken take effect again. Undoing an import restores its snapshot
  * "Vor Import", so it no longer takes effect; undoing that again brings it back.
- * @param effective The imports in effect at the moment of the snapshot; none for a snapshot
- *   taken before the history existed.
+ * @param effective The imports in effect at the moment of the snapshot.
  */
 export function adoptEffective(
   history: ImportHistory,

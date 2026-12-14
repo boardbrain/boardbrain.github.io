@@ -21,11 +21,10 @@ import { aMatch } from '@tests/support/resultFakes';
 import { aStoredSession } from '@tests/support/sessionFakes';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { BackupRepositories } from '@/app/ports';
-import { createSnapshot, EMPTY_IMPORT_HISTORY } from '@/core/backup';
+import { EMPTY_IMPORT_HISTORY } from '@/core/backup';
 import {
   buildFullBackup,
   buildPartialExport,
-  buildSnapshotContent,
   MAX_IMPORT_BYTES,
   NO_DECISIONS,
   readExportFile,
@@ -697,25 +696,6 @@ describe('US-EI-06 the history of imports (service)', () => {
     await restore(before);
     expect(store.importHistory.effective).toEqual([]);
     expect(store.importHistory.records.map((record) => record.snapshotId)).toEqual([second, first]);
-  });
-
-  it('AK-5: a snapshot from before the history knows no imports in effect', async () => {
-    store.data = sampleUserData();
-    await importFriends();
-    const old = createSnapshot({
-      id: 'old',
-      createdAt: EXPORTED_AT,
-      reason: 'daily',
-      content: buildSnapshotContent(sampleUserData(), {
-        appVersion: '0.3.1',
-        exportedAt: EXPORTED_AT,
-      }),
-    });
-    store.snapshots = [...store.snapshots, old];
-
-    await restore('old');
-
-    expect(store.importHistory.effective).toEqual([]);
   });
 });
 

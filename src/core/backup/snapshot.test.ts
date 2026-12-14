@@ -13,6 +13,7 @@ describe('US-DS-01 AK-1 creating a snapshot (Architecture 9.1)', () => {
       id: '00000000-0000-4000-8000-000000000e01',
       createdAt: CONTEXT.exportedAt,
       reason: 'before-delete',
+      effectiveImports: [],
       content,
     });
 
@@ -20,6 +21,7 @@ describe('US-DS-01 AK-1 creating a snapshot (Architecture 9.1)', () => {
       id: '00000000-0000-4000-8000-000000000e01',
       createdAt: CONTEXT.exportedAt,
       reason: 'before-delete',
+      effectiveImports: [],
       sizeBytes: JSON.stringify(content).length,
       payload: content,
     });
@@ -35,6 +37,7 @@ describe('US-DS-01 AK-1 creating a snapshot (Architecture 9.1)', () => {
       createdAt: CONTEXT.exportedAt,
       reason: 'before-import',
       label: 'boardbrain_2026-12-03_vollsicherung.json',
+      effectiveImports: [],
       content: buildSnapshotContent(sampleUserData(), CONTEXT),
     });
 
@@ -60,6 +63,7 @@ describe('US-DS-01 AK-1 creating a snapshot (Architecture 9.1)', () => {
         id: 's1',
         createdAt: CONTEXT.exportedAt,
         reason: 'manual',
+        effectiveImports: [],
         content: buildSnapshotContent({ ...empty, persons: [aPerson({ name })] }, CONTEXT),
       }).sizeBytes;
 
@@ -72,8 +76,13 @@ describe('US-DS-01 AK-1 creating a snapshot (Architecture 9.1)', () => {
     const content = buildSnapshotContent(sampleUserData(), CONTEXT);
 
     expect(
-      createSnapshot({ id: 's1', createdAt: CONTEXT.exportedAt, reason: 'manual', content })
-        .payload,
+      createSnapshot({
+        id: 's1',
+        createdAt: CONTEXT.exportedAt,
+        reason: 'manual',
+        effectiveImports: [],
+        content,
+      }).payload,
     ).not.toBe(content);
   });
 });

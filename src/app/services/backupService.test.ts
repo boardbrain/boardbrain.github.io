@@ -33,6 +33,7 @@ function aSnapshot(fields: Partial<Snapshot> & { readonly id: string }): Snapsho
       id: fields.id,
       createdAt: '2026-12-01T12:00:00.000Z',
       reason: 'daily',
+      effectiveImports: [],
       content: buildSnapshotContent(sampleUserData(), {
         appVersion: TEST_APP_VERSION,
         exportedAt: '2026-12-01T12:00:00.000Z',

@@ -173,9 +173,7 @@ export function createBackupService(deps: BackupServiceDependencies): BackupServ
         await repositories.userData.replaceAll(restored.value, clock.now());
         // US-EI-06 AK-5, E-86: the imports in effect are those of the restored state.
         const history = await repositories.importHistory.get();
-        await repositories.importHistory.put(
-          adoptEffective(history, snapshot.effectiveImports ?? []),
-        );
+        await repositories.importHistory.put(adoptEffective(history, snapshot.effectiveImports));
         return ok(before);
       });
     },
