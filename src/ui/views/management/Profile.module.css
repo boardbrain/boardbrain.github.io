@@ -87,9 +87,7 @@
   white-space: nowrap;
 }
 
-/* Row of small actions below the card (design I1-F, variant B). */
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+/* Design I5-B S1: the stripe of an archived game, which has no tabs, right below the head. */
+.stripe {
+  margin-top: -8px;
 }

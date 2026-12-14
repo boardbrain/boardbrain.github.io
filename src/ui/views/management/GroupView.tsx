@@ -1,18 +1,33 @@
 import { useId } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
-import { parseGroupId, parseMatchId, type Group, type MatchId, type Person } from '@/core/model';
+import {
+  parseGroupId,
+  parseMatchId,
+  type CustomGame,
+  type Group,
+  type GroupMember,
+  type MatchId,
+  type Person,
+} from '@/core/model';
 import { formatDate } from '@/i18n/format';
 import { t } from '@/i18n/t';
-import { useCustomGames, useGroup, useGroups, usePersons } from '@/infra/db/readHooks';
+import {
+  useCustomGames,
+  useGroup,
+  useGroups,
+  useMatchesByGroup,
+  usePersons,
+} from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { EditorDialog } from '@/ui/components/EditorDialog';
-import { ChevronIcon, PenIcon, PlusIcon } from '@/ui/components/Icons';
+import { ChevronIcon, PlusIcon } from '@/ui/components/Icons';
 import { Page } from '@/ui/components/Page';
-import { PillButton } from '@/ui/components/PillButton';
 import { TabPanel, Tabs, type TabItem } from '@/ui/components/Tabs';
 import { cx } from '@/ui/components/classNames';
 import { useGoBack } from '@/ui/components/useGoBack';
 import { GroupStatistics } from '@/ui/views/statistics/GroupStatistics';
+import { ArchivedNote, ArchivedStripe, ArchiveFold, ManageActions } from './ArchiveControls';
+import { tableLock } from './archiveModel';
 import { GroupResults } from './GroupResults';
 import { GroupEditor } from './GroupEditor';
 import { bindingLongLabel } from './groupBinding';
@@ -21,9 +36,9 @@ import overview from './Overview.module.css';
 import styles from './GroupView.module.css';
 import tabbed from './TabbedPage.module.css';
 import { PressableLink } from '@/ui/components/Pressable';
+import { useArchiveFlow } from './ArchiveFlow';
 
 const CHEVRON_SIZE = 18;
-const PILL_ICON_SIZE = 15;
 const PLUS_SIZE = 22;
 
 type TableTab = 'am-tisch' | 'ergebnisse' | 'statistik';
@@ -115,16 +130,9 @@ export function GroupView({
   const persons = usePersons(db);
   const customGames = useCustomGames(db);
   const groups = useGroups(db);
-  const closeEditor = useGoBack(groupHref(groupId));
-  const [searchParams, setSearchParams] = useSearchParams();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const tabsId = useId();
-  const home: TableTab = isStatistics ? 'statistik' : 'am-tisch';
-  const tab = tabOf(searchParams.get('reiter'), home);
-  const highlight = highlightOf(location.state);
+  const matchesByGroup = useMatchesByGroup(db);
 
-  if (group === undefined || persons === undefined) {
+  if (group === undefined || persons === undefined || matchesByGroup === undefined) {
     return null;
   }
   if (group === null) {
@@ -137,9 +145,110 @@ export function GroupView({
       </Page>
     );
   }
+  return (
+    <GroupPage
+      // A new table, a new page: the open question does not carry over.
+      key={group.id}
+      group={group}
+      persons={persons}
+      customGames={customGames ?? []}
+      groups={groups ?? []}
+      matchCount={matchesByGroup.get(group.id)?.length ?? 0}
+      isEditing={isEditing}
+      isStatistics={isStatistics}
+    />
+  );
+}
 
-  const binding = bindingLongLabel(group, customGames ?? []);
+// A member of the table as a row; a tap opens the person's page.
+function MemberRow({
+  member,
+  persons,
+}: {
+  readonly member: GroupMember;
+  readonly persons: readonly Person[];
+}): React.JSX.Element {
+  const name = persons.find((person) => person.id === member.personId)?.name ?? '';
+  return (
+    <li key={member.personId}>
+      {/* US-VW-05 AK-4: a member opens the person's page. */}
+      <PressableLink to={personHref(member.personId)} className={overview.row}>
+        <span
+          className={styles.seat}
+          style={{ background: `var(--color-group-${member.groupColor})` }}
+          aria-hidden="true"
+        >
+          {name.charAt(0)}
+        </span>
+        <span className={overview.rowText}>
+          <strong className={overview.rowTitle}>{name}</strong>
+          <span className={overview.rowNote}>{t(`farben.${member.groupColor}`)}</span>
+        </span>
+        <span className={overview.chevron}>
+          <ChevronIcon size={CHEVRON_SIZE} />
+        </span>
+      </PressableLink>
+    </li>
+  );
+}
+
+type GroupPageProps = {
+  readonly group: Group;
+  readonly persons: readonly Person[];
+  readonly customGames: readonly CustomGame[];
+  readonly groups: readonly Group[];
+  readonly matchCount: number;
+  readonly isEditing: boolean;
+  readonly isStatistics: boolean;
+};
+
+// The archived game a table is bound to (US-VW-04 AK-6): the table plays nothing new.
+function archivedGameOf(group: Group, customGames: readonly CustomGame[]): CustomGame | null {
+  const { binding } = group;
+  if (binding.kind !== 'game') {
+    return null;
+  }
+  const game = customGames.find((candidate) => candidate.id === binding.gameId);
+  return game?.archived === true ? game : null;
+}
+
+function GroupPage({
+  group,
+  persons,
+  customGames,
+  groups,
+  matchCount,
+  isEditing,
+  isStatistics,
+}: GroupPageProps): React.JSX.Element {
+  const { masterData } = useAppDependencies();
+  const closeEditor = useGoBack(groupHref(group.id));
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const tabsId = useId();
+  const backFallback = isStatistics ? '/statistik' : '/verwaltung/gruppen';
+  const flow = useArchiveFlow({
+    facts: { kind: 'table', name: group.name, matches: matchCount },
+    isArchived: group.archived,
+    calls: {
+      archive: () => masterData.archiveGroup(group.id),
+      revive: () => masterData.reviveGroup(group.id),
+      remove: () => masterData.deleteGroup(group.id),
+    },
+    lockOf: (current, pad, isLockReported) => tableLock(group.id, current, pad, isLockReported),
+    backFallback,
+  });
+  const home: TableTab = isStatistics ? 'statistik' : 'am-tisch';
+  const tab = tabOf(searchParams.get('reiter'), home);
+  const highlight = highlightOf(location.state);
+  const binding = bindingLongLabel(group, customGames);
+  const archivedGame = archivedGameOf(group, customGames);
   const count = group.members.length;
+  const isArchivedPerson = (member: GroupMember): boolean =>
+    persons.find((person) => person.id === member.personId)?.archived === true;
+  const activeMembers = group.members.filter((member) => !isArchivedPerson(member));
+  const archivedMembers = group.members.filter(isArchivedPerson);
   const selectTab = (key: TableTab): void => {
     // The tab is part of the address, so the back key from a result returns to it; switching
     // tabs adds no entry to the history. The filter stays, "Statistik" and "Ergebnisse" share it
@@ -149,10 +258,12 @@ export function GroupView({
   return (
     <Page
       title={group.name}
-      backFallback={isStatistics ? '/statistik' : '/verwaltung/gruppen'}
+      backFallback={backFallback}
       actions={
-        // SW4: "Ergebnis eintragen" as a round plus in the head, in every tab (US-ER-01 AK-1).
-        !group.archived && (
+        // SW4: "Ergebnis eintragen" as a round plus in the head, in every tab (US-ER-01 AK-1);
+        // not at an archived table or one whose game is archived (US-VW-03 AK-1, US-VW-04 AK-6).
+        !group.archived &&
+        archivedGame === null && (
           <PressableLink
             to={`${groupHref(group.id)}/ergebnis`}
             className={styles.plus}
@@ -163,7 +274,7 @@ export function GroupView({
         )
       }
     >
-      <div className={tabbed.layout}>
+      <div className={cx(tabbed.layout, group.archived && tabbed.withStripe)}>
         {/* RT2: the big table belongs to "Am Tisch"; from 1000 px it stays on the left. */}
         <div className={cx(tabbed.side, tab !== 'am-tisch' && tabbed.onlyWide)}>
           <GroupTable
@@ -189,14 +300,21 @@ export function GroupView({
               </span>
             </span>
           </div>
-          <div className={[overview.facts, overview.centered].join(' ')}>
-            <PillButton
-              to={`${groupHref(group.id)}/bearbeiten`}
-              icon={<PenIcon size={PILL_ICON_SIZE} />}
-            >
-              {t('gruppen.bearbeiten')}
-            </PillButton>
-          </div>
+          {archivedGame !== null && !group.archived && (
+            <ArchivedNote
+              name={archivedGame.name}
+              href={`/verwaltung/spiele/${archivedGame.id}`}
+              hasIcon
+            />
+          )}
+          {/* Design I5-B Q1: "Bearbeiten · Archivieren", "Tisch löschen" below. */}
+          <ManageActions
+            edit={{ label: t('gruppen.bearbeiten'), to: `${groupHref(group.id)}/bearbeiten` }}
+            onArchive={group.archived ? null : flow.openArchive}
+            deleteLabel={t('archiv.tisch.loeschen')}
+            onDelete={flow.openDelete}
+            isCentered
+          />
         </div>
         <Tabs
           label={t('ergebnisse.reiter', { name: group.name })}
@@ -206,40 +324,30 @@ export function GroupView({
           onSelect={selectTab}
           className={tabbed.tabs}
         />
+        {group.archived && <ArchivedStripe className={tabbed.stripe} onRevive={flow.revive} />}
         <TabPanel idPrefix={tabsId} tabKey={tab} className={tabbed.panel}>
           {tab === 'am-tisch' && (
-            <ul className={overview.rows} aria-label={t('gruppen.mitglieder')}>
-              {group.members.map((member) => {
-                const name = persons.find((person) => person.id === member.personId)?.name ?? '';
-                return (
-                  <li key={member.personId}>
-                    {/* US-VW-05 AK-4: a member opens the person's page. */}
-                    <PressableLink to={personHref(member.personId)} className={overview.row}>
-                      <span
-                        className={styles.seat}
-                        style={{ background: `var(--color-group-${member.groupColor})` }}
-                        aria-hidden="true"
-                      >
-                        {name.charAt(0)}
-                      </span>
-                      <span className={overview.rowText}>
-                        <strong className={overview.rowTitle}>{name}</strong>
-                        <span className={overview.rowNote}>{t(`farben.${member.groupColor}`)}</span>
-                      </span>
-                      <span className={overview.chevron}>
-                        <ChevronIcon size={CHEVRON_SIZE} />
-                      </span>
-                    </PressableLink>
-                  </li>
-                );
-              })}
-            </ul>
+            <>
+              <ul className={overview.rows} aria-label={t('gruppen.mitglieder')}>
+                {activeMembers.map((member) => (
+                  <MemberRow key={member.personId} member={member} persons={persons} />
+                ))}
+              </ul>
+              {/* Design I5-B K6: archived persons folded at the end. */}
+              <ArchiveFold count={archivedMembers.length}>
+                <ul className={overview.rows} aria-label={t('archiv.archiviert')}>
+                  {archivedMembers.map((member) => (
+                    <MemberRow key={member.personId} member={member} persons={persons} />
+                  ))}
+                </ul>
+              </ArchiveFold>
+            </>
           )}
           {tab === 'ergebnisse' && (
             <GroupResults
               group={group}
               persons={persons}
-              customGames={customGames ?? []}
+              customGames={customGames}
               highlight={highlight}
               onHighlighted={() => {
                 // The light-up shows once; back from a result it does not repeat.
@@ -248,7 +356,7 @@ export function GroupView({
             />
           )}
           {tab === 'statistik' && (
-            <GroupStatistics group={group} persons={persons} customGames={customGames ?? []} />
+            <GroupStatistics group={group} persons={persons} customGames={customGames} />
           )}
         </TabPanel>
       </div>
@@ -257,14 +365,13 @@ export function GroupView({
           <GroupEditor
             group={group}
             persons={persons}
-            takenNames={(groups ?? [])
-              .filter((other) => other.id !== group.id)
-              .map((other) => other.name)}
-            customGames={customGames ?? []}
+            takenNames={groups.filter((other) => other.id !== group.id).map((other) => other.name)}
+            customGames={customGames}
             onSaved={closeEditor}
           />
         </EditorDialog>
       )}
+      {flow.dialogs}
     </Page>
   );
 }

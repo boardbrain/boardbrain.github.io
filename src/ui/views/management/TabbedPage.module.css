@@ -19,6 +19,13 @@
   gap: 12px;
 }
 
+/* Design I5-B S1: the stripe of an archived page right below the tabs, which stay where they are
+   on every page. */
+.stripe {
+  order: -1;
+  margin-top: -8px;
+}
+
 .panel:focus-visible {
   outline: 2px solid var(--color-accent-text);
   outline-offset: 4px;
@@ -40,8 +47,20 @@
     gap: 16px 24px;
   }
 
+  .withStripe {
+    grid-template:
+      'side tabs' auto
+      'side stripe' auto
+      'side panel' 1fr / 380px minmax(0, 1fr);
+  }
+
   .tabs {
     grid-area: tabs;
+    margin-top: 0;
+  }
+
+  .stripe {
+    grid-area: stripe;
     margin-top: 0;
   }
 

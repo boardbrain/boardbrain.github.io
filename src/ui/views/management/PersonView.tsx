@@ -25,15 +25,15 @@ import {
   usePersons,
 } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
-import { ChevronIcon, PenIcon } from '@/ui/components/Icons';
+import { ChevronIcon } from '@/ui/components/Icons';
 import { MiniTable } from '@/ui/components/MiniTable';
 import { Page } from '@/ui/components/Page';
-import { PillButton } from '@/ui/components/PillButton';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
 import { TabPanel, Tabs, type TabItem } from '@/ui/components/Tabs';
 import { cx } from '@/ui/components/classNames';
 import { winsText } from '@/ui/views/statistics/statsView';
+import { ArchivedStripe, ArchiveFold, ManageActions } from './ArchiveControls';
 import { ResultDays } from './GroupResults';
 import { bindingLabel } from './groupBinding';
 import { matchesOfPerson, outcomeText, tableStanding, type TableStanding } from './personPage';
@@ -45,6 +45,7 @@ import styles from './Profile.module.css';
 import own from './PersonView.module.css';
 import tabbed from './TabbedPage.module.css';
 import { useRenameForm } from './RenameForm';
+import { useArchiveFlow } from './ArchiveFlow';
 import { useToday } from '@/ui/views/games/useToday';
 
 // From this many tables the list is collapsed to the first ones (design I1-E, D9).
@@ -52,7 +53,6 @@ const COLLAPSE_FROM = 7;
 const VISIBLE_WHEN_COLLAPSED = 6;
 const ROW_TABLE_DIAMETER = 44;
 const CHEVRON_SIZE = 18;
-const PILL_ICON_SIZE = 15;
 
 type PersonTab = 'tische' | 'ergebnisse';
 
@@ -84,53 +84,75 @@ type TableRowsProps = {
   readonly standings: ReadonlyMap<GroupId, TableStanding>;
 };
 
+// One table of the person with her colour, her rank and her wins.
+function TableRow({
+  person,
+  table: { group, member },
+  customGames,
+  standing,
+}: {
+  readonly person: Person;
+  readonly table: PersonTable;
+  readonly customGames: readonly CustomGame[];
+  readonly standing: TableStanding | undefined;
+}): React.JSX.Element {
+  return (
+    <li>
+      {/* US-VW-05 AK-3: a table of the person opens the table page. */}
+      <PressableLink to={`/verwaltung/gruppen/${group.id}`} className={overview.row}>
+        <MiniTable seats={group.members} diameter={ROW_TABLE_DIAMETER} highlightId={person.id} />
+        <span className={overview.rowText}>
+          <strong className={overview.rowTitle}>{group.name}</strong>
+          <span className={overview.rowNote}>
+            {t('personen.tischZeile', {
+              bindung: bindingLabel(group, customGames),
+              farbe: t(`farben.${member.groupColor}`),
+            })}
+          </span>
+        </span>
+        {/* US-VW-09 AK-2: her rank by wins at this table and her wins. */}
+        {standing !== undefined && (
+          <span className={own.standing}>
+            <span className={cx(own.rank, rankClass(standing.rank))}>
+              {t('personen.rang', { rang: standing.rank })}
+            </span>
+            <span className={own.wins}>{winsText(standing.wins)}</span>
+          </span>
+        )}
+        <span className={overview.chevron}>
+          <ChevronIcon size={CHEVRON_SIZE} />
+        </span>
+      </PressableLink>
+    </li>
+  );
+}
+
 function TableRows({ person, tables, customGames, standings }: TableRowsProps): React.JSX.Element {
   const [isExpanded, setIsExpanded] = useState(false);
   if (tables.length === 0) {
     return <p className={overview.hint}>{t('personen.sitztNirgends', { name: person.name })}</p>;
   }
-  const isCollapsible = tables.length >= COLLAPSE_FROM;
-  const visible = isCollapsible && !isExpanded ? tables.slice(0, VISIBLE_WHEN_COLLAPSED) : tables;
+  // Design I5-B K6: archived tables folded at the end.
+  const active = tables.filter(({ group }) => !group.archived);
+  const archived = tables.filter(({ group }) => group.archived);
+  const isCollapsible = active.length >= COLLAPSE_FROM;
+  const visible = isCollapsible && !isExpanded ? active.slice(0, VISIBLE_WHEN_COLLAPSED) : active;
+  const row = (table: PersonTable): React.JSX.Element => (
+    <TableRow
+      key={table.group.id}
+      person={person}
+      table={table}
+      customGames={customGames}
+      standing={standings.get(table.group.id)}
+    />
+  );
   return (
     <>
-      <ul className={overview.rows} aria-label={t('personen.tische')}>
-        {visible.map(({ group, member }) => {
-          const standing = standings.get(group.id);
-          return (
-            <li key={group.id}>
-              {/* US-VW-05 AK-3: a table of the person opens the table page. */}
-              <PressableLink to={`/verwaltung/gruppen/${group.id}`} className={overview.row}>
-                <MiniTable
-                  seats={group.members}
-                  diameter={ROW_TABLE_DIAMETER}
-                  highlightId={person.id}
-                />
-                <span className={overview.rowText}>
-                  <strong className={overview.rowTitle}>{group.name}</strong>
-                  <span className={overview.rowNote}>
-                    {t('personen.tischZeile', {
-                      bindung: bindingLabel(group, customGames),
-                      farbe: t(`farben.${member.groupColor}`),
-                    })}
-                  </span>
-                </span>
-                {/* US-VW-09 AK-2: her rank by wins at this table and her wins. */}
-                {standing !== undefined && (
-                  <span className={own.standing}>
-                    <span className={cx(own.rank, rankClass(standing.rank))}>
-                      {t('personen.rang', { rang: standing.rank })}
-                    </span>
-                    <span className={own.wins}>{winsText(standing.wins)}</span>
-                  </span>
-                )}
-                <span className={overview.chevron}>
-                  <ChevronIcon size={CHEVRON_SIZE} />
-                </span>
-              </PressableLink>
-            </li>
-          );
-        })}
-      </ul>
+      {active.length > 0 && (
+        <ul className={overview.rows} aria-label={t('personen.tische')}>
+          {visible.map(row)}
+        </ul>
+      )}
       {isCollapsible && (
         <PressableButton
           type="button"
@@ -142,9 +164,14 @@ function TableRows({ person, tables, customGames, standings }: TableRowsProps): 
         >
           {isExpanded
             ? t('personen.wenigerTische')
-            : t('personen.alleTische', { anzahl: tables.length })}
+            : t('personen.alleTische', { anzahl: active.length })}
         </PressableButton>
       )}
+      <ArchiveFold count={archived.length}>
+        <ul className={overview.rows} aria-label={t('archiv.archiviert')}>
+          {archived.map(row)}
+        </ul>
+      </ArchiveFold>
     </>
   );
 }
@@ -263,20 +290,11 @@ function standingsOf(
  */
 export function PersonView(): React.JSX.Element | null {
   const { db } = useAppDependencies();
-  const today = useToday();
   const { personId = '' } = useParams();
   const parsed = parsePersonId(personId);
   const person = usePerson(db, parsed.ok ? parsed.value : null);
   const groups = useGroups(db);
   const persons = usePersons(db);
-  const customGames = useCustomGames(db);
-  const allMatches = useAllMatches(db);
-  const [isRenaming, setIsRenaming] = useState(false);
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
-  const tabsId = useId();
-  const tab = tabOf(searchParams.get('reiter'));
 
   if (person === undefined || groups === undefined || persons === undefined) {
     return null;
@@ -288,9 +306,44 @@ export function PersonView(): React.JSX.Element | null {
       </Page>
     );
   }
+  // A new person, a new page: renaming or an open question does not carry over.
+  return <PersonPage key={person.id} person={person} groups={groups} persons={persons} />;
+}
+
+function PersonPage({
+  person,
+  groups,
+  persons,
+}: {
+  readonly person: Person;
+  readonly groups: readonly Group[];
+  readonly persons: readonly Person[];
+}): React.JSX.Element {
+  const { db, masterData } = useAppDependencies();
+  const today = useToday();
+  const customGames = useCustomGames(db);
+  const allMatches = useAllMatches(db);
+  const [isRenaming, setIsRenaming] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const tabsId = useId();
+  const tab = tabOf(searchParams.get('reiter'));
+  const tables = tablesOfPerson(groups, person.id);
+  const flow = useArchiveFlow({
+    facts: { kind: 'person', name: person.name, tables: tables.map(({ group }) => group) },
+    isArchived: person.archived,
+    calls: {
+      archive: () => masterData.archivePerson(person.id),
+      revive: () => masterData.revivePerson(person.id),
+      remove: () => masterData.deletePerson(person.id),
+    },
+    // US-VW-01 AK-4: a person is never locked.
+    lockOf: () => null,
+    backFallback: '/verwaltung/personen',
+  });
 
   const games = customGames ?? [];
-  const tables = tablesOfPerson(groups, person.id);
   const fellows = countFellowPlayers(groups, person.id);
   const matches =
     allMatches === undefined ? undefined : matchesOfPerson(allMatches, groups, person.id);
@@ -317,17 +370,19 @@ export function PersonView(): React.JSX.Element | null {
       <span className={styles.cornerBottom}>{tables.length}</span>
     </div>
   );
+  // Design I5-B Q1: "Umbenennen · Archivieren", "Person löschen" below.
   const actions = (
-    <div className={styles.actions}>
-      <PillButton
-        icon={<PenIcon size={PILL_ICON_SIZE} />}
-        onClick={() => {
+    <ManageActions
+      edit={{
+        label: t('personen.umbenennen'),
+        onClick: () => {
           setIsRenaming(true);
-        }}
-      >
-        {t('personen.umbenennen')}
-      </PillButton>
-    </div>
+        },
+      }}
+      onArchive={person.archived ? null : flow.openArchive}
+      deleteLabel={t('archiv.person.loeschen')}
+      onDelete={flow.openDelete}
+    />
   );
   return (
     <Page
@@ -346,7 +401,7 @@ export function PersonView(): React.JSX.Element | null {
         )
       }
     >
-      <div className={tabbed.layout}>
+      <div className={cx(tabbed.layout, person.archived && tabbed.withStripe)}>
         {/* As on the page of a table: the profile belongs to "Tische"; from 1000 px it stays on
             the left. */}
         <div className={cx(tabbed.side, tab !== 'tische' && tabbed.onlyWide)}>
@@ -395,6 +450,7 @@ export function PersonView(): React.JSX.Element | null {
           onSelect={selectTab}
           className={tabbed.tabs}
         />
+        {person.archived && <ArchivedStripe className={tabbed.stripe} onRevive={flow.revive} />}
         <TabPanel idPrefix={tabsId} tabKey={tab} className={tabbed.panel}>
           {tab === 'tische' && (
             <TableRows person={person} tables={tables} customGames={games} standings={standings} />
@@ -423,6 +479,7 @@ export function PersonView(): React.JSX.Element | null {
           )}
         </TabPanel>
       </div>
+      {flow.dialogs}
     </Page>
   );
 }

@@ -24,7 +24,7 @@ import overview from '@/ui/views/management/Overview.module.css';
 import results from '@/ui/views/management/GroupResults.module.css';
 import { EndLockDialog } from './EndLockDialog';
 import { IconBox } from './MarkRow';
-import { RestoreLock, type LockKind } from './RestoreLock';
+import { RestoreLock, restoreLockOf } from './RestoreLock';
 import { RestoreSheet } from './RestoreSheet';
 import { SnapshotsInfoSheet } from './SnapshotsInfoSheet';
 import { REASON_TEXT, snapshotSections } from './snapshotsModel';
@@ -84,10 +84,8 @@ export function SnapshotsPanel({
   if (keys === undefined || current === undefined || pad === undefined) {
     return null;
   }
-  // AK-4: locked while a match is in generation or running or a score pad runs, also one of an
-  // unknown version, as the service checks it (Architecture 10.4).
-  const lock: LockKind | null =
-    current.status !== 'none' ? 'match' : pad.status !== 'none' ? 'score-pad' : null;
+  // AK-4: locked while a match or score pad runs.
+  const lock = restoreLockOf(current, pad);
 
   function add(): void {
     if (isAdding.current) {
