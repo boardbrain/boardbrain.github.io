@@ -151,7 +151,7 @@ function rowOf(
 /**
  * What an import took over, record by record (US-EI-06 AK-3, PO 09.12.2026): per kind the new
  * persons, tables and games, the changed ones with what changed, and those of the file assigned to
- * mine under another name. Empty for imports from before, which kept the numbers only.
+ * mine under another name.
  * @param games The games here, for the game a table plays.
  */
 export function detailSections(
@@ -159,9 +159,6 @@ export function detailSections(
   games: readonly CustomGame[],
 ): readonly DetailSection[] {
   const { details } = record;
-  if (details === undefined) {
-    return [];
-  }
   const binding = (group: ImportedGroup): string | null =>
     group.binding === undefined ? null : bindingLongLabel({ binding: group.binding }, games);
   const sections: DetailSection[] = [
@@ -222,11 +219,11 @@ function rank(field: string): number {
 }
 
 /**
- * What an import changed at one of my matches, e.g. "Sieger, Punkte geändert"; `null` if nothing
- * is known, for imports from before (PO 09.12.2026).
+ * What an import changed at one of my matches, e.g. "Sieger, Punkte geändert"; `null` if it
+ * changed no field of it (PO 09.12.2026).
  */
 export function matchChangeNote(record: ImportRecord, matchId: string): string | null {
-  const fields = record.details?.matchFields[matchId];
+  const fields = record.details.matchFields[matchId];
   if (fields === undefined || fields.length === 0) {
     return null;
   }

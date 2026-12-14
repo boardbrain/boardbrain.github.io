@@ -15,6 +15,7 @@ import {
 // Friday, 4 December 2026, 22:40 at the place of the device.
 const NOW = new Date(2026, 11, 4, 22, 40);
 const TONIGHT = new Date(2026, 11, 4, 20, 15).toISOString();
+const NO_DETAILS: ImportDetails = { persons: [], groups: [], games: [], matchFields: {} };
 
 function ids(count: number): readonly ReturnType<typeof toMatchId>[] {
   return Array.from({ length: count }, (_, index) =>
@@ -35,6 +36,7 @@ function aRecord(fields: Partial<ImportRecord> = {}): ImportRecord {
     changedGroups: 0,
     newGames: 0,
     changedGames: 0,
+    details: NO_DETAILS,
     ...fields,
   };
 }
@@ -87,7 +89,6 @@ describe('US-EI-06 the last imports (E-83, E-86)', () => {
 describe('US-EI-06 AK-3: record by record what an import took over (PO 09.12.2026)', () => {
   const DICE = toGameId('00000000-0000-4000-8000-0000000000e2');
   const GAMES = [aCustomGame({ id: DICE, name: 'Würfeln' })];
-  const NO_DETAILS: ImportDetails = { persons: [], groups: [], games: [], matchFields: {} };
 
   it('names new, changed and assigned records with what is new or changed', () => {
     const record = aRecord({
@@ -168,9 +169,8 @@ describe('US-EI-06 AK-3: record by record what an import took over (PO 09.12.202
     ]);
   });
 
-  it('an import from before names nothing, kinds without records are left out', () => {
+  it('kinds without records are left out', () => {
     expect(detailSections(aRecord(), GAMES)).toEqual([]);
-    expect(detailSections(aRecord({ details: NO_DETAILS }), GAMES)).toEqual([]);
   });
 
   it('names what changed at a match', () => {

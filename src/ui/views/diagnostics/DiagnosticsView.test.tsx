@@ -67,7 +67,7 @@ async function renderView(
 
 function aStoredSnapshot(id: string, createdAt: string, reason: SnapshotReason): Snapshot {
   // The diagnostics reads the indexes only, never the content.
-  return { id, createdAt, reason, sizeBytes: 2, payload: {} };
+  return { id, createdAt, reason, effectiveImports: [], sizeBytes: 2, payload: {} };
 }
 
 // The value beside a label in the list of a section.

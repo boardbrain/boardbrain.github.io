@@ -23,6 +23,7 @@ function aRecord(snapshotId: string): ImportRecord {
     changedGroups: 0,
     newGames: 0,
     changedGames: 0,
+    details: { persons: [], groups: [], games: [], matchFields: {} },
   };
 }
 

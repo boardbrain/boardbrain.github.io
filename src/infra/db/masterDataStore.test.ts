@@ -214,6 +214,7 @@ describe('K-38 new winners after a new direction', () => {
         id: 'snapshot-1',
         createdAt: LATER,
         reason: 'before-edit',
+        effectiveImports: [],
         sizeBytes: 2,
         payload: {},
       }),
