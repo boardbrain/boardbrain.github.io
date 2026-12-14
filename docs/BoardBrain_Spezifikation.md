@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.42 |
+| Version | 0.43 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 10.12.2026 |
+| Stand | 14.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -56,6 +56,7 @@
 | 0.40 | 09.12.2026 | Umsetzung des Verlaufs der Importe in I4-F: Die Liste der letzten Importe kommt aus einem eigenen Verlauf, nicht aus den Sicherungspunkten, wie in E-86 entschieden (3.10); die Seite eines Imports nennt Personen, Tische und Spiele einzeln und bei geänderten Partien, was sich geändert hat (US-EI-06 AK-3, E-91) |
 | 0.41 | 09.12.2026 | K-39: Der Filter der Statistik gilt auch für die Ergebnisse einer Gruppe und bleibt beim Wechsel der Reiter stehen (neu US-ER-04 AK-3, ergänzt US-ST-03 AK-3 und 3.8; Anforderungsdokumentation 0.45, FA-ER-13, E-92) |
 | 0.42 | 10.12.2026 | I4-G: Die Export-Erinnerung liegt wie jeder Hinweis auf dem Start im Stapel über dem Logo und öffnet mit einem Tipp ein Blatt mit „Speichern“ und „Später“ (Anforderungsdokumentation E-75); statt „Jetzt sichern“ und „Daten sichern“ heißt es „Backup speichern“, weil „sichern“ in der App nur zu Sicherungspunkten gehört (E-64) (3.11, 3.13, US-EI-07 AK-1, AK-3, US-IS-01 AK-1, AK-2, AK-4) |
+| 0.43 | 14.12.2026 | Zuschnitt von I5 (Anforderungsdokumentation 0.46, E-93, E-94): Ein eigenes Spiel, an das eine Gruppe gebunden ist, lässt sich nicht löschen, Archivieren nennt die gebundenen Gruppen (neu US-VW-04 AK-6); das Spiel eines laufenden Notizblocks lässt sich weder archivieren noch löschen (3.5, neu US-VW-04 AK-7); Rückverfolgbarkeit (6) |
 
 ## Inhaltsverzeichnis
 
@@ -304,7 +305,7 @@ Die Mitglieder einer Gruppe sind nach dem Anlegen unveränderlich. Personennamen
 - „Beenden ohne Ergebnis“ ist ab Beginn der Generierung jederzeit möglich.
 - **Spieldauer:** Mit dem Übergang in „Laufend“ beginnt ein Timer. Er lässt sich anhalten und fortsetzen; gespeichert werden nur Zeitpunkte, deshalb läuft er auch weiter, während die App geschlossen ist, solange er nicht angehalten ist. Der Beginn und die gemessene Dauer gehen ins Ergebnis ein (3.6, US-AB-07). Wird danach ein Schritt wiederholt, läuft der Timer weiter. Die Übersicht zeigt die Dauer mit kleinen Sekunden; antippen öffnet den Verlauf mit dem Beginn und jeder Pause. Beginn und Pausen lassen sich ändern, Pausen löschen und in Minuten nachtragen (US-AB-07 AK-6, AK-7). *(neu in 0.19, E-43, ergänzt in 0.20 und 0.22)*
 - **Sperren:** Solange eine Partie in Generierung oder laufend ist, sind Import, Wiederherstellung eines Sicherungspunkts sowie Archivieren, Löschen und Ändern der Spielbindung der beteiligten Gruppe gesperrt. Die App nennt den Grund und bietet an, die Partie vorher zu beenden. Im Tisch-Editor steht der Hinweis direkt bei der Spielbindung, die Auswahl ist gesperrt und nach dem Beenden sofort frei. *(ergänzt in 0.14)*
-- **Notizblock** *(neu in 0.23, FA-NB-02, E-51)*: Ein laufender Notizblock ist eine laufende Partie im Zustand „Laufend“ ohne Generierung. Er beginnt mit „Starten“ im Blatt „Los geht’s“ (die Wahl von Spiel und Tisch davor wird wie die Vorbereitung nicht gespeichert) und endet mit dem Speichern des Ergebnisses oder mit „Beenden ohne Ergebnis“. Neben ihm startet keine Catan-Partie und kein zweiter Notizblock; die Sperren gelten für seinen Tisch, dazu lässt sich bei seinem Spiel „Punkte“ nicht abschalten. Jede gespeicherte Runde, jede Änderung und die Einstellungen übersteht einen Neustart; eine angefangene, noch nicht vollständige Runde nicht.
+- **Notizblock** *(neu in 0.23, FA-NB-02, E-51)*: Ein laufender Notizblock ist eine laufende Partie im Zustand „Laufend“ ohne Generierung. Er beginnt mit „Starten“ im Blatt „Los geht’s“ (die Wahl von Spiel und Tisch davor wird wie die Vorbereitung nicht gespeichert) und endet mit dem Speichern des Ergebnisses oder mit „Beenden ohne Ergebnis“. Neben ihm startet keine Catan-Partie und kein zweiter Notizblock; die Sperren gelten für seinen Tisch, dazu lässt sich bei seinem Spiel „Punkte“ nicht abschalten, und das Spiel lässt sich weder archivieren noch löschen (E-94, *ergänzt in 0.43*). Jede gespeicherte Runde, jede Änderung und die Einstellungen übersteht einen Neustart; eine angefangene, noch nicht vollständige Runde nicht.
 
 ### 3.6 Ergebnis
 
@@ -590,13 +591,15 @@ Bezug: FA-VW-03, FA-VW-05
 
 #### US-VW-04 Eigenes Spiel archivieren und löschen · S
 Als Nutzer möchte ich eigene Spiele archivieren und löschen können, damit die Spieleliste übersichtlich bleibt. *(geändert in 0.8: Umbenennen ist jetzt US-VW-07)*
-Bezug: FA-VW-04, FA-VW-05
+Bezug: FA-VW-04, FA-VW-05, FA-AB-09
 
 - **AK-1:** *(verschoben nach US-VW-07 AK-1 in 0.8)*
 - **AK-2:** Gegeben ein eigenes Spiel ohne Ergebnisse, wenn ich es lösche und bestätige, dann wird zuvor ein Sicherungspunkt angelegt und das Spiel entfernt.
 - **AK-3:** Gegeben ein eigenes Spiel mit Ergebnissen, wenn ich es löschen will, dann verhindert die App das und bietet stattdessen das Archivieren an.
 - **AK-4:** Gegeben ein archiviertes Spiel, dann erscheint es nicht in der Auswahl für neue Ergebnisse oder Gruppen; bestehende Daten und Statistiken bleiben erhalten, und ich kann es reaktivieren.
 - **AK-5:** Gegeben Catan, dann gibt es weder Archivieren noch Löschen (für Umbenennen siehe US-VW-07 AK-2). *(geändert in 0.8)*
+- **AK-6:** Gegeben ein eigenes Spiel, an das mindestens eine Gruppe gebunden ist (auch eine archivierte), wenn ich es löschen will, dann verhindert die App das und nennt die Gruppen. Wenn ich es archiviere, nennt die Warnung vorher die gebundenen Gruppen, weil sie danach nichts Neues mehr spielen können (E-93). *(neu in 0.43)*
+- **AK-7:** Gegeben ein Notizblock läuft für das Spiel, dann sind Archivieren und Löschen gesperrt (→ 3.5, E-94). *(neu in 0.43)*
 
 #### US-VW-05 Personen und Gruppen im Überblick · M
 Als Nutzer möchte ich sehen, wer in welcher Gruppe ist, und von dort zu Personen und Gruppen springen, damit ich Zusammensetzung und Farben jederzeit nachsehen kann.
@@ -1273,7 +1276,7 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-AB-06 | US-AB-06 |
 | FA-AB-07 | US-AB-05 |
 | FA-AB-08 | US-AB-06 |
-| FA-AB-09 | US-VW-02, US-VW-03, US-EI-03, US-DS-02 |
+| FA-AB-09 | US-VW-02, US-VW-03, US-VW-04, US-EI-03, US-DS-02 |
 | FA-AB-11 | US-AB-07 |
 | FA-LS-01, FA-LS-03, FA-LS-04 | US-LS-02 |
 | FA-LS-02 | US-LS-03 |
