@@ -5,11 +5,13 @@ import type {
   CustomGame,
   GameId,
   Group,
+  GroupId,
   IsoTimestamp,
   LocalDateTime,
   Match,
   MatchId,
   Person,
+  PersonId,
 } from '@/core/model';
 import type { ScorePad } from '@/core/scorepad';
 import type { CatanGameState, CatanSetup, CatanStep } from '@/games/catan';
@@ -24,6 +26,8 @@ export type PersonRepository = {
   add(person: Person): Promise<void>;
   /** Replaces a stored person with the same id and records the change of user data. */
   update(person: Person): Promise<void>;
+  /** Removes the stored person and records the change of user data at `at` (US-VW-01 AK-3). */
+  delete(id: PersonId, at: IsoTimestamp): Promise<void>;
 };
 
 /**
@@ -36,6 +40,8 @@ export type CustomGameRepository = {
   add(game: CustomGame): Promise<void>;
   /** Replaces a stored custom game with the same id and records the change of user data. */
   update(game: CustomGame): Promise<void>;
+  /** Removes the stored custom game and records the change of user data at `at` (US-VW-04 AK-2). */
+  delete(id: GameId, at: IsoTimestamp): Promise<void>;
 };
 
 /**
@@ -48,6 +54,11 @@ export type GroupRepository = {
   add(group: Group): Promise<void>;
   /** Replaces a stored group with the same id and records the change of user data. */
   update(group: Group): Promise<void>;
+  /**
+   * Removes the stored group and records the change of user data at `at` (US-VW-03 AK-4); its
+   * matches go with {@link MasterDataRepositories.matches}.
+   */
+  delete(id: GroupId, at: IsoTimestamp): Promise<void>;
 };
 
 /**
@@ -138,6 +149,8 @@ export type MatchFacts = {
   hasScores(gameId: GameId): Promise<boolean>;
   /** The matches of this game: their winners follow the points after a new direction (K-38). */
   listByGame(gameId: GameId): Promise<Match[]>;
+  /** How many matches of this game are stored, of archived tables too (US-VW-04 AK-3). */
+  countByGame(gameId: GameId): Promise<number>;
 };
 
 /**
@@ -148,10 +161,18 @@ export type MasterDataRepositories = SnapshotRepositories & {
   readonly customGames: CustomGameRepository;
   readonly groups: GroupRepository;
   /**
-   * Matches: whether points of a game may be switched off (FA-SP-07), and new winners after a
-   * new direction (K-38), with the snapshot "Vor Bearbeiten" before (FA-DS-04).
+   * Matches: whether points of a game may be switched off (FA-SP-07), new winners after a new
+   * direction (K-38), with the snapshot "Vor Bearbeiten" before (FA-DS-04), whether a game has
+   * results (US-VW-04 AK-3), and the matches that go with a deleted table (US-VW-03 AK-4).
    */
-  readonly matches: MatchFacts & Pick<MatchRepository, 'update'>;
+  readonly matches: MatchFacts &
+    Pick<MatchRepository, 'update'> & {
+      /**
+       * Removes every match of the group, records the change of user data at `at` and returns
+       * how many there were.
+       */
+      deleteByGroup(groupId: GroupId, at: IsoTimestamp): Promise<number>;
+    };
   /** The session is only read, to check the locks during a match (FA-AB-09, Architecture 10.4). */
   readonly session: Pick<SessionRepository, 'get'>;
   /** The score pad is only read: it locks like a match (FA-NB-02, Architecture 10.4). */

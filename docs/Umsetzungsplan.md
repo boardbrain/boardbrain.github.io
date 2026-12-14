@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Reihenfolge, Zuschnitt der Story-Bündel und Ablauf der Sitzungen mit Claude Code |
-| Version | 0.89 |
+| Version | 0.90 |
 | Stand | 14.12.2026 |
 | Grundlage | BoardBrain_Spezifikation.md (2.2, 2.3, 2.5), Entwicklungsrichtlinien.md (2, 14), BoardBrain_Anforderungsdokumentation.md (13, E-32, E-38, E-39), BoardBrain_Architektur.md (13.6) |
 | Sprache | Deutsch |
@@ -102,6 +102,7 @@
 | 0.87 | 10.12.2026 | Release 0.4.0 vorbereitet (#106); Suche nach Resten aus der Entwicklung: zwei Ausweichwege für Zwischenstände von I4-F, auf Wunsch des Product Owners nach dem Release als K-45 mit Release 0.4.1 (neuer Schritt 6d) (2, 6, 10) |
 | 0.88 | 14.12.2026 | Release 0.4.0 veröffentlicht (#107, Tag `v0.4.0`); Zuschnitt von I5 (neu Kapitel 11, Entscheidungen des Product Owners): Bündel I5-A Fachlogik und Dienst, I5-B Oberfläche, I5-C Bestätigungen nach Löschen und Ändern (bisher offener Punkt bei I6); ein Spiel mit gebundenem Tisch lässt sich nicht löschen (Anforderungsdokumentation E-93), das Spiel eines laufenden Notizblocks weder archivieren noch löschen (E-94); kein Release 0.4.1, K-45 kommt vor I5-A und mit Release 0.5.0 (neuer Schritt 7a); K-44 nach I5 (#108) (2, 6, 7, 10, 11) |
 | 0.89 | 14.12.2026 | K-45 umgesetzt (#109): Die wirksamen Importe eines Sicherungspunkts und die Einzelheiten eines Imports sind Pflichtfelder, die Ausweichwege für Zwischenstände von I4-F sind entfernt (Architektur 0.80) (2, 6) |
+| 0.90 | 14.12.2026 | I5-A umgesetzt (#110): Archivieren, Wiederbeleben und Löschen im `MasterDataService` mit Sperren und „Vor Löschen“; dazu `not-found` statt eines Fehlers für Verschwundenes, ein neuer Tisch und eine neue Bindung lehnen Archiviertes ab, „Letzte Importe“ nennt ein gelöschtes Spiel mit dem Namen aus dem Import; die Lesehooks rücken nach I5-B (Entscheidungen des Product Owners 14.12.2026, alle wie empfohlen) (2, 11) |
 
 ## 1. Zweck
 
@@ -145,7 +146,7 @@ Rangfolge bei Widerspruch bleibt: Anforderungen > Spezifikation > Architektur > 
 | 6c | Kleine Aufgaben K-41 „Einheitliche Karten für Tische, Personen und Spiele“ und K-42 „Lange Werte überall prüfen“ (Kapitel 6) *(neu in 0.81)* | nach I4-F, zuerst K-41, dann K-42; je eigener PR (Wunsch des Product Owners) | K-41 umgesetzt (#102, mit K-34); K-42 umgesetzt (#103) |
 | 6a | Release 0.4.0 als Vorabversion nach Richtlinien 3.8 *(neu in 0.68)*; davor K-34 *(ergänzt in 0.70, seit 0.83 erledigt)*, K-36 *(ergänzt in 0.72, seit 0.74 erledigt)* und K-39 *(ergänzt in 0.79, seit 0.85 erledigt)* | nach I4 | veröffentlicht: vorbereitet (#106), Release-PR nach `main` (#107), Tag `v0.4.0` (10.12.2026) |
 | 6d | Kleine Aufgabe K-45 „Reste aus I4-F entfernen“ (Kapitel 6) *(neu in 0.87; bis 0.87 mit eigenem Release 0.4.1, das entfällt, Entscheidung des Product Owners 14.12.2026)* | nach dem Zuschnitt von I5, vor I5-A | umgesetzt (#109) |
-| 7 | Inkrement I5 Verwaltung und Archiv: Bündel I5-A, I5-B, I5-C (Kapitel 11) | nach I4 und K-45, in dieser Reihenfolge | zugeschnitten (#108) |
+| 7 | Inkrement I5 Verwaltung und Archiv: Bündel I5-A, I5-B, I5-C (Kapitel 11) | nach I4 und K-45, in dieser Reihenfolge | zugeschnitten (#108), I5-A umgesetzt (#110) |
 | 7a | Release 0.5.0 als Vorabversion nach Richtlinien 3.8 mit I5 und K-45 *(neu in 0.88)* | nach I5 | offen |
 | 8 | Inkrement I6 Einstellungen und Feinschliff | nach I5 | offen |
 | 9 | Release 1.0 nach Richtlinien 3.8 mit manueller Abnahme (`docs/Abnahme-Checkliste.md`); davor K-43 *(ergänzt in 0.83)* und K-44 *(ergänzt in 0.86)* | nach I6 | offen |
@@ -750,7 +751,7 @@ Ergebnis: Stammdaten vollständig pflegbar (Spezifikation 2.3). Als ganzer Block
 
 | Bündel | Stories | Branch | Status |
 |---|---|---|---|
-| I5-A Archivieren und Löschen: Fachlogik und Dienst | US-VW-01, US-VW-03, US-VW-04 (Regeln und Dienst) | `feat/us-vw-03-archive-and-delete-service` | offen |
+| I5-A Archivieren und Löschen: Fachlogik und Dienst | US-VW-01, US-VW-03, US-VW-04 (Regeln und Dienst) | `feat/us-vw-03-archive-and-delete-service` | umgesetzt (#110) |
 | I5-B Archiv und Löschen in der Oberfläche | US-VW-01, US-VW-03, US-VW-04 | `feat/us-vw-03-archive-and-delete-ui` | offen |
 | I5-C Bestätigungen nach Löschen und Ändern | offener Punkt aus I3-C (Kapitel 7, I6) | `feat/change-confirmations` | offen |
 
@@ -766,6 +767,12 @@ Ergebnis: Stammdaten vollständig pflegbar (Spezifikation 2.3). Als ganzer Block
 - **Ohne Oberfläche,** wie I3-A und I4-A: Die Abnahme stützt sich auf die Tests je Abnahmekriterium.
 - **Tests:** je Abnahmekriterium im Dienst; auf der echten Datenbank: Ein Abbruch mitten im Löschen ändert nichts, „Vor Löschen“ wiederherstellen bringt einen gelöschten Tisch mit allen Partien feldgenau zurück, die Release-Datenbank 0.4.0 lässt sich archivieren und löschen; Eigenschaftstest mit fast-check: Beliebige Folgen von Archivieren, Wiederbeleben und Löschen lassen die Daten gültig (`integrityProblems` leer), ein Backup danach lässt sich immer einspielen.
 - **Mitprüfen:** „Letzte Importe“ und die Seite eines Imports kommen mit gelöschten Tischen, Personen und Spielen zurecht; Archivieren zählt für „Seitdem“ als Änderung.
+- **Umgesetzt (#110), Entscheidungen des Product Owners 14.12.2026 (alle wie empfohlen):**
+  - **Wiederbeleben:** Ein archivierter Tisch, dessen Spiel archiviert ist, lässt sich wiederbeleben; er spielt wieder, sobald das Spiel wiederbelebt ist. Das ist derselbe Zustand, den US-VW-04 AK-6 nach dem Archivieren des Spiels zulässt. Wiederbeleben ist nie gesperrt.
+  - **Verschwundenes:** Archivieren, Wiederbeleben und Löschen eines Datensatzes, den es nicht mehr gibt (zweites Tippen auf „Löschen“, Löschung in einem anderen Fenster), ergeben `not-found` statt eines Fehlers.
+  - **Archiviertes für nichts Neues auch im Dienst:** Ein neuer Tisch lehnt archivierte Personen und ein archiviertes Spiel ab, ein bestehender eine neue Bindung an ein archiviertes Spiel; ein Tisch, dessen Spiel inzwischen archiviert ist, bleibt bearbeitbar.
+  - **„Letzte Importe“:** Ein Tisch des Imports, dessen gebundenes Spiel inzwischen gelöscht ist, zeigte „Nur “ ohne Namen; jetzt steht der Name aus dem Import da oder nichts.
+  - **Lesehooks** kommen mit I5-B: Ungenutzte Exporte bestehen `npm run check` nicht, und die vorhandenen Hooks liefern Archiviertes schon mit.
 
 ### I5-B Archiv und Löschen in der Oberfläche
 
@@ -775,6 +782,7 @@ Ergebnis: Stammdaten vollständig pflegbar (Spezifikation 2.3). Als ganzer Block
   - **Statistik:** Die Tischwahl der Statistik zeigt archivierte Tische mit Partien schon heute; ob sie gekennzeichnet werden.
   - **Vergebener Name eines Archivierten:** Heute heißt es beim Anlegen nur „Name vergeben“; Vorschlag: Hinweis, dass die Person, der Tisch oder das Spiel archiviert ist, mit einem Weg zum Wiederbeleben.
   - **Nach dem Löschen:** zurück zur Liste und eine schwebende Meldung (Architektur 13.6), womöglich mit „Rückgängig“ über „Vor Löschen“.
+- **Aus I5-A mitprüfen:** Der Tisch-Editor zeigt bei einem Tisch, dessen Spiel archiviert ist, eine leere Unterzeile und keine gewählte Bindung; die Spielwahl über „+“ eines solchen Tischs ist leer (beides schon heute nach einem Import möglich). Eigene Meldungen für `person-archived`, `game-archived` und `not-found` statt der allgemeinen. *(ergänzt in 0.90)*
 - **Tests:** Ende-zu-Ende-Test für Archivieren, Wiederbeleben und Löschen eines Tischs mit Partien; neue Seiten und Blätter in `tests/e2e/boundaries.spec.ts` (12er-Tisch, lange Namen, 320 px). Finale Referenz `docs/design/i5b-…-final-preview.html` erst nach der Abnahme; Referenzen von D-3, I1-F und der Verwaltung nachziehen.
 
 ### I5-C Bestätigungen nach Löschen und Ändern

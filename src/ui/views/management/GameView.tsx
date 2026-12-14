@@ -1,5 +1,5 @@
 import { useParams } from 'react-router';
-import { parseGameId, type CustomGame, type Group } from '@/core/model';
+import { parseGameId, tablesOfGame, type CustomGame } from '@/core/model';
 import { formatDate } from '@/i18n/format';
 import { t } from '@/i18n/t';
 import {
@@ -25,15 +25,6 @@ import styles from './Profile.module.css';
 const PILL_ICON_SIZE = 15;
 const ROW_TABLE_DIAMETER = 44;
 const CHEVRON_SIZE = 18;
-
-/**
- * Tables bound to exactly this game, in the order of `groups` (US-VW-07, design I1-F).
- */
-function tablesOfGame(groups: readonly Group[], game: CustomGame): Group[] {
-  return groups.filter(
-    (group) => group.binding.kind === 'game' && group.binding.gameId === game.id,
-  );
-}
 
 function ScoringFact({ game }: { readonly game: CustomGame }): React.JSX.Element {
   if (game.scoring === undefined) {
@@ -89,7 +80,7 @@ export function GameView({
     );
   }
 
-  const tables = tablesOfGame(groups, game);
+  const tables = tablesOfGame(groups, game.id);
   return (
     <Page title={game.name} backFallback="/verwaltung/spiele">
       <div className={styles.profile}>

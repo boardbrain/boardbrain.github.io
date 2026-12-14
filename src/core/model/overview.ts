@@ -1,6 +1,6 @@
 import type { Person } from './entities';
 import type { Group, GroupMember } from './group';
-import type { PersonId } from './ids';
+import type { GameId, PersonId } from './ids';
 import { cleanName } from './names';
 
 /**
@@ -13,13 +13,22 @@ export type PersonTable = {
 
 /**
  * The tables a person sits at, in the order of `groups` (US-VW-05 AK-1, AK-2, FA-VW-06).
- * Empty if the person is in no group.
+ * Empty if the person is in no group. Archived tables count as well: while there is one, the person
+ * cannot be deleted (US-VW-01 AK-2).
  */
 export function tablesOfPerson(groups: readonly Group[], personId: PersonId): PersonTable[] {
   return groups.flatMap((group) => {
     const member = group.members.find((candidate) => candidate.personId === personId);
     return member === undefined ? [] : [{ group, member }];
   });
+}
+
+/**
+ * The tables bound to exactly this game, archived ones included, in the order of `groups`
+ * (US-VW-07, design I1-F). While there is one, the game cannot be deleted (US-VW-04 AK-6, E-93).
+ */
+export function tablesOfGame(groups: readonly Group[], gameId: GameId): Group[] {
+  return groups.filter((group) => group.binding.kind === 'game' && group.binding.gameId === gameId);
 }
 
 /**

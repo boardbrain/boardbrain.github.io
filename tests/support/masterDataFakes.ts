@@ -84,6 +84,14 @@ export function sequentialIds(): IdGenerator {
   };
 }
 
+// Removes the matching entries in place and returns how many there were.
+function remove<T>(list: T[], isRemoved: (entry: T) => boolean): number {
+  const kept = list.filter((entry) => !isRemoved(entry));
+  const count = list.length - kept.length;
+  list.splice(0, list.length, ...kept);
+  return count;
+}
+
 /**
  * Storage stand-in for application service tests (Architecture 14.1). A transaction works on
  * copies and only takes them over if `work` completes, like a database transaction.
@@ -130,6 +138,10 @@ export class InMemoryMasterDataStore implements MasterDataStore {
           persons[index] = person;
           return Promise.resolve();
         },
+        delete: (id) => {
+          remove(persons, (person) => person.id === id);
+          return Promise.resolve();
+        },
       },
       groups: {
         listAll: () => Promise.resolve([...groups]),
@@ -143,6 +155,10 @@ export class InMemoryMasterDataStore implements MasterDataStore {
           groups[index] = group;
           return Promise.resolve();
         },
+        delete: (id) => {
+          remove(groups, (group) => group.id === id);
+          return Promise.resolve();
+        },
       },
       matches: {
         hasScores: (gameId) =>
@@ -153,6 +169,10 @@ export class InMemoryMasterDataStore implements MasterDataStore {
           Promise.resolve(
             matches.filter((match) => match.gameId === gameId).map((m) => structuredClone(m)),
           ),
+        countByGame: (gameId) =>
+          Promise.resolve(matches.filter((match) => match.gameId === gameId).length),
+        deleteByGroup: (groupId) =>
+          Promise.resolve(remove(matches, (match) => match.groupId === groupId)),
         update: (match) => {
           const index = matches.findIndex((stored) => stored.id === match.id);
           assert(index !== -1, `the match ${match.id} exists`);
@@ -170,6 +190,10 @@ export class InMemoryMasterDataStore implements MasterDataStore {
           const index = customGames.findIndex((stored) => stored.id === game.id);
           assert(index !== -1, `the game ${game.id} exists`);
           customGames[index] = game;
+          return Promise.resolve();
+        },
+        delete: (id) => {
+          remove(customGames, (game) => game.id === id);
           return Promise.resolve();
         },
       },
