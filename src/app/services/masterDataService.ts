@@ -28,6 +28,7 @@ import {
   type ScoringDirection,
   withArchived,
 } from '@/core/model';
+import type { SnapshotKey } from '@/core/backup';
 import { withWinnersFromScores } from '@/core/results';
 import { assert, err, ok, type Result } from '@/core/shared';
 import type { MasterDataRepositories, MasterDataStore } from '@/app/ports';
@@ -88,6 +89,16 @@ export type ArchivedChoiceError = 'person-archived' | 'game-archived';
  * points (US-VW-07 AK-4, FA-SP-07).
  */
 export type ScoringInUseError = 'scoring-in-use';
+
+/**
+ * What a deletion leaves behind: the snapshot "Vor Löschen" taken before it, which the message
+ * after deleting offers to restore (design I5-B), and how many matches went with a table (0 for a
+ * person or a game).
+ */
+export type Deletion = {
+  readonly snapshot: SnapshotKey;
+  readonly deletedMatches: number;
+};
 
 /**
  * Input for creating a person.
@@ -223,7 +234,7 @@ export type MasterDataService = {
    * transaction (US-VW-01 AK-3). A person at a table, an archived one included, is kept with
    * `person-in-groups` (AK-2).
    */
-  deletePerson(personId: PersonId): Promise<Result<void, NotFoundError | PersonInGroupsError>>;
+  deletePerson(personId: PersonId): Promise<Result<Deletion, NotFoundError | PersonInGroupsError>>;
   /**
    * Archives a table (US-VW-03 AK-1): no new matches, results or score pads; its matches and
    * statistics stay. While it plays a match or writes a score pad, `group-in-session` (AK-5,
@@ -238,10 +249,11 @@ export type MasterDataService = {
   reviveGroup(groupId: GroupId): Promise<Result<Group, NotFoundError>>;
   /**
    * Deletes a table, active or archived, with all its matches, after the snapshot "Vor Löschen"
-   * in the same transaction; the persons stay (US-VW-03 AK-3, AK-4). Returns how many matches went
-   * with it. While it plays a match or writes a score pad, `group-in-session` (AK-5).
+   * in the same transaction; the persons stay (US-VW-03 AK-3, AK-4). Returns the snapshot and how
+   * many matches went with it. While it plays a match or writes a score pad, `group-in-session`
+   * (AK-5).
    */
-  deleteGroup(groupId: GroupId): Promise<Result<number, NotFoundError | GroupInSessionError>>;
+  deleteGroup(groupId: GroupId): Promise<Result<Deletion, NotFoundError | GroupInSessionError>>;
   /**
    * Archives a custom game (US-VW-04 AK-4): offered for no new results or tables; its results and
    * statistics stay. Tables bound to it can play nothing new, the view warns about them first
@@ -262,7 +274,7 @@ export type MasterDataService = {
   deleteCustomGame(
     gameId: GameId,
   ): Promise<
-    Result<void, NotFoundError | GameInScorePadError | GameHasResultsError | GameBoundError>
+    Result<Deletion, NotFoundError | GameInScorePadError | GameHasResultsError | GameBoundError>
   >;
 };
 
@@ -526,9 +538,9 @@ export function createMasterDataService(deps: MasterDataServiceDependencies): Ma
         if (tablesOfPerson(await groups.listAll(), personId).length > 0) {
           return err('person-in-groups');
         }
-        await takeSnapshot(repositories, 'before-delete', deps);
+        const snapshot = await takeSnapshot(repositories, 'before-delete', deps);
         await persons.delete(personId, clock.now());
-        return ok(undefined);
+        return ok({ snapshot, deletedMatches: 0 });
       });
     },
 
@@ -557,11 +569,11 @@ export function createMasterDataService(deps: MasterDataServiceDependencies): Ma
           return err('group-in-session');
         }
         // US-VW-03 AK-4: snapshot, matches and table in one transaction, all or nothing.
-        await takeSnapshot(repositories, 'before-delete', deps);
+        const snapshot = await takeSnapshot(repositories, 'before-delete', deps);
         const at = clock.now();
         const deletedMatches = await matches.deleteByGroup(groupId, at);
         await groups.delete(groupId, at);
-        return ok(deletedMatches);
+        return ok({ snapshot, deletedMatches });
       });
     },
 
@@ -601,9 +613,9 @@ export function createMasterDataService(deps: MasterDataServiceDependencies): Ma
         if (tablesOfGame(await groups.listAll(), gameId).length > 0) {
           return err('game-bound');
         }
-        await takeSnapshot(repositories, 'before-delete', deps);
+        const snapshot = await takeSnapshot(repositories, 'before-delete', deps);
         await customGames.delete(gameId, clock.now());
-        return ok(undefined);
+        return ok({ snapshot, deletedMatches: 0 });
       });
     },
   };
