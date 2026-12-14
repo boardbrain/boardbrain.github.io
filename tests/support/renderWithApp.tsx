@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import {
   createMemoryRouter,
+  Outlet,
   RouterProvider,
   type DataRouter,
   type RouteObject,
@@ -29,6 +30,7 @@ import type { InstallPrompt } from '@/infra/platform/installPrompt';
 import type { PlatformInfo } from '@/infra/platform/platform';
 import { createStorageProtection, type StorageManagerLike } from '@/infra/platform/storage';
 import { AppDependenciesProvider } from '@/ui/AppDependencies';
+import { MessageHost } from '@/ui/components/MessageHost';
 import { StartDataProvider } from '@/ui/views/start/StartDataProvider';
 import { RecordingDelivery, SUPPORTED_GAME_NAMES } from './deliveryFakes';
 import { fixedClock, sequentialIds } from './masterDataFakes';
@@ -137,9 +139,20 @@ export function renderWithApp(
     clock: fixedClock(),
     appVersion: '0.1.0',
   });
-  const router = createMemoryRouter(routes ?? [{ path: '*', element }], {
-    initialEntries: [path],
-  });
+  // Like the frame of the app, which holds the messages that outlive a page (design I5-B).
+  const router = createMemoryRouter(
+    [
+      {
+        element: (
+          <MessageHost>
+            <Outlet />
+          </MessageHost>
+        ),
+        children: routes ?? [{ path: '*', element }],
+      },
+    ],
+    { initialEntries: [path] },
+  );
   render(
     <AppDependenciesProvider
       dependencies={{

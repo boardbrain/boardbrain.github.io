@@ -55,7 +55,10 @@
 .text {
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
+
+  /* Design I5-B: a long name breaks at a syllable ("Freitags-runde"), only if need be anywhere. */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .action {
