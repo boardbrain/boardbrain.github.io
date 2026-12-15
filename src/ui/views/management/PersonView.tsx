@@ -25,6 +25,7 @@ import {
   usePersons,
 } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
+import { useChangeMessages } from '@/ui/views/data/ChangeMessages';
 import { ChevronIcon } from '@/ui/components/Icons';
 import { MiniTable } from '@/ui/components/MiniTable';
 import { Page } from '@/ui/components/Page';
@@ -237,6 +238,7 @@ function PersonRename({
   onClose,
 }: PersonRenameProps): React.JSX.Element {
   const { masterData } = useAppDependencies();
+  const changeMessages = useChangeMessages();
   const otherNames = persons.filter((other) => other.id !== person.id).map((other) => other.name);
   const { form, notices } = useRenameForm({
     initialName: person.name,
@@ -254,7 +256,14 @@ function PersonRename({
         <ArchivedNameText name={holder.name} href={`/verwaltung/personen/${holder.id}`} />
       );
     },
-    save: (name) => masterData.renamePerson({ personId: person.id, name }),
+    save: async (name) => {
+      const renamed = await masterData.renamePerson({ personId: person.id, name });
+      if (renamed.ok) {
+        // I5-C: renaming takes no snapshot.
+        changeMessages.changed(t('aenderung.geaendert', { name: renamed.value.name }), null);
+      }
+      return renamed;
+    },
     // Only if a person was created in the meantime; the live check shows it right after.
     messageFor: (error, name) =>
       error === 'name-duplicate' ? t('personen.gleicherName', { name }) : t('verwaltung.nameLeer'),

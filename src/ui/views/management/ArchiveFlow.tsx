@@ -9,19 +9,19 @@ import {
   type CurrentSession,
 } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
-import { useMessages, type AppMessage } from '@/ui/components/MessageHost';
+import {
+  MESSAGE_MS,
+  SHORT_MESSAGE_MS,
+  useMessages,
+  type AppMessage,
+} from '@/ui/components/MessageHost';
 import { useGoBack } from '@/ui/components/useGoBack';
 import { EndLockDialog } from '@/ui/views/data/EndLockDialog';
-import { RestoreAfterDelete } from '@/ui/views/data/RestoreAfterDelete';
 import { RestoreLock, type LockKind } from '@/ui/views/data/RestoreLock';
+import { useChangeMessages } from '@/ui/views/data/ChangeMessages';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import { TableLinks } from './ArchiveControls';
 import { archiveQuestion, deleteQuestion, type ArchiveFacts } from './archiveModel';
-
-// Design I5-B: the messages after archiving, reviving and deleting stay 10 s, after "Rückgängig"
-// 3 s, as after restoring (design I4-C U1).
-const MESSAGE_MS = 10_000;
-const UNDONE_MS = 3000;
 
 // Errors the page shows by itself once the data have changed: a lock, a table or a result.
 const NOT_FOUND = 'not-found';
@@ -83,6 +83,7 @@ export function useArchiveFlow({
   const current = useCurrentSession(db);
   const pad = useCurrentScorePad(db);
   const messages = useMessages();
+  const changeMessages = useChangeMessages();
   const goBack = useGoBack(backFallback);
   const [open, setOpen] = useState<Open>(null);
   const [isLockReported, setIsLockReported] = useState(false);
@@ -112,7 +113,7 @@ export function useArchiveFlow({
       show({
         text: t('sicherungspunkte.rueckgaengigGemacht'),
         symbol: 'check',
-        durationMs: UNDONE_MS,
+        durationMs: SHORT_MESSAGE_MS,
       });
     } else if (result.error === NOT_FOUND) {
       showGone();
@@ -189,19 +190,7 @@ export function useArchiveFlow({
     };
     run(removeOrStay, ({ snapshot }) => {
       goBack();
-      show({
-        text: t('archiv.meldung.geloescht', { name }),
-        symbol: 'trash',
-        action: {
-          label: t('archiv.meldung.wiederherstellen'),
-          onClick: () => {
-            messages.openSheet((close) => (
-              <RestoreAfterDelete snapshot={snapshot} onClose={close} />
-            ));
-          },
-        },
-        durationMs: MESSAGE_MS,
-      });
+      changeMessages.deleted(t('archiv.meldung.geloescht', { name }), snapshot);
     });
   }
 

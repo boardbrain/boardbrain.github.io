@@ -256,7 +256,7 @@ describe('US-ER-04 Results of a table (table page, design I3-C)', () => {
     await user.click(await screen.findByRole('link', { name: 'Uno, Ben gewinnt' }));
     await user.click(await screen.findByRole('button', { name: 'Ergebnis löschen' }));
     const dialog = await screen.findByRole('alertdialog', { name: 'Ergebnis löschen?' });
-    expect(dialog).toHaveTextContent('Lässt sich nicht rückgängig machen');
+    expect(dialog).toHaveTextContent('Zurückholbar über Sicherungspunkt „Vor Löschen“');
 
     await user.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
     expect(await db.matches.count()).toBe(2);

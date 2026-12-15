@@ -12,6 +12,7 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 - Vor dem Löschen nennt die App, was mitgeht, etwa die Partien eines Tisches. Ein Sicherungspunkt „Vor Löschen“ hält den Stand fest; die Meldung danach bietet „Wiederherstellen“.
 - Geht Löschen nicht, etwa weil eine Person noch an einem Tisch sitzt oder ein Spiel Ergebnisse hat, nennt die App den Grund und bietet „Stattdessen archivieren“ an.
 - Archiviertes liegt in jeder Liste zugeklappt am Ende unter „Archiviert“; die Suche findet es mit. Ist ein Name an etwas Archiviertes vergeben, sagt die App das und führt hin.
+- Nach dem Löschen oder Bearbeiten eines Ergebnisses und nach dem Ändern einer Person, eines Tisches oder eines Spiels bestätigt eine kurze Meldung, was geschehen ist. Hat die App dabei einen Sicherungspunkt angelegt, bietet die Meldung „Wiederherstellen“.
 
 ### Geändert
 
@@ -19,6 +20,7 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 - Die Zahlen auf den Karten der Verwaltung zählen nur Aktive.
 - Die Personenseite nennt die Stelle in der Rangliste eines Tisches „Platz“ statt „Rang“, wie das Podest und die Ergebnisse.
 - Die Personenliste erklärt wie Tische und Spiele die Zahl in der Ecke der Karten.
+- Die Rückfrage vor dem Löschen eines Ergebnisses sagt „Zurückholbar über Sicherungspunkt „Vor Löschen““ statt „Lässt sich nicht rückgängig machen“.
 
 ## [0.4.0] – 2026-12-10
 

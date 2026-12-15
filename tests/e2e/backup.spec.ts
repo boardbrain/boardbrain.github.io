@@ -80,9 +80,13 @@ test.describe('US-DS-02, US-DS-03 snapshots in the tab "Sicherung" (design I4-C)
     await deleteResult(page, 'Uno, Anna gewinnt');
     await page.goto(TAB);
     await page.getByRole('button', { name: /^Manuell/ }).click();
-    await page.getByRole('button', { name: 'Wiederherstellen' }).click();
+    // The message "Ergebnis gelöscht" may still float with its own "Wiederherstellen" (I5-C).
+    await page
+      .getByRole('dialog', { name: /^Stand von / })
+      .getByRole('button', { name: 'Wiederherstellen' })
+      .click();
 
-    const bar = page.getByRole('status');
+    const bar = page.getByRole('status').filter({ hasText: 'wiederhergestellt' });
     const box = await bar.boundingBox();
     if (box === null) {
       throw new Error('the bar is not shown');

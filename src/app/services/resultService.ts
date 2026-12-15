@@ -1,4 +1,4 @@
-import { isSameRecord } from '@/core/backup';
+import { isSameRecord, type SnapshotKey } from '@/core/backup';
 import { elapsedMilliseconds, SESSION_SCHEMA_VERSION } from '@/core/generation';
 import {
   matchColorsOf,
@@ -51,6 +51,15 @@ export type ScorePadEmptyError = 'score-pad-empty';
  * Error code when a match to change or delete no longer exists, e.g. after a mistyped address.
  */
 export type MatchNotFoundError = 'match-not-found';
+
+/**
+ * A changed result and the snapshot "Vor Bearbeiten" taken before it, `null` if nothing changed;
+ * the message after saving offers to restore it (I5-C).
+ */
+export type ResultEdit = {
+  readonly match: Match;
+  readonly snapshot: SnapshotKey | null;
+};
 
 /**
  * What the result form starts with (US-ER-01, US-AB-06 AK-2): group and game, which are fixed,
@@ -123,17 +132,18 @@ export type ResultService = {
   /**
    * Changes a result (US-ER-05, FA-ER-04). Group and game stay fixed (AK-4), also for a group
    * archived since; the time of recording is kept. If anything changes, the snapshot
-   * "Vor Bearbeiten" is taken first, in the same transaction (FA-DS-04, E-71).
+   * "Vor Bearbeiten" is taken first, in the same transaction (FA-DS-04, E-71), and returned.
    */
   edit(
     matchId: MatchId,
     input: ResultInput,
-  ): Promise<Result<Match, MatchNotFoundError | ResultError>>;
+  ): Promise<Result<ResultEdit, MatchNotFoundError | ResultError>>;
   /**
    * Deletes a result (US-ER-05). The snapshot "Vor Löschen" is taken first, in the same
-   * transaction (AK-2, FA-DS-04): snapshot and deletion happen together or not at all.
+   * transaction (AK-2, FA-DS-04): snapshot and deletion happen together or not at all. Returns
+   * the snapshot, which the message after deleting offers to restore (I5-C).
    */
-  delete(matchId: MatchId): Promise<Result<void, MatchNotFoundError>>;
+  delete(matchId: MatchId): Promise<Result<SnapshotKey, MatchNotFoundError>>;
 };
 
 /**
@@ -505,11 +515,11 @@ export function createResultService(deps: ResultServiceDependencies): ResultServ
           updatedAt: clock.now(),
         };
         // FA-DS-04, E-71: a correction can lose points, places or rounds.
-        if (!isSameRecord({ ...previous, updatedAt: match.updatedAt }, match)) {
-          await takeSnapshot(repositories, 'before-edit', deps);
-        }
+        const snapshot = isSameRecord({ ...previous, updatedAt: match.updatedAt }, match)
+          ? null
+          : await takeSnapshot(repositories, 'before-edit', deps);
         await repositories.matches.update(match);
-        return ok(match);
+        return ok({ match, snapshot });
       });
     },
 
@@ -518,9 +528,9 @@ export function createResultService(deps: ResultServiceDependencies): ResultServ
         if ((await repositories.matches.get(matchId)) === undefined) {
           return err('match-not-found');
         }
-        await takeSnapshot(repositories, 'before-delete', deps);
+        const snapshot = await takeSnapshot(repositories, 'before-delete', deps);
         await repositories.matches.delete(matchId, clock.now());
-        return ok(undefined);
+        return ok(snapshot);
       });
     },
   };
