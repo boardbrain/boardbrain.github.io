@@ -15,7 +15,7 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 
 ### Geändert
 
-- „Bearbeiten“ und „Umbenennen“ stehen auf Personen-, Tisch- und Spielseite als Text mit Symbol statt als Pille.
+- „Bearbeiten“ und „Umbenennen“ stehen auf Personen-, Tisch-, Spiel- und Ergebnisseite als Text mit Symbol statt als Pille.
 - Die Zahlen auf den Karten der Verwaltung zählen nur Aktive.
 
 ## [0.4.0] – 2026-12-10

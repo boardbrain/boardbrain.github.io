@@ -7,10 +7,8 @@ import { formatDateTime } from '@/i18n/format';
 import { t } from '@/i18n/t';
 import { useCustomGames, useGroup, useMatch, usePersons } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
-import { PenIcon, TrophyIcon } from '@/ui/components/Icons';
+import { TrophyIcon } from '@/ui/components/Icons';
 import { Page } from '@/ui/components/Page';
-import { PillButton } from '@/ui/components/PillButton';
-import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import { useGoBack } from '@/ui/components/useGoBack';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
@@ -19,6 +17,7 @@ import { Coin } from '@/ui/views/match/Coin';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import { podiumClass } from '@/ui/views/result/podium';
 import { RoundsCard } from '@/ui/views/scorepad/RoundsCard';
+import { ManageActions } from './ArchiveControls';
 import { resultHref } from './GroupResults';
 import { detailRows, durationText, gameNameOf, scoreNote } from './resultList';
 import overview from './Overview.module.css';
@@ -26,7 +25,6 @@ import styles from './ResultDetailView.module.css';
 import { useToday } from '@/ui/views/games/useToday';
 
 const TROPHY_SIZE = 18;
-const PILL_ICON_SIZE = 15;
 
 /**
  * Where the list of results of a table is: its page in the tab "Ergebnisse".
@@ -210,24 +208,19 @@ export function ResultDetailView(): React.JSX.Element | null {
         )}
       </p>
 
-      {/* BL1: "Bearbeiten" as on the table page; deleting set apart below it. */}
-      <div className={styles.actions}>
-        <PillButton
-          to={`${resultHref(group.id, match.id)}/bearbeiten`}
-          icon={<PenIcon size={PILL_ICON_SIZE} />}
-        >
-          {t('ergebnisse.bearbeiten')}
-        </PillButton>
-        <PressableButton
-          type="button"
-          className={styles.delete}
-          onClick={() => {
-            setIsAsking(true);
-          }}
-        >
-          {t('ergebnisse.loeschen')}
-        </PressableButton>
-      </div>
+      {/* BL1, design I5-B Q1: "Bearbeiten" as text like on the table page, "Ergebnis löschen"
+          in red below; a result is not archived. */}
+      <ManageActions
+        edit={{
+          label: t('ergebnisse.bearbeiten'),
+          to: `${resultHref(group.id, match.id)}/bearbeiten`,
+        }}
+        onArchive={null}
+        deleteLabel={t('ergebnisse.loeschen')}
+        onDelete={() => {
+          setIsAsking(true);
+        }}
+      />
 
       {isAsking && (
         <MatchDialog

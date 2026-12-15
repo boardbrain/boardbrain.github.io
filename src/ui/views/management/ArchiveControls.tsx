@@ -26,7 +26,7 @@ type ManageActionsProps = {
     | { readonly to: string; readonly onClick?: never }
     | { readonly onClick: () => void; readonly to?: never }
   );
-  /** `null` on an archived page: "Wiederbeleben" lives in the stripe. */
+  /** `null` on an archived page, where "Wiederbeleben" lives in the stripe, and for a result. */
   readonly onArchive: (() => void) | null;
   readonly deleteLabel: string;
   readonly onDelete: () => void;
@@ -34,7 +34,8 @@ type ManageActionsProps = {
 
 /**
  * "Bearbeiten · Archivieren" as text with a symbol and "… löschen" in red below on the pages of a
- * person, table and game (design I5-B Q1, US-VW-01, US-VW-03, US-VW-04).
+ * person, table and game (design I5-B Q1, US-VW-01, US-VW-03, US-VW-04), and as "Bearbeiten" and
+ * "Ergebnis löschen" on the page of a result (US-ER-05).
  */
 export function ManageActions({
   edit,
