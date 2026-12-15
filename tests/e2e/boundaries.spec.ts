@@ -444,20 +444,14 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await expectNoProblems(page, 'bar after restoring');
   });
 
-  test('I5-B: archiving and deleting with the longest names, the lock and the folds', async ({
+  // I5-B in three parts, each short enough for WebKit on GitHub (one test took 32 s there).
+  test('I5-B: a person at three tables with the longest names, archived instead', async ({
     page,
   }) => {
     await storageNotProtected(page);
     await seedBoundary(page);
 
-    // The large table has the running score pad: deleting it shows the lock.
-    await visit(page, `/verwaltung/gruppen/${LARGE}`);
-    await page.getByRole('button', { name: 'Tisch löschen' }).click();
-    await expect(page.getByText('Notizblock läuft an diesem Tisch')).toBeVisible();
-    await expectNoProblems(page, 'deleting a table, locked');
-    await page.keyboard.press('Escape');
-
-    // A person at three tables with the longest names: not deletable, archived instead.
+    // Not deletable, archived instead; folded in the list, still seated at the table.
     await visit(page, `/verwaltung/personen/${FIRST_PERSON}`);
     await page.getByRole('button', { name: 'Person löschen' }).click();
     const notPossible = page.getByRole('alertdialog', { name: /lässt sich nicht löschen$/ });
@@ -471,6 +465,11 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await expectNoProblems(page, 'persons, archived unfolded');
     await visit(page, `/verwaltung/gruppen/${LARGE}`);
     await expectNoProblems(page, 'members with an archived one, all as they sit');
+  });
+
+  test('I5-B: the longest game, archived instead, and the table bound to it', async ({ page }) => {
+    await storageNotProtected(page);
+    await seedBoundary(page);
 
     // The long game has results and a table that plays only it.
     await visit(page, `/verwaltung/spiele/${LONG_GAME}`);
@@ -489,6 +488,18 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await visit(page, '/verwaltung/spiele');
     await page.getByRole('button', { name: 'Archiviert · 1' }).click();
     await expectNoProblems(page, 'games, archived unfolded');
+  });
+
+  test('I5-B: the lock, then a table archived, folded, deleted and restored', async ({ page }) => {
+    await storageNotProtected(page);
+    await seedBoundary(page);
+
+    // The large table has the running score pad: deleting it shows the lock.
+    await visit(page, `/verwaltung/gruppen/${LARGE}`);
+    await page.getByRole('button', { name: 'Tisch löschen' }).click();
+    await expect(page.getByText('Notizblock läuft an diesem Tisch')).toBeVisible();
+    await expectNoProblems(page, 'deleting a table, locked');
+    await page.keyboard.press('Escape');
 
     // The Catan table: archived with stripe, folded in lists and statistics, then deleted.
     await visit(page, `/verwaltung/gruppen/${CATAN_TABLE}`);
