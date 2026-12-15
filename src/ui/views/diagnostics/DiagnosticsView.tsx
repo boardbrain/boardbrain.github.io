@@ -327,18 +327,25 @@ export function DiagnosticsView({
             isOpenAtStart={false}
           >
             <div className={styles.tool}>
-              {diceTest === undefined ? (
-                <p className={styles.muted}>
-                  {t('diagnose.wuerfeltestInfo', { wuerfe: formatNumber(DICE_TEST_ROLLS) })}
-                </p>
-              ) : (
-                <>
-                  <DiceBars result={diceTest} />
-                  <p className={diceTest.isInconspicuous ? styles.ok : styles.error}>
-                    {diceTestText(diceTest)}
+              {/* The result unfolds smoothly and the page scrolls to it, while the note it
+                  replaces folds away, so nothing jumps (PO 15.12.2026). */}
+              <div>
+                <Unfold isOpen={diceTest === undefined}>
+                  <p className={styles.muted}>
+                    {t('diagnose.wuerfeltestInfo', { wuerfe: formatNumber(DICE_TEST_ROLLS) })}
                   </p>
-                </>
-              )}
+                </Unfold>
+                <Unfold isOpen={diceTest !== undefined}>
+                  {diceTest !== undefined && (
+                    <div className={styles.tool}>
+                      <DiceBars result={diceTest} />
+                      <p className={diceTest.isInconspicuous ? styles.ok : styles.error}>
+                        {diceTestText(diceTest)}
+                      </p>
+                    </div>
+                  )}
+                </Unfold>
+              </div>
               <p className={styles.small}>{t('diagnose.wuerfeltestHinweis')}</p>
               <div>
                 <PillButton
