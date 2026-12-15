@@ -3,9 +3,6 @@ import { t } from '@/i18n/t';
 import type { CurrentScorePad, CurrentSession } from '@/infra/db/readHooks';
 import type { LockKind } from '@/ui/views/data/RestoreLock';
 
-/** What is archived or deleted on its page (design I5-B). */
-export type ArchiveKind = 'person' | 'table' | 'game';
-
 /** A table named in a question, as a link to its page. */
 export type TableLink = {
   readonly name: string;
