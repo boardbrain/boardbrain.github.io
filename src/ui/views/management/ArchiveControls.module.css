@@ -8,8 +8,11 @@
   margin-inline: -10px;
 }
 
+/* Centred, the text needs no flush edge; without the negative margin nothing reaches past a
+   narrow column (320 px). */
 .centered {
   justify-items: center;
+  margin-inline: 0;
 }
 
 .row {

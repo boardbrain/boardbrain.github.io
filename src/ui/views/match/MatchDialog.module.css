@@ -18,6 +18,10 @@
   border: 1px solid var(--color-border);
   border-radius: 16px;
   box-shadow: 0 10px 30px var(--color-shadow);
+
+  /* I5-B: questions name tables and persons; a long name without spaces breaks instead of
+     pushing the buttons off a narrow screen (K-22), as in the page title. */
+  overflow-wrap: anywhere;
 }
 
 .title {
