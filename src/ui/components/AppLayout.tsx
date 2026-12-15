@@ -5,6 +5,7 @@ import { t } from '@/i18n/t';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { FloatingBanner } from './FloatingBanner';
 import { HandNavigation, type HandArea } from './HandNavigation';
+import { MessageHost } from './MessageHost';
 import { isHandFolded } from './cardHand';
 import { BoxIcon, ChartIcon, FolderIcon, HomeIcon, RotateIcon } from './Icons';
 import { useIsPhone } from './mediaQueries';
@@ -43,7 +44,8 @@ const AREAS: readonly HandArea[] = [
  * follow the system setting to reduce motion. A long press with a finger opens no browser menu
  * anywhere in the app (K-4). Every page starts at its top, back returns to the place it was left
  * (PO 27.11.2026). After an update or the way back a note floats at the top once (design I4-D
- * N1, S1).
+ * N1, S1). Messages that outlive a page, e.g. after deleting, float from the `MessageHost`
+ * (design I5-B).
  */
 export function AppLayout(): React.JSX.Element {
   const { pathname, search, key } = useLocation();
@@ -58,12 +60,14 @@ export function AppLayout(): React.JSX.Element {
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
         <div className={styles.layout}>
-          <div className={isHandFolded(pathname, isPhone) ? styles.foldedApp : styles.app}>
-            <div ref={contentRef} className={styles.content}>
-              <Outlet />
+          <MessageHost isOverStart={pathname === '/'}>
+            <div className={isHandFolded(pathname, isPhone) ? styles.foldedApp : styles.app}>
+              <div ref={contentRef} className={styles.content}>
+                <Outlet />
+              </div>
+              <HandNavigation areas={AREAS} isPhone={isPhone} />
             </div>
-            <HandNavigation areas={AREAS} isPhone={isPhone} />
-          </div>
+          </MessageHost>
           <AnimatePresence>
             {updateNote !== null && (
               <FloatingBanner

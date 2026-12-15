@@ -15,7 +15,7 @@ type RenameFormOptions<E extends string> = {
   /** Accessible name of the field, e.g. "Neuer Name". */
   readonly fieldLabel: string;
   /** Checked while typing; a message blocks saving (US-VW-06 AK-2, US-VW-07 AK-1). */
-  readonly liveError?: (name: string) => string | null;
+  readonly liveError?: (name: string) => string | React.JSX.Element | null;
   readonly save: (name: string) => Promise<Result<unknown, E>>;
   /** Text for an error the service still reports, e.g. after a change in the meantime. */
   readonly messageFor: (error: E, name: string) => string;

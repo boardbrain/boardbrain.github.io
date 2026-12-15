@@ -124,7 +124,10 @@ describe('C-T-1 archiving on the database (US-VW-01, US-VW-03, US-VW-04)', () =>
 
 describe('C-T-1 deleting on the database (US-VW-01, US-VW-03, US-VW-04)', () => {
   it('US-VW-01 AK-3: deletes a person with the snapshot "Vor Löschen"', async () => {
-    expect(await service.deletePerson(DORA)).toEqual({ ok: true, value: undefined });
+    expect(await service.deletePerson(DORA)).toMatchObject({
+      ok: true,
+      value: { snapshot: { reason: 'before-delete' }, deletedMatches: 0 },
+    });
 
     expect(await db.persons.get(DORA)).toBeUndefined();
     expect(await db.snapshots.where('reason').equals('before-delete').count()).toBe(1);
@@ -132,7 +135,10 @@ describe('C-T-1 deleting on the database (US-VW-01, US-VW-03, US-VW-04)', () => 
   });
 
   it('US-VW-03 AK-4: deletes a table with its matches; the other table keeps its own', async () => {
-    expect(await service.deleteGroup(DUO.id)).toEqual({ ok: true, value: 2 });
+    expect(await service.deleteGroup(DUO.id)).toMatchObject({
+      ok: true,
+      value: { deletedMatches: 2 },
+    });
 
     expect(await db.groups.toArray()).toEqual([OTHER]);
     expect(await db.matches.toArray()).toEqual([matchOf(3, OTHER)]);
@@ -142,7 +148,7 @@ describe('C-T-1 deleting on the database (US-VW-01, US-VW-03, US-VW-04)', () => 
 
   it('US-VW-04 AK-2, AK-3: deletes a game without results and keeps one with results', async () => {
     expect(await service.deleteCustomGame(UNO)).toEqual({ ok: false, error: 'game-has-results' });
-    expect(await service.deleteCustomGame(QUIZ)).toEqual({ ok: true, value: undefined });
+    expect(await service.deleteCustomGame(QUIZ)).toMatchObject({ ok: true });
 
     expect((await db.games.toArray()).map((game) => game.id)).toEqual([UNO]);
     expect(await db.snapshots.count()).toBe(1);
@@ -172,9 +178,11 @@ describe('C-T-1 deleting on the database (US-VW-01, US-VW-03, US-VW-04)', () => 
 
   it('US-VW-03 AK-4: restoring "Vor Löschen" brings the table back with every match exactly', async () => {
     const before = await userData();
-    await service.deleteGroup(DUO.id);
-    const [snapshot] = await db.snapshots.toArray();
-    if (snapshot === undefined) throw new Error('the deletion stored a snapshot');
+    const deleted = await service.deleteGroup(DUO.id);
+    if (!deleted.ok) throw new Error(deleted.error);
+    // Design I5-B: the message after deleting restores the snapshot the deletion returned.
+    const { snapshot } = deleted.value;
+    expect(await db.snapshots.get(snapshot.id)).toMatchObject({ reason: 'before-delete' });
     const backups = createBackupService({
       store: createDexieBackupStore(db),
       clock,

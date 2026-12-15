@@ -13,6 +13,7 @@ import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
 import { useGoBack } from '@/ui/components/useGoBack';
 import { GameEditor } from '@/ui/views/games/GameEditor';
 import { CatanGameCard, CustomGameCard, GameGrid, NewGameCard } from '@/ui/views/games/GameCards';
+import { ArchiveFold } from './ArchiveControls';
 import persons from './PersonsView.module.css';
 import { useToday } from '@/ui/views/games/useToday';
 
@@ -48,12 +49,16 @@ export function GamesView({
   const played = usePlayedGames(db);
   const closeEditor = useGoBack('/verwaltung/spiele');
   const today = useToday();
-  const active = sortByName((customGames ?? []).filter((game) => !game.archived));
+  const sorted = sortByName(customGames ?? []);
+  const active = sorted.filter((game) => !game.archived);
+  // Design I5-B C: archived games folded at the end; a search finds them too.
+  const archived = sorted.filter((game) => game.archived);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const trimmedQuery = query.trim();
   const isCatanFound = findByName([{ name: t('spiele.namen.catan') }], query).length > 0;
   const found = findByName(active, query);
+  const foundArchived = findByName(archived, query);
   const toggleSearch = (): void => {
     setIsSearchOpen(!isSearchOpen);
     setQuery('');
@@ -89,7 +94,7 @@ export function GamesView({
         onQuery={setQuery}
         onClose={toggleSearch}
       />
-      {trimmedQuery !== '' && found.length === 0 && !isCatanFound && (
+      {trimmedQuery !== '' && found.length === 0 && foundArchived.length === 0 && !isCatanFound && (
         <p className={persons.hint}>{t('spiele.keinTreffer', { suche: trimmedQuery })}</p>
       )}
       {customGames !== undefined && played !== undefined && (
@@ -110,12 +115,26 @@ export function GamesView({
               />
             ))}
           </GameGrid>
+          <ArchiveFold count={foundArchived.length} isOpenAnyway={trimmedQuery !== ''}>
+            <GameGrid label={t('archiv.archiviert')}>
+              {foundArchived.map((game) => (
+                <CustomGameCard
+                  key={game.id}
+                  game={game}
+                  played={played.get(game.id)}
+                  today={today}
+                  target={{ to: `/verwaltung/spiele/${game.id}` }}
+                />
+              ))}
+            </GameGrid>
+          </ArchiveFold>
         </>
       )}
       {isCreating && customGames !== undefined && (
         <EditorDialog title={t('spiele.neuesSpiel')} isNarrow onClose={closeEditor}>
           <GameEditor
             otherNames={otherGameNames(customGames)}
+            otherGames={customGames}
             scoredCount={0}
             onSaved={closeEditor}
           />

@@ -304,14 +304,14 @@ describe('US-VW-09 Matches of a person (design I3-E2)', () => {
 
     const friday = await screen.findByRole('link', { name: /Freitagsrunde/u });
     await waitFor(() => {
-      expect(friday).toHaveTextContent('Rang 1');
+      expect(friday).toHaveTextContent('Platz 1');
     });
     expect(friday).toHaveTextContent('1 Sieg');
     const family = screen.getByRole('link', { name: /Familie Weber/u });
-    expect(family).toHaveTextContent('Rang 2');
+    expect(family).toHaveTextContent('Platz 2');
     expect(family).toHaveTextContent('0 Siege');
     // A table without matches shows no rank.
-    expect(screen.getByRole('link', { name: /Neue Runde/u })).not.toHaveTextContent('Rang');
+    expect(screen.getByRole('link', { name: /Neue Runde/u })).not.toHaveTextContent('Platz');
   });
 
   it('AK-3: lists her matches of all tables with her result, time and table', async () => {

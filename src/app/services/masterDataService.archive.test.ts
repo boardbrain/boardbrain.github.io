@@ -190,9 +190,16 @@ describe('US-VW-01 Archive and delete a person', () => {
 
     const result = await serviceOf(store).deletePerson(DORA);
 
-    expect(result).toEqual({ ok: true, value: undefined });
     expect(personOf(store, DORA)).toBeUndefined();
     expect(store.snapshots).toHaveLength(1);
+    // Design I5-B: the message after deleting restores exactly this snapshot.
+    expect(result).toEqual({
+      ok: true,
+      value: {
+        snapshot: { id: store.snapshots[0]?.id, createdAt: LATER, reason: 'before-delete' },
+        deletedMatches: 0,
+      },
+    });
     expect(store.snapshots[0]).toMatchObject({ reason: 'before-delete', createdAt: LATER });
     expect(store.snapshots[0]?.payload).toMatchObject(containing('persons', DORA));
   });
@@ -269,7 +276,13 @@ describe('US-VW-03 Archive, revive and delete a table', () => {
 
     const result = await serviceOf(store).deleteGroup(DUO.id);
 
-    expect(result).toEqual({ ok: true, value: 2 });
+    expect(result).toEqual({
+      ok: true,
+      value: {
+        snapshot: { id: store.snapshots[0]?.id, createdAt: LATER, reason: 'before-delete' },
+        deletedMatches: 2,
+      },
+    });
     expect(store.groups).toEqual([SKYJO_TABLE]);
     expect(store.matches).toEqual([others]);
     expect(store.persons).toHaveLength(4);
@@ -284,8 +297,14 @@ describe('US-VW-03 Archive, revive and delete a table', () => {
     store.groups = [{ ...DUO, archived: true }, SKYJO_TABLE];
     const service = serviceOf(store);
 
-    expect(await service.deleteGroup(DUO.id)).toEqual({ ok: true, value: 0 });
-    expect(await service.deleteGroup(SKYJO_TABLE.id)).toEqual({ ok: true, value: 0 });
+    expect(await service.deleteGroup(DUO.id)).toMatchObject({
+      ok: true,
+      value: { deletedMatches: 0 },
+    });
+    expect(await service.deleteGroup(SKYJO_TABLE.id)).toMatchObject({
+      ok: true,
+      value: { deletedMatches: 0 },
+    });
     expect(store.groups).toEqual([]);
   });
 
@@ -385,7 +404,13 @@ describe('US-VW-04 Archive and delete a custom game', () => {
 
     const result = await serviceOf(store).deleteCustomGame(UNO);
 
-    expect(result).toEqual({ ok: true, value: undefined });
+    expect(result).toEqual({
+      ok: true,
+      value: {
+        snapshot: { id: store.snapshots[0]?.id, createdAt: LATER, reason: 'before-delete' },
+        deletedMatches: 0,
+      },
+    });
     expect(store.customGames.map((game) => game.id)).toEqual([SKYJO]);
     expect(store.snapshots[0]).toMatchObject({ reason: 'before-delete', createdAt: LATER });
     expect(store.snapshots[0]?.payload).toMatchObject(containing('games', UNO));

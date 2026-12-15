@@ -444,6 +444,90 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await expectNoProblems(page, 'bar after restoring');
   });
 
+  // I5-B in three parts, each short enough for WebKit on GitHub (one test took 32 s there).
+  test('I5-B: a person at three tables with the longest names, archived instead', async ({
+    page,
+  }) => {
+    await storageNotProtected(page);
+    await seedBoundary(page);
+
+    // Not deletable, archived instead; folded in the list, still seated at the table.
+    await visit(page, `/verwaltung/personen/${FIRST_PERSON}`);
+    await page.getByRole('button', { name: 'Person löschen' }).click();
+    const notPossible = page.getByRole('alertdialog', { name: /lässt sich nicht löschen$/ });
+    await expect(notPossible.getByRole('link', { name: BOUNDARY_CATAN_TABLE.name })).toBeVisible();
+    await expectNoProblems(page, 'a person that cannot be deleted');
+    await notPossible.getByRole('button', { name: 'Stattdessen archivieren' }).click();
+    await expect(page.getByRole('button', { name: 'Wiederbeleben' })).toBeVisible();
+    await expectNoProblems(page, 'archived person with stripe and message');
+    await visit(page, '/verwaltung/personen');
+    await page.getByRole('button', { name: 'Archiviert · 1' }).click();
+    await expectNoProblems(page, 'persons, archived unfolded');
+    await visit(page, `/verwaltung/gruppen/${LARGE}`);
+    await expectNoProblems(page, 'members with an archived one, all as they sit');
+  });
+
+  test('I5-B: the longest game, archived instead, and the table bound to it', async ({ page }) => {
+    await storageNotProtected(page);
+    await seedBoundary(page);
+
+    // The long game has results and a table that plays only it.
+    await visit(page, `/verwaltung/spiele/${LONG_GAME}`);
+    await page.getByRole('button', { name: 'Spiel löschen' }).click();
+    await expect(page.getByRole('alertdialog')).toContainText('Ein Tisch spielt nur dieses Spiel');
+    await expectNoProblems(page, 'a game that cannot be deleted');
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Stattdessen archivieren' })
+      .click();
+    await expect(page.getByRole('button', { name: 'Wiederbeleben' })).toBeVisible();
+    await expectNoProblems(page, 'archived game with stripe and message');
+    await visit(page, `/verwaltung/gruppen/${BOUND_TABLE}`);
+    await expect(page.getByText(/ist archiviert$/)).toBeVisible();
+    await expectNoProblems(page, 'a table bound to an archived game');
+    await visit(page, '/verwaltung/spiele');
+    await page.getByRole('button', { name: 'Archiviert · 1' }).click();
+    await expectNoProblems(page, 'games, archived unfolded');
+  });
+
+  test('I5-B: the lock, then a table archived, folded, deleted and restored', async ({ page }) => {
+    await storageNotProtected(page);
+    await seedBoundary(page);
+
+    // The large table has the running score pad: deleting it shows the lock.
+    await visit(page, `/verwaltung/gruppen/${LARGE}`);
+    await page.getByRole('button', { name: 'Tisch löschen' }).click();
+    await expect(page.getByText('Notizblock läuft an diesem Tisch')).toBeVisible();
+    await expectNoProblems(page, 'deleting a table, locked');
+    await page.keyboard.press('Escape');
+
+    // The Catan table: archived with stripe, folded in lists and statistics, then deleted.
+    await visit(page, `/verwaltung/gruppen/${CATAN_TABLE}`);
+    await page.getByRole('button', { name: 'Archivieren' }).click();
+    await expectNoProblems(page, 'question before archiving a table');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Archivieren' }).click();
+    await expect(page.getByRole('button', { name: 'Wiederbeleben' })).toBeVisible();
+    await expectNoProblems(page, 'archived table with stripe and message');
+    for (const hash of ['/verwaltung/gruppen', '/statistik']) {
+      await visit(page, hash);
+      await page.getByRole('button', { name: 'Archiviert · 1' }).click();
+      await expectNoProblems(page, `${hash}, archived unfolded`);
+    }
+    await visit(page, `/verwaltung/gruppen/${CATAN_TABLE}`);
+    await page.getByRole('button', { name: 'Tisch löschen' }).click();
+    await expectNoProblems(page, 'question before deleting a table');
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: /löschen$/ })
+      .click();
+    const message = page.getByRole('status');
+    await expect(message).toContainText('gelöscht');
+    await expectNoProblems(page, 'message after deleting');
+    await message.getByRole('button', { name: 'Wiederherstellen' }).click();
+    await expect(page.getByRole('dialog', { name: /^Stand von / })).toBeVisible();
+    await expectNoProblems(page, 'restoring after deleting');
+  });
+
   test('I4-C: the hint on data loss, its banner on the start and its own page', async ({
     page,
   }) => {
@@ -644,7 +728,7 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await visit(page, `/statistik/${LARGE}?spiel=${WIZARD}`);
     await page.getByRole('radio', { name: 'Ø Punkte' }).click();
     await expect(
-      page.getByRole('button', { name: /^Rang 1, .+, -\d{3},\d\d Ø Punkte$/ }),
+      page.getByRole('button', { name: /^Platz 1, .+, -\d{3},\d\d Ø Punkte$/ }),
     ).toBeVisible();
     await expectNoProblems(page, 'statistics, average points below zero');
     // K-39: the filter above the results: all, one game, the Catan table, a period without any.

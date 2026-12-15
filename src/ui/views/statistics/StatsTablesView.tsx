@@ -11,6 +11,7 @@ import { shortDate } from '@/ui/views/games/dates';
 import { defaultStatisticsOf, initialOf, matchCountText, namesOf, winsText } from './statsView';
 import styles from './StatsTablesView.module.css';
 import { useToday } from '@/ui/views/games/useToday';
+import { ArchiveFold } from '@/ui/views/management/ArchiveControls';
 
 const SEAT_COINS = 4;
 const SEAT_COINS_ON_STEP = 2;
@@ -49,15 +50,17 @@ export function StatsTablesView(): React.JSX.Element | null {
   ) {
     return null;
   }
-  const cards = groups
+  const all = groups
     .filter((group) => !group.archived || (byGroup.get(group.id)?.length ?? 0) > 0)
     .map((group) => ({ group, matches: byGroup.get(group.id) ?? [] }))
     .toSorted(cardOrder);
+  // Design I5-B K6: archived tables with matches folded at the end.
+  const cards = all.filter(({ group }) => !group.archived);
+  const archived = all.filter(({ group }) => group.archived);
   return (
     <Page title={t('statistik.titel')} subtitle={t('statistik.tischWahl')} backFallback="/">
-      {cards.length === 0 ? (
-        <p className={styles.hint}>{t('gruppen.leer')}</p>
-      ) : (
+      {all.length === 0 && <p className={styles.hint}>{t('gruppen.leer')}</p>}
+      {cards.length > 0 && (
         <ul className={styles.cards}>
           {cards.map((card) => (
             <li key={card.group.id}>
@@ -66,6 +69,15 @@ export function StatsTablesView(): React.JSX.Element | null {
           ))}
         </ul>
       )}
+      <ArchiveFold count={archived.length}>
+        <ul className={styles.cards} aria-label={t('archiv.archiviert')}>
+          {archived.map((card) => (
+            <li key={card.group.id}>
+              <Card card={card} persons={persons} customGames={customGames} />
+            </li>
+          ))}
+        </ul>
+      </ArchiveFold>
     </Page>
   );
 }

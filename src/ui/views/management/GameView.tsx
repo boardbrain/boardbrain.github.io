@@ -1,28 +1,31 @@
+import { useState } from 'react';
 import { useParams } from 'react-router';
-import { parseGameId, tablesOfGame, type CustomGame } from '@/core/model';
+import { parseGameId, tablesOfGame, type CustomGame, type Group } from '@/core/model';
 import { formatDate } from '@/i18n/format';
 import { t } from '@/i18n/t';
 import {
   useCustomGame,
   useCustomGames,
   useGroups,
+  usePlayedGames,
   useScoredMatchCount,
 } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { EditorDialog } from '@/ui/components/EditorDialog';
-import { ChevronIcon, PenIcon } from '@/ui/components/Icons';
+import { ChevronIcon } from '@/ui/components/Icons';
 import { MiniTable } from '@/ui/components/MiniTable';
 import { Page } from '@/ui/components/Page';
-import { PillButton } from '@/ui/components/PillButton';
 import { PressableLink } from '@/ui/components/Pressable';
 import { useGoBack } from '@/ui/components/useGoBack';
 import { GameLetter } from '@/ui/views/games/GameCards';
 import { GameEditor } from '@/ui/views/games/GameEditor';
+import { ArchivedStripe, ArchiveFold, ManageActions } from './ArchiveControls';
+import { useArchiveFlow } from './ArchiveFlow';
+import { gameLock } from './archiveModel';
 import { otherGameNames } from './GamesView';
 import overview from './Overview.module.css';
 import styles from './Profile.module.css';
 
-const PILL_ICON_SIZE = 15;
 const ROW_TABLE_DIAMETER = 44;
 const CHEVRON_SIZE = 18;
 
@@ -65,52 +68,124 @@ export function GameView({
   const parsed = parseGameId(gameId);
   const game = useCustomGame(db, parsed.ok ? parsed.value : null);
   const groups = useGroups(db);
-  const customGames = useCustomGames(db);
-  const scoredCount = useScoredMatchCount(db, parsed.ok ? parsed.value : null);
-  const closeEditor = useGoBack(`/verwaltung/spiele/${gameId}`);
+  const played = usePlayedGames(db);
+  // The page deleted here, for the moment until the way back (design I5-B).
+  const [leavingId, setLeavingId] = useState<string | null>(null);
 
-  if (game === undefined || groups === undefined) {
+  if (game === undefined || groups === undefined || played === undefined) {
     return null;
   }
   if (game === null) {
+    if (leavingId === gameId) {
+      return null;
+    }
     return (
       <Page title={t('spiele.spiel')} backFallback="/verwaltung/spiele">
         <p className={overview.hint}>{t('spiele.nichtGefunden')}</p>
       </Page>
     );
   }
+  return (
+    <GamePage
+      key={game.id}
+      game={game}
+      groups={groups}
+      results={played.get(game.id)?.matches ?? 0}
+      isEditing={isEditing}
+      onLeaving={(isLeaving) => {
+        setLeavingId(isLeaving ? gameId : null);
+      }}
+    />
+  );
+}
 
+// A table that plays only this game.
+function TableRow({ group }: { readonly group: Group }): React.JSX.Element {
+  return (
+    <li>
+      <PressableLink to={`/verwaltung/gruppen/${group.id}`} className={overview.row}>
+        <MiniTable seats={group.members} diameter={ROW_TABLE_DIAMETER} />
+        <span className={overview.rowText}>
+          <strong className={overview.rowTitle}>{group.name}</strong>
+          <span className={overview.rowNote}>
+            {t('spiele.personenAnzahl', { anzahl: group.members.length })}
+          </span>
+        </span>
+        <span className={overview.chevron}>
+          <ChevronIcon size={CHEVRON_SIZE} />
+        </span>
+      </PressableLink>
+    </li>
+  );
+}
+
+function GamePage({
+  game,
+  groups,
+  results,
+  isEditing,
+  onLeaving,
+}: {
+  readonly game: CustomGame;
+  readonly groups: readonly Group[];
+  readonly results: number;
+  readonly isEditing: boolean;
+  readonly onLeaving: (isLeaving: boolean) => void;
+}): React.JSX.Element {
+  const { db, masterData } = useAppDependencies();
+  const customGames = useCustomGames(db);
+  const scoredCount = useScoredMatchCount(db, game.id);
+  const closeEditor = useGoBack(`/verwaltung/spiele/${game.id}`);
   const tables = tablesOfGame(groups, game.id);
+  const flow = useArchiveFlow({
+    facts: { kind: 'game', name: game.name, results, tables },
+    isArchived: game.archived,
+    calls: {
+      archive: () => masterData.archiveCustomGame(game.id),
+      revive: () => masterData.reviveCustomGame(game.id),
+      remove: () => masterData.deleteCustomGame(game.id),
+    },
+    lockOf: (_current, pad, isLockReported) => gameLock(game.id, pad, isLockReported),
+    backFallback: '/verwaltung/spiele',
+    onLeaving,
+  });
+  // Design I5-B K6: archived tables folded at the end.
+  const active = tables.filter((group) => !group.archived);
+  const archived = tables.filter((group) => group.archived);
   return (
     <Page title={game.name} backFallback="/verwaltung/spiele">
-      <div className={styles.profile}>
-        <div className={styles.card} aria-hidden="true">
-          <GameLetter name={game.name} />
-          <strong className={styles.gameName}>{game.name}</strong>
-        </div>
-        <div className={styles.facts}>
-          <strong className={styles.name}>{game.name}</strong>
-          <span className={styles.since}>
-            {t('spiele.angelegtAm', { datum: formatDate(game.createdAt) })}
-          </span>
-          <div className={overview.facts}>
-            <ScoringFact game={game} />
-            <span className={overview.fact}>
-              <b>{tables.length}</b>
-              <span className={overview.factLabel}>
-                {t(tables.length === 1 ? 'spiele.tisch' : 'spiele.tische')}
-              </span>
+      {/* S1: without tabs the stripe stands below the head. */}
+      {game.archived && <ArchivedStripe className={styles.stripe} onRevive={flow.revive} />}
+      {/* The actions stand centred below card and facts, not in the middle of a wide page. */}
+      <div className={styles.head}>
+        <div className={styles.profile}>
+          <div className={styles.card} aria-hidden="true">
+            <GameLetter name={game.name} />
+            <strong className={styles.gameName}>{game.name}</strong>
+          </div>
+          <div className={styles.facts}>
+            <strong className={styles.name}>{game.name}</strong>
+            <span className={styles.since}>
+              {t('spiele.angelegtAm', { datum: formatDate(game.createdAt) })}
             </span>
+            <div className={overview.facts}>
+              <ScoringFact game={game} />
+              <span className={overview.fact}>
+                <b>{tables.length}</b>
+                <span className={overview.factLabel}>
+                  {t(tables.length === 1 ? 'spiele.tisch' : 'spiele.tische')}
+                </span>
+              </span>
+            </div>
           </div>
         </div>
-      </div>
-      <div className={styles.actions}>
-        <PillButton
-          icon={<PenIcon size={PILL_ICON_SIZE} />}
-          to={`/verwaltung/spiele/${game.id}/bearbeiten`}
-        >
-          {t('spiele.bearbeiten')}
-        </PillButton>
+        {/* Design I5-B Q1: "Bearbeiten · Archivieren", "Spiel löschen" below. */}
+        <ManageActions
+          edit={{ label: t('spiele.bearbeiten'), to: `/verwaltung/spiele/${game.id}/bearbeiten` }}
+          onArchive={game.archived ? null : flow.openArchive}
+          deleteLabel={t('archiv.spiel.loeschen')}
+          onDelete={flow.openDelete}
+        />
       </div>
       <section className={overview.section}>
         <h2 className={overview.sectionTitle}>
@@ -119,24 +194,25 @@ export function GameView({
         {tables.length === 0 ? (
           <p className={overview.hint}>{t('spiele.keinTisch', { spiel: game.name })}</p>
         ) : (
-          <ul className={overview.rows} aria-label={t('spiele.tischeListe', { spiel: game.name })}>
-            {tables.map((group) => (
-              <li key={group.id}>
-                <PressableLink to={`/verwaltung/gruppen/${group.id}`} className={overview.row}>
-                  <MiniTable seats={group.members} diameter={ROW_TABLE_DIAMETER} />
-                  <span className={overview.rowText}>
-                    <strong className={overview.rowTitle}>{group.name}</strong>
-                    <span className={overview.rowNote}>
-                      {t('spiele.personenAnzahl', { anzahl: group.members.length })}
-                    </span>
-                  </span>
-                  <span className={overview.chevron}>
-                    <ChevronIcon size={CHEVRON_SIZE} />
-                  </span>
-                </PressableLink>
-              </li>
-            ))}
-          </ul>
+          <>
+            {active.length > 0 && (
+              <ul
+                className={overview.rows}
+                aria-label={t('spiele.tischeListe', { spiel: game.name })}
+              >
+                {active.map((group) => (
+                  <TableRow key={group.id} group={group} />
+                ))}
+              </ul>
+            )}
+            <ArchiveFold count={archived.length}>
+              <ul className={overview.rows} aria-label={t('archiv.archiviert')}>
+                {archived.map((group) => (
+                  <TableRow key={group.id} group={group} />
+                ))}
+              </ul>
+            </ArchiveFold>
+          </>
         )}
       </section>
       {isEditing && customGames !== undefined && scoredCount !== undefined && (
@@ -144,11 +220,13 @@ export function GameView({
           <GameEditor
             game={game}
             otherNames={otherGameNames(customGames, game)}
+            otherGames={customGames.filter((other) => other.id !== game.id)}
             scoredCount={scoredCount}
             onSaved={closeEditor}
           />
         </EditorDialog>
       )}
+      {flow.dialogs}
     </Page>
   );
 }

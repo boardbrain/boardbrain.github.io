@@ -20,6 +20,8 @@ type MatchDialogProps = {
   readonly title?: string;
   /** Short lines below the title, as keywords (design I2-C). */
   readonly lines?: readonly string[];
+  /** What is lost with it, first and in the colour of loss (design I4-C T1, acceptance I5-B). */
+  readonly loss?: string | null;
   /** Own content instead of title and lines, e.g. the details of a table. */
   readonly children?: ReactNode;
   readonly cancelLabel: string;
@@ -42,6 +44,7 @@ type MatchDialogProps = {
 export function MatchDialog({
   title,
   lines = [],
+  loss = null,
   children,
   cancelLabel,
   onCancel,
@@ -125,8 +128,9 @@ export function MatchDialog({
             {title}
           </h2>
         )}
-        {lines.length > 0 && (
+        {(lines.length > 0 || loss !== null) && (
           <div className={styles.lines}>
+            {loss !== null && <p className={styles.loss}>{loss}</p>}
             {lines.map((line) => (
               <p key={line} className={styles.line}>
                 {line}

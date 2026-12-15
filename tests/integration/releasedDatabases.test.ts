@@ -260,7 +260,7 @@ describe('Development Guidelines 8.2 no data lost by updates', () => {
       for (const group of groups) {
         const deleted = await masterData.deleteGroup(group.id);
         if (!deleted.ok) throw new Error(deleted.error);
-        deletedMatches += deleted.value;
+        deletedMatches += deleted.value.deletedMatches;
         clock.advance(1);
       }
       for (const person of persons) {

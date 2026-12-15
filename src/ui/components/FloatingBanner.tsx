@@ -25,7 +25,7 @@ export function FloatingBanner({
   onClose,
 }: {
   /** The colour of the circle: done, or something did not work. */
-  readonly tone?: 'ok' | 'warning';
+  readonly tone?: 'ok' | 'warning' | undefined;
   readonly symbol: SymbolKind;
   readonly text: string;
   readonly action?: { readonly label: string; readonly onClick: () => void } | undefined;

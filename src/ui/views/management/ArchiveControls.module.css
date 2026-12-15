@@ -1,0 +1,142 @@
+/* Design I5-B Q1: "Bearbeiten" and "Archivieren" as text with a symbol in the accent colour, no
+   pills, so they do not read as one more fact; "… löschen" in red below. The pressed state shows
+   as a capsule around the text (K-4). Centred on every page, also below the card of a person or
+   game (acceptance I5-B). */
+.actions {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 8px;
+}
+
+.action,
+.delete {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  padding: 0 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-accent-text);
+  text-decoration: none;
+  background: none;
+  border-radius: 999px;
+}
+
+.delete {
+  font-size: 0.92rem;
+  color: var(--color-danger-text);
+}
+
+/* S1: an archived page says so in a stripe below the tabs, with "Wiederbeleben". */
+.stripe {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 8px 8px 12px;
+  font-size: 0.9rem;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.stripe > svg {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.stripeText {
+  flex: 1;
+  min-width: 0;
+}
+
+/* K6: archived ones folded at the end of a list. */
+.fold {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-self: center;
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-3);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: transparent;
+  border-radius: 999px;
+}
+
+.foldArea {
+  display: grid;
+  gap: 6px;
+}
+
+.chevron {
+  display: inline-flex;
+}
+
+.open .chevron {
+  rotate: 180deg;
+}
+
+/* The archived ones, quieter than the active ones. */
+.archived {
+  opacity: 0.6;
+}
+
+/* The tables that hold back deleting, as links (design I5-B). */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 32px;
+  padding: 2px 12px;
+  font-size: 0.88rem;
+  color: var(--color-accent-text);
+  text-decoration: none;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.link.archived {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+/* A table whose game is archived, and a name taken by an archived one (N1): note with a link. */
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+.note > svg {
+  flex: none;
+}
+
+.noteLink {
+  font-weight: 600;
+  color: var(--color-accent-text);
+  text-decoration: none;
+}

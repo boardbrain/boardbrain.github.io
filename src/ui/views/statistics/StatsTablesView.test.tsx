@@ -101,9 +101,12 @@ describe('US-ST-01 AK-7 Choice of the table (design I3-D KS2, TW1)', () => {
     ).toBeInTheDocument();
   });
 
-  it('an archived table shows only with matches', async () => {
+  it('an archived table shows only with matches, folded at the end (I5-B K6)', async () => {
+    const user = userEvent.setup();
     const { db } = renderWithApp(<StatisticsRoutes />, { path: '/statistik' });
     await seed(db, [...MATCHES, match(16, { groupId: OLD.id, date: day('2025-01-03') })]);
+
+    await user.click(await screen.findByRole('button', { name: 'Archiviert · 1' }));
 
     expect(
       await screen.findByRole('link', { name: 'Alte Runde, 1 Partie, vorn Anna, 1 Sieg' }),

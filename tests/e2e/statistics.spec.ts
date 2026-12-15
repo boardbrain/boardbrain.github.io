@@ -44,7 +44,9 @@ test.describe('US-ST-01 to US-ST-05 statistics of a table (design I3-D)', () => 
     // US-ST-02: another criterion.
     await page.getByRole('radio', { name: 'Längste Serie' }).click();
     await expect(page.getByRole('region', { name: 'Podest nach Längste Serie' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Rang 1, Ben, 2 Siege in Folge' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Platz 1, Ben, 2 Siege in Folge' }),
+    ).toBeVisible();
 
     // US-ST-03 AK-1: only Catan, with victory points.
     await page
@@ -54,7 +56,7 @@ test.describe('US-ST-01 to US-ST-05 statistics of a table (design I3-D)', () => 
     await expect(page.getByRole('radio', { name: 'Ø Siegpunkte' })).toBeVisible();
     await page.getByRole('radio', { name: 'Ø Siegpunkte' }).click();
     await expect(
-      page.getByRole('button', { name: 'Rang 1, Ben, 9,00 Ø Siegpunkte' }),
+      page.getByRole('button', { name: 'Platz 1, Ben, 9,00 Ø Siegpunkte' }),
     ).toBeVisible();
 
     // US-ST-05: a record opens its match; back returns to the same view.
@@ -78,7 +80,7 @@ test.describe('US-ST-01 to US-ST-05 statistics of a table (design I3-D)', () => 
     await sheet.getByLabel('Bis').fill(day(1));
     await sheet.getByRole('button', { name: '3 Partien zeigen' }).click();
     await expect(sheet).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Rang 1, Ben, 2 Siege' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Platz 1, Ben, 2 Siege' })).toBeVisible();
   });
 
   test('US-ST-04: the progression of the wins, highlight, reading a match, filter', async ({
