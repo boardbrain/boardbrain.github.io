@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.44 |
+| Version | 0.45 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
 | Stand | 15.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
@@ -58,6 +58,7 @@
 | 0.42 | 10.12.2026 | I4-G: Die Export-Erinnerung liegt wie jeder Hinweis auf dem Start im Stapel über dem Logo und öffnet mit einem Tipp ein Blatt mit „Speichern“ und „Später“ (Anforderungsdokumentation E-75); statt „Jetzt sichern“ und „Daten sichern“ heißt es „Backup speichern“, weil „sichern“ in der App nur zu Sicherungspunkten gehört (E-64) (3.11, 3.13, US-EI-07 AK-1, AK-3, US-IS-01 AK-1, AK-2, AK-4) |
 | 0.43 | 14.12.2026 | Zuschnitt von I5 (Anforderungsdokumentation 0.46, E-93, E-94): Ein eigenes Spiel, an das eine Gruppe gebunden ist, lässt sich nicht löschen, Archivieren nennt die gebundenen Gruppen (neu US-VW-04 AK-6); das Spiel eines laufenden Notizblocks lässt sich weder archivieren noch löschen (3.5, neu US-VW-04 AK-7); Rückverfolgbarkeit (6) |
 | 0.44 | 15.12.2026 | Design von I5-B: Archivierte Gruppen liegen zugeklappt unter „Archiviert“ am Ende der Gruppenliste statt in einem eigenen Bereich „Archiv“ (US-VW-03 AK-1); eine einzelne Stelle heißt immer „Platz“, nicht „Rang“, „Rangliste“ und „Rangfolge“ bleiben (US-VW-09 AK-2, Product Owner bei der Abnahme) |
+| 0.45 | 15.12.2026 | I5-C: Nach dem Löschen und Ändern bestätigt eine kurze Meldung, was geschehen ist; hat der Vorgang einen Sicherungspunkt angelegt, bietet sie „Wiederherstellen“ mit genau diesem an; jede Rückfrage vor dem Löschen nennt den Sicherungspunkt „Vor Löschen“ (3.10, Entscheidung des Product Owners 15.12.2026) |
 
 ## Inhaltsverzeichnis
 
@@ -440,6 +441,8 @@ Aufbewahrt werden *(geändert in 0.33, E-68)*:
 Alle übrigen werden entfernt, sobald ein neuer entsteht; das sind höchstens 29. Der neu entstandene wird nie entfernt, auch wenn die Uhr des Geräts zurückgestellt wurde. Die Liste im Bereich „Sicherung“ nennt die Regel in einer Zeile. Sicherungspunkte liegen auf dem Gerät und schützen nicht vor Deinstallation, Gerätewechsel oder Defekt.
 
 Sicherungspunkte umfassen Personen, Gruppen, eigene Spiele, Partien und Ergebnisse, aber keine Einstellungen und keine laufende Partie. Eine Wiederherstellung lässt die Einstellungen unverändert. Während einer laufenden Partie ist die Wiederherstellung gesperrt (→ 3.5). Die Liste der letzten 3 Importe (US-EI-06) liegt in einem eigenen Verlauf auf dem Gerät (E-86); rückgängig gemacht wird ein Import über seinen Sicherungspunkt „Vor Import“. *(geändert in 0.40)*
+
+**Bestätigung nach Löschen und Ändern** *(neu in 0.45)*: Nach dem Löschen oder Ändern einer Person, Gruppe, eines eigenen Spiels oder eines Ergebnisses bestätigt eine kurze Meldung oben, was geschehen ist, etwa „Ergebnis gelöscht“, „Ergebnis geändert“ oder „„Spieleabend“ geändert“. Hat der Vorgang einen Sicherungspunkt angelegt („Vor Löschen“, „Vor Bearbeiten“), bietet die Meldung „Wiederherstellen“ an und öffnet genau diesen Sicherungspunkt; Archivieren und Wiederbeleben bieten „Rückgängig“. Ohne Änderung und beim Neuanlegen erscheint keine Meldung, denn das Neue steht sichtbar in der Liste. Jede Rückfrage vor dem Löschen nennt „Zurückholbar über Sicherungspunkt „Vor Löschen““.
 
 ### 3.11 Export-Erinnerung
 

@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Reihenfolge, Zuschnitt der Story-Bündel und Ablauf der Sitzungen mit Claude Code |
-| Version | 0.92 |
+| Version | 0.93 |
 | Stand | 15.12.2026 |
 | Grundlage | BoardBrain_Spezifikation.md (2.2, 2.3, 2.5), Entwicklungsrichtlinien.md (2, 14), BoardBrain_Anforderungsdokumentation.md (13, E-32, E-38, E-39), BoardBrain_Architektur.md (13.6) |
 | Sprache | Deutsch |
@@ -105,6 +105,7 @@
 | 0.90 | 14.12.2026 | I5-A umgesetzt (#110): Archivieren, Wiederbeleben und Löschen im `MasterDataService` mit Sperren und „Vor Löschen“; dazu `not-found` statt eines Fehlers für Verschwundenes, ein neuer Tisch und eine neue Bindung lehnen Archiviertes ab, „Letzte Importe“ nennt ein gelöschtes Spiel mit dem Namen aus dem Import; die Lesehooks rücken nach I5-B (Entscheidungen des Product Owners 14.12.2026, alle wie empfohlen) (2, 11) |
 | 0.91 | 15.12.2026 | I5-B umgesetzt (#111): Archivieren, Wiederbeleben und Löschen auf Personen-, Tisch- und Spielseite; Archiviertes zugeklappt am Ende jeder Liste statt einer Karte „Archiv“ (Spezifikation 0.44, US-VW-03 AK-1); nach dem Löschen öffnet die Meldung den Sicherungspunkt „Vor Löschen“ statt eines eigenen Rückgängig (Entscheidungen des Product Owners in zwei Vorschau-Runden) (2, 10, 11) |
 | 0.92 | 15.12.2026 | K-2 fortgeschrieben: minimatch in Werkzeugen mit `npm audit fix` auf 11.0.13 (#112), Dependabot-Meldung #23 über glob als vertretbares Risiko geschlossen (2, 6) |
+| 0.93 | 15.12.2026 | I5-C umgesetzt (#114): Bestätigungen nach Löschen und Ändern ohne Vorschau, weil das Aussehen seit I5-B feststeht (Entscheidung des Product Owners); „Wiederherstellen“ immer dort, wo ein Sicherungspunkt entstand; die Rückfrage vor dem Löschen eines Ergebnisses nennt jetzt „Vor Löschen“ statt „Lässt sich nicht rückgängig machen“ (Spezifikation 0.45) (2, 11) |
 
 ## 1. Zweck
 
@@ -148,7 +149,7 @@ Rangfolge bei Widerspruch bleibt: Anforderungen > Spezifikation > Architektur > 
 | 6c | Kleine Aufgaben K-41 „Einheitliche Karten für Tische, Personen und Spiele“ und K-42 „Lange Werte überall prüfen“ (Kapitel 6) *(neu in 0.81)* | nach I4-F, zuerst K-41, dann K-42; je eigener PR (Wunsch des Product Owners) | K-41 umgesetzt (#102, mit K-34); K-42 umgesetzt (#103) |
 | 6a | Release 0.4.0 als Vorabversion nach Richtlinien 3.8 *(neu in 0.68)*; davor K-34 *(ergänzt in 0.70, seit 0.83 erledigt)*, K-36 *(ergänzt in 0.72, seit 0.74 erledigt)* und K-39 *(ergänzt in 0.79, seit 0.85 erledigt)* | nach I4 | veröffentlicht: vorbereitet (#106), Release-PR nach `main` (#107), Tag `v0.4.0` (10.12.2026) |
 | 6d | Kleine Aufgabe K-45 „Reste aus I4-F entfernen“ (Kapitel 6) *(neu in 0.87; bis 0.87 mit eigenem Release 0.4.1, das entfällt, Entscheidung des Product Owners 14.12.2026)* | nach dem Zuschnitt von I5, vor I5-A | umgesetzt (#109) |
-| 7 | Inkrement I5 Verwaltung und Archiv: Bündel I5-A, I5-B, I5-C (Kapitel 11) | nach I4 und K-45, in dieser Reihenfolge | zugeschnitten (#108), I5-A umgesetzt (#110), I5-B umgesetzt (#111) |
+| 7 | Inkrement I5 Verwaltung und Archiv: Bündel I5-A, I5-B, I5-C (Kapitel 11) | nach I4 und K-45, in dieser Reihenfolge | zugeschnitten (#108), I5-A umgesetzt (#110), I5-B umgesetzt (#111), I5-C umgesetzt (#114) |
 | 7a | Release 0.5.0 als Vorabversion nach Richtlinien 3.8 mit I5 und K-45 *(neu in 0.88)* | nach I5 | offen |
 | 8 | Inkrement I6 Einstellungen und Feinschliff | nach I5 | offen |
 | 9 | Release 1.0 nach Richtlinien 3.8 mit manueller Abnahme (`docs/Abnahme-Checkliste.md`); davor K-43 *(ergänzt in 0.83)* und K-44 *(ergänzt in 0.86)* | nach I6 | offen |
@@ -755,7 +756,7 @@ Ergebnis: Stammdaten vollständig pflegbar (Spezifikation 2.3). Als ganzer Block
 |---|---|---|---|
 | I5-A Archivieren und Löschen: Fachlogik und Dienst | US-VW-01, US-VW-03, US-VW-04 (Regeln und Dienst) | `feat/us-vw-03-archive-and-delete-service` | umgesetzt (#110) |
 | I5-B Archiv und Löschen in der Oberfläche | US-VW-01, US-VW-03, US-VW-04 | `feat/us-vw-03-archive-and-delete-ui` | umgesetzt (#111) |
-| I5-C Bestätigungen nach Löschen und Ändern | offener Punkt aus I3-C (Kapitel 7, I6) | `feat/change-confirmations` | offen |
+| I5-C Bestätigungen nach Löschen und Ändern | offener Punkt aus I3-C (Kapitel 7, I6) | `feat/change-confirmations` | umgesetzt (#114) |
 
 **Warum diese Reihenfolge:** Wie in I3 und I4 zuerst die Fachlogik ohne Oberfläche (A): Das Löschen eines Tischs entfernt alle seine Partien, ein Fehler darin verlöre Daten oder hinterließe ungültige Daten, die kein Backup mehr einspielen ließe. Dann die Oberfläche (B) mit einer Designrunde. Die Bestätigungen (C) zuletzt: B legt ihr Aussehen für Archivieren und Löschen fest, C überträgt es auf die Stellen, die es schon gibt; einmal einheitlich gebaut statt zweimal (Entscheidung des Product Owners 14.12.2026, bis 0.87 offener Punkt bei I6). Davor K-45 (Zeile 6d); danach Release 0.5.0 (Zeile 7a), ein Release 0.4.1 entfällt.
 
@@ -801,6 +802,12 @@ Ergebnis: Stammdaten vollständig pflegbar (Spezifikation 2.3). Als ganzer Block
 
 - **Inhalt:** Kleine sichtbare Bestätigungen wie „Ergebnis gelöscht“ oder „Änderung gespeichert“, einheitlich an allen Stellen, an denen gelöscht oder geändert wird: Ergebnis löschen und bearbeiten, Person umbenennen, Tisch bearbeiten, Spiel bearbeiten, dazu Archivieren und Löschen aus I5-B. Aussehen nach I5-B und den schwebenden Meldungen aus I4-C und I4-D; Vorschau nur, wo eine Stelle von I5-B abweicht.
 - **Tests:** Komponententests je Stelle, Ende-zu-Ende-Test für eine Stelle je Art.
+- **Umgesetzt (#114), Entscheidungen des Product Owners 15.12.2026 (alle wie empfohlen):**
+  - **Keine Vorschau:** Aussehen, Dauer und Knopf der Meldungen stehen seit I4-C, I4-D und I5-B fest; neu sind nur Texte und die Regel für den Knopf.
+  - **Text (T2):** Die Meldung sagt, was geschehen ist, wie die Meldungen aus I5-B: „Ergebnis gelöscht“, „Ergebnis geändert“, „„Name“ geändert“ mit dem neuen Namen.
+  - **Knopf (K2):** Wo ein Sicherungspunkt entstand, bietet die Meldung „Wiederherstellen“ und öffnet genau ihn: nach dem Löschen eines Ergebnisses „Vor Löschen“, nach dem Bearbeiten eines Ergebnisses und nach neuen Siegern durch eine umgekehrte Wertung „Vor Bearbeiten“. Umbenennen und Bearbeiten eines Tischs legen keinen an und bekommen keinen Knopf; ohne Knopf geht die Meldung nach 3 s, mit Knopf nach 10 s.
+  - **Spezifikation 0.45:** eine Regel für alle Stellen in 3.10 statt eines Kriteriums je Story.
+  - **Selbst entschieden:** keine Meldung ohne Änderung und beim Neuanlegen; die Rückfrage vor dem Löschen eines Ergebnisses sagte noch „Lässt sich nicht rückgängig machen“ aus der Zeit vor den Sicherungspunkten und nennt jetzt wie jede Rückfrage vor dem Löschen „Zurückholbar über Sicherungspunkt „Vor Löschen““.
 
 ### Hinweise
 
