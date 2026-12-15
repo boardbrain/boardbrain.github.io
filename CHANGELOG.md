@@ -4,6 +4,20 @@ Alle nennenswerten Änderungen an BoardBrain stehen in dieser Datei. Der Aufbau 
 
 Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *Entfernt* und *Sicherheit*.
 
+## [Unveröffentlicht]
+
+### Neu
+
+- Personen, Tische und eigene Spiele lassen sich archivieren, wiederbeleben und löschen, jeweils auf ihrer Seite. Archiviertes ist für Neues nicht mehr wählbar, Ergebnisse und Statistik bleiben. Danach bietet eine Meldung „Rückgängig“.
+- Vor dem Löschen nennt die App, was mitgeht, etwa die Partien eines Tisches. Ein Sicherungspunkt „Vor Löschen“ hält den Stand fest; die Meldung danach bietet „Wiederherstellen“.
+- Geht Löschen nicht, etwa weil eine Person noch an einem Tisch sitzt oder ein Spiel Ergebnisse hat, nennt die App den Grund und bietet „Stattdessen archivieren“ an.
+- Archiviertes liegt in jeder Liste zugeklappt am Ende unter „Archiviert“; die Suche findet es mit. Ist ein Name an etwas Archiviertes vergeben, sagt die App das und führt hin.
+
+### Geändert
+
+- „Bearbeiten“ und „Umbenennen“ stehen auf Personen-, Tisch- und Spielseite als Text mit Symbol statt als Pille.
+- Die Zahlen auf den Karten der Verwaltung zählen nur Aktive.
+
 ## [0.4.0] – 2026-12-10
 
 Dritte Testversion: Daten sichern, mitnehmen und zusammenführen. Backups als Datei, Sicherungspunkte zum Zurückgehen, Import von Backups und Dateien von Freunden, Updates erst nach Bestätigung. Gespeicherte Daten bleiben erhalten.

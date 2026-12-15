@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.43 |
+| Version | 0.44 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 14.12.2026 |
+| Stand | 15.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -57,6 +57,7 @@
 | 0.41 | 09.12.2026 | K-39: Der Filter der Statistik gilt auch für die Ergebnisse einer Gruppe und bleibt beim Wechsel der Reiter stehen (neu US-ER-04 AK-3, ergänzt US-ST-03 AK-3 und 3.8; Anforderungsdokumentation 0.45, FA-ER-13, E-92) |
 | 0.42 | 10.12.2026 | I4-G: Die Export-Erinnerung liegt wie jeder Hinweis auf dem Start im Stapel über dem Logo und öffnet mit einem Tipp ein Blatt mit „Speichern“ und „Später“ (Anforderungsdokumentation E-75); statt „Jetzt sichern“ und „Daten sichern“ heißt es „Backup speichern“, weil „sichern“ in der App nur zu Sicherungspunkten gehört (E-64) (3.11, 3.13, US-EI-07 AK-1, AK-3, US-IS-01 AK-1, AK-2, AK-4) |
 | 0.43 | 14.12.2026 | Zuschnitt von I5 (Anforderungsdokumentation 0.46, E-93, E-94): Ein eigenes Spiel, an das eine Gruppe gebunden ist, lässt sich nicht löschen, Archivieren nennt die gebundenen Gruppen (neu US-VW-04 AK-6); das Spiel eines laufenden Notizblocks lässt sich weder archivieren noch löschen (3.5, neu US-VW-04 AK-7); Rückverfolgbarkeit (6) |
+| 0.44 | 15.12.2026 | Design von I5-B: Archivierte Gruppen liegen zugeklappt unter „Archiviert“ am Ende der Gruppenliste statt in einem eigenen Bereich „Archiv“ (US-VW-03 AK-1) |
 
 ## Inhaltsverzeichnis
 
@@ -583,7 +584,7 @@ Bezug: FA-VW-02 → 3.3, 3.4
 Als Nutzer möchte ich nicht mehr aktive Gruppen archivieren und bei Bedarf wiederbeleben oder endgültig löschen, damit die Übersicht aufgeräumt bleibt, ohne Statistik zu verlieren.
 Bezug: FA-VW-03, FA-VW-05
 
-- **AK-1:** Gegeben eine aktive Gruppe, wenn ich sie archiviere, dann erscheint sie nicht mehr in der Auswahl für neue Partien und Ergebnisse; ihre Partien und Statistik bleiben im Bereich „Archiv“ einsehbar.
+- **AK-1:** Gegeben eine aktive Gruppe, wenn ich sie archiviere, dann erscheint sie nicht mehr in der Auswahl für neue Partien und Ergebnisse; ihre Partien und Statistik bleiben einsehbar, die Gruppe selbst über „Archiviert“ am Ende der Gruppenliste. *(geändert in 0.44)*
 - **AK-2:** Gegeben eine archivierte Gruppe, wenn ich sie wiederbelebe, dann ist sie wieder normal nutzbar.
 - **AK-3:** Gegeben eine aktive oder archivierte Gruppe, wenn ich „Löschen“ wähle, dann erscheint eine deutliche Warnung mit der Anzahl der betroffenen Partien.
 - **AK-4:** Gegeben ich bestätige das Löschen, dann wird zuvor ein Sicherungspunkt angelegt, und die Gruppe wird mit allen ihren Partien entfernt; die Personen bleiben erhalten.
