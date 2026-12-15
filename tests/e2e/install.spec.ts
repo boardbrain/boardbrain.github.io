@@ -81,6 +81,8 @@ test.describe('NFA-PL-03 start without network (I1-D)', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeAttached();
     await page.goto('/#/diagnose');
+    // K-46: the value stands in the folded group of the app.
+    await page.getByRole('button', { name: /^App und Update/ }).click();
     await expect(page.getByText('Offline bereit')).toBeVisible();
     // A view loaded on demand (I2-C) comes from the service worker as well.
     await page.goto('/#/partie/neu');

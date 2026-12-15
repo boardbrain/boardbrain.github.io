@@ -78,6 +78,14 @@ function valueOf(section: HTMLElement, label: string): HTMLElement | undefined {
   return within(section).getAllByRole('definition')[index];
 }
 
+// K-46: the groups fold; opens one by its head and returns its region.
+function openGroup(title: string): HTMLElement {
+  const region = screen.getByRole('region', { name: title });
+  const head = within(region).getByRole('button', { expanded: false });
+  fireEvent.click(head);
+  return region;
+}
+
 function stubClipboard(writeText: (text: string) => Promise<void>): void {
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
 }
@@ -117,23 +125,64 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
     const summary = screen.getByRole('region', { name: 'Zusammenfassung' });
     expect(within(summary).getByText('1 Hinweis')).toBeInTheDocument();
     expect(within(summary).getByText('Fehlt: Sicherer Kontext (HTTPS)')).toBeInTheDocument();
+    // K-46: the group with the missing requirement is open from the start.
     const checks = screen.getByRole('region', { name: 'Voraussetzungen' });
+    expect(within(checks).getByRole('button', { expanded: true })).toHaveTextContent('1 fehlt');
     expect(within(checks).getAllByText('vorhanden')).toHaveLength(5);
     expect(within(checks).getByText('fehlt')).toBeInTheDocument();
+  });
+
+  it('K-46: shows errors first, then the groups closed with a short value in their head', async () => {
+    await renderView();
+
+    const order = [
+      'Zusammenfassung',
+      'Letzte Fehler',
+      'App und Update',
+      'Daten',
+      'Gerät',
+      'Voraussetzungen',
+      'Werkzeuge',
+    ].map((name) => screen.getByRole('region', { name }));
+    expect(screen.getAllByRole('region')).toEqual(order);
+    await screen.findByRole('button', { name: /^Daten0 Personen/ });
+    const heads = screen.getAllByRole('button', { expanded: false });
+    expect(heads.map((head) => head.textContent)).toEqual([
+      'App und Update0.1.0 · installiert',
+      'Daten0 Personen · 0 Ergebnisse',
+      'GerätBrave 142 · Android 16',
+      'Voraussetzungenalle 6 vorhanden',
+      'WerkzeugeWürfeltest',
+    ]);
+    expect(screen.queryByRole('term')).not.toBeInTheDocument();
+  });
+
+  it('K-46: opens and closes a group by its head', async () => {
+    await renderView();
+
+    const device = openGroup('Gerät');
+    expect(within(device).getByRole('button', { expanded: true })).toBeInTheDocument();
+    expect(valueOf(device, 'Browser')).toHaveTextContent('Brave 142');
+
+    fireEvent.click(within(device).getByRole('button', { expanded: true }));
+
+    await waitFor(() => {
+      expect(within(device).queryByRole('term')).not.toBeInTheDocument();
+    });
   });
 
   it('shows version, build and the device', async () => {
     await renderView();
 
-    const app = screen.getByRole('region', { name: 'App' });
-    expect(within(app).getByText('0.1.0')).toBeInTheDocument();
+    const app = openGroup('App und Update');
+    expect(valueOf(app, 'Version')).toHaveTextContent(/^0\.1\.0$/);
     expect(within(app).getByText(/^c41af86 · 12\.11\.2026, \d{2}:07$/)).toBeInTheDocument();
-    const device = screen.getByRole('region', { name: 'Gerät' });
-    expect(within(device).getByText('Brave 142')).toBeInTheDocument();
+    const device = openGroup('Gerät');
+    expect(valueOf(device, 'Browser')).toHaveTextContent('Brave 142');
     expect(within(device).getByText('412 × 915 px · 2,6-fach')).toBeInTheDocument();
-    expect(
-      within(device).getByText('oben 32 · rechts 0 · unten 24 · links 0 px'),
-    ).toBeInTheDocument();
+    // K-46: safe areas and font size only in the report.
+    expect(within(device).queryByText('Sichere Zonen')).not.toBeInTheDocument();
+    expect(within(device).queryByText('Schriftgröße')).not.toBeInTheDocument();
   });
 
   it('shows counts of the stored data, results too (C-W-4), but no names', async () => {
@@ -154,8 +203,11 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
       await db.matches.add(aMatch());
     });
 
-    const data = screen.getByRole('region', { name: 'Daten' });
+    const data = openGroup('Daten');
     expect(await within(data).findByText('2 · 1 archiviert')).toBeInTheDocument();
+    expect(within(data).getByRole('button', { expanded: true })).toHaveTextContent(
+      '2 Personen · 1 Ergebnis',
+    );
     const terms = within(data).getAllByRole('term');
     const values = within(data).getAllByRole('definition');
     const index = terms.findIndex((term) => term.textContent === 'Ergebnisse');
@@ -165,18 +217,22 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
     expect(screen.queryByText('Anna')).not.toBeInTheDocument();
   });
 
-  it('I4-A: names the export format, the snapshots and the last full backup', async () => {
+  it('I4-A: names the export format, the snapshots and the last backup', async () => {
     const { db } = await renderView();
 
-    const app = screen.getByRole('region', { name: 'App' });
-    expect(within(app).getByText('Version 1')).toBeInTheDocument();
-    const data = screen.getByRole('region', { name: 'Daten' });
+    const data = openGroup('Daten');
     await waitFor(() => {
       expect(valueOf(data, 'Sicherungspunkte')).toHaveTextContent(/^0$/);
     });
+    // K-46: the export format stands with the storage.
+    expect(valueOf(data, 'Exportformat')).toHaveTextContent('Version 1');
     expect(valueOf(data, 'Letzter Sicherungspunkt')).toHaveTextContent('–');
-    expect(valueOf(data, 'Anlass')).toHaveTextContent('–');
-    expect(valueOf(data, 'Letzte Vollsicherung')).toHaveTextContent('–');
+    expect(valueOf(data, 'Letztes Backup')).toHaveTextContent('–');
+    expect(
+      within(data)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual(['Inhalt', 'Gerade offen', 'Sicherungspunkte und Backup', 'Speicher']);
 
     await act(async () => {
       await db.snapshots.bulkAdd([
@@ -189,9 +245,11 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
     await waitFor(() => {
       expect(valueOf(data, 'Sicherungspunkte')).toHaveTextContent(/^2$/);
     });
-    expect(valueOf(data, 'Letzter Sicherungspunkt')).toHaveTextContent(/^03\.12\.2026, \d{2}:15$/);
-    expect(valueOf(data, 'Anlass')).toHaveTextContent('Vor Löschen');
-    expect(valueOf(data, 'Letzte Vollsicherung')).toHaveTextContent(/^01\.12\.2026, \d{2}:30$/);
+    // K-46: the newest snapshot with its reason in one line.
+    expect(valueOf(data, 'Letzter Sicherungspunkt')).toHaveTextContent(
+      /^03\.12\.2026, \d{2}:15 · Vor Löschen$/,
+    );
+    expect(valueOf(data, 'Letztes Backup')).toHaveTextContent(/^01\.12\.2026, \d{2}:30$/);
   });
 
   it('I4-D: names the builds the service worker keeps', async () => {
@@ -204,23 +262,23 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
       }),
     );
 
-    const app = screen.getByRole('region', { name: 'App' });
-    expect(valueOf(app, 'Build aktiv')).toHaveTextContent('0.4.b · f00ba12');
-    expect(valueOf(app, 'Build neuester')).toHaveTextContent('0.4.b · f00ba12');
+    const app = openGroup('App und Update');
+    expect(valueOf(app, 'Aktiv')).toHaveTextContent('0.4.b · f00ba12');
+    expect(valueOf(app, 'Neuester')).toHaveTextContent('0.4.b · f00ba12');
     // Without a commit the id tells builds of the same number apart.
-    expect(valueOf(app, 'Build Rückweg')).toHaveTextContent('0.4.a · id-a');
+    expect(valueOf(app, 'Rückweg')).toHaveTextContent('0.4.a · id-a');
   });
 
   it('I4-D: without a service worker of the new kind says so', async () => {
     await renderView();
 
-    const app = screen.getByRole('region', { name: 'App' });
-    expect(valueOf(app, 'Builds')).toHaveTextContent('ohne Service Worker');
+    const app = openGroup('App und Update');
+    expect(valueOf(app, 'Service Worker')).toHaveTextContent('nicht aktiv');
   });
 
   it('K-26: names the running score pad and warns of one of an unknown version', async () => {
     const { db } = await renderView();
-    const data = screen.getByRole('region', { name: 'Daten' });
+    const data = openGroup('Daten');
     await waitFor(() => {
       expect(valueOf(data, 'Laufender Notizblock')).toHaveTextContent('keiner');
     });
@@ -251,6 +309,7 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
 
   it('K-9 dice test: rolls 60,000 times and shows the frequency of every side', async () => {
     await renderView();
+    const tools = openGroup('Werkzeuge');
 
     fireEvent.click(screen.getByRole('button', { name: 'Würfeltest starten' }));
 
@@ -260,6 +319,10 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
       screen.getByText(/^60\.000 Würfe mit dem Zufall dieses Geräts · χ² /),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Noch einmal würfeln' })).toBeInTheDocument();
+    // K-46: the head names the verdict.
+    expect(within(tools).getByRole('button', { expanded: true })).toHaveTextContent(
+      /^WerkzeugeWürfeltest · (un)?auffällig/,
+    );
   });
 
   it('lists recorded errors and clears them', async () => {
@@ -305,6 +368,13 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
     expect(report).toContain('- Nicht als App installiert');
     expect(report).toContain('Browser: Brave 142');
     expect(report).toContain('Keine Fehler aufgezeichnet');
+    // K-46: in the order of the page, with what the page leaves out.
+    expect(report).toContain('Sichere Zonen: oben 32 · rechts 0 · unten 24 · links 0 px');
+    const order = ['Letzte Fehler', 'App und Update', 'Daten', 'Gerät', 'Voraussetzungen'].map(
+      (title) => report.indexOf(`\n${title}\n`),
+    );
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(order).not.toContain(-1);
   });
 
   it('offers to share the report where the device can share', async () => {

@@ -134,6 +134,12 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     ]) {
       await visit(page, hash);
     }
+    // K-46: the diagnostics with every group open.
+    const heads = page.getByRole('main').getByRole('button', { expanded: false });
+    while ((await heads.count()) > 0) {
+      await heads.first().click();
+    }
+    await expectNoProblems(page, '/diagnose open');
   });
 
   test('K-41: the cards of tables, persons and games keep one format with every name', async ({
