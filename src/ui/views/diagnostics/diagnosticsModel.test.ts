@@ -71,9 +71,10 @@ function aDiceTest(isInconspicuous: boolean): DiceTestResult {
 }
 
 describe('K-46 groups of the diagnostics', () => {
-  it('orders app, data, device and requirements', () => {
+  it('orders app, storage, data, device and requirements', () => {
     expect(diagnosticsGroups(inputWith()).map((group) => group.id)).toEqual([
       'app',
+      'storage',
       'data',
       'device',
       'checks',
@@ -88,11 +89,24 @@ describe('K-46 groups of the diagnostics', () => {
     expect(groupOf(inputWith(), 'data').brief).toBe('1 Person · 1 Ergebnis');
   });
 
-  it('shows only the storage while the data are loading', () => {
-    const data = groupOf(inputWith({ data: undefined }), 'data');
+  it('names the used storage in the head of storage and backup', () => {
+    expect(groupOf(inputWith(), 'storage').brief).toBe('1 KB belegt');
+  });
 
-    expect(data.brief).toBe('–');
-    expect(data.blocks.map((block) => block.title)).toEqual(['Speicher']);
+  it('names an unknown storage in its head', () => {
+    const diagnostics = { ...DIAGNOSTICS, storage: undefined };
+
+    expect(groupOf(inputWith({ diagnostics }), 'storage').brief).toBe('unbekannt');
+  });
+
+  it('shows only the storage and the export format while the data are loading', () => {
+    const input = inputWith({ data: undefined });
+
+    expect(groupOf(input, 'data').brief).toBe('–');
+    expect(groupOf(input, 'data').blocks).toEqual([]);
+    expect(groupOf(input, 'storage').blocks.map((block) => block.rows.length)).toEqual([2]);
+    const formats = groupOf(input, 'app').blocks.find((block) => block.title === 'Datenformate');
+    expect(formats?.rows.map((row) => row.label)).toEqual(['Exportformat']);
   });
 
   it('names an unknown browser in the head of the device', () => {
@@ -145,7 +159,10 @@ describe('K-46 report', () => {
     });
 
     expect(report).toContain('\nDaten\n– Inhalt\nPersonen: 1\n');
-    expect(report).toContain('– Speicher\nSpeicher geschützt: ja\n');
+    expect(report).toContain(
+      '\nSpeicher und Backup\nSpeicher belegt: 1 KB von 2 KB\nSpeicher geschützt: ja\n– Backup\n',
+    );
+    expect(report).toContain('– Datenformate\nDatenbank: Version');
     expect(report).toContain('\nWerkzeuge\nWürfeltest: 6 Würfe');
     expect(report).toContain('Schriftgröße: unbekannt');
   });

@@ -139,6 +139,7 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
       'Zusammenfassung',
       'Letzte Fehler',
       'App und Update',
+      'Speicher und Backup',
       'Daten',
       'Gerät',
       'Voraussetzungen',
@@ -149,6 +150,7 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
     const heads = screen.getAllByRole('button', { expanded: false });
     expect(heads.map((head) => head.textContent)).toEqual([
       'App und Update0.1.0 · installiert',
+      'Speicher und Backup2,1 MB belegt',
       'Daten0 Personen · 0 Ergebnisse',
       'GerätBrave 142 · Android 16',
       'Voraussetzungenalle 6 vorhanden',
@@ -212,27 +214,32 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
     const values = within(data).getAllByRole('definition');
     const index = terms.findIndex((term) => term.textContent === 'Ergebnisse');
     expect(values[index]).toHaveTextContent('1');
-    expect(within(data).getByText('2,1 MB von 9,3 GB')).toBeInTheDocument();
     expect(within(data).getByText('keine')).toBeInTheDocument();
     expect(screen.queryByText('Anna')).not.toBeInTheDocument();
   });
 
-  it('I4-A: names the export format, the snapshots and the last backup', async () => {
+  it('K-46: shows the storage with the backup and the snapshots', async () => {
     const { db } = await renderView();
 
-    const data = openGroup('Daten');
+    const storage = openGroup('Speicher und Backup');
     await waitFor(() => {
-      expect(valueOf(data, 'Sicherungspunkte')).toHaveTextContent(/^0$/);
+      expect(valueOf(storage, 'Anzahl')).toHaveTextContent(/^0$/);
     });
-    // K-46: the export format stands with the storage.
-    expect(valueOf(data, 'Exportformat')).toHaveTextContent('Version 1');
-    expect(valueOf(data, 'Letzter Sicherungspunkt')).toHaveTextContent('–');
-    expect(valueOf(data, 'Letztes Backup')).toHaveTextContent('–');
     expect(
-      within(data)
-        .getAllByRole('heading', { level: 3 })
-        .map((h) => h.textContent),
-    ).toEqual(['Inhalt', 'Gerade offen', 'Sicherungspunkte und Backup', 'Speicher']);
+      within(storage)
+        .getAllByRole('term')
+        .map((term) => term.textContent),
+    ).toEqual([
+      'Speicher belegt',
+      'Speicher geschützt',
+      'Letztes Backup',
+      'Letzte Änderung',
+      'Letzter Sicherungspunkt',
+      'Anzahl',
+    ]);
+    expect(valueOf(storage, 'Speicher belegt')).toHaveTextContent('2,1 MB von 9,3 GB');
+    expect(valueOf(storage, 'Letzter Sicherungspunkt')).toHaveTextContent('–');
+    expect(valueOf(storage, 'Letztes Backup')).toHaveTextContent('–');
 
     await act(async () => {
       await db.snapshots.bulkAdd([
@@ -243,13 +250,28 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
     });
 
     await waitFor(() => {
-      expect(valueOf(data, 'Sicherungspunkte')).toHaveTextContent(/^2$/);
+      expect(valueOf(storage, 'Anzahl')).toHaveTextContent(/^2$/);
     });
     // K-46: the newest snapshot with its reason in one line.
-    expect(valueOf(data, 'Letzter Sicherungspunkt')).toHaveTextContent(
+    expect(valueOf(storage, 'Letzter Sicherungspunkt')).toHaveTextContent(
       /^03\.12\.2026, \d{2}:15 · Vor Löschen$/,
     );
-    expect(valueOf(data, 'Letztes Backup')).toHaveTextContent(/^01\.12\.2026, \d{2}:30$/);
+    expect(valueOf(storage, 'Letztes Backup')).toHaveTextContent(/^01\.12\.2026, \d{2}:30$/);
+  });
+
+  it('I4-A, K-46: names the versions of the data formats with the app', async () => {
+    await renderView();
+
+    const app = openGroup('App und Update');
+    await waitFor(() => {
+      expect(valueOf(app, 'Datenbank')).toHaveTextContent(/^Version \d+$/);
+    });
+    expect(valueOf(app, 'Exportformat')).toHaveTextContent('Version 1');
+    expect(
+      within(app)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual(['Builds', 'Datenformate']);
   });
 
   it('I4-D: names the builds the service worker keeps', async () => {
@@ -370,9 +392,14 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
     expect(report).toContain('Keine Fehler aufgezeichnet');
     // K-46: in the order of the page, with what the page leaves out.
     expect(report).toContain('Sichere Zonen: oben 32 · rechts 0 · unten 24 · links 0 px');
-    const order = ['Letzte Fehler', 'App und Update', 'Daten', 'Gerät', 'Voraussetzungen'].map(
-      (title) => report.indexOf(`\n${title}\n`),
-    );
+    const order = [
+      'Letzte Fehler',
+      'App und Update',
+      'Speicher und Backup',
+      'Daten',
+      'Gerät',
+      'Voraussetzungen',
+    ].map((title) => report.indexOf(`\n${title}\n`));
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(order).not.toContain(-1);
   });

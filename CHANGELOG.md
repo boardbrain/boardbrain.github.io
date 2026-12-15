@@ -21,7 +21,7 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 - Die Personenseite nennt die Stelle in der Rangliste eines Tisches „Platz“ statt „Rang“, wie das Podest und die Ergebnisse.
 - Die Personenliste erklärt wie Tische und Spiele die Zahl in der Ecke der Karten.
 - Die Rückfrage vor dem Löschen eines Ergebnisses sagt „Zurückholbar über Sicherungspunkt „Vor Löschen““ statt „Lässt sich nicht rückgängig machen“.
-- Die Diagnose ist neu geordnet: Die letzten Fehler stehen direkt unter der Zusammenfassung, die übrigen Werte in Gruppen zum Aufklappen mit Kurzwert im Kopf, der Würfeltest am Ende. Der Bericht folgt derselben Reihenfolge.
+- Die Diagnose ist neu geordnet: Die letzten Fehler stehen direkt unter der Zusammenfassung, die übrigen Werte in Gruppen zum Aufklappen mit Kurzwert im Kopf, der Würfeltest am Ende. Speicher und Backup haben eine eigene Gruppe, der belegte Speicher steht in ihrem Kopf. Der Bericht folgt derselben Reihenfolge.
 
 ## [0.4.0] – 2026-12-10
 

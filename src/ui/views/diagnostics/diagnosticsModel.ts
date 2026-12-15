@@ -41,7 +41,7 @@ export type DiagnosticsBlock = {
  * "Daten · 8 Personen · 41 Ergebnisse"; the lines show when it is open.
  */
 export type DiagnosticsGroup = {
-  readonly id: 'app' | 'data' | 'device' | 'checks';
+  readonly id: 'app' | 'storage' | 'data' | 'device' | 'checks';
   readonly title: string;
   readonly brief: string;
   readonly briefTone: Tone;
@@ -122,7 +122,7 @@ function updateRows(builds: UpdateStatus | null): readonly DiagnosticsRow[] {
   ];
 }
 
-function appGroup({ diagnostics, build, builds }: DiagnosticsInput): DiagnosticsGroup {
+function appGroup({ diagnostics, build, builds, data }: DiagnosticsInput): DiagnosticsGroup {
   return {
     id: 'app',
     title: t('diagnose.app'),
@@ -142,6 +142,24 @@ function appGroup({ diagnostics, build, builds }: DiagnosticsInput): Diagnostics
         ],
       },
       { title: t('diagnose.updateBuilds'), rows: updateRows(builds) },
+      // K-46: the versions of the data formats change with an update, so they stand with the app.
+      {
+        title: t('diagnose.datenformate'),
+        rows: [
+          ...(data === undefined
+            ? []
+            : [
+                row(
+                  'diagnose.datenbank',
+                  t('diagnose.datenbankWert', { version: data.schemaVersion }),
+                ),
+              ]),
+          row(
+            'diagnose.exportformat',
+            t('diagnose.exportformatWert', { version: CURRENT_FORMAT_VERSION }),
+          ),
+        ],
+      },
     ],
   };
 }
@@ -253,10 +271,9 @@ function momentText(at: string | undefined): string {
   return at === undefined ? '–' : formatDateTime(at);
 }
 
-function storageRows({ diagnostics, data }: DiagnosticsInput): readonly DiagnosticsRow[] {
-  const storage = diagnostics.storage;
+function storageRows(diagnostics: Diagnostics): readonly DiagnosticsRow[] {
+  const { storage } = diagnostics;
   return [
-    row('diagnose.speicherGeschuetzt', yesNo(diagnostics.persisted), 'info'),
     row(
       'diagnose.speicherBelegt',
       storage === undefined
@@ -266,13 +283,7 @@ function storageRows({ diagnostics, data }: DiagnosticsInput): readonly Diagnost
             verfuegbar: formatBytes(storage.quota),
           }),
     ),
-    ...(data === undefined
-      ? []
-      : [row('diagnose.datenbank', t('diagnose.datenbankWert', { version: data.schemaVersion }))]),
-    row(
-      'diagnose.exportformat',
-      t('diagnose.exportformatWert', { version: CURRENT_FORMAT_VERSION }),
-    ),
+    row('diagnose.speicherGeschuetzt', yesNo(diagnostics.persisted), 'info'),
   ];
 }
 
@@ -287,9 +298,46 @@ function countBrief(count: number, one: TextKey, many: TextKey): string {
   return count === 1 ? t(one) : t(many, { anzahl: count });
 }
 
-function dataGroup(input: DiagnosticsInput): DiagnosticsGroup {
-  const { data } = input;
-  const storage: DiagnosticsBlock = { title: t('diagnose.speicher'), rows: storageRows(input) };
+/**
+ * K-46: what is looked at most often, the storage, with the backup and the snapshots that keep
+ * the data safe. The last change stands under the last backup, so both compare at a glance.
+ */
+function storageGroup({ diagnostics, data }: DiagnosticsInput): DiagnosticsGroup {
+  const { storage } = diagnostics;
+  return {
+    id: 'storage',
+    title: t('diagnose.speicherUndBackup'),
+    brief:
+      storage === undefined
+        ? t('diagnose.unbekannt')
+        : t('diagnose.kurzSpeicher', { belegt: formatBytes(storage.usage) }),
+    briefTone: 'plain',
+    isOpenAtStart: false,
+    blocks: [
+      { rows: storageRows(diagnostics) },
+      ...(data === undefined
+        ? []
+        : [
+            {
+              title: t('diagnose.backup'),
+              rows: [
+                row('diagnose.letztesBackup', momentText(data.lastFullBackupAt)),
+                row('diagnose.letzteAenderung', momentText(data.lastUserDataChangeAt)),
+              ],
+            },
+            {
+              title: t('diagnose.sicherungspunkte'),
+              rows: [
+                row('diagnose.letzterSicherungspunkt', newestSnapshotText(data.snapshots.newest)),
+                row('diagnose.anzahl', String(data.snapshots.count)),
+              ],
+            },
+          ]),
+    ],
+  };
+}
+
+function dataGroup({ data }: DiagnosticsInput): DiagnosticsGroup {
   if (data === undefined) {
     return {
       id: 'data',
@@ -297,7 +345,7 @@ function dataGroup(input: DiagnosticsInput): DiagnosticsGroup {
       brief: '–',
       briefTone: 'plain',
       isOpenAtStart: false,
-      blocks: [storage],
+      blocks: [],
     };
   }
   return {
@@ -317,7 +365,6 @@ function dataGroup(input: DiagnosticsInput): DiagnosticsGroup {
           row('diagnose.tische', countText(data.groups)),
           row('diagnose.eigeneSpiele', countText(data.customGames)),
           row('diagnose.ergebnisse', String(data.matches)),
-          row('diagnose.letzteAenderung', momentText(data.lastUserDataChangeAt)),
         ],
       },
       {
@@ -328,15 +375,6 @@ function dataGroup(input: DiagnosticsInput): DiagnosticsGroup {
           row('diagnose.laufenderNotizblock', scorePadText(data.scorePad)),
         ],
       },
-      {
-        title: t('diagnose.sicherungUndBackup'),
-        rows: [
-          row('diagnose.sicherungspunkte', String(data.snapshots.count)),
-          row('diagnose.letzterSicherungspunkt', newestSnapshotText(data.snapshots.newest)),
-          row('diagnose.letztesBackup', momentText(data.lastFullBackupAt)),
-        ],
-      },
-      storage,
     ],
   };
 }
@@ -371,12 +409,18 @@ function checksGroup({ diagnostics }: DiagnosticsInput): DiagnosticsGroup {
 }
 
 /**
- * The groups of the diagnostics in the order of the page (K-46): app and update, data, device
- * and the technical requirements; the recorded errors stand above them, the dice test below.
+ * The groups of the diagnostics in the order of the page (K-46): app and update, storage and
+ * backup, data, device and the technical requirements; the recorded errors stand above them, the dice test below.
  * Counts only, no names (NFA-DH-02).
  */
 export function diagnosticsGroups(input: DiagnosticsInput): readonly DiagnosticsGroup[] {
-  return [appGroup(input), dataGroup(input), deviceGroup(input), checksGroup(input)];
+  return [
+    appGroup(input),
+    storageGroup(input),
+    dataGroup(input),
+    deviceGroup(input),
+    checksGroup(input),
+  ];
 }
 
 /** Head of the dice test group: what it is, and after a test its verdict (K-46). */

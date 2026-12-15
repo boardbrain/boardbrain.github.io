@@ -75,6 +75,10 @@ test.describe('Architecture 13.1, K-9 diagnostics view', () => {
     const errorsBox = await errors.boundingBox();
     const dataBox = await data.boundingBox();
     expect(errorsBox?.y ?? 0).toBeLessThan(dataBox?.y ?? 0);
+    // The storage, looked at most often, stands in the head of its group.
+    await expect(
+      page.getByRole('region', { name: 'Speicher und Backup' }).getByRole('button'),
+    ).toContainText(/[\d,]+ (B|KB|MB|GB) belegt$/);
 
     await data.getByRole('button', { expanded: false }).click();
     await expect(data.getByRole('heading', { name: 'Inhalt' })).toBeVisible();
