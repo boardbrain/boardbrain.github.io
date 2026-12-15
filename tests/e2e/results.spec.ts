@@ -400,7 +400,9 @@ test.describe('US-ER-04 and US-ER-05 the results of a table (design I3-C)', () =
     await ask.getByRole('button', { name: 'Speichern' }).click();
 
     await expect(page.getByRole('heading', { name: 'Skyjo', level: 1 })).toBeVisible();
-    await expect(page.getByText(/geändert/u)).toBeVisible();
+    await expect(page.getByText(/^eingetragen .*geändert/u)).toBeVisible();
+    // I5-C: the change is confirmed with its snapshot "Vor Bearbeiten".
+    await expect(page.getByRole('status')).toContainText('Ergebnis geändert');
     await expect(
       page.getByRole('list', { name: 'Ergebnis' }).getByRole('listitem').first(),
     ).toContainText('Clara');

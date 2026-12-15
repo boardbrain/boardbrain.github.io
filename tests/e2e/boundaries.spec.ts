@@ -528,6 +528,19 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await expectNoProblems(page, 'restoring after deleting');
   });
 
+  test('I5-C: the message after changing the longest table name', async ({ page }) => {
+    await storageNotProtected(page);
+    await seedBoundary(page);
+
+    await visit(page, `/verwaltung/gruppen/${LARGE}/bearbeiten`);
+    const editor = page.getByRole('dialog', { name: 'Tisch bearbeiten' });
+    await editor.getByLabel('Name des Tisches').press('End');
+    await editor.getByLabel('Name des Tisches').pressSequentially(' II');
+    await editor.getByRole('button', { name: 'Änderungen speichern' }).click();
+    await expect(page.getByRole('status')).toContainText(`„${BOUNDARY_TABLE.name} II“ geändert`);
+    await expectNoProblems(page, 'message after changing a table');
+  });
+
   test('I4-C: the hint on data loss, its banner on the start and its own page', async ({
     page,
   }) => {
