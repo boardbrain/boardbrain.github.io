@@ -193,6 +193,8 @@ describe('US-VW-05 Persons and tables in the overview (person list)', () => {
     const list = screen.getByRole('list', { name: 'Alle Personen' });
     expect(within(list).getByText('an keinem Tisch')).toBeVisible();
     expect(within(list).getAllByText('Familie, Freitagsrunde')).toHaveLength(2);
+    // As on the lists of tables and games: the number in the corner counts the tables.
+    expect(screen.getByText('Zahl in der Ecke: Tische')).toBeInTheDocument();
   });
 
   it('AK-2: every person card opens the page of the person', async () => {

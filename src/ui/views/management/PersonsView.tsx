@@ -183,7 +183,12 @@ export function PersonsView(): React.JSX.Element {
         <p className={styles.hint}>{t('personen.keinTreffer', { suche: trimmedQuery })}</p>
       )}
       {persons !== undefined && persons.length > 0 && (
-        <CardGrid size="small" label={t('personen.liste')}>
+        <CardGrid
+          size="small"
+          label={t('personen.liste')}
+          hint={t('personen.eckeHinweis')}
+          hintClassName={styles.cornerHint}
+        >
           {trimmedQuery === '' && (
             <CardItem>
               <PressableButton

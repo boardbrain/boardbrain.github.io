@@ -137,6 +137,7 @@ export const de = {
     titel: 'Personen',
     neu: 'Neue Person',
     liste: 'Alle Personen',
+    eckeHinweis: 'Zahl in der Ecke: Tische',
     leer: 'Noch keine Personen angelegt.',
     gleicherName: 'Es gibt bereits eine Person namens „{name}“. Bitte wähle einen anderen Namen.',
     suchen: 'Personen suchen',
