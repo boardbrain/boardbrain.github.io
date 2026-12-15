@@ -351,7 +351,7 @@ describe('US-ER-02 and US-ER-06 Points and ranking of custom games (service)', (
       }),
     );
 
-    expect(changed.scores).toEqual({ [ANNA]: 40, [BEN]: 12 });
+    expect(changed.match.scores).toEqual({ [ANNA]: 40, [BEN]: 12 });
   });
 });
 
@@ -510,7 +510,7 @@ describe('US-ER-05 Change and delete a result (service)', () => {
       }),
     );
 
-    expect(changed).toEqual({
+    expect(changed.match).toEqual({
       id: stored.id,
       groupId: stored.groupId,
       gameId: stored.gameId,
@@ -520,7 +520,7 @@ describe('US-ER-05 Change and delete a result (service)', () => {
       recordedAt: stored.recordedAt,
       updatedAt: '2026-10-09T08:00:00.000Z',
     });
-    expect(store.matches).toEqual([changed]);
+    expect(store.matches).toEqual([changed.match]);
     expect(store.changes).toEqual(['2026-10-09T08:00:00.000Z']);
   });
 
@@ -543,7 +543,7 @@ describe('US-ER-05 Change and delete a result (service)', () => {
 
     const changed = await value(launch().edit(stored.id, { date: '2026-10-07', winnerIds: [BEN] }));
 
-    expect(changed.winnerIds).toEqual([BEN]);
+    expect(changed.match.winnerIds).toEqual([BEN]);
   });
 
   it('FA-DS-04, E-71: takes the snapshot "Vor Bearbeiten" with the old version first', async () => {
@@ -564,7 +564,13 @@ describe('US-ER-05 Change and delete a result (service)', () => {
       reason: 'before-edit',
       payload: { data: { matches: [stored] } },
     });
-    expect(store.matches).toEqual([changed]);
+    expect(store.matches).toEqual([changed.match]);
+    // I5-C: the message after saving offers this snapshot.
+    expect(changed.snapshot).toEqual({
+      id: store.snapshots[0]?.id,
+      createdAt: '2026-10-09T08:00:00.000Z',
+      reason: 'before-edit',
+    });
   });
 
   it('FA-DS-04, E-71: no snapshot if the result stays as it is or is invalid', async () => {
@@ -572,19 +578,29 @@ describe('US-ER-05 Change and delete a result (service)', () => {
     store.matches = [stored];
     const service = launch(fixedClock('2026-10-09T08:00:00.000Z'));
 
-    await value(service.edit(stored.id, { date: '2026-10-07', winnerIds: stored.winnerIds }));
+    const same = await value(
+      service.edit(stored.id, { date: '2026-10-07', winnerIds: stored.winnerIds }),
+    );
     await service.edit(stored.id, { date: '2026-10-07', winnerIds: [] });
 
     expect(store.snapshots).toEqual([]);
+    expect(same.snapshot).toBeNull();
   });
 
   it('AK-3: deletes a result', async () => {
     const stored = aMatch();
     store.matches = [stored];
 
-    expect(await launch(fixedClock('2026-10-09T08:00:00.000Z')).delete(stored.id)).toEqual({
+    const deleted = await launch(fixedClock('2026-10-09T08:00:00.000Z')).delete(stored.id);
+
+    // I5-C: the snapshot "Vor Löschen" comes back for the message after deleting.
+    expect(deleted).toEqual({
       ok: true,
-      value: undefined,
+      value: {
+        id: store.snapshots[0]?.id,
+        createdAt: '2026-10-09T08:00:00.000Z',
+        reason: 'before-delete',
+      },
     });
     expect(store.matches).toEqual([]);
     expect(store.changes).toEqual(['2026-10-09T08:00:00.000Z']);
@@ -773,6 +789,6 @@ describe('US-NB-04 End a score pad with a result (service)', () => {
         winnerIds: [P1],
       }),
     );
-    expect(edited.rounds).toEqual(changedRounds);
+    expect(edited.match.rounds).toEqual(changedRounds);
   });
 });

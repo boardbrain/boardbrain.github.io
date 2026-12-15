@@ -11,6 +11,15 @@ import {
 import { FloatingBanner } from './FloatingBanner';
 import type { SymbolKind } from './Icons';
 
+/**
+ * How long a message with a button stays, e.g. "Rückgängig" or "Wiederherstellen" (design I4-C U1,
+ * I5-B): long enough to read it and decide.
+ */
+export const MESSAGE_MS = 10_000;
+
+/** How long a message without a button stays, e.g. "Rückgängig gemacht" (design I4-C U1, I5-C). */
+export const SHORT_MESSAGE_MS = 3000;
+
 /** A floating message of the whole app (Architecture 13.6, design I4-C U1, I5-B). */
 export type AppMessage = {
   readonly text: string;

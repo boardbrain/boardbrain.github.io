@@ -25,6 +25,7 @@ import { findSupportedGame, gameCapabilities, SUPPORTED_GAMES } from '@/games/re
 import { t } from '@/i18n/t';
 import { useCurrentScorePad, useCurrentSession } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
+import { useChangeMessages } from '@/ui/views/data/ChangeMessages';
 import { ColorPicker } from '@/ui/components/ColorPicker';
 import { LockIcon, PeopleIcon } from '@/ui/components/Icons';
 import { Notice } from '@/ui/components/Notice';
@@ -133,6 +134,7 @@ export function GroupEditor({
   otherGroups,
 }: GroupEditorProps): React.JSX.Element {
   const { db, masterData, session: sessions, scorePad } = useAppDependencies();
+  const changeMessages = useChangeMessages();
   // Specification 3.5, US-VW-02 AK-5: the game of a table in a match is fixed until it ends,
   // also in a running score pad (FA-NB-02).
   const current = useCurrentSession(db);
@@ -272,6 +274,10 @@ export function GroupEditor({
       startTransition(() => {
         if (result.ok) {
           setHasSaved(true);
+          if (group !== undefined) {
+            // I5-C: a changed table has no snapshot; a new one shows up in the list.
+            changeMessages.changed(t('aenderung.geaendert', { name: result.value.name }), null);
+          }
           onSaved();
           return;
         }

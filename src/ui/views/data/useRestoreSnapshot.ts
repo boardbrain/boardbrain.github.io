@@ -2,18 +2,14 @@ import { useState } from 'react';
 import type { SnapshotKey } from '@/core/backup';
 import { t } from '@/i18n/t';
 import { useAppDependencies } from '@/ui/AppDependencies';
-import { useMessages } from '@/ui/components/MessageHost';
+import { MESSAGE_MS, SHORT_MESSAGE_MS, useMessages } from '@/ui/components/MessageHost';
 import { failureText } from './RestoreSheet';
 import { snapshotMoment } from './snapshotsModel';
-
-// Design I4-C U1: the message after a restore stays 10 s, after "Rückgängig" 3 s.
-const RESTORED_MS = 10_000;
-const UNDONE_MS = 3000;
 
 /**
  * Restores a snapshot (US-DS-02 AK-3): the message "Stand von … wiederhergestellt" floats with
  * "Rückgängig", which returns to the snapshot "Vor Wiederherstellung" (design I4-C U1, X1). Used in
- * "Daten" and after deleting (design I5-B V). Returns the error text for the sheet; `null` if it
+ * "Daten" and after deleting or changing (design I5-B V, I5-C). Returns the error text for the sheet; `null` if it
  * worked, or if a match started since, so the lock in the sheet shows by itself.
  */
 export function useRestoreSnapshot(): (
@@ -35,7 +31,7 @@ export function useRestoreSnapshot(): (
         ? {
             text: t('sicherungspunkte.rueckgaengigGemacht'),
             symbol: 'check',
-            durationMs: UNDONE_MS,
+            durationMs: SHORT_MESSAGE_MS,
           }
         : {
             text:
@@ -44,7 +40,7 @@ export function useRestoreSnapshot(): (
                 : failureText(result.error),
             symbol: result.error === 'session-active' ? 'lock' : 'alert',
             tone: 'warning',
-            durationMs: RESTORED_MS,
+            durationMs: MESSAGE_MS,
           },
     );
   }
@@ -65,7 +61,7 @@ export function useRestoreSnapshot(): (
           label: t('sicherungspunkte.rueckgaengig'),
           onClick: () => undo(result.value),
         },
-        durationMs: RESTORED_MS,
+        durationMs: MESSAGE_MS,
       });
       return null;
     } catch (error: unknown) {

@@ -71,7 +71,6 @@ export const de = {
     frageLoeschen: '„{name}“ löschen?',
     nichtLoeschbar: '„{name}“ lässt sich nicht löschen',
     stattdessen: 'Stattdessen archivieren',
-    zurueckholbar: 'Zurückholbar über Sicherungspunkt „Vor Löschen“',
     abbrechen: 'Abbrechen',
     schliessen: 'Schließen',
     nameArchiviert: '„{name}“ ist archiviert',
@@ -116,10 +115,18 @@ export const de = {
       archiviert: '„{name}“ archiviert',
       wiederbelebt: '„{name}“ wiederbelebt',
       geloescht: '„{name}“ gelöscht',
-      wiederherstellen: 'Wiederherstellen',
       rueckgaengig: 'Rückgängig',
       nichtMehrDa: '„{name}“ gibt es nicht mehr',
     },
+  },
+  // I5-C: the messages after deleting and changing, with the snapshot taken before
+  aenderung: {
+    ergebnisGeloescht: 'Ergebnis gelöscht',
+    ergebnisGeaendert: 'Ergebnis geändert',
+    geaendert: '„{name}“ geändert',
+    wiederherstellen: 'Wiederherstellen',
+    // Design I5-B T2, in every question before deleting
+    zurueckholbar: 'Zurückholbar über Sicherungspunkt „Vor Löschen“',
   },
   partien: {
     titel: 'Letzte Partien',
@@ -201,7 +208,6 @@ export const de = {
     loeschen: 'Ergebnis löschen',
     loeschenFrage: 'Ergebnis löschen?',
     loeschenWas: '{spiel} · {datum}',
-    loeschenText: 'Lässt sich nicht rückgängig machen',
     loeschenKnopf: 'Löschen',
     nichtGefunden: 'Dieses Ergebnis gibt es nicht mehr.',
     bearbeitenTitel: 'Ergebnis bearbeiten',

@@ -91,6 +91,15 @@ export type ArchivedChoiceError = 'person-archived' | 'game-archived';
 export type ScoringInUseError = 'scoring-in-use';
 
 /**
+ * A changed way of counting points and the snapshot "Vor Bearbeiten" taken before it, `null` if no
+ * winner changed; the message after saving offers to restore it (I5-C).
+ */
+export type ScoringChange = {
+  readonly game: CustomGame;
+  readonly snapshot: SnapshotKey | null;
+};
+
+/**
  * What a deletion leaves behind: the snapshot "Vor Löschen" taken before it, which the message
  * after deleting offers to restore (design I5-B), and how many matches went with a table (0 for a
  * person or a game).
@@ -216,11 +225,12 @@ export type MasterDataService = {
    * again (K-38, E-81), which the form warns about. If a winner changes, the snapshot
    * "Vor Bearbeiten" is taken first, as before a corrected result (FA-DS-04, E-71). Switching
    * points off is rejected with `scoring-in-use` while a result of the game has points (AK-4) or
-   * a score pad of the game runs (FA-AB-09). Supported games and unknown ids throw.
+   * a score pad of the game runs (FA-AB-09). Supported games and unknown ids throw. Returns the
+   * snapshot, if one was taken (I5-C).
    */
   changeCustomGameScoring(
     input: ChangeCustomGameScoringInput,
-  ): Promise<Result<CustomGame, ScoringInUseError>>;
+  ): Promise<Result<ScoringChange, ScoringInUseError>>;
   /**
    * Archives a person (US-VW-01 AK-4): she is offered for no new table; her tables, results and
    * statistics stay as they are, and her tables can still play. Never locked. An archived person
@@ -513,15 +523,14 @@ export function createMasterDataService(deps: MasterDataServiceDependencies): Ma
           const fitted = withWinnersFromScores(match, members, scoring);
           return fitted === match ? [] : [{ ...fitted, updatedAt: changed.updatedAt }];
         });
-        if (redetermined.length > 0) {
-          // FA-DS-04, E-71: like a corrected result, a new winner can be undone.
-          await takeSnapshot(repositories, 'before-edit', deps);
-        }
+        // FA-DS-04, E-71: like a corrected result, a new winner can be undone.
+        const snapshot =
+          redetermined.length > 0 ? await takeSnapshot(repositories, 'before-edit', deps) : null;
         await customGames.update(changed);
         for (const match of redetermined) {
           await matches.update(match);
         }
-        return ok(changed);
+        return ok({ game: changed, snapshot });
       });
     },
 

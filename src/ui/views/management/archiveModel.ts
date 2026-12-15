@@ -110,7 +110,7 @@ function personTablesLine(tables: readonly Group[]): string {
 export function deleteQuestion(facts: ArchiveFacts): DeleteQuestion {
   const title = t('archiv.frageLoeschen', { name: facts.name });
   const notPossible = t('archiv.nichtLoeschbar', { name: facts.name });
-  const back = t('archiv.zurueckholbar');
+  const back = t('aenderung.zurueckholbar');
   if (facts.kind === 'table') {
     const { matches } = facts;
     if (matches === 0) {

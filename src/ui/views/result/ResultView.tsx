@@ -24,6 +24,7 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import { BackButton } from '@/ui/components/BackButton';
 import { PageTitle } from '@/ui/components/PageTitle';
 import { useGoBack } from '@/ui/components/useGoBack';
+import { useChangeMessages } from '@/ui/views/data/ChangeMessages';
 import { resultHref } from '@/ui/views/management/GroupResults';
 import { gameNameOf } from '@/ui/views/management/resultList';
 import { groupResultsHref } from '@/ui/views/management/ResultDetailView';
@@ -292,6 +293,7 @@ export function ResultEditView(): React.JSX.Element | null {
   const match = parseMatchId(matchId);
   const customGames = useCustomGames(db);
   const goBack = useGoBack(resultHref(groupId, matchId));
+  const changeMessages = useChangeMessages();
   const loaded = useDraft(
     () =>
       match.ok ? results.draftOf(match.value) : Promise.resolve({ ok: false, error: 'invalid' }),
@@ -312,7 +314,15 @@ export function ResultEditView(): React.JSX.Element | null {
       backFallback={resultHref(groupId, matchId)}
       save={async (input) => {
         const stored = await results.edit(match.value, input);
-        return stored.ok ? ok(stored.value.id) : err(t('ergebnisse.nichtGeaendert'));
+        if (!stored.ok) {
+          return err(t('ergebnisse.nichtGeaendert'));
+        }
+        // I5-C: a change took the snapshot "Vor Bearbeiten"; without one nothing changed.
+        const { match: edited, snapshot } = stored.value;
+        if (snapshot !== null) {
+          changeMessages.changed(t('aenderung.ergebnisGeaendert'), snapshot);
+        }
+        return ok(edited.id);
       }}
       onSaved={goBack}
       onUnchanged={goBack}

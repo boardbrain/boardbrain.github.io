@@ -12,11 +12,12 @@ import { useRestoreSnapshot } from './useRestoreSnapshot';
 const CLOCK_TICK_MS = 15_000;
 
 /**
- * "Wiederherstellen" in the message after deleting (design I5-B V): the sheet of exactly the
- * snapshot "Vor Löschen" this deletion made, as in "Daten" (US-DS-02), over the page shown now.
- * During a match or score pad its lock with "Beenden"; once ended the sheet is back.
+ * "Wiederherstellen" in the message after deleting or changing (design I5-B V, I5-C): the sheet of
+ * exactly the snapshot "Vor Löschen" or "Vor Bearbeiten" this change made, as in "Daten"
+ * (US-DS-02), over the page shown now. During a match or score pad its lock with "Beenden"; once
+ * ended the sheet is back.
  */
-export function RestoreAfterDelete({
+export function RestoreFromMessage({
   snapshot,
   onClose,
 }: {

@@ -11,6 +11,7 @@ import { TrophyIcon } from '@/ui/components/Icons';
 import { Page } from '@/ui/components/Page';
 import { cx } from '@/ui/components/classNames';
 import { useGoBack } from '@/ui/components/useGoBack';
+import { useChangeMessages } from '@/ui/views/data/ChangeMessages';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
 import { dayLabel } from '@/ui/views/games/dates';
 import { Coin } from '@/ui/views/match/Coin';
@@ -58,6 +59,7 @@ export function ResultDetailView(): React.JSX.Element | null {
   const persons = usePersons(db);
   const customGames = useCustomGames(db);
   const goBack = useGoBack(groupResultsHref(groupId));
+  const changeMessages = useChangeMessages();
   const [isAsking, setIsAsking] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -230,7 +232,8 @@ export function ResultDetailView(): React.JSX.Element | null {
               spiel: gameName,
               datum: dayLabel(match.date, today),
             }),
-            t('ergebnisse.loeschenText'),
+            // I5-C: like every question before deleting (design I5-B T2).
+            t('aenderung.zurueckholbar'),
           ]}
           cancelLabel={t('allgemein.abbrechen')}
           onCancel={() => {
@@ -245,8 +248,12 @@ export function ResultDetailView(): React.JSX.Element | null {
             // US-ER-05 AK-2 (snapshot "Vor Löschen" with I4, variant A); errors reach the error
             // view of the routes (ADR-025). A result deleted meanwhile is gone either way.
             startTransition(async () => {
-              await results.delete(match.id);
+              const deleted = await results.delete(match.id);
               goBack();
+              // I5-C: as after deleting a table, with "Wiederherstellen".
+              if (deleted.ok) {
+                changeMessages.deleted(t('aenderung.ergebnisGeloescht'), deleted.value);
+              }
             });
           }}
         />

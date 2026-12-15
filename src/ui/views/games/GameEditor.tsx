@@ -7,8 +7,10 @@ import {
   type GameId,
   type ScoringDirection,
 } from '@/core/model';
+import type { SnapshotKey } from '@/core/backup';
 import { t } from '@/i18n/t';
 import { useAppDependencies } from '@/ui/AppDependencies';
+import { useChangeMessages } from '@/ui/views/data/ChangeMessages';
 import { ConfirmDialog } from '@/ui/components/ConfirmDialog';
 import { cx } from '@/ui/components/classNames';
 import { closeKeyboardOnEnter } from '@/ui/components/fieldChain';
@@ -58,6 +60,7 @@ export function GameEditor({
   onSaved,
 }: GameEditorProps): React.JSX.Element {
   const { masterData } = useAppDependencies();
+  const changeMessages = useChangeMessages();
   const nameId = useId();
   const scoringId = useId();
   const [name, setName] = useState(game?.name ?? '');
@@ -100,6 +103,7 @@ export function GameEditor({
           return;
         }
       }
+      let snapshot: SnapshotKey | null = null;
       if (scoring !== (game.scoring ?? null)) {
         const changed = await masterData.changeCustomGameScoring({ gameId: game.id, scoring });
         if (!changed.ok) {
@@ -107,8 +111,11 @@ export function GameEditor({
           setIsNoneRefused(true);
           return;
         }
+        snapshot = changed.value.snapshot;
       }
       setIsSaved(true);
+      // I5-C: "Wiederherstellen" only if new winners took the snapshot "Vor Bearbeiten".
+      changeMessages.changed(t('aenderung.geaendert', { name: cleanName(name) }), snapshot);
       onSaved(game.id);
     });
   }
