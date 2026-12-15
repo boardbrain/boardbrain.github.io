@@ -57,7 +57,7 @@
 | 0.41 | 09.12.2026 | K-39: Der Filter der Statistik gilt auch für die Ergebnisse einer Gruppe und bleibt beim Wechsel der Reiter stehen (neu US-ER-04 AK-3, ergänzt US-ST-03 AK-3 und 3.8; Anforderungsdokumentation 0.45, FA-ER-13, E-92) |
 | 0.42 | 10.12.2026 | I4-G: Die Export-Erinnerung liegt wie jeder Hinweis auf dem Start im Stapel über dem Logo und öffnet mit einem Tipp ein Blatt mit „Speichern“ und „Später“ (Anforderungsdokumentation E-75); statt „Jetzt sichern“ und „Daten sichern“ heißt es „Backup speichern“, weil „sichern“ in der App nur zu Sicherungspunkten gehört (E-64) (3.11, 3.13, US-EI-07 AK-1, AK-3, US-IS-01 AK-1, AK-2, AK-4) |
 | 0.43 | 14.12.2026 | Zuschnitt von I5 (Anforderungsdokumentation 0.46, E-93, E-94): Ein eigenes Spiel, an das eine Gruppe gebunden ist, lässt sich nicht löschen, Archivieren nennt die gebundenen Gruppen (neu US-VW-04 AK-6); das Spiel eines laufenden Notizblocks lässt sich weder archivieren noch löschen (3.5, neu US-VW-04 AK-7); Rückverfolgbarkeit (6) |
-| 0.44 | 15.12.2026 | Design von I5-B: Archivierte Gruppen liegen zugeklappt unter „Archiviert“ am Ende der Gruppenliste statt in einem eigenen Bereich „Archiv“ (US-VW-03 AK-1) |
+| 0.44 | 15.12.2026 | Design von I5-B: Archivierte Gruppen liegen zugeklappt unter „Archiviert“ am Ende der Gruppenliste statt in einem eigenen Bereich „Archiv“ (US-VW-03 AK-1); eine einzelne Stelle heißt immer „Platz“, nicht „Rang“, „Rangliste“ und „Rangfolge“ bleiben (US-VW-09 AK-2, Product Owner bei der Abnahme) |
 
 ## Inhaltsverzeichnis
 
@@ -644,7 +644,7 @@ Als Nutzer möchte ich auf der Seite einer Person sehen, wie sie an ihren Tische
 Bezug: FA-VW-08, FA-ER-08 → 3.7, FA-ST-03 → 3.8, E-61
 
 - **AK-1:** Gegeben die Seite einer Person, dann hat sie die Reiter „Tische“ und „Ergebnisse“ und öffnet auf „Tische“ mit Karte, Zahlen, „Umbenennen“ und ihren Tischen (US-VW-05 AK-2, US-VW-06). Der Reiter steht in der Adresse; „Zurück“ aus einem Ergebnis führt in denselben Reiter.
-- **AK-2:** Gegeben ein Tisch der Person mit Partien, dann nennt seine Zeile ihren Rang nach Siegen und ihre Siege, etwa „Rang 2 · 12 Siege“, genau wie die Rangliste der Statistik dieses Tisches ohne Filter (US-ST-02, Folgekriterien nach 3.8); Rang 1 bis 3 in Gold, Silber und Bronze. Ohne Partien steht dort nichts. Zusammengerechnete Werte über mehrere Tische gibt es nicht (US-ST-01 AK-5, E-61).
+- **AK-2:** Gegeben ein Tisch der Person mit Partien, dann nennt seine Zeile ihren Platz in der Rangliste nach Siegen und ihre Siege, etwa „Platz 2 · 12 Siege“, genau wie die Rangliste der Statistik dieses Tisches ohne Filter (US-ST-02, Folgekriterien nach 3.8); Platz 1 bis 3 in Gold, Silber und Bronze. *(geändert in 0.44: „Platz“ statt „Rang“)* Ohne Partien steht dort nichts. Zusammengerechnete Werte über mehrere Tische gibt es nicht (US-ST-01 AK-5, E-61).
 - **AK-3:** Gegeben der Reiter „Ergebnisse“, dann zeigt er alle Partien der Person an allen ihren Tischen wie „Letzte Partien“ (US-VW-08 AK-2) und vorn in der Zeile ihr Ergebnis: „Sieg“, „Unentschieden“, wenn sie mit anderen gewonnen hat, sonst bei Partien mit Plätzen ihren Platz, etwa „Platz 2 · 19:30 · Spieleabend“.
 - **AK-4:** Gegeben der Reiter „Ergebnisse“, dann kann ich die Partien wie in „Letzte Partien“ durchsuchen (US-VW-08 AK-3); ein Eintrag öffnet seine Detailansicht, „Zurück“ führt wieder zur Liste.
 - **AK-5:** Gegeben die Person hat noch keine Partie, dann sagt die Liste das. Wird ein Ergebnis eingetragen, bearbeitet oder gelöscht, sind Liste und Rang sofort aktuell.

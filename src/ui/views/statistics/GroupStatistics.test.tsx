@@ -155,9 +155,9 @@ describe('US-ST-01 Key figures and ranking of a table (design I3-D)', () => {
     const user = userEvent.setup();
     await renderStatistics(PAGE);
 
-    const ben = await screen.findByRole('button', { name: 'Rang 1, Ben, 4 Siege' });
-    expect(screen.getByRole('button', { name: 'Rang 2, Anna, 1 Sieg' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Rang 3, Clara, 0 Siege' })).toBeInTheDocument();
+    const ben = await screen.findByRole('button', { name: 'Platz 1, Ben, 4 Siege' });
+    expect(screen.getByRole('button', { name: 'Platz 2, Anna, 1 Sieg' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Platz 3, Clara, 0 Siege' })).toBeInTheDocument();
 
     await user.click(ben);
     expect(ben).toHaveAttribute('aria-expanded', 'true');
@@ -181,7 +181,7 @@ describe('US-ST-01 Key figures and ranking of a table (design I3-D)', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Ben, 4 Siege in Folge, Kennzahlen zeigen' }),
     );
-    expect(screen.getByRole('button', { name: 'Rang 1, Ben, 4 Siege' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Platz 1, Ben, 4 Siege' })).toHaveAttribute(
       'aria-expanded',
       'true',
     );
@@ -202,10 +202,10 @@ describe('US-ST-01 Key figures and ranking of a table (design I3-D)', () => {
     expect(router.state.location.search).toBe('?nach=serie');
     expect(podium()).toHaveAccessibleName('Podest nach Längste Serie');
     expect(
-      screen.getByRole('button', { name: 'Rang 1, Ben, 4 Siege in Folge' }),
+      screen.getByRole('button', { name: 'Platz 1, Ben, 4 Siege in Folge' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Rang 2, Anna, 1 Sieg' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Rang 3, Clara, 0' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Platz 2, Anna, 1 Sieg' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Platz 3, Clara, 0' })).toBeInTheDocument();
   });
 
   it('the small info symbol beside "Rangliste" explains how the statistics count', async () => {
@@ -290,7 +290,7 @@ describe('US-ST-03 Filter of the statistics (design I3-D ZE2)', () => {
     expect(router.state.location.search).toBe(`?spiel=${CATAN_GAME_ID}`);
     expect(screen.getByRole('radio', { name: 'Ø Siegpunkte' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Spiele' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Rang 1, Ben, 1 Sieg' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Platz 1, Ben, 1 Sieg' })).toBeInTheDocument();
   });
 
   it('K-33: the editions stand in the order of the game, the base game left', async () => {
@@ -342,7 +342,7 @@ describe('US-ST-03 Filter of the statistics (design I3-D ZE2)', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(router.state.location.search).toBe('?zeitraum=2025');
     expect(screen.getByRole('button', { name: 'Zeitraum wählen, jetzt 2025' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Rang 1, Anna, 1 Sieg' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Platz 1, Anna, 1 Sieg' })).toBeInTheDocument();
   });
 
   it('AK-6: an own range shows its errors at once and says how many matches it holds', async () => {

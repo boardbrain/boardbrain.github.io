@@ -718,7 +718,7 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await visit(page, `/statistik/${LARGE}?spiel=${WIZARD}`);
     await page.getByRole('radio', { name: 'Ø Punkte' }).click();
     await expect(
-      page.getByRole('button', { name: /^Rang 1, .+, -\d{3},\d\d Ø Punkte$/ }),
+      page.getByRole('button', { name: /^Platz 1, .+, -\d{3},\d\d Ø Punkte$/ }),
     ).toBeVisible();
     await expectNoProblems(page, 'statistics, average points below zero');
     // K-39: the filter above the results: all, one game, the Catan table, a period without any.

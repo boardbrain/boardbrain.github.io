@@ -33,7 +33,7 @@ test.describe('US-VW-09 matches of a person (design I3-E2)', () => {
       'aria-selected',
       'true',
     );
-    await expect(page.getByRole('link', { name: /Freitagsrunde/u })).toContainText('Rang 1');
+    await expect(page.getByRole('link', { name: /Freitagsrunde/u })).toContainText('Platz 1');
     await expect(page.getByRole('link', { name: /Freitagsrunde/u })).toContainText('1 Sieg');
 
     // AK-3: her matches, newest first, her result in front.

@@ -159,7 +159,8 @@ export const de = {
     neuerName: 'Neuer Name',
     // I3-E2: tabs of the person page, her rank at each table and her result in each match
     reiter: 'Person {name}',
-    rang: 'Rang {rang}',
+    // Acceptance I5-B: a single position is always "Platz"; "Rangliste" and "Rangfolge" stay.
+    rang: 'Platz {rang}',
     sieg: 'Sieg',
     unentschieden: 'Unentschieden',
     platz: 'Platz {platz}',
@@ -276,7 +277,7 @@ export const de = {
     aktuelleSerie: 'Aktuelle Serie',
     serieKarte: '{name}, {anzahl} Siege in Folge, Kennzahlen zeigen',
     rangliste: 'Rangliste',
-    rangZeile: 'Rang {rang}, {name}, {wert}',
+    rangZeile: 'Platz {rang}, {name}, {wert}',
     form: 'Letzte fünf',
     formListe: 'Letzte fünf Partien: {liste}',
     formSieg: 'Sieg',
