@@ -46,6 +46,11 @@ type FlowOptions = {
   ) => LockKind | null;
   /** Where deleting leads without a page to go back to. */
   readonly backFallback: string;
+  /**
+   * Told when deleting starts and if it fails: the page that loads the record shows nothing
+   * instead of "gibt es nicht" for the moment between deleting and going back.
+   */
+  readonly onLeaving?: ((isLeaving: boolean) => void) | undefined;
 };
 
 /** What a page needs to archive, revive and delete. */
@@ -72,6 +77,7 @@ export function useArchiveFlow({
   calls,
   lockOf,
   backFallback,
+  onLeaving,
 }: FlowOptions): ArchiveFlow {
   const { db } = useAppDependencies();
   const current = useCurrentSession(db);
@@ -170,7 +176,18 @@ export function useArchiveFlow({
   }
 
   function remove(): void {
-    run(calls.remove, ({ snapshot }) => {
+    if (isBusy.current) {
+      return;
+    }
+    onLeaving?.(true);
+    const removeOrStay = async (): Promise<Result<Deletion, string>> => {
+      const result = await calls.remove();
+      if (!result.ok) {
+        onLeaving?.(false);
+      }
+      return result;
+    };
+    run(removeOrStay, ({ snapshot }) => {
       goBack();
       show({
         text: t('archiv.meldung.geloescht', { name }),

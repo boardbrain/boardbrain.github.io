@@ -163,7 +163,10 @@ export function GroupEditor({
   // `null` while the user has not typed a name: no suggestion, the field stays empty with an
   // example, so each table gets a name of its own that is found again (US-PG-02 AK-2, K-19).
   const [typedName, setTypedName] = useState<string | null>(group?.name ?? null);
-  const [hasSaveFailed, setHasSaveFailed] = useState(false);
+  // Why saving failed; an archived person or game has its own words (design I5-B).
+  const [saveFailure, setSaveFailure] = useState<
+    'person-archived' | 'game-archived' | 'other' | null
+  >(null);
   const [hasSaved, setHasSaved] = useState(false);
   const [isPending, startTransition] = useTransition();
   const nameId = useId();
@@ -240,7 +243,7 @@ export function GroupEditor({
     );
     setChoice(allowedChoice);
     setIsCatanExcluded(isNextCatanExcluded);
-    setHasSaveFailed(false);
+    setSaveFailure(null);
   }
 
   function toggleMember(person: Person): void {
@@ -278,7 +281,11 @@ export function GroupEditor({
           change(memberIds, colors, choiceOf(group), excludesCatan(group));
           return;
         }
-        setHasSaveFailed(true);
+        setSaveFailure(
+          result.error === 'person-archived' || result.error === 'game-archived'
+            ? result.error
+            : 'other',
+        );
       });
     });
   }
@@ -558,9 +565,19 @@ export function GroupEditor({
         </fieldset>
       </div>
 
-      {hasSaveFailed && (
+      {saveFailure !== null && (
         <Notice tone="error">
-          <p>{t(group === undefined ? 'gruppen.fehlerSpeichern' : 'gruppen.fehlerBearbeiten')}</p>
+          <p>
+            {t(
+              saveFailure === 'person-archived'
+                ? 'gruppen.personArchiviert'
+                : saveFailure === 'game-archived'
+                  ? 'gruppen.spielArchiviert'
+                  : group === undefined
+                    ? 'gruppen.fehlerSpeichern'
+                    : 'gruppen.fehlerBearbeiten',
+            )}
+          </p>
         </Notice>
       )}
       {isAskingEnd && bindingLock === 'score-pad' && (

@@ -113,17 +113,18 @@ export function renderWithApp(
   onTestFinished(() => {
     db.close();
   });
+  // Master data, results and snapshots share the store of snapshots ("Vor Löschen" since I5-A), so
+  // they share one source of ids.
+  const resultIds = sequentialIds();
   const masterData = wrapMasterData(
     createMasterDataService({
       store: createDexieMasterDataStore(db),
-      ids: sequentialIds(),
+      ids: resultIds,
       clock: fixedClock(),
       supportedGameNames: ['Catan'],
       appVersion: '0.1.0',
     }),
   );
-  // Results and snapshots share the store of snapshots, so they share one source of ids.
-  const resultIds = sequentialIds();
   const session = createSessionService({
     store: createDexieSessionStore(db),
     clock: sessionClock,

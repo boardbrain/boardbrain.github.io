@@ -458,6 +458,9 @@ export const de = {
       'Wer am Tisch sitzt, bleibt fest. Für eine andere Runde legst du einen neuen Tisch an.',
     aenderungenSpeichern: 'Änderungen speichern',
     fehlerBearbeiten: 'Die Änderungen konnten nicht gespeichert werden. Bitte prüfe deine Angaben.',
+    // Design I5-B: archived in another window while the editor was open
+    personArchiviert: 'Eine gewählte Person ist inzwischen archiviert',
+    spielArchiviert: 'Das gewählte Spiel ist inzwischen archiviert',
   },
   farben: {
     red: 'Rot',

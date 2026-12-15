@@ -306,11 +306,16 @@ export function PersonView(): React.JSX.Element | null {
   const person = usePerson(db, parsed.ok ? parsed.value : null);
   const groups = useGroups(db);
   const persons = usePersons(db);
+  // The page deleted here, for the moment until the way back (design I5-B).
+  const [leavingId, setLeavingId] = useState<string | null>(null);
 
   if (person === undefined || groups === undefined || persons === undefined) {
     return null;
   }
   if (person === null) {
+    if (leavingId === personId) {
+      return null;
+    }
     return (
       <Page title={t('personen.titel')} backFallback="/verwaltung/personen">
         <p className={overview.hint}>{t('personen.nichtGefunden')}</p>
@@ -318,17 +323,29 @@ export function PersonView(): React.JSX.Element | null {
     );
   }
   // A new person, a new page: renaming or an open question does not carry over.
-  return <PersonPage key={person.id} person={person} groups={groups} persons={persons} />;
+  return (
+    <PersonPage
+      key={person.id}
+      person={person}
+      groups={groups}
+      persons={persons}
+      onLeaving={(isLeaving) => {
+        setLeavingId(isLeaving ? personId : null);
+      }}
+    />
+  );
 }
 
 function PersonPage({
   person,
   groups,
   persons,
+  onLeaving,
 }: {
   readonly person: Person;
   readonly groups: readonly Group[];
   readonly persons: readonly Person[];
+  readonly onLeaving: (isLeaving: boolean) => void;
 }): React.JSX.Element {
   const { db, masterData } = useAppDependencies();
   const today = useToday();
@@ -352,6 +369,7 @@ function PersonPage({
     // US-VW-01 AK-4: a person is never locked.
     lockOf: () => null,
     backFallback: '/verwaltung/personen',
+    onLeaving,
   });
 
   const games = customGames ?? [];

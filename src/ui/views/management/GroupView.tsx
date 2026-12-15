@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   parseGroupId,
@@ -131,11 +131,16 @@ export function GroupView({
   const customGames = useCustomGames(db);
   const groups = useGroups(db);
   const matchesByGroup = useMatchesByGroup(db);
+  // The page deleted here, for the moment until the way back (design I5-B).
+  const [leavingId, setLeavingId] = useState<string | null>(null);
 
   if (group === undefined || persons === undefined || matchesByGroup === undefined) {
     return null;
   }
   if (group === null) {
+    if (leavingId === groupId) {
+      return null;
+    }
     return (
       <Page
         title={t('gruppen.titel')}
@@ -156,6 +161,9 @@ export function GroupView({
       matchCount={matchesByGroup.get(group.id)?.length ?? 0}
       isEditing={isEditing}
       isStatistics={isStatistics}
+      onLeaving={(isLeaving) => {
+        setLeavingId(isLeaving ? groupId : null);
+      }}
     />
   );
 }
@@ -200,6 +208,7 @@ type GroupPageProps = {
   readonly matchCount: number;
   readonly isEditing: boolean;
   readonly isStatistics: boolean;
+  readonly onLeaving: (isLeaving: boolean) => void;
 };
 
 // The archived game a table is bound to (US-VW-04 AK-6): the table plays nothing new.
@@ -220,6 +229,7 @@ function GroupPage({
   matchCount,
   isEditing,
   isStatistics,
+  onLeaving,
 }: GroupPageProps): React.JSX.Element {
   const { masterData } = useAppDependencies();
   const closeEditor = useGoBack(groupHref(group.id));
@@ -238,6 +248,7 @@ function GroupPage({
     },
     lockOf: (current, pad, isLockReported) => tableLock(group.id, current, pad, isLockReported),
     backFallback,
+    onLeaving,
   });
   const home: TableTab = isStatistics ? 'statistik' : 'am-tisch';
   const tab = tabOf(searchParams.get('reiter'), home);

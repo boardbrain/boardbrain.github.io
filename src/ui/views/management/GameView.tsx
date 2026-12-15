@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useParams } from 'react-router';
 import { parseGameId, tablesOfGame, type CustomGame, type Group } from '@/core/model';
 import { formatDate } from '@/i18n/format';
@@ -68,11 +69,16 @@ export function GameView({
   const game = useCustomGame(db, parsed.ok ? parsed.value : null);
   const groups = useGroups(db);
   const played = usePlayedGames(db);
+  // The page deleted here, for the moment until the way back (design I5-B).
+  const [leavingId, setLeavingId] = useState<string | null>(null);
 
   if (game === undefined || groups === undefined || played === undefined) {
     return null;
   }
   if (game === null) {
+    if (leavingId === gameId) {
+      return null;
+    }
     return (
       <Page title={t('spiele.spiel')} backFallback="/verwaltung/spiele">
         <p className={overview.hint}>{t('spiele.nichtGefunden')}</p>
@@ -86,6 +92,9 @@ export function GameView({
       groups={groups}
       results={played.get(game.id)?.matches ?? 0}
       isEditing={isEditing}
+      onLeaving={(isLeaving) => {
+        setLeavingId(isLeaving ? gameId : null);
+      }}
     />
   );
 }
@@ -115,11 +124,13 @@ function GamePage({
   groups,
   results,
   isEditing,
+  onLeaving,
 }: {
   readonly game: CustomGame;
   readonly groups: readonly Group[];
   readonly results: number;
   readonly isEditing: boolean;
+  readonly onLeaving: (isLeaving: boolean) => void;
 }): React.JSX.Element {
   const { db, masterData } = useAppDependencies();
   const customGames = useCustomGames(db);
@@ -136,6 +147,7 @@ function GamePage({
     },
     lockOf: (_current, pad, isLockReported) => gameLock(game.id, pad, isLockReported),
     backFallback: '/verwaltung/spiele',
+    onLeaving,
   });
   // Design I5-B K6: archived tables folded at the end.
   const active = tables.filter((group) => !group.archived);

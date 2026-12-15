@@ -362,10 +362,11 @@ describe('US-PG-02 Bring persons to the table', () => {
 
     await openEditor(user);
     await bring(user, 'Anna', 'Clara');
-    // Under load the live check may still lock saving; click only once it is enabled.
+    // Under load the live check may still lock saving; click only once it is unlocked. The
+    // button locks via aria-disabled, which toBeEnabled() does not see.
     const save = screen.getByRole('button', { name: 'Tisch anlegen' });
     await waitFor(() => {
-      expect(save).toBeEnabled();
+      expect(save).not.toHaveAttribute('aria-disabled', 'true');
     });
     await user.click(save);
 
