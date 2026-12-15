@@ -121,19 +121,20 @@ describe('US-VW-03 Archive and delete a table (design I5-B)', () => {
     expect(await screen.findByRole('alertdialog', { name: /Partie beenden/ })).toBeInTheDocument();
   });
 
-  it('K6: archived persons at the table wait folded at the end', async () => {
-    const user = userEvent.setup();
+  it('US-VW-01 AK-4: an archived person stays among the members as she sits, she plays on', async () => {
     const { db } = renderWithApp(<OverviewRoutes />, { path: TABLE_PATH });
     await seed(db);
-    await db.persons.update(BEN, { archived: true });
+    await db.persons.update(ANNA, { archived: true });
 
     const members = await screen.findByRole('list', { name: 'Mitglieder' });
     await waitFor(() => {
-      expect(within(members).getAllByRole('link')).toHaveLength(1);
+      expect(
+        within(members)
+          .getAllByRole('link')
+          .map((link) => link.textContent),
+      ).toEqual([expect.stringContaining('Anna'), expect.stringContaining('Ben')]);
     });
-    await user.click(screen.getByRole('button', { name: 'Archiviert · 1' }));
-    const archived = screen.getByRole('list', { name: 'Archiviert' });
-    expect(within(archived).getByRole('link', { name: /Ben/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Archiviert · / })).not.toBeInTheDocument();
   });
 
   it('US-VW-04 AK-6: a table bound to an archived game says so and takes no result', async () => {

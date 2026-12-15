@@ -26,7 +26,7 @@ import { TabPanel, Tabs, type TabItem } from '@/ui/components/Tabs';
 import { cx } from '@/ui/components/classNames';
 import { useGoBack } from '@/ui/components/useGoBack';
 import { GroupStatistics } from '@/ui/views/statistics/GroupStatistics';
-import { ArchivedNote, ArchivedStripe, ArchiveFold, ManageActions } from './ArchiveControls';
+import { ArchivedNote, ArchivedStripe, ManageActions } from './ArchiveControls';
 import { tableLock } from './archiveModel';
 import { GroupResults } from './GroupResults';
 import { GroupEditor } from './GroupEditor';
@@ -256,10 +256,6 @@ function GroupPage({
   const binding = bindingLongLabel(group, customGames);
   const archivedGame = archivedGameOf(group, customGames);
   const count = group.members.length;
-  const isArchivedPerson = (member: GroupMember): boolean =>
-    persons.find((person) => person.id === member.personId)?.archived === true;
-  const activeMembers = group.members.filter((member) => !isArchivedPerson(member));
-  const archivedMembers = group.members.filter(isArchivedPerson);
   const selectTab = (key: TableTab): void => {
     // The tab is part of the address, so the back key from a result returns to it; switching
     // tabs adds no entry to the history. The filter stays, "Statistik" and "Ergebnisse" share it
@@ -337,21 +333,13 @@ function GroupPage({
         {group.archived && <ArchivedStripe className={tabbed.stripe} onRevive={flow.revive} />}
         <TabPanel idPrefix={tabsId} tabKey={tab} className={tabbed.panel}>
           {tab === 'am-tisch' && (
-            <>
-              <ul className={overview.rows} aria-label={t('gruppen.mitglieder')}>
-                {activeMembers.map((member) => (
-                  <MemberRow key={member.personId} member={member} persons={persons} />
-                ))}
-              </ul>
-              {/* Design I5-B K6: archived persons folded at the end. */}
-              <ArchiveFold count={archivedMembers.length}>
-                <ul className={overview.rows} aria-label={t('archiv.archiviert')}>
-                  {archivedMembers.map((member) => (
-                    <MemberRow key={member.personId} member={member} persons={persons} />
-                  ))}
-                </ul>
-              </ArchiveFold>
-            </>
+            // All members as they sit, archived ones too: the members are fixed and an archived
+            // person plays on here (E-12, US-VW-01 AK-4; PO at the acceptance of I5-B).
+            <ul className={overview.rows} aria-label={t('gruppen.mitglieder')}>
+              {group.members.map((member) => (
+                <MemberRow key={member.personId} member={member} persons={persons} />
+              ))}
+            </ul>
           )}
           {tab === 'ergebnisse' && (
             <GroupResults

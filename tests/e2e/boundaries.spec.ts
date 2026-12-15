@@ -470,8 +470,7 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await page.getByRole('button', { name: 'Archiviert · 1' }).click();
     await expectNoProblems(page, 'persons, archived unfolded');
     await visit(page, `/verwaltung/gruppen/${LARGE}`);
-    await page.getByRole('button', { name: 'Archiviert · 1' }).click();
-    await expectNoProblems(page, 'members, archived unfolded');
+    await expectNoProblems(page, 'members with an archived one, all as they sit');
 
     // The long game has results and a table that plays only it.
     await visit(page, `/verwaltung/spiele/${LONG_GAME}`);
