@@ -21,8 +21,7 @@ export type AppMessage = {
    * so an unexpected error reaches the error page (ADR-025).
    */
   readonly action?:
-    | { readonly label: string; readonly onClick: () => void | Promise<void> }
-    | undefined;
+    { readonly label: string; readonly onClick: () => void | Promise<void> } | undefined;
   readonly durationMs: number;
 };
 
