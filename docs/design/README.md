@@ -19,16 +19,17 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 | Daten (Reiter „Export \| Sicherung \| Import“, Backup, Teilexport mit „Zuletzt eingetragen“, Tischwahl, Partien, Tische, Spiele, Infoblätter, Bestätigung nach dem Weitergeben) | `i4b-data-export-final-preview.html` (Import dort noch blass als Platzhalter, gültig für den Import: `i4f-import-final-preview.html`); Reiter „Sicherung“ (Sicherungspunkte, Warnung „Speicher nicht geschützt“, Blatt ⓘ mit Speicherstatus, Folgen beim Wiederherstellen, Sperre mit „Beenden“, schwebende Leiste mit „Rückgängig“): `i4c-backup-area-final-preview.html` |
 | Import (Reiter „Import“ mit Infoblatt und „Letzte Importe“, Auswahl, Schritte Spiele, Tische mit „Wer ist wer?“, Personen, Partien mit „Dieselbe Partie bei dir?“, Blätter zum Zuordnen und Vergleichen, „Das passiert“, „Import fertig“, Seite eines Imports mit Personen, Tischen, Spielen und Partien, „Rückgängig“, „Wirkt nicht mehr“) | `i4f-import-final-preview.html` (aus Schnappschüssen der fertigen App, nach sieben Vorschau-Runden und der Abnahme) |
 | Personenseite (Reiter „Tische | Ergebnisse“, Platz je Tisch, Partien der Person mit Suche) | `i3e2-person-page-final-preview.html` (aus Schnappschüssen der fertigen App, I3-E2 ohne Vorschau) |
-| Tischdetail | `i1e-persons-tables-final-preview.html`; Reiter der Tischseite: `i3c-result-list-final-preview.html` |
-| Personenkarten | `i1e-person-cards-final-preview.html`; Format und Größe in der Liste: `k41-list-cards-final-preview.html` |
+| Tischdetail | `i1e-persons-tables-final-preview.html` (die dort unter „Mit späteren Funktionen“ angedeuteten Knöpfe sind Verlauf); Reiter der Tischseite: `i3c-result-list-final-preview.html`; Knöpfe und archivierter Tisch: `i5b-archive-delete-final-preview.html` |
+| Personenkarten | `i1e-person-cards-final-preview.html`; Format und Größe in der Liste, seit I5-B mit „Zahl in der Ecke: Tische“: `k41-list-cards-final-preview.html` |
 | Personenfarben (Palette, Namen) | `e50-person-colors-final-preview.html` |
-| Bearbeiten (Umbenennen, Spielseite) | `i1f-edit-final-preview.html`; Spielseite mit langem Namen und „Tische nur für dieses Spiel“: `k42-long-titles-final-preview.html` |
+| Bearbeiten (Umbenennen, Spielseite) | `i1f-edit-final-preview.html` (seit I5-B mit den Knöpfen als Text mit Symbol); Spielseite mit langem Namen und „Tische nur für dieses Spiel“: `k42-long-titles-final-preview.html`; Knöpfe „Bearbeiten“ bzw. „Umbenennen“, „Archivieren“ und rot „… löschen“ mittig auf Personen-, Tisch-, Spiel- und Ergebnisseite: `i5b-archive-delete-final-preview.html` |
+| Archiv und Löschen (Fragen als Dialog, rote Zeile „Auch n Partien gehen verloren“, „lässt sich nicht löschen“ mit „Stattdessen archivieren“, Sperre mit „Beenden“, Streifen „Archiviert · Wiederbeleben“ unter den Reitern, „Archiviert · n“ zugeklappt am Ende jeder Liste, am Tisch alle Mitglieder in Sitzordnung, Hinweis „„Name“ ist archiviert · Ansehen“, Tisch mit archiviertem Spiel) | `i5b-archive-delete-final-preview.html` (aus Schnappschüssen der fertigen App, nach zwei Vorschau-Runden und der Abnahme) |
 | Brett, App-Symbol | `i1d-board-final-preview.html`; Browser-Tab: `k20-start-polish-final-preview.html` |
 | Aufblinken und Spannung | `d2-staging-final-preview.html` |
 | Bewegungen der Karten | `i2e-card-moves-final-preview.html` |
 | Druckzustand | `k4-touch-final-preview.html` |
 | Update (Hinweis „Neue Version“ auf dem Start, seit K-37 im Stapel über dem Logo: `k37-start-hints-final-preview.html`; Blatt vor dem Update, Ladekreis, Sperre, Meldung danach, „Update fehlgeschlagen“, „Daten neuer als App“, Builds in der Diagnose) | `i4d-updates-final-preview.html` |
-| Schwebende Meldungen (Symbol im Kreis, Zeitlinie) | `i4d-updates-final-preview.html`; auf dem Start über dem Platz der Hinweise: `k37-start-hints-final-preview.html`; in „Daten“, „Sicherung“: `i4c-backup-area-final-preview.html` (seit I4-D nachgezogen) |
+| Schwebende Meldungen (Symbol im Kreis, Zeitlinie) | `i4d-updates-final-preview.html`; nach Archivieren, Wiederbeleben („Rückgängig“) und Löschen („Wiederherstellen“): `i5b-archive-delete-final-preview.html`; auf dem Start über dem Platz der Hinweise: `k37-start-hints-final-preview.html`; in „Daten“, „Sicherung“: `i4c-backup-area-final-preview.html` (seit I4-D nachgezogen) |
 | Kopf jeder Seite mit langem Titel (höchstens zwei Zeilen in kleinerer Schrift, Kopf bleibt 52 px hoch) | `k42-long-titles-final-preview.html` (aus Schnappschüssen der fertigen App, K-42 ohne Vorschau) |
 | Installation (Anleitung „BoardBrain installieren“ im Safari-Tab auf iPhone und iPad, in anderen Browsern mit Adresse und „Backup speichern“; Hinweis und Blatt „App installieren“ unter Android und am PC; Export-Erinnerung „Backup fällig“ mit hervorgehobenem Grund) | `i4g-install-reminder-final-preview.html` (aus Schnappschüssen der fertigen App, I4-G ohne Vorschau) |
 | Fehlerbildschirm | `k5-error-screen-final-preview.html`; Wege nach einem Update im selben Aussehen: `i4d-updates-final-preview.html` |
@@ -43,6 +44,11 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 | `i2h-tap-pieces-final-preview.html` (Steine antippen) | `i3c-result-list-final-preview.html` |
 | `i3b-result-entry-final-preview.html` (Spielliste, Ergebnis eintragen; Uhr oben rechts, Spieldauer in Minuten) | `i3c-result-list-final-preview.html`, Uhr-Blatt: `i3b-clock-final-preview.html` |
 | `i3d-statistics-final-preview.html` (Statistik ohne Verlauf) | `i3e-charts-final-preview.html` |
+
+## Nachgezogen in I5-B (15.12.2026)
+
+- Neu aufgenommen aus der App: `i3e2-person-page`, `k39-results-filter`, `k41-list-cards`, `k42-long-titles` („Platz“ statt „Rang“, Knöpfe als Text, „Zahl in der Ecke: Tische“). In `k23-recent-matches` ist die Ergebnisseite neu aufgenommen, Verwaltung und Liste bleiben der Schnappschuss von K-23.
+- Von Hand angepasst: `i1f-edit`, `i3c-result-list`, `i3c2-score-pad` zeigen auf Personen-, Tisch-, Spiel- und Ergebnisseite statt der Pille „Bearbeiten“ die Knöpfe nach I5-B Q1.
 
 ## Stand der Prüfung (K-18, 23.11.2026)
 

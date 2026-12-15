@@ -794,6 +794,7 @@ Ergebnis: Stammdaten vollständig pflegbar (Spezifikation 2.3). Als ganzer Block
   - **Nach dem Löschen (V):** zurück zur vorigen Seite, die Meldung bietet „Wiederherstellen“ und öffnet genau diesen Sicherungspunkt; kein eigenes Rückgängig, weil Wiederherstellen schon geprüft ist und auch später hilft. Archivieren und Wiederbeleben haben „Rückgängig“.
   - **Kein Mitarchivieren (O0).**
   - **Selbst entschieden:** „Stattdessen archivieren“ ohne zweite Frage; „Löschen“ immer tippbar, der Dialog nennt den Grund; Bearbeiten bleibt auf archivierten Seiten; ein Tisch mit archiviertem Spiel zeigt einen Hinweis statt „+“; der Streifen nennt kein Datum, weil kein Zeitpunkt des Archivierens gespeichert ist.
+  - **Referenzen:** finale Referenz `docs/design/i5b-archive-delete-final-preview.html` aus Schnappschüssen der abgenommenen App (Product Owner 15.12.2026). Nachgezogen: I3-E2, K-39, K-41, K-42 und die Ergebnisseite in K-23 neu aufgenommen; I1-F, I3-C und I3-C2 von Hand auf die Knöpfe nach Q1 umgestellt. D-3 zeigt keine dieser Knöpfe und bleibt, wie es ist (`docs/design/README.md`).
 
 ### I5-C Bestätigungen nach Löschen und Ändern
 

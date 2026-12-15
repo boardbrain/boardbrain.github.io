@@ -17,6 +17,8 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 
 - „Bearbeiten“ und „Umbenennen“ stehen auf Personen-, Tisch-, Spiel- und Ergebnisseite als Text mit Symbol statt als Pille.
 - Die Zahlen auf den Karten der Verwaltung zählen nur Aktive.
+- Die Personenseite nennt die Stelle in der Rangliste eines Tisches „Platz“ statt „Rang“, wie das Podest und die Ergebnisse.
+- Die Personenliste erklärt wie Tische und Spiele die Zahl in der Ecke der Karten.
 
 ## [0.4.0] – 2026-12-10
 
