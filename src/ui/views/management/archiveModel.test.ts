@@ -80,11 +80,11 @@ describe('US-VW-01, US-VW-03, US-VW-04 questions before deleting (design I5-B W1
     });
     expect(question(1)).toMatchObject({
       lines: ['Mit 1 Partie · Personen bleiben', expect.any(String)],
-      confirm: 'Tisch und 1 Partie löschen',
+      confirm: 'Tisch löschen',
     });
     expect(question(23)).toMatchObject({
       lines: ['Mit allen 23 Partien · Personen bleiben', expect.any(String)],
-      confirm: 'Tisch und 23 Partien löschen',
+      confirm: 'Tisch löschen',
     });
   });
 

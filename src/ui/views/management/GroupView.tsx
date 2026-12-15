@@ -324,7 +324,6 @@ function GroupPage({
             onArchive={group.archived ? null : flow.openArchive}
             deleteLabel={t('archiv.tisch.loeschen')}
             onDelete={flow.openDelete}
-            isCentered
           />
         </div>
         <Tabs

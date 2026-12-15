@@ -49,7 +49,7 @@ test.describe('US-VW-03 archive and delete a table (design I5-B)', () => {
     await page.getByRole('button', { name: 'Tisch löschen' }).click();
     const deletion = page.getByRole('alertdialog', { name: '„Freitagsrunde“ löschen?' });
     await expect(deletion).toContainText('Zurückholbar über Sicherungspunkt „Vor Löschen“');
-    await deletion.getByRole('button', { name: 'Tisch und 2 Partien löschen' }).click();
+    await deletion.getByRole('button', { name: 'Tisch löschen' }).click();
     await expect(page).toHaveURL(/#\/verwaltung\/gruppen$/);
     await expect(page.getByText('Diesen Tisch gibt es nicht.')).toHaveCount(0);
     const deleted = page.getByRole('status');

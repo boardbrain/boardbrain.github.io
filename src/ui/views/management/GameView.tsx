@@ -156,34 +156,37 @@ function GamePage({
     <Page title={game.name} backFallback="/verwaltung/spiele">
       {/* S1: without tabs the stripe stands below the head. */}
       {game.archived && <ArchivedStripe className={styles.stripe} onRevive={flow.revive} />}
-      <div className={styles.profile}>
-        <div className={styles.card} aria-hidden="true">
-          <GameLetter name={game.name} />
-          <strong className={styles.gameName}>{game.name}</strong>
-        </div>
-        <div className={styles.facts}>
-          <strong className={styles.name}>{game.name}</strong>
-          <span className={styles.since}>
-            {t('spiele.angelegtAm', { datum: formatDate(game.createdAt) })}
-          </span>
-          <div className={overview.facts}>
-            <ScoringFact game={game} />
-            <span className={overview.fact}>
-              <b>{tables.length}</b>
-              <span className={overview.factLabel}>
-                {t(tables.length === 1 ? 'spiele.tisch' : 'spiele.tische')}
-              </span>
+      {/* The actions stand centred below card and facts, not in the middle of a wide page. */}
+      <div className={styles.head}>
+        <div className={styles.profile}>
+          <div className={styles.card} aria-hidden="true">
+            <GameLetter name={game.name} />
+            <strong className={styles.gameName}>{game.name}</strong>
+          </div>
+          <div className={styles.facts}>
+            <strong className={styles.name}>{game.name}</strong>
+            <span className={styles.since}>
+              {t('spiele.angelegtAm', { datum: formatDate(game.createdAt) })}
             </span>
+            <div className={overview.facts}>
+              <ScoringFact game={game} />
+              <span className={overview.fact}>
+                <b>{tables.length}</b>
+                <span className={overview.factLabel}>
+                  {t(tables.length === 1 ? 'spiele.tisch' : 'spiele.tische')}
+                </span>
+              </span>
+            </div>
           </div>
         </div>
+        {/* Design I5-B Q1: "Bearbeiten · Archivieren", "Spiel löschen" below. */}
+        <ManageActions
+          edit={{ label: t('spiele.bearbeiten'), to: `/verwaltung/spiele/${game.id}/bearbeiten` }}
+          onArchive={game.archived ? null : flow.openArchive}
+          deleteLabel={t('archiv.spiel.loeschen')}
+          onDelete={flow.openDelete}
+        />
       </div>
-      {/* Design I5-B Q1: "Bearbeiten · Archivieren", "Spiel löschen" below. */}
-      <ManageActions
-        edit={{ label: t('spiele.bearbeiten'), to: `/verwaltung/spiele/${game.id}/bearbeiten` }}
-        onArchive={game.archived ? null : flow.openArchive}
-        deleteLabel={t('archiv.spiel.loeschen')}
-        onDelete={flow.openDelete}
-      />
       <section className={overview.section}>
         <h2 className={overview.sectionTitle}>
           {t('spiele.tischeUeberschrift', { anzahl: tables.length })}

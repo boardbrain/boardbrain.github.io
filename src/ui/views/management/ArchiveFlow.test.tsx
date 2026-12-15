@@ -82,7 +82,7 @@ describe('US-VW-03 Archive and delete a table (design I5-B)', () => {
     await user.click(await screen.findByRole('button', { name: 'Tisch löschen' }));
     expect(dialog()).toHaveTextContent('Mit allen 2 Partien · Personen bleiben');
     expect(dialog()).toHaveTextContent('Zurückholbar über Sicherungspunkt „Vor Löschen“');
-    await user.click(within(dialog()).getByRole('button', { name: 'Tisch und 2 Partien löschen' }));
+    await user.click(within(dialog()).getByRole('button', { name: 'Tisch löschen' }));
 
     // Without a page before, deleting leads to the list of tables, never to "gibt es nicht".
     expect(await screen.findByRole('list', { name: 'Alle Tische' })).toBeInTheDocument();
@@ -114,7 +114,7 @@ describe('US-VW-03 Archive and delete a table (design I5-B)', () => {
     const question = await screen.findByRole('dialog', { name: '„Freitag“ löschen?' });
     expect(within(question).getByText('Partie läuft an diesem Tisch')).toBeInTheDocument();
     expect(
-      within(question).queryByRole('button', { name: /Partien löschen/ }),
+      within(question).queryByRole('button', { name: 'Tisch löschen' }),
     ).not.toBeInTheDocument();
     await user.click(within(question).getByRole('button', { name: 'Beenden' }));
     expect(await screen.findByRole('alertdialog', { name: /Partie beenden/ })).toBeInTheDocument();

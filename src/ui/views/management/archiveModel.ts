@@ -122,12 +122,8 @@ export function deleteQuestion(facts: ArchiveFacts): DeleteQuestion {
             : t('archiv.tisch.mitPartien', { anzahl: matches }),
         back,
       ],
-      confirm:
-        matches === 0
-          ? t('archiv.tisch.loeschen')
-          : matches === 1
-            ? t('archiv.tisch.loeschenMitEiner')
-            : t('archiv.tisch.loeschenMit', { anzahl: matches }),
+      // The line above already names the matches; a short label keeps the button on one line.
+      confirm: t('archiv.tisch.loeschen'),
     };
   }
   if (facts.kind === 'person') {

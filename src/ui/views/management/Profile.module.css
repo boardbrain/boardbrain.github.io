@@ -5,6 +5,16 @@
   align-items: center;
 }
 
+/* Game page (I5-B): profile and actions as one block, only as wide as the profile, so the
+   centred actions stand below it on a wide page too. */
+.head {
+  display: grid;
+  gap: var(--space-6);
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+}
+
 .card {
   position: relative;
   display: grid;

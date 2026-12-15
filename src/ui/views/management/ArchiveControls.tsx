@@ -30,7 +30,6 @@ type ManageActionsProps = {
   readonly onArchive: (() => void) | null;
   readonly deleteLabel: string;
   readonly onDelete: () => void;
-  readonly isCentered?: boolean;
 };
 
 /**
@@ -42,7 +41,6 @@ export function ManageActions({
   onArchive,
   deleteLabel,
   onDelete,
-  isCentered = false,
 }: ManageActionsProps): React.JSX.Element {
   const editContent = (
     <>
@@ -51,7 +49,7 @@ export function ManageActions({
     </>
   );
   return (
-    <div className={cx(styles.actions, isCentered && styles.centered)}>
+    <div className={styles.actions}>
       <div className={styles.row}>
         {edit.to === undefined ? (
           <PressableButton type="button" className={styles.action} onClick={edit.onClick}>

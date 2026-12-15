@@ -90,8 +90,6 @@ export const de = {
     },
     tisch: {
       loeschen: 'Tisch löschen',
-      loeschenMitEiner: 'Tisch und 1 Partie löschen',
-      loeschenMit: 'Tisch und {anzahl} Partien löschen',
       keineNeuen: 'Keine neuen Partien und Ergebnisse',
       bleiben: 'Ergebnisse und Statistik bleiben',
       ohnePartien: 'Noch keine Partien · Personen bleiben',
