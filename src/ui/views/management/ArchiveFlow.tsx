@@ -269,6 +269,7 @@ export function useArchiveFlow({
     return (
       <MatchDialog
         title={question.title}
+        loss={question.loss}
         lines={question.lines}
         cancelLabel={t('archiv.abbrechen')}
         onCancel={close}

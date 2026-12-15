@@ -24,6 +24,8 @@ export type DeleteQuestion =
   | {
       readonly isPossible: true;
       readonly title: string;
+      /** What goes with it, in the colour of loss as in the sheet of a snapshot (acceptance I5-B). */
+      readonly loss: string | null;
       readonly lines: readonly string[];
       readonly confirm: string;
     }
@@ -111,17 +113,23 @@ export function deleteQuestion(facts: ArchiveFacts): DeleteQuestion {
   const back = t('archiv.zurueckholbar');
   if (facts.kind === 'table') {
     const { matches } = facts;
+    if (matches === 0) {
+      return {
+        isPossible: true,
+        title,
+        loss: null,
+        lines: [t('archiv.tisch.ohnePartien'), back],
+        confirm: t('archiv.tisch.loeschen'),
+      };
+    }
     return {
       isPossible: true,
       title,
-      lines: [
-        matches === 0
-          ? t('archiv.tisch.ohnePartien')
-          : matches === 1
-            ? t('archiv.tisch.mitEinerPartie')
-            : t('archiv.tisch.mitPartien', { anzahl: matches }),
-        back,
-      ],
+      loss:
+        matches === 1
+          ? t('archiv.tisch.verliertEinePartie')
+          : t('archiv.tisch.verliertPartien', { anzahl: matches }),
+      lines: [t('archiv.tisch.personenBleiben'), back],
       // The line above already names the matches; a short label keeps the button on one line.
       confirm: t('archiv.tisch.loeschen'),
     };
@@ -138,6 +146,7 @@ export function deleteQuestion(facts: ArchiveFacts): DeleteQuestion {
     return {
       isPossible: true,
       title,
+      loss: null,
       lines: [t('archiv.person.sitztNirgends'), back],
       confirm: t('archiv.person.loeschen'),
     };
@@ -163,6 +172,7 @@ export function deleteQuestion(facts: ArchiveFacts): DeleteQuestion {
   return {
     isPossible: true,
     title,
+    loss: null,
     lines: [t('archiv.spiel.nieGespielt'), back],
     confirm: t('archiv.spiel.loeschen'),
   };

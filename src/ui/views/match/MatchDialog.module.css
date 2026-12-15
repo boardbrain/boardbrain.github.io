@@ -39,6 +39,13 @@
   color: var(--color-text-muted);
 }
 
+/* What is lost with it, in the colour of loss as in the sheet of a snapshot (acceptance I5-B). */
+.loss {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-danger-text);
+}
+
 .buttons {
   display: flex;
   flex-wrap: wrap;

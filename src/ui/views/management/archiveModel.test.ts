@@ -72,6 +72,7 @@ describe('US-VW-01, US-VW-03, US-VW-04 questions before deleting (design I5-B W1
     expect(question(0)).toEqual({
       isPossible: true,
       title: '„Freitag“ löschen?',
+      loss: null,
       lines: [
         'Noch keine Partien · Personen bleiben',
         'Zurückholbar über Sicherungspunkt „Vor Löschen“',
@@ -79,11 +80,13 @@ describe('US-VW-01, US-VW-03, US-VW-04 questions before deleting (design I5-B W1
       confirm: 'Tisch löschen',
     });
     expect(question(1)).toMatchObject({
-      lines: ['Mit 1 Partie · Personen bleiben', expect.any(String)],
+      loss: 'Auch 1 Partie geht verloren',
+      lines: ['Personen bleiben', expect.any(String)],
       confirm: 'Tisch löschen',
     });
     expect(question(23)).toMatchObject({
-      lines: ['Mit allen 23 Partien · Personen bleiben', expect.any(String)],
+      loss: 'Auch 23 Partien gehen verloren',
+      lines: ['Personen bleiben', expect.any(String)],
       confirm: 'Tisch löschen',
     });
   });
@@ -92,6 +95,7 @@ describe('US-VW-01, US-VW-03, US-VW-04 questions before deleting (design I5-B W1
     expect(deleteQuestion({ kind: 'person', name: 'Anna', tables: [] })).toEqual({
       isPossible: true,
       title: '„Anna“ löschen?',
+      loss: null,
       lines: ['Sitzt an keinem Tisch', 'Zurückholbar über Sicherungspunkt „Vor Löschen“'],
       confirm: 'Person löschen',
     });
@@ -119,6 +123,7 @@ describe('US-VW-01, US-VW-03, US-VW-04 questions before deleting (design I5-B W1
     expect(deleteQuestion({ kind: 'game', name: 'Skyjo', results: 0, tables: [] })).toEqual({
       isPossible: true,
       title: '„Skyjo“ löschen?',
+      loss: null,
       lines: [
         'Noch nie gespielt, an keinem Tisch',
         'Zurückholbar über Sicherungspunkt „Vor Löschen“',

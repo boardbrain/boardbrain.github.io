@@ -48,6 +48,7 @@ test.describe('US-VW-03 archive and delete a table (design I5-B)', () => {
     // AK-3, W1 + T2: deleting names the matches and the snapshot, then goes back to the list.
     await page.getByRole('button', { name: 'Tisch löschen' }).click();
     const deletion = page.getByRole('alertdialog', { name: '„Freitagsrunde“ löschen?' });
+    await expect(deletion).toContainText('Auch 2 Partien gehen verloren');
     await expect(deletion).toContainText('Zurückholbar über Sicherungspunkt „Vor Löschen“');
     await deletion.getByRole('button', { name: 'Tisch löschen' }).click();
     await expect(page).toHaveURL(/#\/verwaltung\/gruppen$/);

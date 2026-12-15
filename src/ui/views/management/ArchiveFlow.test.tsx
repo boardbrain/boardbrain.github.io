@@ -80,7 +80,8 @@ describe('US-VW-03 Archive and delete a table (design I5-B)', () => {
     await seed(db);
 
     await user.click(await screen.findByRole('button', { name: 'Tisch löschen' }));
-    expect(dialog()).toHaveTextContent('Mit allen 2 Partien · Personen bleiben');
+    expect(dialog()).toHaveTextContent('Auch 2 Partien gehen verloren');
+    expect(dialog()).toHaveTextContent('Personen bleiben');
     expect(dialog()).toHaveTextContent('Zurückholbar über Sicherungspunkt „Vor Löschen“');
     await user.click(within(dialog()).getByRole('button', { name: 'Tisch löschen' }));
 
