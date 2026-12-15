@@ -1,29 +1,40 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { DICE_TEST_ROLLS, runDiceTest, type DiceTestResult } from '@/core/random';
 import { formatNumber } from '@/i18n/format';
 import { t } from '@/i18n/t';
 import { useDataSummary, useErrorLog } from '@/infra/db/readHooks';
 import type { Diagnostics } from '@/infra/platform/diagnostics';
 import { useAppDependencies } from '@/ui/AppDependencies';
-import { CheckIcon, CopyIcon, DiceIcon, ShareIcon, WarningIcon } from '@/ui/components/Icons';
+import { cx } from '@/ui/components/classNames';
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  CopyIcon,
+  DiceIcon,
+  ShareIcon,
+  WarningIcon,
+} from '@/ui/components/Icons';
 import { Page } from '@/ui/components/Page';
 import { PillButton } from '@/ui/components/PillButton';
 import { PressableButton } from '@/ui/components/Pressable';
+import { Unfold } from '@/ui/components/Unfold';
 import {
+  diagnosticsGroups,
   diagnosticsHints,
   diagnosticsReport,
-  diagnosticsSections,
+  diceTestBrief,
   diceTestText,
   errorPlaceText,
   hintsTitle,
   type BuildInfo,
+  type DiagnosticsBlock,
   type DiagnosticsInput,
-  type DiagnosticsSection,
   type Tone,
 } from './diagnosticsModel';
 import styles from './DiagnosticsView.module.css';
 
 const ICON_SIZE = 18;
+const CHEVRON_SIZE = 18;
 const PILL_ICON_SIZE = 16;
 const COPIED_MS = 2000;
 
@@ -42,21 +53,71 @@ const TONE_CLASS: Readonly<Record<Tone, string | undefined>> = {
   plain: undefined,
 };
 
-function Section({ section }: { readonly section: DiagnosticsSection }): React.JSX.Element {
-  const headingId = `diagnose-${section.id}`;
+function Rows({ block }: { readonly block: DiagnosticsBlock }): React.JSX.Element {
+  const rows = block.rows.filter((line) => line.isReportOnly !== true);
   return (
-    <section className={styles.section} aria-labelledby={headingId}>
-      <h2 id={headingId} className={styles.sectionTitle}>
-        {section.title}
-      </h2>
+    <div className={styles.block}>
+      {block.title !== undefined && <h3 className={styles.blockTitle}>{block.title}</h3>}
       <dl className={styles.list}>
-        {section.rows.map((line) => (
+        {rows.map((line) => (
           <div key={line.label} className={line.isLong === true ? styles.longRow : styles.row}>
             <dt>{line.label}</dt>
             <dd className={TONE_CLASS[line.tone]}>{line.value}</dd>
           </div>
         ))}
       </dl>
+    </div>
+  );
+}
+
+type GroupProps = {
+  readonly title: string;
+  readonly brief: string;
+  readonly briefTone: Tone;
+  readonly isOpenAtStart: boolean;
+  readonly children: ReactNode;
+};
+
+/**
+ * A group that folds (K-46): the head names the title and a short value and opens the lines.
+ * The region keeps the title as its name, so it can be found while closed.
+ */
+function Group({
+  title,
+  brief,
+  briefTone,
+  isOpenAtStart,
+  children,
+}: GroupProps): React.JSX.Element {
+  const [isOpen, setIsOpen] = useState(isOpenAtStart);
+  const titleId = useId();
+  const panelId = useId();
+  return (
+    <section className={styles.group} aria-labelledby={titleId}>
+      <h2 className={styles.groupHeading}>
+        <PressableButton
+          type="button"
+          className={cx(styles.groupHead, isOpen && styles.open)}
+          aria-expanded={isOpen}
+          aria-controls={panelId}
+          onClick={() => {
+            setIsOpen(!isOpen);
+          }}
+        >
+          <span id={titleId} className={styles.groupTitle}>
+            {title}
+          </span>
+          <span className={cx(styles.brief, TONE_CLASS[briefTone])}>{brief}</span>
+          <span className={styles.chevron}>
+            <ChevronDownIcon size={CHEVRON_SIZE} />
+          </span>
+        </PressableButton>
+      </h2>
+      <div id={panelId}>
+        <Unfold isOpen={isOpen}>
+          <div className={styles.groupBody}>{children}</div>
+        </Unfold>
+      </div>
     </section>
   );
 }
@@ -89,10 +150,11 @@ function DiceBars({ result }: { readonly result: DiceTestResult }): React.JSX.El
 }
 
 /**
- * Diagnostics view `#/diagnose` (Architecture 13.1, K-9): what a tester needs to report a
+ * Diagnostics view `#/diagnose` (Architecture 13.1, K-9, K-46): what a tester needs to report a
  * problem and what the Product Owner checks during acceptance. A summary names what deserves
- * attention; the report can be shared or copied as text. It shows counts but no names, and
- * nothing leaves the device unless someone shares it (NFA-DH-02).
+ * attention and the recorded errors follow; below them the values fold in groups with a short
+ * value in their head, the dice test last. The report can be shared or copied as text. It shows
+ * counts but no names, and nothing leaves the device unless someone shares it (NFA-DH-02).
  */
 export function DiagnosticsView({
   readDiagnostics,
@@ -138,7 +200,8 @@ export function DiagnosticsView({
 
   const input: DiagnosticsInput = { ...read, build, data, errors };
   const hints = diagnosticsHints(input);
-  const sections = diagnosticsSections(input);
+  const groups = diagnosticsGroups(input);
+  const dice = diceTestBrief(diceTest);
   const canShare = 'share' in navigator;
 
   function report(): string {
@@ -214,48 +277,6 @@ export function DiagnosticsView({
         </div>
       </section>
 
-      {/* App, device and data; the dice test follows before the requirements. */}
-      {sections.slice(0, 3).map((section) => (
-        <Section key={section.id} section={section} />
-      ))}
-
-      <section className={styles.section} aria-labelledby="diagnose-zufall">
-        <h2 id="diagnose-zufall" className={styles.sectionTitle}>
-          {t('diagnose.zufall')}
-        </h2>
-        <div className={styles.card}>
-          {diceTest === undefined ? (
-            <p className={styles.muted}>
-              {t('diagnose.wuerfeltestInfo', { wuerfe: formatNumber(DICE_TEST_ROLLS) })}
-            </p>
-          ) : (
-            <>
-              <DiceBars result={diceTest} />
-              <p className={diceTest.isInconspicuous ? styles.ok : styles.error}>
-                {diceTestText(diceTest)}
-              </p>
-            </>
-          )}
-          <p className={styles.small}>{t('diagnose.wuerfeltestHinweis')}</p>
-          <div>
-            <PillButton
-              icon={<DiceIcon size={PILL_ICON_SIZE} />}
-              onClick={() => {
-                setDiceTest(runDiceTest(rng));
-              }}
-            >
-              {diceTest === undefined
-                ? t('diagnose.wuerfeltestStarten')
-                : t('diagnose.wuerfeltestNochmal')}
-            </PillButton>
-          </div>
-        </div>
-      </section>
-
-      {sections.slice(3).map((section) => (
-        <Section key={section.id} section={section} />
-      ))}
-
       <section className={styles.section} aria-labelledby="diagnose-fehler">
         <h2 id="diagnose-fehler" className={styles.sectionTitle}>
           {t('diagnose.fehler')}
@@ -281,6 +302,60 @@ export function DiagnosticsView({
           </>
         )}
       </section>
+
+      <div className={styles.groupsArea}>
+        <div className={styles.groups}>
+          {groups.map((group) => (
+            <Group
+              key={group.id}
+              title={group.title}
+              brief={group.brief}
+              briefTone={group.briefTone}
+              isOpenAtStart={group.isOpenAtStart}
+            >
+              {/* At most one block of a group has no title. */}
+              {group.blocks.map((block) => (
+                <Rows key={block.title ?? group.id} block={block} />
+              ))}
+            </Group>
+          ))}
+
+          <Group
+            title={t('diagnose.werkzeuge')}
+            brief={dice.text}
+            briefTone={dice.tone}
+            isOpenAtStart={false}
+          >
+            <div className={styles.tool}>
+              {diceTest === undefined ? (
+                <p className={styles.muted}>
+                  {t('diagnose.wuerfeltestInfo', { wuerfe: formatNumber(DICE_TEST_ROLLS) })}
+                </p>
+              ) : (
+                <>
+                  <DiceBars result={diceTest} />
+                  <p className={diceTest.isInconspicuous ? styles.ok : styles.error}>
+                    {diceTestText(diceTest)}
+                  </p>
+                </>
+              )}
+              <p className={styles.small}>{t('diagnose.wuerfeltestHinweis')}</p>
+              <div>
+                <PillButton
+                  icon={<DiceIcon size={PILL_ICON_SIZE} />}
+                  onClick={() => {
+                    setDiceTest(runDiceTest(rng));
+                  }}
+                >
+                  {diceTest === undefined
+                    ? t('diagnose.wuerfeltestStarten')
+                    : t('diagnose.wuerfeltestNochmal')}
+                </PillButton>
+              </div>
+            </div>
+          </Group>
+        </div>
+      </div>
     </Page>
   );
 }

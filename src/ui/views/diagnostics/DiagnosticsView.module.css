@@ -1,4 +1,5 @@
-/* K-9: summary on top, then sections of label and value rows (Architecture 13.1). */
+/* K-9, K-46: summary and errors on top, then groups that fold with label and value rows
+   (Architecture 13.1). */
 
 .muted {
   margin: 0;
@@ -76,15 +77,115 @@
   border: 1px solid var(--color-border);
 }
 
+/* ---------- groups (K-46) ---------- */
+
+.groupsArea {
+  container-type: inline-size;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+/* Tablet in landscape and computer: two columns; an open group leaves its neighbour as it is. */
+@container (min-width: 60rem) {
+  .groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-4);
+}
+
+.groupHeading {
+  margin: 0;
+}
+
+/* The head is the whole top of the card; it shimmers in the card's shape. */
+.groupHead {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: var(--space-3) var(--space-4);
+  font-weight: 400;
+  color: var(--color-text);
+  text-align: left;
+  background: transparent;
+  border-radius: var(--radius-4);
+}
+
+.groupHead.open {
+  border-radius: var(--radius-4) var(--radius-4) 0 0;
+}
+
+.groupTitle {
+  flex: none;
+  font-weight: 700;
+}
+
+/* The short value takes the rest of the line; on a narrow phone it wraps instead of being cut,
+   so a verdict such as "unauffällig" stays readable. */
+.brief {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  text-align: right;
+  overflow-wrap: break-word;
+}
+
+.brief.ok {
+  color: var(--color-status-ok);
+}
+
+.brief.error {
+  color: var(--color-status-error);
+}
+
+.chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.open .chevron {
+  rotate: 180deg;
+}
+
+.groupBody {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.block {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.blockTitle {
+  margin: 0;
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
 /* ---------- rows ---------- */
 
 .list {
   display: grid;
   margin: 0;
-  overflow: hidden;
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-4);
 }
 
 .row,
@@ -93,7 +194,7 @@
   gap: var(--space-4);
   align-items: baseline;
   justify-content: space-between;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) 0;
 }
 
 /* A long value such as the user agent stands below its label. */
@@ -110,21 +211,27 @@
 
 /* Long names and values wrap, also inside a word, so that a larger system font does not push
    the page sideways. */
-.row dt,
-.row dd,
 .longRow dt,
 .longRow dd {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
+/* K-46: the value keeps its width up to 65 % of the row and wraps between words beyond; the label
+   takes the rest and wraps between its words, so neither "Build" nor "vorhanden" breaks apart. */
 .row dt {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
   color: var(--color-text-muted);
 }
 
 .row dd {
+  flex: 0 0 auto;
+  max-width: 65%;
   margin: 0;
   font-weight: 600;
+  overflow-wrap: anywhere;
   text-align: right;
 }
 
@@ -154,13 +261,9 @@
 
 /* ---------- dice test ---------- */
 
-.card {
+.tool {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-4);
 }
 
 .bars {
