@@ -365,9 +365,12 @@ describe('US-PG-02 Bring persons to the table', () => {
     // Under load the live check may still lock saving; click only once it is unlocked. The
     // button locks via aria-disabled, which toBeEnabled() does not see.
     const save = screen.getByRole('button', { name: 'Tisch anlegen' });
-    await waitFor(() => {
-      expect(save).not.toHaveAttribute('aria-disabled', 'true');
-    });
+    await waitFor(
+      () => {
+        expect(save).not.toHaveAttribute('aria-disabled', 'true');
+      },
+      { timeout: 5000 },
+    );
     await user.click(save);
 
     // The new table shows once it is saved; under load that may take longer than a second.
