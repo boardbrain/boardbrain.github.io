@@ -32,6 +32,7 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 | Schwebende Meldungen (Symbol im Kreis, Zeitlinie) | `i4d-updates-final-preview.html`; nach Archivieren, Wiederbeleben („Rückgängig“) und Löschen („Wiederherstellen“): `i5b-archive-delete-final-preview.html`; auf dem Start über dem Platz der Hinweise: `k37-start-hints-final-preview.html`; in „Daten“, „Sicherung“: `i4c-backup-area-final-preview.html` (seit I4-D nachgezogen) |
 | Kopf jeder Seite mit langem Titel (höchstens zwei Zeilen in kleinerer Schrift, Kopf bleibt 52 px hoch) | `k42-long-titles-final-preview.html` (aus Schnappschüssen der fertigen App, K-42 ohne Vorschau) |
 | Installation (Anleitung „BoardBrain installieren“ im Safari-Tab auf iPhone und iPad, in anderen Browsern mit Adresse und „Backup speichern“; Hinweis und Blatt „App installieren“ unter Android und am PC; Export-Erinnerung „Backup fällig“ mit hervorgehobenem Grund) | `i4g-install-reminder-final-preview.html` (aus Schnappschüssen der fertigen App, I4-G ohne Vorschau) |
+| Diagnose (Zusammenfassung, letzte Fehler, Gruppen zum Aufklappen mit Kurzwert im Kopf, „Speicher und Backup“, zwei Spalten ab 60rem, Würfeltest mit sanft aufklappendem Ergebnis) | `k46-diagnostics-final-preview.html` (aus Schnappschüssen der fertigen App, K-46 ohne Vorschau); Builds in „App und Update“ wie in `i4d-updates-final-preview.html` |
 | Fehlerbildschirm | `k5-error-screen-final-preview.html`; Wege nach einem Update im selben Aussehen: `i4d-updates-final-preview.html` |
 
 ## Ersetzt (nur Verlauf, nicht mehr gültig)

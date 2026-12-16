@@ -19,20 +19,35 @@ export type BuildInfo = {
 /** How a value is shown: a check passed or failed, a neutral piece of information, or text. */
 export type Tone = 'ok' | 'error' | 'info' | 'plain';
 
-/** One line of a section, e.g. "Browser: Brave 142". */
+/** One line of a group, e.g. "Browser: Brave 142". */
 export type DiagnosticsRow = {
   readonly label: string;
   readonly value: string;
   readonly tone: Tone;
   /** Long values such as the user agent stand below their label. */
   readonly isLong?: boolean;
+  /** K-46: only in the report, for values a tester rarely reads on the page. */
+  readonly isReportOnly?: boolean;
 };
 
-/** A titled group of lines. */
-export type DiagnosticsSection = {
-  readonly id: 'app' | 'device' | 'data' | 'checks';
-  readonly title: string;
+/** Lines of a group under an optional subheading, e.g. "Inhalt" in "Daten" (K-46). */
+export type DiagnosticsBlock = {
+  readonly title?: string;
   readonly rows: readonly DiagnosticsRow[];
+};
+
+/**
+ * A group of the page that folds (K-46): its head names the title and a short value, such as
+ * "Daten · 8 Personen · 41 Ergebnisse"; the lines show when it is open.
+ */
+export type DiagnosticsGroup = {
+  readonly id: 'app' | 'storage' | 'data' | 'device' | 'checks';
+  readonly title: string;
+  readonly brief: string;
+  readonly briefTone: Tone;
+  /** Open from the start, for a group with a problem such as a missing requirement. */
+  readonly isOpenAtStart: boolean;
+  readonly blocks: readonly DiagnosticsBlock[];
 };
 
 /** Something on this device a tester or the Product Owner should know about. */
@@ -98,7 +113,7 @@ function storedBuildText(stored: StoredBuild | null): string {
 // Architecture 11.2, ADR-035: the build that runs, the newest one stored and the way back.
 function updateRows(builds: UpdateStatus | null): readonly DiagnosticsRow[] {
   if (builds === null) {
-    return [row('diagnose.update', t('diagnose.updateKeine'))];
+    return [row('diagnose.serviceWorker', t('diagnose.updateKeine'))];
   }
   return [
     row('diagnose.updateLaeuft', storedBuildText(builds.active)),
@@ -107,46 +122,83 @@ function updateRows(builds: UpdateStatus | null): readonly DiagnosticsRow[] {
   ];
 }
 
-function appSection({ diagnostics, build, builds }: DiagnosticsInput): DiagnosticsSection {
+function appGroup({ diagnostics, build, builds, data }: DiagnosticsInput): DiagnosticsGroup {
   return {
     id: 'app',
     title: t('diagnose.app'),
-    rows: [
-      row('diagnose.version', build.version),
-      row('diagnose.build', buildText(build)),
-      row('diagnose.installiert', yesNo(diagnostics.installed), 'info'),
-      row('diagnose.offlineBereit', yesNo(diagnostics.offlineReady), 'info'),
-      row(
-        'diagnose.exportformat',
-        t('diagnose.exportformatWert', { version: CURRENT_FORMAT_VERSION }),
-      ),
-      ...updateRows(builds),
+    brief: t('diagnose.kurzApp', {
+      version: build.version,
+      art: t(diagnostics.installed ? 'diagnose.kurzInstalliert' : 'diagnose.kurzImBrowser'),
+    }),
+    briefTone: 'plain',
+    isOpenAtStart: false,
+    blocks: [
+      {
+        rows: [
+          row('diagnose.version', build.version),
+          row('diagnose.build', buildText(build)),
+          row('diagnose.installiert', yesNo(diagnostics.installed), 'info'),
+          row('diagnose.offlineBereit', yesNo(diagnostics.offlineReady), 'info'),
+        ],
+      },
+      { title: t('diagnose.updateBuilds'), rows: updateRows(builds) },
+      // K-46: the versions of the data formats change with an update, so they stand with the app.
+      {
+        title: t('diagnose.datenformate'),
+        rows: [
+          ...(data === undefined
+            ? []
+            : [
+                row(
+                  'diagnose.datenbank',
+                  t('diagnose.datenbankWert', { version: data.schemaVersion }),
+                ),
+              ]),
+          row(
+            'diagnose.exportformat',
+            t('diagnose.exportformatWert', { version: CURRENT_FORMAT_VERSION }),
+          ),
+        ],
+      },
     ],
   };
 }
 
-function deviceSection({ diagnostics }: DiagnosticsInput): DiagnosticsSection {
+function deviceGroup({ diagnostics }: DiagnosticsInput): DiagnosticsGroup {
   const { device } = diagnostics;
-  const safeArea = device.safeArea;
   return {
     id: 'device',
     title: t('diagnose.geraet'),
-    rows: [
-      row('diagnose.browser', orUnknown(device.browser)),
-      row('diagnose.system', orUnknown(device.system)),
-      row(
-        'diagnose.bildschirm',
-        t('diagnose.bildschirmWert', {
-          breite: device.viewport.width,
-          hoehe: device.viewport.height,
-          dichte: formatNumber(device.pixelRatio),
-        }),
-      ),
-      row(
-        'diagnose.ausrichtung',
-        t(device.orientation === 'portrait' ? 'diagnose.hochformat' : 'diagnose.querformat'),
-      ),
-      row(
+    brief: `${orUnknown(device.browser)} · ${orUnknown(device.system)}`,
+    briefTone: 'plain',
+    isOpenAtStart: false,
+    blocks: [{ rows: deviceRows(device) }],
+  };
+}
+
+// K-46: safe areas and font size only in the report; the page shows what a tester reads.
+function deviceRows(device: Diagnostics['device']): readonly DiagnosticsRow[] {
+  const { safeArea } = device;
+  return [
+    row('diagnose.browser', orUnknown(device.browser)),
+    row('diagnose.system', orUnknown(device.system)),
+    row(
+      'diagnose.bildschirm',
+      t('diagnose.bildschirmWert', {
+        breite: device.viewport.width,
+        hoehe: device.viewport.height,
+        dichte: formatNumber(device.pixelRatio),
+      }),
+    ),
+    row(
+      'diagnose.ausrichtung',
+      t(device.orientation === 'portrait' ? 'diagnose.hochformat' : 'diagnose.querformat'),
+    ),
+    row('diagnose.bedienung', t(device.touch ? 'diagnose.touch' : 'diagnose.maus')),
+    row('diagnose.bewegungReduzieren', yesNo(device.reducedMotion), 'info'),
+    row('diagnose.sprache', device.language),
+    {
+      ...row(
         'diagnose.sichereZonen',
         safeArea === undefined
           ? t('diagnose.unbekannt')
@@ -157,18 +209,19 @@ function deviceSection({ diagnostics }: DiagnosticsInput): DiagnosticsSection {
               links: formatNumber(safeArea.left),
             }),
       ),
-      row(
+      isReportOnly: true,
+    },
+    {
+      ...row(
         'diagnose.schriftgroesse',
         device.rootFontSize === undefined
           ? t('diagnose.unbekannt')
           : t('diagnose.schriftgroesseWert', { groesse: formatNumber(device.rootFontSize) }),
       ),
-      row('diagnose.bewegungReduzieren', yesNo(device.reducedMotion), 'info'),
-      row('diagnose.bedienung', t(device.touch ? 'diagnose.touch' : 'diagnose.maus')),
-      row('diagnose.sprache', device.language),
-      { ...row('diagnose.userAgent', device.userAgent), isLong: true },
-    ],
-  };
+      isReportOnly: true,
+    },
+    { ...row('diagnose.userAgent', device.userAgent), isLong: true },
+  ];
 }
 
 function countText(count: RecordCount): string {
@@ -218,10 +271,9 @@ function momentText(at: string | undefined): string {
   return at === undefined ? '–' : formatDateTime(at);
 }
 
-function dataSection({ diagnostics, data }: DiagnosticsInput): DiagnosticsSection {
-  const storage = diagnostics.storage;
-  const storageRows = [
-    row('diagnose.speicherGeschuetzt', yesNo(diagnostics.persisted), 'info'),
+function storageRows(diagnostics: Diagnostics): readonly DiagnosticsRow[] {
+  const { storage } = diagnostics;
+  return [
     row(
       'diagnose.speicherBelegt',
       storage === undefined
@@ -231,53 +283,158 @@ function dataSection({ diagnostics, data }: DiagnosticsInput): DiagnosticsSectio
             verfuegbar: formatBytes(storage.quota),
           }),
     ),
+    row('diagnose.speicherGeschuetzt', yesNo(diagnostics.persisted), 'info'),
   ];
-  if (data === undefined) {
-    return { id: 'data', title: t('diagnose.daten'), rows: storageRows };
-  }
-  const { newest } = data.snapshots;
+}
+
+// "03.12.2026, 20:15 · Vor Löschen": the newest snapshot with its reason in one line (K-46).
+function newestSnapshotText(newest: DataSummary['snapshots']['newest']): string {
+  return newest === undefined
+    ? '–'
+    : `${formatDateTime(newest.createdAt)} · ${t(REASON_TEXT[newest.reason])}`;
+}
+
+function countBrief(count: number, one: TextKey, many: TextKey): string {
+  return count === 1 ? t(one) : t(many, { anzahl: count });
+}
+
+/**
+ * K-46: what is looked at most often, the storage, with the backup and the snapshots that keep
+ * the data safe. The last change stands under the last backup, so both compare at a glance.
+ */
+function storageGroup({ diagnostics, data }: DiagnosticsInput): DiagnosticsGroup {
+  const { storage } = diagnostics;
   return {
-    id: 'data',
-    title: t('diagnose.daten'),
-    rows: [
-      ...storageRows,
-      row('diagnose.datenbank', t('diagnose.datenbankWert', { version: data.schemaVersion })),
-      row('diagnose.personen', countText(data.persons)),
-      row('diagnose.tische', countText(data.groups)),
-      row('diagnose.eigeneSpiele', countText(data.customGames)),
-      row('diagnose.ergebnisse', String(data.matches)),
-      row('diagnose.laufendePartie', sessionText(data.session)),
-      // K-26: the score pad as the match.
-      row('diagnose.laufenderNotizblock', scorePadText(data.scorePad)),
-      row('diagnose.letzteAenderung', momentText(data.lastUserDataChangeAt)),
-      row('diagnose.sicherungspunkte', String(data.snapshots.count)),
-      row('diagnose.letzterSicherungspunkt', momentText(newest?.createdAt)),
-      row('diagnose.anlass', newest === undefined ? '–' : t(REASON_TEXT[newest.reason])),
-      row('diagnose.letzteVollsicherung', momentText(data.lastFullBackupAt)),
+    id: 'storage',
+    title: t('diagnose.speicherUndBackup'),
+    brief:
+      storage === undefined
+        ? t('diagnose.unbekannt')
+        : t('diagnose.kurzSpeicher', { belegt: formatBytes(storage.usage) }),
+    briefTone: 'plain',
+    isOpenAtStart: false,
+    blocks: [
+      { rows: storageRows(diagnostics) },
+      ...(data === undefined
+        ? []
+        : [
+            {
+              title: t('diagnose.backup'),
+              rows: [
+                row('diagnose.letztesBackup', momentText(data.lastFullBackupAt)),
+                row('diagnose.letzteAenderung', momentText(data.lastUserDataChangeAt)),
+              ],
+            },
+            {
+              title: t('diagnose.sicherungspunkte'),
+              rows: [
+                row('diagnose.letzterSicherungspunkt', newestSnapshotText(data.snapshots.newest)),
+                row('diagnose.anzahl', String(data.snapshots.count)),
+              ],
+            },
+          ]),
     ],
   };
 }
 
-function checksSection({ diagnostics }: DiagnosticsInput): DiagnosticsSection {
+function dataGroup({ data }: DiagnosticsInput): DiagnosticsGroup {
+  if (data === undefined) {
+    return {
+      id: 'data',
+      title: t('diagnose.daten'),
+      brief: '–',
+      briefTone: 'plain',
+      isOpenAtStart: false,
+      blocks: [],
+    };
+  }
+  return {
+    id: 'data',
+    title: t('diagnose.daten'),
+    brief: [
+      countBrief(data.persons.total, 'diagnose.kurzEinePerson', 'diagnose.kurzPersonen'),
+      countBrief(data.matches, 'diagnose.kurzEinErgebnis', 'diagnose.kurzErgebnisse'),
+    ].join(' · '),
+    briefTone: 'plain',
+    isOpenAtStart: false,
+    blocks: [
+      {
+        title: t('diagnose.inhalt'),
+        rows: [
+          row('diagnose.personen', countText(data.persons)),
+          row('diagnose.tische', countText(data.groups)),
+          row('diagnose.eigeneSpiele', countText(data.customGames)),
+          row('diagnose.ergebnisse', String(data.matches)),
+        ],
+      },
+      {
+        title: t('diagnose.geradeOffen'),
+        rows: [
+          row('diagnose.laufendePartie', sessionText(data.session)),
+          // K-26: the score pad as the match.
+          row('diagnose.laufenderNotizblock', scorePadText(data.scorePad)),
+        ],
+      },
+    ],
+  };
+}
+
+function checksGroup({ diagnostics }: DiagnosticsInput): DiagnosticsGroup {
+  const checks = checksOf(diagnostics);
+  const missing = checks.filter((check) => !check.isAvailable).length;
+  let brief = t('diagnose.kurzAlleVorhanden', { anzahl: checks.length });
+  if (missing > 0) {
+    brief = t(missing === 1 ? 'diagnose.kurzEinesFehlt' : 'diagnose.kurzFehlen', {
+      anzahl: missing,
+    });
+  }
   return {
     id: 'checks',
     title: t('diagnose.voraussetzungen'),
-    rows: checksOf(diagnostics).map((check) =>
-      row(
-        check.label,
-        t(check.isAvailable ? 'diagnose.vorhanden' : 'diagnose.fehlt'),
-        check.isAvailable ? 'ok' : 'error',
-      ),
-    ),
+    brief,
+    briefTone: missing === 0 ? 'ok' : 'error',
+    isOpenAtStart: missing > 0,
+    blocks: [
+      {
+        rows: checks.map((check) =>
+          row(
+            check.label,
+            t(check.isAvailable ? 'diagnose.vorhanden' : 'diagnose.fehlt'),
+            check.isAvailable ? 'ok' : 'error',
+          ),
+        ),
+      },
+    ],
   };
 }
 
 /**
- * The sections of the diagnostics in the order of the page (K-9): app, device, data and the
- * technical requirements. Counts only, no names (NFA-DH-02).
+ * The groups of the diagnostics in the order of the page (K-46): app and update, storage and
+ * backup, data, device and the technical requirements; the recorded errors stand above them, the dice test below.
+ * Counts only, no names (NFA-DH-02).
  */
-export function diagnosticsSections(input: DiagnosticsInput): readonly DiagnosticsSection[] {
-  return [appSection(input), deviceSection(input), dataSection(input), checksSection(input)];
+export function diagnosticsGroups(input: DiagnosticsInput): readonly DiagnosticsGroup[] {
+  return [
+    appGroup(input),
+    storageGroup(input),
+    dataGroup(input),
+    deviceGroup(input),
+    checksGroup(input),
+  ];
+}
+
+/** Head of the dice test group: what it is, and after a test its verdict (K-46). */
+export function diceTestBrief(result: DiceTestResult | undefined): {
+  readonly text: string;
+  readonly tone: Tone;
+} {
+  if (result === undefined) {
+    return { text: t('diagnose.wuerfeltest'), tone: 'plain' };
+  }
+  return {
+    text: `${t('diagnose.wuerfeltest')} · ${t(result.isInconspicuous ? 'diagnose.unauffaellig' : 'diagnose.auffaellig')}`,
+    tone: result.isInconspicuous ? 'ok' : 'error',
+  };
 }
 
 /**
@@ -353,8 +510,9 @@ type ReportInput = DiagnosticsInput & {
 };
 
 /**
- * The diagnostics as plain text for a message to the Product Owner (K-9). It leaves the device
- * only when someone shares or copies it (NFA-DH-02) and contains no names.
+ * The diagnostics as plain text for a message to the Product Owner (K-9), in the order of the
+ * page (K-46) and with the lines the page leaves out. It leaves the device only when someone
+ * shares or copies it (NFA-DH-02) and contains no names.
  */
 export function diagnosticsReport(input: ReportInput): string {
   const hints = diagnosticsHints(input);
@@ -364,18 +522,9 @@ export function diagnosticsReport(input: ReportInput): string {
     '',
     `${t('diagnose.zusammenfassung')}: ${hintsTitle(hints)}`,
     ...hints.map((hint) => `- ${hint.text}`),
+    '',
+    t('diagnose.fehler'),
   ];
-  for (const section of diagnosticsSections(input)) {
-    lines.push('', section.title, ...section.rows.map((line) => `${line.label}: ${line.value}`));
-  }
-  if (input.diceTest !== undefined) {
-    lines.push(
-      '',
-      t('diagnose.zufall'),
-      `${t('diagnose.wuerfeltest')}: ${diceTestText(input.diceTest)}`,
-    );
-  }
-  lines.push('', t('diagnose.fehler'));
   if (input.errors.length === 0) {
     lines.push(t('diagnose.keineFehler'));
   }
@@ -384,6 +533,22 @@ export function diagnosticsReport(input: ReportInput): string {
       errorPlaceText(entry),
       entry.message,
       ...(entry.origin === undefined ? [] : [entry.origin]),
+    );
+  }
+  for (const group of diagnosticsGroups(input)) {
+    lines.push('', group.title);
+    for (const block of group.blocks) {
+      if (block.title !== undefined) {
+        lines.push(`– ${block.title}`);
+      }
+      lines.push(...block.rows.map((line) => `${line.label}: ${line.value}`));
+    }
+  }
+  if (input.diceTest !== undefined) {
+    lines.push(
+      '',
+      t('diagnose.werkzeuge'),
+      `${t('diagnose.wuerfeltest')}: ${diceTestText(input.diceTest)}`,
     );
   }
   return lines.join('\n');

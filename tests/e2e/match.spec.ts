@@ -394,12 +394,40 @@ test.describe('US-AB-04, US-AB-05 a running match (design I2-D)', () => {
     expect(spot).not.toBeNull();
     const x = (spot?.x ?? 0) + (spot?.width ?? 0) / 2;
     const y = (spot?.y ?? 0) + (spot?.height ?? 0) / 2;
+    // The second tap comes in the browser itself, the moment "Ergebnis eintragen" appears: two
+    // separate clicks with checks between them took longer than its 500 ms on a slow runner
+    // (WebKit on GitHub, 16.12.2026), so the second one was no double tap any more and reached it.
+    await page.evaluate(
+      ({ px, py }) => {
+        const observer = new MutationObserver(() => {
+          const link = Array.from(document.querySelectorAll('a')).find(
+            (candidate) => candidate.textContent === 'Ergebnis eintragen',
+          );
+          if (link === undefined) {
+            return;
+          }
+          observer.disconnect();
+          const isGuarded = getComputedStyle(link).pointerEvents === 'none';
+          const target = document.elementFromPoint(px, py);
+          target?.dispatchEvent(
+            new MouseEvent('click', { bubbles: true, cancelable: true, clientX: px, clientY: py }),
+          );
+          document.body.dataset.secondTap = JSON.stringify({
+            isGuarded,
+            hasReachedLink: target !== null && link.contains(target),
+          });
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+      },
+      { px: x, py: y },
+    );
     await page.mouse.click(x, y);
-    await expect(page.getByRole('heading', { name: 'Laufende Partie' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Ergebnis eintragen' })).toBeVisible();
-    await page.mouse.click(x, y);
+    await expect
+      .poll(() => page.evaluate(() => document.body.dataset.secondTap))
+      .toBe(JSON.stringify({ isGuarded: true, hasReachedLink: false }));
 
     await expect(page.getByRole('heading', { name: 'Laufende Partie' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Ergebnis eintragen' })).toBeVisible();
     await expect(page).toHaveURL(/#\/partie\/uebersicht$/);
     // On a tablet across the clock sits at that spot and its sheet may open (PO 22.11.2026: fine,
     // only "Ergebnis eintragen" is guarded). Afterwards the overview answers as always.

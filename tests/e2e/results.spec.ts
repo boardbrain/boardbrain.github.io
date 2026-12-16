@@ -434,8 +434,9 @@ test.describe('US-ER-04 and US-ER-05 the results of a table (design I3-C)', () =
     ]);
     // The diagnostics names it until the list of snapshots follows with I4-C.
     await page.goto('/#/diagnose');
-    const data = page.getByRole('region', { name: 'Daten' });
-    await expect(data.getByRole('definition').filter({ hasText: 'Vor Löschen' })).toBeVisible();
+    const storage = page.getByRole('region', { name: 'Speicher und Backup' });
+    await storage.getByRole('button', { expanded: false }).click();
+    await expect(storage.getByRole('definition').filter({ hasText: 'Vor Löschen' })).toBeVisible();
   });
 });
 
