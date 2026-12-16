@@ -287,7 +287,25 @@ export default defineConfig(({ mode }) => {
       __BUILD_TIME__: JSON.stringify(builtAt),
       __BUILD_ID__: JSON.stringify(info.buildId),
     },
-    server: { ...serverOptions, port: 5173, strictPort: true },
+    // K-48: the dev server runs beside checks and end-to-end tests. It neither watches what
+    // they write (coverage, builds, test builds) nor scans the HTML in there and in previews/
+    // for dependencies; the app has one entry.
+    optimizeDeps: { entries: ['index.html'] },
+    server: {
+      ...serverOptions,
+      port: 5173,
+      strictPort: true,
+      watch: {
+        ignored: [
+          '**/coverage/**',
+          '**/dist/**',
+          '**/dist-acceptance/**',
+          '**/.e2e-builds/**',
+          '**/playwright-report/**',
+          '**/blob-report/**',
+        ],
+      },
+    },
     build: { outDir: identity.outDir },
     preview: { ...serverOptions, port: identity.previewPort, strictPort: true },
   };
