@@ -39,6 +39,10 @@ export default defineConfig({
   // 03.11.2026). Since K-6 six had been stable for three full runs (11.11.2026), but on
   // 12.11.2026 a page froze again with six (I2-E).
   workers: 4,
+  // K-48: locally a frozen browser could keep a full run waiting for good (16.12.2026: the last
+  // WebKit test for 44 minutes, beyond every timeout). After 45 minutes, about twice a normal
+  // run, it stops and reports what was still running. On GitHub the job has its own limit.
+  ...(!isCi && { globalTimeout: 45 * 60_000 }),
   reporter: isCi ? [['github'], ['html', { open: 'never' }]] : [['list']],
   use: {
     baseURL,
