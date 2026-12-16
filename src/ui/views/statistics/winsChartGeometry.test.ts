@@ -90,9 +90,42 @@ describe('US-ST-04 geometry of the progression', () => {
       { key: 'a', ys: [100, 80] },
       { key: 'b', ys: [100, 40] },
     ];
-    expect(nearestLine(lines, 1, 50, 22)).toBe('b');
-    expect(nearestLine(lines, 1, 75, 22)).toBe('a');
-    expect(nearestLine(lines, 1, 200, 22)).toBeNull();
+    expect(nearestLine(lines, [0, 10], 10, 50, 22)).toBe('b');
+    expect(nearestLine(lines, [0, 10], 10, 75, 22)).toBe('a');
+    expect(nearestLine(lines, [0, 10], 10, 200, 22)).toBeNull();
+  });
+
+  it('AK-6, K-47: a tap on the slope between two matches picks its line', () => {
+    // Points 160 px apart; halfway the line stands at 90, while both points are 50 px away.
+    const lines = [
+      { key: 'rising', ys: [140, 40, 40] },
+      { key: 'flat', ys: [140, 140, 140] },
+    ];
+    expect(nearestLine(lines, [0, 160, 320], 80, 90, 22)).toBe('rising');
+  });
+
+  it('K-47: a steep slope counts by its shortest distance, not straight up or down', () => {
+    const lines = [{ key: 'steep', ys: [200, 0] }];
+    // 15 px right of the line, but 150 px below the line straight above the finger.
+    expect(nearestLine(lines, [0, 20], 25, 50, 22)).toBe('steep');
+  });
+
+  it('K-47: the start of the lines on the left can be tapped', () => {
+    const lines = [{ key: 'a', ys: [140, 40] }];
+    expect(nearestLine(lines, [26, 300], 20, 145, 22)).toBe('a');
+  });
+
+  it('K-47: on an equal distance the line drawn on top wins', () => {
+    const lines = [
+      { key: 'below', ys: [100, 100] },
+      { key: 'top', ys: [100, 100] },
+    ];
+    expect(nearestLine(lines, [0, 100], 50, 100, 22)).toBe('top');
+  });
+
+  it('K-47: a tap beside all lines picks none', () => {
+    const lines = [{ key: 'a', ys: [140, 40, 40] }];
+    expect(nearestLine(lines, [0, 160, 320], 80, 140, 22)).toBeNull();
   });
 
   it('the plot grows with the persons and the width', () => {

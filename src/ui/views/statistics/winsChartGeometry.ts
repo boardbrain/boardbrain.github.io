@@ -112,20 +112,53 @@ export function nearestMatch(xs: readonly number[], x: number): number {
   return best;
 }
 
+// The shortest distance from (x, y) to the segment from (ax, ay) to (bx, by).
+function segmentDistance(
+  x: number,
+  y: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+): number {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const length = dx * dx + dy * dy;
+  const share =
+    length === 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / length));
+  return Math.hypot(x - (ax + share * dx), y - (ay + share * dy));
+}
+
 /**
- * The line nearest to `y` after match `step`, if it lies within `distance`.
+ * The line nearest to the point (`x`, `y`), if it lies within `distance` (AK-6, K-47): measured
+ * to the whole line, slopes between two matches and the start included. On an equal distance the
+ * later line wins, it is drawn on top.
  */
 export function nearestLine<K>(
   lines: readonly { readonly key: K; readonly ys: readonly number[] }[],
-  step: number,
+  xs: readonly number[],
+  x: number,
   y: number,
   distance: number,
 ): K | null {
   let best: K | null = null;
   let bestDistance = distance;
   for (const line of lines) {
-    const gap = Math.abs((line.ys[step] ?? 0) - y);
-    if (gap < bestDistance) {
+    let gap = Infinity;
+    for (let index = 1; index < xs.length; index++) {
+      gap = Math.min(
+        gap,
+        segmentDistance(
+          x,
+          y,
+          xs[index - 1] ?? 0,
+          line.ys[index - 1] ?? 0,
+          xs[index] ?? 0,
+          line.ys[index] ?? 0,
+        ),
+      );
+    }
+    if (gap <= bestDistance) {
       best = line.key;
       bestDistance = gap;
     }
