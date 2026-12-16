@@ -23,6 +23,10 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 - Die Rückfrage vor dem Löschen eines Ergebnisses sagt „Zurückholbar über Sicherungspunkt „Vor Löschen““ statt „Lässt sich nicht rückgängig machen“.
 - Die Diagnose ist neu geordnet: Die letzten Fehler stehen direkt unter der Zusammenfassung, die übrigen Werte in Gruppen zum Aufklappen mit Kurzwert im Kopf, der Würfeltest am Ende. Speicher und Backup haben eine eigene Gruppe, der belegte Speicher steht in ihrem Kopf. Der Bericht folgt derselben Reihenfolge.
 
+### Behoben
+
+- Im Verlauf der Siege hebt ein Tipp auf die Schräge zwischen zwei Partien die Linie jetzt hervor; bisher trafen nur Tipps nahe an den Punkten der Partien.
+
 ## [0.4.0] – 2026-12-10
 
 Dritte Testversion: Daten sichern, mitnehmen und zusammenführen. Backups als Datei, Sicherungspunkte zum Zurückgehen, Import von Backups und Dateien von Freunden, Updates erst nach Bestätigung. Gespeicherte Daten bleiben erhalten.

@@ -104,10 +104,6 @@ export function WinsChartBody({
   const { top, ticks } = chartTicks(Math.max(0, ...progression.map(finalOf)));
   const yOf = (value: number): number => yBottom - ((yBottom - yTop) * value) / top;
   const xs = chartXs(count, x0, x1);
-  const lines = progression.map((person) => ({
-    key: person.personId,
-    ys: person.wins.map(yOf),
-  }));
   const years = yearMarks(
     matches.map((match) => match.date),
     xs,
@@ -124,6 +120,8 @@ export function WinsChartBody({
           ...order.filter((person) => person.personId !== highlighted),
           ...order.filter((person) => person.personId === highlighted),
         ];
+  // In the order of drawing: on an equal distance a tap picks the line on top (K-47).
+  const lines = drawn.map((person) => ({ key: person.personId, ys: person.wins.map(yOf) }));
   const step = reading ?? count;
   const coinTops = spreadLabels(
     progression.map((person) => ({ key: person.personId, y: yOf(person.wins[step] ?? 0) })),
@@ -324,7 +322,7 @@ export function WinsChartBody({
         onPointerUp={(event) => {
           if (pointer.current !== null && !dragging.current) {
             const point = localPoint(event);
-            toggle(nearestLine(lines, nearestMatch(xs, point.x), point.y, TAP_DISTANCE));
+            toggle(nearestLine(lines, xs, point.x, point.y, TAP_DISTANCE));
           }
           if (dragging.current) {
             setReading(null);
