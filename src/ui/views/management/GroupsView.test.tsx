@@ -376,7 +376,9 @@ describe('US-PG-02 Bring persons to the table', () => {
     // The new table shows once it is saved; under load that may take longer than a second.
     await screen.findByText('Anna & Clara', undefined, { timeout: 5000 });
     expect(await db.groups.count()).toBe(2);
-  });
+    // Two tables with their names typed key by key: with coverage and other test files running
+    // at the same time this takes longer than the default 5 s.
+  }, 15_000);
 
   it('AK-6: names the same-named persons and prevents saving', async () => {
     const user = userEvent.setup();
