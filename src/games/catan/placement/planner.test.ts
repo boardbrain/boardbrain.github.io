@@ -1,7 +1,12 @@
 import { CATAN_BOARD, type VertexId } from '../board/board';
 import { InvariantError } from '@/core/shared';
 import { defined } from '@tests/support/defined';
-import { centreBlockers, wordsForBuildings } from '@tests/support/placementCases';
+import {
+  centreBlockers,
+  inlandVertexKinds,
+  wordsForBuildings,
+} from '@tests/support/placementCases';
+import { enumerateRuns, type Occupation } from '@tests/support/placementEnumeration';
 import { ScriptedRandomSource } from '@tests/support/scriptedRandomSource';
 import { SeededRandomSource } from '@tests/support/seededRandomSource';
 import fc from 'fast-check';
@@ -128,5 +133,38 @@ describe('US-PL-02 Place buildings with RetryOnDeadEnd (Architecture 5.4, ADR-01
     expect(() => new RetryOnDeadEnd(3).plan(input, new ScriptedRandomSource([]))).toThrow(
       'no placement found in 3 attempts',
     );
+  });
+});
+
+const sum = (occupations: readonly Occupation[]): bigint =>
+  occupations.reduce((total, { numerator }) => total + numerator, 0n);
+
+describe('NFA-EW-08 Dead ends of a run, exact over all occupations (Requirements 6.2.4)', () => {
+  it('with 2 and 3 persons no run ends in a dead end', () => {
+    for (const total of [4, 6]) {
+      const { deadEnds, complete, denominator } = enumerateRuns(board, rules, total);
+
+      expect(deadEnds).toEqual([]);
+      expect(sum(complete)).toBe(denominator);
+    }
+  });
+
+  it('with 4 persons a run ends in a dead end with exactly 1/4096, only on the six B vertices', () => {
+    const { deadEnds, complete, denominator } = enumerateRuns(board, rules, 8);
+
+    expect(deadEnds).toHaveLength(1);
+    expect(new Set(deadEnds[0]?.vertices)).toEqual(new Set(centreBlockers(board)));
+    expect(sum(deadEnds) * 4096n).toBe(denominator);
+    expect(sum(deadEnds) + sum(complete)).toBe(denominator);
+  });
+
+  it('with 4 persons the first shown building is 4092/4095 · 1/24 on B and 4096/4095 · 1/24 elsewhere', () => {
+    // Only runs without a dead end are shown, so the first building is weighted with the chance
+    // that the run starting there succeeds: (1 − dead end | first) / (1 − 1/4096).
+    for (const [vertex, kind] of inlandVertexKinds(board)) {
+      const { deadEnds, denominator } = enumerateRuns(board, rules, 8, [vertex]);
+
+      expect(sum(deadEnds) * (kind === 'B' ? 1024n : 1n)).toBe(kind === 'B' ? denominator : 0n);
+    }
   });
 });

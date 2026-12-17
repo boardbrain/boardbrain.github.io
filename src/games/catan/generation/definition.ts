@@ -1,4 +1,10 @@
-import { drawOrderSpin, drawPerson, orderSpinCount, completeOrder } from '@/core/draws';
+import {
+  completeOrder,
+  drawOrderSpin,
+  drawPerson,
+  orderSpinCount,
+  remainingForOrder,
+} from '@/core/draws';
 import {
   revealedStepIndex,
   withGameState,
@@ -211,7 +217,8 @@ export function createCatanGeneration(
         return { step: { ...slot, result: drawPerson(setup.participants, rng) }, gameState };
       case 'order-spin': {
         const drawn = orderSpins(steps).map((step) => step.result);
-        const candidates = setup.participants.filter((person) => !drawn.includes(person));
+        // The candidates are exactly the set drawn from (fairness report 16.11.2026, G-7).
+        const candidates = remainingForOrder(setup.participants, drawn);
         const result = drawOrderSpin(setup.participants, drawn, rng);
         return { step: { ...slot, candidates, result }, gameState };
       }

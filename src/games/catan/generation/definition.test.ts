@@ -177,8 +177,13 @@ describe('US-LS-03 Draw the placement order', () => {
     expect(spins.map((spin) => spin.position)).toEqual([0, 1, 2]);
     expect(spins.map((spin) => spin.candidates.length)).toEqual([4, 3, 2]);
     spins.forEach((spin, position) => {
+      const earlier = spins.slice(0, position).map((before) => before.result);
+      // The stored candidates are exactly the persons not yet drawn, in seating order.
+      expect(spin.candidates).toEqual(
+        setup.participants.filter((person) => !earlier.includes(person)),
+      );
       expect(spin.candidates).toContain(spin.result);
-      expect(spins.slice(0, position).map((earlier) => earlier.result)).not.toContain(spin.result);
+      expect(earlier).not.toContain(spin.result);
     });
   });
 });
