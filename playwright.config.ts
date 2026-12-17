@@ -26,6 +26,17 @@ const DEVICES = {
 
 const UPDATE_TESTS = 'update/**/*.spec.ts';
 
+// K-50: locally at most three WebKit browsers at once, one per WebKit device, and the fourth
+// worker runs Chromium meanwhile. Under load WebKit under Windows now and then misses a wake-up:
+// it draws nothing until the next message from Playwright arrives, an action waiting for a frame
+// hangs until the test times out (17.12.2026: 27 s without a frame; three hangs in December with
+// four WebKit browsers). WebKit comes first in the queue so that it starts on three workers.
+// A run of a single WebKit device runs one test at a time. On GitHub as before.
+const isLocalWebKit = (name: string): boolean => !isCi && name.startsWith('webkit');
+const deviceOrder = Object.entries(DEVICES).sort(
+  ([a], [b]) => Number(isLocalWebKit(b)) - Number(isLocalWebKit(a)),
+);
+
 export default defineConfig({
   testDir: 'tests/e2e',
   testMatch: '**/*.spec.ts',
@@ -53,10 +64,11 @@ export default defineConfig({
     serviceWorkers: 'block',
   },
   projects: [
-    ...Object.entries(DEVICES).map(([name, device]) => ({
+    ...deviceOrder.map(([name, device]) => ({
       name,
       use: { ...devices[device] },
       testIgnore: UPDATE_TESTS,
+      ...(isLocalWebKit(name) && { workers: 1 }),
       // K-30: Playwright's WebKit on Linux now and then draws nothing for a few seconds, also with
       // little load and in older versions (measured in the image of GitHub on 02.12.2026: up to
       // 5.7 s; Chromium never). An expectation waits 10 s there instead of 5, so such a pause only
