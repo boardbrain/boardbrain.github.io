@@ -176,7 +176,7 @@ describe('US-IN-02 highlighting before a piece is fixed (design D-2)', () => {
         all.map((plan) => plan.hops.at(-2)),
         SPOTS,
       );
-      expect(isUniform(counts), counts.join(' ')).toBe(true);
+      expect(isUniform(counts), `counts ${counts.join(' ')}`).toBe(true);
     }
   });
 

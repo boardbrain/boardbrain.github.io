@@ -190,7 +190,32 @@ jobs:
       - if: env.DOCS_ONLY != 'true'
         run: npm ci
       - if: env.DOCS_ONLY != 'true'
-        run: npm run test:stat
+        name: Statistical suite
+        shell: bash
+        run: npm run test:stat | tee stat.log
+      # K-15 (fairness report 16.11.2026, S-5): a check that fails by chance gets one retry. A
+      # small real bias would first show as retries piling up, so they are counted where people
+      # see them; the same check retried in two runs in a row is worth a look (by chance: about
+      # 1 in a million).
+      - if: ${{ env.DOCS_ONLY != 'true' && !cancelled() }}
+        name: Count retries of the statistical suite
+        shell: bash
+        run: |
+          if [ ! -f stat.log ]; then
+            echo "The statistical suite did not run, nothing to count."
+            exit 0
+          fi
+          RETRIES=$(grep -c "(retry x" stat.log || true)
+          if [ "$RETRIES" -gt 0 ]; then
+            echo "::warning title=Statistical suite::$RETRIES check(s) needed their retry"
+            {
+              echo "### Statistical suite: $RETRIES check(s) needed their retry"
+              grep "(retry x" stat.log | sed 's/^/- /'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No check of the statistical suite needed its retry."
+            echo "Statistical suite: no retry." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   guard-main:
     if: github.base_ref == 'main'
