@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.45 |
+| Version | 0.46 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 15.12.2026 |
+| Stand | 17.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -59,6 +59,7 @@
 | 0.43 | 14.12.2026 | Zuschnitt von I5 (Anforderungsdokumentation 0.46, E-93, E-94): Ein eigenes Spiel, an das eine Gruppe gebunden ist, lässt sich nicht löschen, Archivieren nennt die gebundenen Gruppen (neu US-VW-04 AK-6); das Spiel eines laufenden Notizblocks lässt sich weder archivieren noch löschen (3.5, neu US-VW-04 AK-7); Rückverfolgbarkeit (6) |
 | 0.44 | 15.12.2026 | Design von I5-B: Archivierte Gruppen liegen zugeklappt unter „Archiviert“ am Ende der Gruppenliste statt in einem eigenen Bereich „Archiv“ (US-VW-03 AK-1); eine einzelne Stelle heißt immer „Platz“, nicht „Rang“, „Rangliste“ und „Rangfolge“ bleiben (US-VW-09 AK-2, Product Owner bei der Abnahme) |
 | 0.45 | 15.12.2026 | I5-C: Nach dem Löschen und Ändern bestätigt eine kurze Meldung, was geschehen ist; hat der Vorgang einen Sicherungspunkt angelegt, bietet sie „Wiederherstellen“ mit genau diesem an; jede Rückfrage vor dem Löschen nennt den Sicherungspunkt „Vor Löschen“ (3.10, Entscheidung des Product Owners 15.12.2026) |
+| 0.46 | 17.12.2026 | Kleine Aufgabe K-49: Der Hinweis zum Datenverlust endet nur mit „Verstanden“; „Zum Backup“ daneben sah aus wie „Später erinnern“ und entfällt, ans Backup erinnert US-EI-07 (US-DS-04 AK-4, Meldung und Entscheidung des Product Owners 17.12.2026) |
 
 ## Inhaltsverzeichnis
 
@@ -1096,7 +1097,7 @@ Bezug: FA-DS-03
 - **AK-1:** Gegeben der Bereich „Sicherung“, dann erklärt sein Erklärblatt (ⓘ), dass Sicherungspunkte auf dem Gerät liegen und nur eine Vollsicherung vor Deinstallation, Gerätewechsel, Defekt oder dem Löschen von Browserdaten schützt, und dass das Entfernen des App-Symbols einer Deinstallation gleichkommt.
 - **AK-2:** Gegeben es sind erstmals Daten gespeichert, dann wird dieser Hinweis einmalig von selbst angeboten (AK-3), auch nach einem Update aus einer Version ohne den Hinweis; die leere App zeigt ihn nicht (E-70). *(geändert in 0.33)*
 - **AK-3:** Gegeben es sind Daten gespeichert und der Hinweis ist noch nicht gelesen, dann bietet ihn auf dem Start der Hinweis „Warum ein Backup?“ mit Info-Symbol und Pfeil „›“ an, bis er gelesen ist; ein Tipp darauf öffnet ihn als eigene Seite über dem Start. Oben steht, ob der Speicher auf diesem Gerät geschützt ist, im Browser-Tab auch bei geschütztem Speicher nie als gut, sondern als Hinweis, dass die installierte App sicherer ist, und was hier hilft (z. B. die App installieren, unter Android am besten mit Chrome), darunter, dass auch die installierte App ihre Daten über den Browser verlieren kann, dass nur ein Backup schützt, mindestens im Download-Ordner, besser außerhalb des Geräts, und dass es für verlorene Daten keine Haftung gibt. *(neu in 0.34, geändert in 0.36)*
-- **AK-4:** Gegeben der Hinweis ist geöffnet, dann lassen sich „Verstanden“ und „Zum Backup“ erst nach 15 Sekunden wählen, und bis dahin lässt sich die Seite nicht verlassen; „Zum Backup“ öffnet den Bereich „Daten“. *(neu in 0.34)*
+- **AK-4:** Gegeben der Hinweis ist geöffnet, dann lässt sich „Verstanden“ erst nach 15 Sekunden wählen, und bis dahin lässt sich die Seite nicht verlassen. „Verstanden“ ist der einzige Knopf; ans Backup erinnert US-EI-07. *(neu in 0.34, geändert in 0.46)*
 - **AK-5:** Gegeben dauerhafte Hinweise auf dem Start (dieser Hinweis, „Neue Version“ aus US-UP-01), dann liegen sie in normaler Größe über dem Logo, das an seinem Platz bleibt, und verschieben nichts: „Notizblock“, „Partie“ und die Karten stehen mit und ohne Hinweis an derselben Stelle. Mehrere bilden einen Stapel: Dahinter liegt sichtbar der nächste Hinweis, darunter steht „1/2“; ein Tipp auf „1/2“ oder seitliches Wischen irgendwo auf dem Stapel zeigt den nächsten, ein Tipp auf den vorderen Hinweis öffnet ihn. Vorn liegt der Hinweis zum Datenverlust, ein Hinweis, der erscheint, während der Start offen ist, einmal vorn. Kurze Meldungen wie „Aktualisiert auf …“ oder nach dem Speichern eines Ergebnisses schweben genau über diesem Platz. *(neu in 0.36, K-37)*
 
 ### 4.13 Updates (UP)
