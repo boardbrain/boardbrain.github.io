@@ -113,7 +113,7 @@
 | 0.98 | 17.12.2026 | Kleine Aufgaben K-15 „Tests zu Zufall und Inszenierung schärfen“ und K-16 „Ganze Generierungen statistisch prüfen“ vor Release 0.5.0 (neue Zeile 7f) und umgesetzt (#119): exakter Sackgassen-Test ohne Zufall, Grenzen der Sackgassen-Messung, Strukturtest des Aufblinkens, Straße an allen drei Arten von Kreuzungen, Wiederholungen der Suite auf GitHub gezählt, 100.000 ganze Generierungen in der statistischen Suite; K-14 folgt als eigener Doku-PR (Wunsch des Product Owners 17.12.2026) (2, 6) |
 | 0.99 | 17.12.2026 | Kleine Aufgabe K-14 „Fairness der Platzierung genau beschreiben“ vor Release 0.5.0 (neue Zeile 7g) und umgesetzt (#120): Anforderungsdokumentation 0.47 mit E-95 (Fund G-2 Weg A, Entscheidung des Product Owners 17.12.2026), Spezifikation 0.47, Architektur 0.88, `docs/test-reports/sackgassen.md` 0.2 (2, 6) |
 | 0.100 | 17.12.2026 | Neue kleine Aufgabe K-50 „WebKit-Hänger im vollen Lauf“ und umgesetzt (#121): lokal höchstens drei WebKit-Browser gleichzeitig, Abfrage der Seite nach einer Zeitüberschreitung (Auftrag des Product Owners 17.12.2026) (2, 6) |
-| 0.101 | 17.12.2026 | Release 0.5.0 vorbereitet (#123); die Suche nach Resten aus der Entwicklung fand nichts, ein eigener Aufräum-PR entfällt (2, 11) |
+| 0.101 | 17.12.2026 | Release 0.5.0 vorbereitet (#123); die Suche nach Resten aus der Entwicklung fand nichts, ein eigener Aufräum-PR entfällt; dabei einen unzuverlässigen Komponententest der Tischseite repariert (2, 11) |
 
 ## 1. Zweck
 

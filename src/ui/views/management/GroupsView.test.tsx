@@ -354,31 +354,31 @@ describe('US-PG-02 Bring persons to the table', () => {
     });
   });
 
-  it('AK-5: a person from another group can join another table', async () => {
+  // Two tables with their names typed key by key: with coverage and other test files running at
+  // the same time this takes longer than the default 5 s.
+  it('AK-5: a person from another group can join another table', { timeout: 15_000 }, async () => {
     const user = userEvent.setup();
     const db = await setUpEditor(user, 3, 'Anna', 'Ben');
     await user.click(screen.getByRole('button', { name: 'Tisch anlegen' }));
     await screen.findByText('Anna & Ben');
-
-    await openEditor(user);
-    await bring(user, 'Anna', 'Clara');
-    // Under load the live check may still lock saving; click only once it is unlocked. The
-    // button locks via aria-disabled, which toBeEnabled() does not see.
-    const save = screen.getByRole('button', { name: 'Tisch anlegen' });
+    // The card shows as soon as the table is stored, the editor closes a moment later. Under load
+    // a click on "Neuer Tisch" in between reached the first editor, which still held "Anna & Ben"
+    // and so stayed locked. In the app the open editor covers the page; wait as a person must.
     await waitFor(
       () => {
-        expect(save).not.toHaveAttribute('aria-disabled', 'true');
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       },
       { timeout: 5000 },
     );
-    await user.click(save);
+
+    await openEditor(user);
+    await bring(user, 'Anna', 'Clara');
+    await user.click(screen.getByRole('button', { name: 'Tisch anlegen' }));
 
     // The new table shows once it is saved; under load that may take longer than a second.
     await screen.findByText('Anna & Clara', undefined, { timeout: 5000 });
     expect(await db.groups.count()).toBe(2);
-    // Two tables with their names typed key by key: with coverage and other test files running
-    // at the same time this takes longer than the default 5 s.
-  }, 15_000);
+  });
 
   it('AK-6: names the same-named persons and prevents saving', async () => {
     const user = userEvent.setup();
