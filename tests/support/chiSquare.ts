@@ -17,6 +17,7 @@ export const CHI_SQUARE_CRITICAL_ALPHA_0_001: Readonly<Record<number, number>> =
   10: 29.5883,
   11: 31.2641,
   15: 37.6973,
+  16: 39.2524,
   17: 40.7902,
   19: 43.8202,
   23: 49.7282,
@@ -43,4 +44,22 @@ export function chiSquareAgainstUniform(counts: readonly number[]): number {
   const total = counts.reduce((sum, count) => sum + count, 0);
   const expected = total / counts.length;
   return counts.reduce((sum, count) => sum + (count - expected) ** 2 / expected, 0);
+}
+
+/**
+ * Chi-square statistic of the observed counts against expected probabilities of the same order,
+ * e.g. exact values computed without randomness. The probabilities must add up to 1.
+ */
+export function chiSquareAgainstExpected(
+  counts: readonly number[],
+  probabilities: readonly number[],
+): number {
+  if (counts.length !== probabilities.length) {
+    throw new Error('one probability per count is needed');
+  }
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  return counts.reduce((sum, count, index) => {
+    const expected = total * (probabilities[index] ?? 0);
+    return sum + (count - expected) ** 2 / expected;
+  }, 0);
 }
