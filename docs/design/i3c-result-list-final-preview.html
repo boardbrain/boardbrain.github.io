@@ -6013,6 +6013,43 @@
         align-items: center;
         gap: 18px;
       }
+      /* I5-B Q1 (nachgezogen): Textknöpfe mit Symbol statt Pille, „… löschen“ rot darunter, mittig. */
+      .q1Acts {
+        display: grid;
+        gap: 2px;
+        justify-items: center;
+      }
+      .q1Row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 8px;
+        justify-content: center;
+      }
+      .q1Btn {
+        display: inline-flex;
+        gap: 7px;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 10px;
+        font: inherit;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--accent-text);
+        background: none;
+        border: 0;
+        border-radius: 999px;
+      }
+      .q1Btn.q1Del {
+        font-size: 0.92rem;
+        color: var(--error);
+      }
+      .q1Head {
+        display: grid;
+        gap: 24px;
+        justify-self: start;
+        width: fit-content;
+        max-width: 100%;
+      }
       .linkBtn.i3Delete {
         font-size: 0.92rem;
         font-weight: 600;
@@ -6550,6 +6587,7 @@
         down: 'M6 9l6 6 6-6',
         plus: 'M12 5v14M5 12h14',
       };
+      ICONS.archive = 'M5 3h14v18H5zM5 12h14M10 7.5h4M10 16.5h4';
       function icon(name, size = 22) {
         return svgEl('0 0 24 24', `<path d="${ICONS[name]}"/>`, { width: size, height: size, fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       }
@@ -11434,11 +11472,12 @@
         const tables = I3_TABLES.filter((t) => t.bound === g.name);
         return h('main', { class: 'main' },
           pageHead(g.name, { back: () => go('mgGames') }),
+          h('div', { class: 'q1Head' },
           h('div', { class: 'gameHead' }, ['GL3', 'GL4'].includes(ui.gl || 'GL5') ? h('span', { class: 'devMini' }, mgDev(g, null)) : h('span', { class: 'gameCard mini' }, gameCardArt(g), h('strong', {}, g.name)),
             h('span', { class: 'gameFacts' }, h('strong', {}, g.name), h('span', { class: 'muted small' }, 'eigenes Spiel · angelegt am 03.09.2026'),
               h('span', { class: 'factPill' }, h('b', {}, g.scoring === 'none' ? 'Ohne' : g.scoring === 'most' ? 'Meiste' : 'Wenigste'), g.scoring === 'none' ? ' Punkte' : ' gewinnen'),
               h('span', { class: 'factPill' }, h('b', {}, tables.length), tables.length === 1 ? ' Tisch' : ' Tische'))),
-          h('button', { class: 'pill', style: { justifySelf: 'start', alignSelf: 'flex-start' }, onclick: () => { r2.editId = g.id; r2.newName = g.name; r2.newScoring = g.scoring; go('mgGameEdit'); } }, icon('pen', 14), 'Bearbeiten'),
+            h('div', { class: 'q1Acts' }, h('div', { class: 'q1Row' }, h('button', { class: 'q1Btn', onclick: () => { r2.editId = g.id; r2.newName = g.name; r2.newScoring = g.scoring; go('mgGameEdit'); } }, icon('pen', 16), 'Bearbeiten'), h('button', { class: 'q1Btn' }, icon('archive', 16), 'Archivieren')), h('button', { class: 'q1Btn q1Del' }, 'Spiel löschen'))),
           h('section', { class: 'section' }, h('h2', {}, `Tische nur für ${g.name} · ${tables.length}`),
             tables.length
               ? h('div', { class: 'group' }, tables.map((t) => h('div', { class: 'optRow' }, roomMini(t, 34), h('span', { class: 'txt' }, h('strong', {}, t.name), h('small', {}, `${t.members.length} Personen`)))))
@@ -11861,7 +11900,7 @@
           h('span', { class: 'i3Fact' }, h('span', { class: 'txt' }, I3C_PLAYS_LONG[t.plays])),
           h('span', { class: 'i3Fact' }, h('b', {}, t.members.length), h('span', { class: 'lbl' }, 'Personen')),
           h('span', { class: 'i3Fact' }, h('span', { class: 'lbl' }, 'angelegt am 01.11.2026'))),
-        h('div', { class: 'i3Facts' }, h('button', { class: 'pill i3Pill' }, icon('pen', 16), 'Bearbeiten')),
+        h('div', { class: 'q1Acts' }, h('div', { class: 'q1Row' }, h('button', { class: 'q1Btn' }, icon('pen', 16), 'Bearbeiten'), h('button', { class: 'q1Btn' }, icon('archive', 16), 'Archivieren')), h('button', { class: 'q1Btn q1Del' }, 'Tisch löschen')),
       ];
 
       // ---------- table page with tabs (question RT) ----------
@@ -11892,7 +11931,7 @@
         else
           content = [h('div', { class: 'i3Compact' }, i3cBigTable(t, 118, true), h('div', { class: 'i3CompactText' }, h('div', { class: 'i3Facts' },
             h('span', { class: 'i3Fact' }, h('span', { class: 'txt' }, I3C_PLAYS_LONG[t.plays])), h('span', { class: 'i3Fact' }, h('b', {}, t.members.length), h('span', { class: 'lbl' }, 'Personen'))),
-            h('div', { class: 'i3Facts' }, h('button', { class: 'pill i3Pill' }, icon('pen', 16), 'Bearbeiten')))), i3cTabs(), body];
+            h('div', { class: 'q1Acts' }, h('div', { class: 'q1Row' }, h('button', { class: 'q1Btn' }, icon('pen', 16), 'Bearbeiten'), h('button', { class: 'q1Btn' }, icon('archive', 16), 'Archivieren')), h('button', { class: 'q1Btn q1Del' }, 'Tisch löschen')))), i3cTabs(), body];
         const toast = res3.toast && toastEl();
         if (toast) toast.classList.add('atTop');
         return h('main', { class: 'main i3Main' + (rt === 'RT2' ? ' rt2' : '') }, pageHead(t.name, { back: () => go('start') }), content, toast,
@@ -12002,8 +12041,8 @@
         const bl = ui.BL || 'BL1';
         if (bl === 'BL2') return compact ? h('div', { class: 'i3IconActs' }, i3cIconBtns(r)) : null;
         if (bl === 'BL1')
-          return h('div', { class: 'i3Acts bl1' }, h('button', { class: 'pill i3Pill', onclick: () => i3cEdit(r) }, icon('pen', 16), 'Bearbeiten'),
-            h('button', { class: 'linkBtn i3Delete', onclick: () => i3cAskDelete(r) }, 'Ergebnis löschen'));
+          return h('div', { class: 'q1Acts' }, h('button', { class: 'q1Btn', onclick: () => i3cEdit(r) }, icon('pen', 16), 'Bearbeiten'),
+            h('button', { class: 'q1Btn q1Del', onclick: () => i3cAskDelete(r) }, 'Ergebnis löschen'));
         return h('div', { class: 'i3Acts bl3' }, h('button', { class: 'pill i3Pill', onclick: () => i3cEdit(r) }, icon('pen', 16), 'Bearbeiten'),
           h('button', { class: 'pill i3Pill i3Danger', onclick: () => i3cAskDelete(r) }, icon('trash', 16), 'Löschen'));
       }

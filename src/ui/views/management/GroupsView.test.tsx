@@ -354,20 +354,26 @@ describe('US-PG-02 Bring persons to the table', () => {
     });
   });
 
-  it('AK-5: a person from another group can join another table', async () => {
+  // Two tables with their names typed key by key: with coverage and other test files running at
+  // the same time this takes longer than the default 5 s.
+  it('AK-5: a person from another group can join another table', { timeout: 15_000 }, async () => {
     const user = userEvent.setup();
     const db = await setUpEditor(user, 3, 'Anna', 'Ben');
     await user.click(screen.getByRole('button', { name: 'Tisch anlegen' }));
     await screen.findByText('Anna & Ben');
+    // The card shows as soon as the table is stored, the editor closes a moment later. Under load
+    // a click on "Neuer Tisch" in between reached the first editor, which still held "Anna & Ben"
+    // and so stayed locked. In the app the open editor covers the page; wait as a person must.
+    await waitFor(
+      () => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
 
     await openEditor(user);
     await bring(user, 'Anna', 'Clara');
-    // Under load the live check may still lock saving; click only once it is enabled.
-    const save = screen.getByRole('button', { name: 'Tisch anlegen' });
-    await waitFor(() => {
-      expect(save).toBeEnabled();
-    });
-    await user.click(save);
+    await user.click(screen.getByRole('button', { name: 'Tisch anlegen' }));
 
     // The new table shows once it is saved; under load that may take longer than a second.
     await screen.findByText('Anna & Clara', undefined, { timeout: 5000 });
@@ -639,7 +645,7 @@ describe('US-VW-05 Tables in the room open their page', () => {
 });
 
 describe('US-PG-02 AK-8 Unique table names', () => {
-  it('shows a taken suggested name at once and blocks saving', async () => {
+  it('shows a taken suggested name at once and blocks saving, an archived one with the way to it (I5-B N1)', async () => {
     const user = userEvent.setup();
     const { db } = renderWithApp(<GroupsView />);
     await addPersons(db, 2);
@@ -650,7 +656,11 @@ describe('US-PG-02 AK-8 Unique table names', () => {
 
     const editor = screen.getByRole('dialog', { name: 'Neuer Tisch' });
     expect(within(editor).getByRole('alert')).toHaveTextContent(
-      'Es gibt bereits einen Tisch namens „Anna & Ben“. Bitte wähle einen anderen Namen.',
+      '„Anna & Ben“ ist archiviert · Ansehen',
+    );
+    expect(within(editor).getByRole('link', { name: 'Ansehen' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/\/verwaltung\/gruppen\//),
     );
     expect(within(editor).getByRole('button', { name: 'Tisch anlegen' })).toHaveAttribute(
       'aria-disabled',

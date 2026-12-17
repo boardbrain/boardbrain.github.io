@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Person } from './entities';
 import type { Group } from './group';
-import { toGroupId, toPersonId } from './ids';
-import { countFellowPlayers, findByName, findPersons, tablesOfPerson } from './overview';
+import { toGameId, toGroupId, toPersonId } from './ids';
+import {
+  countFellowPlayers,
+  findByName,
+  findPersons,
+  tablesOfGame,
+  tablesOfPerson,
+} from './overview';
 
 const NOW = '2026-10-07T18:30:00.000Z';
 
@@ -51,6 +57,30 @@ describe('US-VW-05 tables of a person', () => {
 
   it('AK-1: returns no tables for a person who sits at none', () => {
     expect(tablesOfPerson(groups, zoe.id)).toEqual([]);
+  });
+});
+
+describe('US-VW-01 AK-2 tables that keep a person from being deleted', () => {
+  it('counts an archived table as well', () => {
+    const archived = { ...aGroup(4, 'Alte Runde', [zoe, anna]), archived: true };
+
+    expect(tablesOfPerson([archived], zoe.id).map(({ group }) => group)).toEqual([archived]);
+  });
+});
+
+describe('US-VW-04 AK-6 tables bound to a game', () => {
+  const uno = toGameId('00000000-0000-4000-8000-000000000601');
+  const skyjo = toGameId('00000000-0000-4000-8000-000000000602');
+  const unoTable = { ...friday, binding: { kind: 'game', gameId: uno } } as const;
+  const oldUnoTable = { ...kids, archived: true, binding: { kind: 'game', gameId: uno } } as const;
+  const skyjoTable = { ...family, binding: { kind: 'game', gameId: skyjo } } as const;
+
+  it('returns the tables bound to the game, archived ones included, in the given order', () => {
+    expect(tablesOfGame([unoTable, skyjoTable, oldUnoTable], uno)).toEqual([unoTable, oldUnoTable]);
+  });
+
+  it('ignores tables that play all games', () => {
+    expect(tablesOfGame(groups, uno)).toEqual([]);
   });
 });
 

@@ -19,7 +19,8 @@ export type AreaCard = {
 };
 
 /**
- * Persons, tables and games with their counts; `undefined` while the data is loading.
+ * Persons, tables and games with their counts; `undefined` while the data is loading. Counts and
+ * names only of active ones: the archived wait at the end of each list (design I5-B).
  */
 export function useAreaCards(): readonly AreaCard[] | undefined {
   const { db } = useAppDependencies();
@@ -29,26 +30,28 @@ export function useAreaCards(): readonly AreaCard[] | undefined {
   if (persons === undefined || groups === undefined || customGames === undefined) {
     return undefined;
   }
+  const activePersons = persons.filter((person) => !person.archived);
+  const activeGroups = groups.filter((group) => !group.archived);
   const games = [
     ...SUPPORTED_GAMES.map((game) => t(game.nameKey)),
-    ...customGames.map((game) => game.name),
+    ...customGames.filter((game) => !game.archived).map((game) => game.name),
   ];
   return [
     {
       key: 'personen',
       to: '/verwaltung/personen',
       title: t('verwaltung.personen'),
-      count: persons.length,
+      count: activePersons.length,
       icon: PeopleIcon,
-      names: persons.slice(0, 3).map((person) => person.name),
+      names: activePersons.slice(0, 3).map((person) => person.name),
     },
     {
       key: 'gruppen',
       to: '/verwaltung/gruppen',
       title: t('verwaltung.gruppen'),
-      count: groups.length,
+      count: activeGroups.length,
       icon: TableIcon,
-      names: groups.slice(0, 2).map((group) => group.name),
+      names: activeGroups.slice(0, 2).map((group) => group.name),
     },
     {
       key: 'spiele',

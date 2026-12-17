@@ -114,6 +114,18 @@ export function BoxIcon({ size }: IconProps): React.JSX.Element {
 }
 
 /**
+ * Filing cabinet with two drawers for archived persons, tables and games (design I5-B Y1); the
+ * box stays with "Daten". Decorative.
+ */
+export function ArchiveIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M5 3h14v18H5zM5 12h14M10 7.5h4M10 16.5h4" />
+    </Outline>
+  );
+}
+
+/**
  * Folder for the management area. Decorative.
  */
 export function FolderIcon({ size }: IconProps): React.JSX.Element {
@@ -650,7 +662,7 @@ export function CardsFanIcon({ size }: IconProps): React.JSX.Element {
 /** Symbols of a floating message, drawn for its circle (design I4-D K1, W2). */
 const SYMBOL_SIZE = 18;
 
-export type SymbolKind = 'check' | 'alert' | 'lock' | 'reload' | 'back';
+export type SymbolKind = 'check' | 'alert' | 'lock' | 'reload' | 'back' | 'archive' | 'trash';
 
 // Measured for the circle on 05.12.2026 (previews/tools/i4d/warn-r3.mjs): the centre of the ink
 // lies within 0.6 px of the middle. The lock is smaller than LockIcon and raised, the warning is
@@ -661,11 +673,15 @@ const SYMBOLS: Readonly<Record<SymbolKind, { readonly path: string; readonly wid
   lock: { path: 'M8.75 10.25V8a3.25 3.25 0 0 1 6.5 0v2.25M6.75 10.25h10.5v7.5H6.75z', width: 2.4 },
   reload: { path: 'M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5', width: 2.4 },
   back: { path: 'M9 14l-5-5 5-5M4 9h11a5 5 0 0 1 0 10h-3', width: 2.4 },
+  // Design I5-B: archived, deleted.
+  archive: { path: 'M6.5 4.5h11v15h-11zM6.5 12h11M10.5 8.2h3M10.5 15.8h3', width: 2.2 },
+  trash: { path: 'M5.5 7.5h13M9.5 7.5V5.5h5v2M7.5 7.5l.8 11h7.4l.8-11', width: 2.2 },
 };
 
 /**
  * The symbol in the circle of a floating message (design I4-D K1): done, a warning, a lock during
- * a match or score pad (W2), an update, the way back. Decorative: the text beside it says it.
+ * a match or score pad (W2), an update, the way back, archived or deleted (I5-B). Decorative: the
+ * text beside it says it.
  */
 export function SymbolIcon({
   kind,

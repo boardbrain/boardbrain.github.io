@@ -1,6 +1,7 @@
 import type { ImportRecord } from '@/core/backup';
 import type { ImportedEntry, ImportedGame, ImportedGroup } from '@/core/exchange';
 import type { CustomGame } from '@/core/model';
+import { findSupportedGame } from '@/games/registry';
 import { t, type TextKey } from '@/i18n/t';
 import { bindingLongLabel } from '@/ui/views/management/groupBinding';
 import { countText, type CountKind } from './dataModel';
@@ -151,19 +152,31 @@ function rowOf(
 /**
  * What an import took over, record by record (US-EI-06 AK-3, PO 09.12.2026): per kind the new
  * persons, tables and games, the changed ones with what changed, and those of the file assigned to
- * mine under another name. Empty for imports from before, which kept the numbers only.
- * @param games The games here, for the game a table plays.
+ * mine under another name.
+ * @param games The games here, for the game a table plays; a game deleted since (I5-A) is named
+ * as the import brought it.
  */
 export function detailSections(
   record: ImportRecord,
   games: readonly CustomGame[],
 ): readonly DetailSection[] {
   const { details } = record;
-  if (details === undefined) {
-    return [];
-  }
-  const binding = (group: ImportedGroup): string | null =>
-    group.binding === undefined ? null : bindingLongLabel({ binding: group.binding }, games);
+  const binding = (group: ImportedGroup): string | null => {
+    const bound = group.binding;
+    if (bound === undefined) {
+      return null;
+    }
+    // I5-A: a game deleted since keeps the name the import brought; without one nothing is named.
+    if (
+      bound.kind === 'game' &&
+      findSupportedGame(bound.gameId) === undefined &&
+      !games.some((game) => game.id === bound.gameId)
+    ) {
+      const imported = details.games.find((game) => game.id === bound.gameId);
+      return imported === undefined ? null : t('gruppen.bindungNur', { spiel: imported.name });
+    }
+    return bindingLongLabel({ binding: bound }, games);
+  };
   const sections: DetailSection[] = [
     {
       label: t('daten.importieren.verlauf.personen'),
@@ -222,11 +235,11 @@ function rank(field: string): number {
 }
 
 /**
- * What an import changed at one of my matches, e.g. "Sieger, Punkte geändert"; `null` if nothing
- * is known, for imports from before (PO 09.12.2026).
+ * What an import changed at one of my matches, e.g. "Sieger, Punkte geändert"; `null` if it
+ * changed no field of it (PO 09.12.2026).
  */
 export function matchChangeNote(record: ImportRecord, matchId: string): string | null {
-  const fields = record.details?.matchFields[matchId];
+  const fields = record.details.matchFields[matchId];
   if (fields === undefined || fields.length === 0) {
     return null;
   }

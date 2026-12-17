@@ -4,7 +4,13 @@ import { uniformInt } from './uniform';
 /** Sides of the die in the dice test. */
 export const DICE_TEST_SIDES = 6;
 
-/** Rolls of one dice test; enough that a real bias of about 2 % would stand out. */
+/**
+ * Rolls of one dice test. How well it finds a bias (fairness report 16.11.2026, B-2): if three
+ * sides come 2 % more often and three 2 % less often, the test flags it in 79 % of the runs, at
+ * 3 % in 99.9 %, at 1 % only in 7 %. A single favoured side needs about 5 % to be found in 90 %
+ * of the runs. Rough faults stand out, fine ones do not; for those there is the exact proof of
+ * `uniformInt` (Architecture 14.3).
+ */
 export const DICE_TEST_ROLLS = 60_000;
 
 /**

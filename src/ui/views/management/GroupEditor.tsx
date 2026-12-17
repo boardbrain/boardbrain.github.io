@@ -25,6 +25,7 @@ import { findSupportedGame, gameCapabilities, SUPPORTED_GAMES } from '@/games/re
 import { t } from '@/i18n/t';
 import { useCurrentScorePad, useCurrentSession } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
+import { useChangeMessages } from '@/ui/views/data/ChangeMessages';
 import { ColorPicker } from '@/ui/components/ColorPicker';
 import { LockIcon, PeopleIcon } from '@/ui/components/Icons';
 import { Notice } from '@/ui/components/Notice';
@@ -32,6 +33,8 @@ import { nudgeMissing } from '@/ui/components/nudge';
 import { UnsavedChangesGuard } from '@/ui/components/UnsavedChangesGuard';
 import { EndMatchDialog } from '@/ui/views/match/EndMatchDialog';
 import { EndScorePadDialog } from '@/ui/views/scorepad/EndScorePadDialog';
+import { ArchivedNameText } from './ArchiveControls';
+import { archivedNamed, tableHref } from './archiveModel';
 import { BindingPicker, type BindingOption } from './BindingPicker';
 import { GroupTable, type TableSeat } from './GroupTable';
 import styles from './GroupEditor.module.css';
@@ -50,8 +53,8 @@ type GroupEditorProps = {
    * new group is created.
    */
   readonly group?: Group | undefined;
-  /** Names of all other groups: a group name must be unique (US-PG-02 AK-8, E-31). */
-  readonly takenNames: readonly string[];
+  /** All other groups, archived ones included: a group name must be unique (US-PG-02 AK-8, E-31). */
+  readonly otherGroups: readonly Group[];
 };
 
 const LOCK_ICON_SIZE = 18;
@@ -128,9 +131,10 @@ export function GroupEditor({
   customGames,
   onSaved,
   group,
-  takenNames,
+  otherGroups,
 }: GroupEditorProps): React.JSX.Element {
   const { db, masterData, session: sessions, scorePad } = useAppDependencies();
+  const changeMessages = useChangeMessages();
   // Specification 3.5, US-VW-02 AK-5: the game of a table in a match is fixed until it ends,
   // also in a running score pad (FA-NB-02).
   const current = useCurrentSession(db);
@@ -161,7 +165,10 @@ export function GroupEditor({
   // `null` while the user has not typed a name: no suggestion, the field stays empty with an
   // example, so each table gets a name of its own that is found again (US-PG-02 AK-2, K-19).
   const [typedName, setTypedName] = useState<string | null>(group?.name ?? null);
-  const [hasSaveFailed, setHasSaveFailed] = useState(false);
+  // Why saving failed; an archived person or game has its own words (design I5-B).
+  const [saveFailure, setSaveFailure] = useState<
+    'person-archived' | 'game-archived' | 'other' | null
+  >(null);
   const [hasSaved, setHasSaved] = useState(false);
   const [isPending, startTransition] = useTransition();
   const nameId = useId();
@@ -185,7 +192,12 @@ export function GroupEditor({
       (choice === null && isCatanExcluded !== excludesCatan(group)) ||
       !sameColors(colors, colorsOf(group)));
   // Checked while typing (US-PG-02 AK-8, US-VW-02 AK-1).
-  const isNameTaken = containsName(takenNames, name);
+  const isNameTaken = containsName(
+    otherGroups.map((other) => other.name),
+    name,
+  );
+  // Design I5-B N1: a name of an archived table leads to it.
+  const archivedHolder = archivedNamed(otherGroups, name);
   // A blank name is an error only once something was typed, not before members are chosen.
   const isTypedNameBlank = typedName !== null && isBlankName(typedName);
   const canSave =
@@ -207,9 +219,16 @@ export function GroupEditor({
     label: t(game.nameKey),
     maxMembers: game.playerCount.max,
   }));
+  // US-VW-04 AK-4: an archived game is offered for no new binding; the one a table is still bound
+  // to stays chosen, marked "archiviert" (design I5-B).
+  const boundGameId = group?.binding.kind === 'game' ? group.binding.gameId : null;
   const customOptions: readonly BindingOption[] = customGames
-    .filter((game) => !game.archived)
-    .map((game) => ({ gameId: game.id, label: game.name, maxMembers: GROUP_SIZE.max }));
+    .filter((game) => !game.archived || game.id === boundGameId)
+    .map((game) => ({
+      gameId: game.id,
+      label: game.archived ? t('archiv.eintrag', { name: game.name }) : game.name,
+      maxMembers: GROUP_SIZE.max,
+    }));
   const bindingOptions = [...supportedOptions, ...customOptions];
 
   // US-PG-02 AK-4: a binding the new member count no longer allows falls back to "all games".
@@ -226,7 +245,7 @@ export function GroupEditor({
     );
     setChoice(allowedChoice);
     setIsCatanExcluded(isNextCatanExcluded);
-    setHasSaveFailed(false);
+    setSaveFailure(null);
   }
 
   function toggleMember(person: Person): void {
@@ -255,6 +274,10 @@ export function GroupEditor({
       startTransition(() => {
         if (result.ok) {
           setHasSaved(true);
+          if (group !== undefined) {
+            // I5-C: a changed table has no snapshot; a new one shows up in the list.
+            changeMessages.changed(t('aenderung.geaendert', { name: result.value.name }), null);
+          }
           onSaved();
           return;
         }
@@ -264,7 +287,11 @@ export function GroupEditor({
           change(memberIds, colors, choiceOf(group), excludesCatan(group));
           return;
         }
-        setHasSaveFailed(true);
+        setSaveFailure(
+          result.error === 'person-archived' || result.error === 'game-archived'
+            ? result.error
+            : 'other',
+        );
       });
     });
   }
@@ -475,7 +502,16 @@ export function GroupEditor({
           )}
           {isNameTaken && (
             <Notice tone="error">
-              <p>{t('gruppen.gleicherName', { name: cleanName(name) })}</p>
+              <p>
+                {archivedHolder === undefined ? (
+                  t('gruppen.gleicherName', { name: cleanName(name) })
+                ) : (
+                  <ArchivedNameText
+                    name={archivedHolder.name}
+                    href={tableHref(archivedHolder.id)}
+                  />
+                )}
+              </p>
             </Notice>
           )}
         </div>
@@ -535,9 +571,19 @@ export function GroupEditor({
         </fieldset>
       </div>
 
-      {hasSaveFailed && (
+      {saveFailure !== null && (
         <Notice tone="error">
-          <p>{t(group === undefined ? 'gruppen.fehlerSpeichern' : 'gruppen.fehlerBearbeiten')}</p>
+          <p>
+            {t(
+              saveFailure === 'person-archived'
+                ? 'gruppen.personArchiviert'
+                : saveFailure === 'game-archived'
+                  ? 'gruppen.spielArchiviert'
+                  : group === undefined
+                    ? 'gruppen.fehlerSpeichern'
+                    : 'gruppen.fehlerBearbeiten',
+            )}
+          </p>
         </Notice>
       )}
       {isAskingEnd && bindingLock === 'score-pad' && (

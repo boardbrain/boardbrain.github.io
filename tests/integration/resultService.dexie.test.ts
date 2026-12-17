@@ -110,8 +110,8 @@ describe('C-T-1 ResultService on the database (US-ER-01, US-ER-05, US-AB-06)', (
       service.edit(stored.id, { date: '2026-10-06', winnerIds: [BEN], notes: 'Revanche' }),
     );
 
-    expect(await db.matches.get(stored.id)).toEqual(changed);
-    expect(changed.recordedAt).toBe(stored.recordedAt);
+    expect(await db.matches.get(stored.id)).toEqual(changed.match);
+    expect(changed.match.recordedAt).toBe(stored.recordedAt);
   });
 
   it('draftOf reads a stored result for changing it', async () => {

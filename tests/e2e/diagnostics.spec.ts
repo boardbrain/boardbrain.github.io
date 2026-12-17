@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 // The number of errors stored in the database (K-9: `meta` under the key `errors`).
@@ -33,6 +33,13 @@ function storedErrors(page: Page): Promise<number> {
   );
 }
 
+// K-46: the groups fold; opens one by its head and returns its region.
+async function openGroup(page: Page, title: string): Promise<Locator> {
+  const region = page.getByRole('region', { name: title });
+  await region.getByRole('button', { expanded: false }).click();
+  return region;
+}
+
 test.describe('Architecture 13.1, K-9 diagnostics view', () => {
   test('is reachable via #/diagnose but not part of the navigation', async ({ page }) => {
     await page.goto('/#/diagnose');
@@ -47,17 +54,42 @@ test.describe('Architecture 13.1, K-9 diagnostics view', () => {
 
     await expect(page.getByRole('region', { name: 'Zusammenfassung' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Bericht kopieren' })).toBeVisible();
-    const app = page.getByRole('region', { name: 'App' });
+    const app = await openGroup(page, 'App und Update');
     await expect(app.getByText(/^\d+\.\d+\.\d+$/)).toBeVisible();
-    const device = page.getByRole('region', { name: 'Gerät' });
+    const device = await openGroup(page, 'Gerät');
     await expect(device.getByText(/^\d+ × \d+ px · [\d,]+-fach$/)).toBeVisible();
+    // K-46: closed, the head says all are there.
     const checks = page.getByRole('region', { name: 'Voraussetzungen' });
-    await expect(checks.getByText('vorhanden')).toHaveCount(6);
+    await expect(checks.getByRole('button', { expanded: false })).toContainText('alle 6 vorhanden');
+    await checks.getByRole('button', { expanded: false }).click();
+    await expect(checks.getByText('vorhanden', { exact: true })).toHaveCount(6);
     await expect(checks.getByText('fehlt')).toHaveCount(0);
+  });
+
+  test('K-46: errors stand above the groups, and a group opens and closes', async ({ page }) => {
+    await page.goto('/#/diagnose');
+
+    const errors = page.getByRole('region', { name: 'Letzte Fehler' });
+    const data = page.getByRole('region', { name: 'Daten' });
+    await expect(data).toBeVisible();
+    const errorsBox = await errors.boundingBox();
+    const dataBox = await data.boundingBox();
+    expect(errorsBox?.y ?? 0).toBeLessThan(dataBox?.y ?? 0);
+    // The storage, looked at most often, stands in the head of its group.
+    await expect(
+      page.getByRole('region', { name: 'Speicher und Backup' }).getByRole('button'),
+    ).toContainText(/[\d,]+ (B|KB|MB|GB) belegt$/);
+
+    await data.getByRole('button', { expanded: false }).click();
+    await expect(data.getByRole('heading', { name: 'Inhalt' })).toBeVisible();
+
+    await data.getByRole('button', { expanded: true }).click();
+    await expect(data.getByRole('heading', { name: 'Inhalt' })).toHaveCount(0);
   });
 
   test('K-9 dice test: rolls with the random source of the device', async ({ page }) => {
     await page.goto('/#/diagnose');
+    await openGroup(page, 'Werkzeuge');
 
     await page.getByRole('button', { name: 'Würfeltest starten' }).click();
 

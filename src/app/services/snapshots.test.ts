@@ -93,7 +93,13 @@ describe('US-DS-01 taking a snapshot inside a transaction', () => {
 
   it('AK-2: counts days at the place of the device, as the clock gives them', async () => {
     const older = (id: string, createdAt: string): Snapshot =>
-      createSnapshot({ id, createdAt, reason: 'daily', content: emptyContent(createdAt) });
+      createSnapshot({
+        id,
+        createdAt,
+        reason: 'daily',
+        effectiveImports: [],
+        content: emptyContent(createdAt),
+      });
     const recent = Array.from({ length: 9 }, (_, index) =>
       older(`recent-${String(index)}`, `2026-12-03T19:0${String(index)}:00.000Z`),
     );

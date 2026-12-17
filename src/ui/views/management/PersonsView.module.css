@@ -34,3 +34,11 @@
   margin: 0;
   color: var(--color-text-muted);
 }
+
+/* As on the lists of tables and games: what the number in the corner of a card counts. */
+.cornerHint {
+  margin: 14px 0 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}

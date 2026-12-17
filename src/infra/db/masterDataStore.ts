@@ -26,6 +26,7 @@ function repositories(db: BoardBrainDb): MasterDataRepositories {
             return db.persons.put(person);
           })
           .then(() => recordUserDataChange(db, person.updatedAt)),
+      delete: (id, at) => db.persons.delete(id).then(() => recordUserDataChange(db, at)),
     },
     groups: {
       listAll: () => db.groups.toArray(),
@@ -38,6 +39,7 @@ function repositories(db: BoardBrainDb): MasterDataRepositories {
             return db.groups.put(group);
           })
           .then(() => recordUserDataChange(db, group.updatedAt)),
+      delete: (id, at) => db.groups.delete(id).then(() => recordUserDataChange(db, at)),
     },
     customGames: {
       listAll: () => db.games.toArray(),
@@ -50,6 +52,7 @@ function repositories(db: BoardBrainDb): MasterDataRepositories {
             return db.games.put(game);
           })
           .then(() => recordUserDataChange(db, game.updatedAt)),
+      delete: (id, at) => db.games.delete(id).then(() => recordUserDataChange(db, at)),
     },
     matches: {
       // A Dexie promise, so the transaction stays open (Architecture 7.3).
@@ -61,6 +64,14 @@ function repositories(db: BoardBrainDb): MasterDataRepositories {
           .count()
           .then((count) => count > 0),
       listByGame: (gameId) => db.matches.where('gameId').equals(gameId).toArray(),
+      countByGame: (gameId) => db.matches.where('gameId').equals(gameId).count(),
+      // US-VW-03 AK-4: over the index `groupId`, which exists since version 1 of the schema.
+      deleteByGroup: (groupId, at) =>
+        db.matches
+          .where('groupId')
+          .equals(groupId)
+          .delete()
+          .then((count) => recordUserDataChange(db, at).then(() => count)),
       update: (match) =>
         db.matches
           .get(match.id)
@@ -70,7 +81,7 @@ function repositories(db: BoardBrainDb): MasterDataRepositories {
           })
           .then(() => recordUserDataChange(db, match.updatedAt)),
     },
-    // K-38: the snapshot "Vor Bearbeiten" before new winners (FA-DS-04).
+    // K-38: the snapshot "Vor Bearbeiten" before new winners (FA-DS-04); I5-A: "Vor Löschen".
     userData: userDataRepository(db),
     snapshots: snapshotRepository(db),
     appState: appStateRepository(db),
@@ -86,9 +97,10 @@ function repositories(db: BoardBrainDb): MasterDataRepositories {
 
 /**
  * Master data storage on IndexedDB (Architecture 7.3). A transaction spans persons, groups, custom
- * games, `meta`, the matches (FA-SP-07, new winners after a new direction, K-38), the snapshots
- * (the snapshot "Vor Bearbeiten" before new winners) and, for the locks during a match, the
- * session and the score pad; Dexie rolls it back completely if `work` throws.
+ * games, `meta`, the matches (FA-SP-07, new winners after a new direction, K-38, the matches of a
+ * deleted table, US-VW-03 AK-4), the snapshots ("Vor Bearbeiten" before new winners, "Vor Löschen"
+ * before a deletion) and, for the locks during a match, the session and the score pad; Dexie rolls
+ * it back completely if `work` throws.
  */
 export function createDexieMasterDataStore(db: BoardBrainDb): MasterDataStore {
   const repos = repositories(db);

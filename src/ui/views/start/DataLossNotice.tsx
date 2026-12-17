@@ -1,6 +1,6 @@
 import { m, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useState } from 'react';
-import { useBlocker, useNavigate } from 'react-router';
+import { useBlocker } from 'react-router';
 import { t, type TextKey } from '@/i18n/t';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { ChevronIcon, InfoIcon, ShieldIcon, WarningIcon } from '@/ui/components/Icons';
@@ -12,7 +12,7 @@ import { deviceAdvice } from './dataLossModel';
 import styles from './DataLossNotice.module.css';
 import start from './StartView.module.css';
 
-/** Design I4-C Z15: the buttons wait this long, so the text is read. */
+/** Design I4-C Z15: "Verstanden" waits this long, so the text is read. */
 export const NOTICE_WAIT_MS = 15_000;
 const ICON_SIZE = 18;
 const BANNER_ARROW_SIZE = 18;
@@ -53,13 +53,14 @@ export function DataLossNotice({ onRead }: { readonly onRead: () => void }): Rea
 /**
  * The hint on data loss on its own page over the start and the card hand (US-DS-04, design I4-C
  * H2, S1, Z15). On top what applies to this device; it is also the notice that there is no
- * liability for lost data. The page cannot be left before "Verstanden" or "Zum Backup", which wait
- * 15 s; the back key does nothing meanwhile. Once read, the hint is no longer due and the start
- * takes the page away. K-37: never inside the stack of hints, whose moves would hold it.
+ * liability for lost data. The page cannot be left before "Verstanden", which waits 15 s; the back
+ * key does nothing meanwhile. Once read, the hint is no longer due and the start takes the page
+ * away. K-37: never inside the stack of hints, whose moves would hold it. K-49: "Verstanden" is the
+ * only button; a second one beside it looked like "Später", and the reminder of a backup (US-EI-07)
+ * leads to the backup.
  */
 export function DataLossNoticePage(): React.JSX.Element {
   const { backups, platform } = useAppDependencies();
-  const navigate = useNavigate();
   const storage = useStorageStatus();
   const isReduced = useReducedMotion() === true;
   const titleId = useId();
@@ -89,21 +90,14 @@ export function DataLossNoticePage(): React.JSX.Element {
     throw failure.error;
   }
 
-  function close(then?: string): void {
+  function close(): void {
     if (!isWaited || isClosing) {
       return;
     }
     setIsClosing(true);
-    backups.dismissDataLossNotice().then(
-      () => {
-        if (then !== undefined) {
-          void navigate(then);
-        }
-      },
-      (error: unknown) => {
-        setFailure({ error });
-      },
-    );
+    backups.dismissDataLossNotice().catch((error: unknown) => {
+      setFailure({ error });
+    });
   }
 
   const advice = deviceAdvice(platform, storage?.isPersisted);
@@ -137,37 +131,23 @@ export function DataLossNoticePage(): React.JSX.Element {
           </section>
         ))}
         <p className={cx(info.text, styles.normal)}>{t('datenverlust.normal')}</p>
-        <div className={styles.buttons}>
-          <PressableButton
-            type="button"
-            className={cx(styles.secondary, styles.wait)}
-            disabled={!isWaited}
-            onClick={() => {
-              close('/daten');
-            }}
-          >
-            <span className={styles.label}>{t('datenverlust.zumBackup')}</span>
-          </PressableButton>
-          <PressableButton
-            type="button"
-            className={cx(styles.primary, styles.wait)}
-            disabled={!isWaited}
-            onClick={() => {
-              close();
-            }}
-          >
-            {!isWaited && !isReduced && (
-              <m.span
-                className={styles.fill}
-                aria-hidden="true"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: NOTICE_WAIT_MS / 1000, ease: 'linear' }}
-              />
-            )}
-            <span className={styles.label}>{t('datenverlust.verstanden')}</span>
-          </PressableButton>
-        </div>
+        <PressableButton
+          type="button"
+          className={cx(styles.understood, styles.wait)}
+          disabled={!isWaited}
+          onClick={close}
+        >
+          {!isWaited && !isReduced && (
+            <m.span
+              className={styles.fill}
+              aria-hidden="true"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: NOTICE_WAIT_MS / 1000, ease: 'linear' }}
+            />
+          )}
+          <span className={styles.label}>{t('datenverlust.verstanden')}</span>
+        </PressableButton>
       </div>
     </div>
   );

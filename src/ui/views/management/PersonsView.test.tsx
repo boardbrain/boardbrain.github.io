@@ -116,18 +116,19 @@ describe('US-PG-01 Create a person (person management)', () => {
     expect(save).toHaveAttribute('aria-disabled', 'false');
   });
 
-  it('AK-3: shows a same-named person while typing and blocks saving', async () => {
+  it('AK-3: shows a same-named archived person while typing with the way to her and blocks saving (I5-B N1)', async () => {
     const user = userEvent.setup();
     const { db } = renderWithApp(<PersonsView />);
     await db.persons.add(aPerson({ name: 'Anna', archived: true }));
-    await expect.poll(personNames).toEqual(['Anna']);
+    // Design I5-B C: archived persons wait folded at the end.
+    await user.click(await screen.findByRole('button', { name: 'Archiviert · 1' }));
+    const archived = await screen.findByRole('list', { name: 'Archiviert' });
+    expect(within(archived).getByRole('link', { name: /^Anna/ })).toBeInTheDocument();
 
     await openForm(user);
     await user.type(await nameField(), ' anna');
 
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Es gibt bereits eine Person namens „anna“. Bitte wähle einen anderen Namen.',
-    );
+    expect(screen.getByRole('alert')).toHaveTextContent('„Anna“ ist archiviert · Ansehen');
     expect(screen.getByRole('button', { name: 'Speichern' })).toHaveAttribute(
       'aria-disabled',
       'true',
@@ -192,6 +193,8 @@ describe('US-VW-05 Persons and tables in the overview (person list)', () => {
     const list = screen.getByRole('list', { name: 'Alle Personen' });
     expect(within(list).getByText('an keinem Tisch')).toBeVisible();
     expect(within(list).getAllByText('Familie, Freitagsrunde')).toHaveLength(2);
+    // As on the lists of tables and games: the number in the corner counts the tables.
+    expect(screen.getByText('Zahl in der Ecke: Tische')).toBeInTheDocument();
   });
 
   it('AK-2: every person card opens the page of the person', async () => {

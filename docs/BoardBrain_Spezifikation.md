@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.42 |
+| Version | 0.47 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 10.12.2026 |
+| Stand | 17.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -56,6 +56,11 @@
 | 0.40 | 09.12.2026 | Umsetzung des Verlaufs der Importe in I4-F: Die Liste der letzten Importe kommt aus einem eigenen Verlauf, nicht aus den Sicherungspunkten, wie in E-86 entschieden (3.10); die Seite eines Imports nennt Personen, Tische und Spiele einzeln und bei geänderten Partien, was sich geändert hat (US-EI-06 AK-3, E-91) |
 | 0.41 | 09.12.2026 | K-39: Der Filter der Statistik gilt auch für die Ergebnisse einer Gruppe und bleibt beim Wechsel der Reiter stehen (neu US-ER-04 AK-3, ergänzt US-ST-03 AK-3 und 3.8; Anforderungsdokumentation 0.45, FA-ER-13, E-92) |
 | 0.42 | 10.12.2026 | I4-G: Die Export-Erinnerung liegt wie jeder Hinweis auf dem Start im Stapel über dem Logo und öffnet mit einem Tipp ein Blatt mit „Speichern“ und „Später“ (Anforderungsdokumentation E-75); statt „Jetzt sichern“ und „Daten sichern“ heißt es „Backup speichern“, weil „sichern“ in der App nur zu Sicherungspunkten gehört (E-64) (3.11, 3.13, US-EI-07 AK-1, AK-3, US-IS-01 AK-1, AK-2, AK-4) |
+| 0.43 | 14.12.2026 | Zuschnitt von I5 (Anforderungsdokumentation 0.46, E-93, E-94): Ein eigenes Spiel, an das eine Gruppe gebunden ist, lässt sich nicht löschen, Archivieren nennt die gebundenen Gruppen (neu US-VW-04 AK-6); das Spiel eines laufenden Notizblocks lässt sich weder archivieren noch löschen (3.5, neu US-VW-04 AK-7); Rückverfolgbarkeit (6) |
+| 0.44 | 15.12.2026 | Design von I5-B: Archivierte Gruppen liegen zugeklappt unter „Archiviert“ am Ende der Gruppenliste statt in einem eigenen Bereich „Archiv“ (US-VW-03 AK-1); eine einzelne Stelle heißt immer „Platz“, nicht „Rang“, „Rangliste“ und „Rangfolge“ bleiben (US-VW-09 AK-2, Product Owner bei der Abnahme) |
+| 0.45 | 15.12.2026 | I5-C: Nach dem Löschen und Ändern bestätigt eine kurze Meldung, was geschehen ist; hat der Vorgang einen Sicherungspunkt angelegt, bietet sie „Wiederherstellen“ mit genau diesem an; jede Rückfrage vor dem Löschen nennt den Sicherungspunkt „Vor Löschen“ (3.10, Entscheidung des Product Owners 15.12.2026) |
+| 0.46 | 17.12.2026 | Kleine Aufgabe K-49: Der Hinweis zum Datenverlust endet nur mit „Verstanden“; „Zum Backup“ daneben sah aus wie „Später erinnern“ und entfällt, ans Backup erinnert US-EI-07 (US-DS-04 AK-4, Meldung und Entscheidung des Product Owners 17.12.2026) |
+| 0.47 | 17.12.2026 | K-14 (Anforderungsdokumentation 0.47, E-95): Fairness der Platzierung berichtigt; jede Ziehung ist innerhalb eines Durchlaufs gleichverteilt, bei 4 Personen sind die gezeigten Ziehungen durch das verdeckte Neulosen geringfügig verschoben, und im seltenen Stand aus Anforderungsdokumentation 6.2.6 leuchtet beim Aufblinken ein Platz, der nicht gelost werden kann (3.2, US-PL-02 AK-3, US-IN-02 AK-3); die Sackgassenquote ist exakt nachgewiesen (NFA-EW-08, Test aus K-15) |
 
 ## Inhaltsverzeichnis
 
@@ -253,9 +258,9 @@ Verworfene Schritte werden anschließend wieder Schritt für Schritt durchlaufen
 
 Es gelten die Regeln aus Kapitel 6 der Anforderungsdokumentation. Ergänzend:
 
-- **Sackgasse:** Bei 4 Personen kann die Platzierung einen Stand erreichen, in dem für ein weiteres Gebäude keine gültige Inlandkreuzung mehr existiert (Beispiel siehe Anforderungsdokumentation 6.2). Bei 2 und 3 Personen ist das ausgeschlossen.
+- **Sackgasse:** Bei 4 Personen kann die Platzierung einen Stand erreichen, in dem für ein weiteres Gebäude keine gültige Inlandkreuzung mehr existiert (Anforderungsdokumentation 6.2.4). Es gibt genau eine solche Stellung; ein Durchlauf endet mit der Wahrscheinlichkeit 1/4096 darin. Bei 2 und 3 Personen ist eine Sackgasse ausgeschlossen. *(ergänzt in 0.47)*
 - **Behandlung (Variante B, E-09):** Ein Durchlauf, der in eine Sackgasse führt, wird verworfen und neu gelost – ab Beginn der Platzierung bzw. ab dem wiederholten Gebäude. Bereits angezeigte und bestätigte Gebäude werden dabei nie zurückgenommen. Für Nutzer ist eine Sackgasse nie sichtbar.
-- **Fairness:** Jede einzelne Ziehung ist gleichverteilt über alle gültigen Kreuzungen bzw. Kanten. Durch das Verwerfen von Sackgassen ist die Gesamtverteilung auf erfolgreiche Durchläufe bedingt; das wird bewusst in Kauf genommen. Die vorausschauende Gültigkeit (Variante A) ist als PP-14 geparkt.
+- **Fairness:** Innerhalb eines Durchlaufs ist jede Ziehung gleichverteilt über alle gültigen Kreuzungen bzw. Kanten. Bei 2 und 3 Personen gilt das exakt auch für jede gezeigte Ziehung. Bei 4 Personen wird nur ein Durchlauf ohne Sackgasse gezeigt; dadurch sind die gezeigten Ziehungen geringfügig verschoben (beim ersten Gebäude höchstens 0,073 %), und in 1 von 1.365 Platzierungen kann das sechste Gebäude eine gültige Kreuzung nicht bekommen. Das wird bewusst in Kauf genommen (Anforderungsdokumentation 6.2.6, E-95). Die vorausschauende Gültigkeit (Variante A) ist als PP-14 geparkt. *(berichtigt in 0.47)*
 - **Umsetzung:** Zu Beginn der Platzierung bzw. ab einem wiederholten Gebäude werden alle verbleibenden Gebäude verdeckt vorausberechnet und erst Schritt für Schritt angezeigt (Architektur, ADR-010).
 
 ### 3.3 Farbmodell
@@ -304,7 +309,7 @@ Die Mitglieder einer Gruppe sind nach dem Anlegen unveränderlich. Personennamen
 - „Beenden ohne Ergebnis“ ist ab Beginn der Generierung jederzeit möglich.
 - **Spieldauer:** Mit dem Übergang in „Laufend“ beginnt ein Timer. Er lässt sich anhalten und fortsetzen; gespeichert werden nur Zeitpunkte, deshalb läuft er auch weiter, während die App geschlossen ist, solange er nicht angehalten ist. Der Beginn und die gemessene Dauer gehen ins Ergebnis ein (3.6, US-AB-07). Wird danach ein Schritt wiederholt, läuft der Timer weiter. Die Übersicht zeigt die Dauer mit kleinen Sekunden; antippen öffnet den Verlauf mit dem Beginn und jeder Pause. Beginn und Pausen lassen sich ändern, Pausen löschen und in Minuten nachtragen (US-AB-07 AK-6, AK-7). *(neu in 0.19, E-43, ergänzt in 0.20 und 0.22)*
 - **Sperren:** Solange eine Partie in Generierung oder laufend ist, sind Import, Wiederherstellung eines Sicherungspunkts sowie Archivieren, Löschen und Ändern der Spielbindung der beteiligten Gruppe gesperrt. Die App nennt den Grund und bietet an, die Partie vorher zu beenden. Im Tisch-Editor steht der Hinweis direkt bei der Spielbindung, die Auswahl ist gesperrt und nach dem Beenden sofort frei. *(ergänzt in 0.14)*
-- **Notizblock** *(neu in 0.23, FA-NB-02, E-51)*: Ein laufender Notizblock ist eine laufende Partie im Zustand „Laufend“ ohne Generierung. Er beginnt mit „Starten“ im Blatt „Los geht’s“ (die Wahl von Spiel und Tisch davor wird wie die Vorbereitung nicht gespeichert) und endet mit dem Speichern des Ergebnisses oder mit „Beenden ohne Ergebnis“. Neben ihm startet keine Catan-Partie und kein zweiter Notizblock; die Sperren gelten für seinen Tisch, dazu lässt sich bei seinem Spiel „Punkte“ nicht abschalten. Jede gespeicherte Runde, jede Änderung und die Einstellungen übersteht einen Neustart; eine angefangene, noch nicht vollständige Runde nicht.
+- **Notizblock** *(neu in 0.23, FA-NB-02, E-51)*: Ein laufender Notizblock ist eine laufende Partie im Zustand „Laufend“ ohne Generierung. Er beginnt mit „Starten“ im Blatt „Los geht’s“ (die Wahl von Spiel und Tisch davor wird wie die Vorbereitung nicht gespeichert) und endet mit dem Speichern des Ergebnisses oder mit „Beenden ohne Ergebnis“. Neben ihm startet keine Catan-Partie und kein zweiter Notizblock; die Sperren gelten für seinen Tisch, dazu lässt sich bei seinem Spiel „Punkte“ nicht abschalten, und das Spiel lässt sich weder archivieren noch löschen (E-94, *ergänzt in 0.43*). Jede gespeicherte Runde, jede Änderung und die Einstellungen übersteht einen Neustart; eine angefangene, noch nicht vollständige Runde nicht.
 
 ### 3.6 Ergebnis
 
@@ -438,6 +443,8 @@ Aufbewahrt werden *(geändert in 0.33, E-68)*:
 Alle übrigen werden entfernt, sobald ein neuer entsteht; das sind höchstens 29. Der neu entstandene wird nie entfernt, auch wenn die Uhr des Geräts zurückgestellt wurde. Die Liste im Bereich „Sicherung“ nennt die Regel in einer Zeile. Sicherungspunkte liegen auf dem Gerät und schützen nicht vor Deinstallation, Gerätewechsel oder Defekt.
 
 Sicherungspunkte umfassen Personen, Gruppen, eigene Spiele, Partien und Ergebnisse, aber keine Einstellungen und keine laufende Partie. Eine Wiederherstellung lässt die Einstellungen unverändert. Während einer laufenden Partie ist die Wiederherstellung gesperrt (→ 3.5). Die Liste der letzten 3 Importe (US-EI-06) liegt in einem eigenen Verlauf auf dem Gerät (E-86); rückgängig gemacht wird ein Import über seinen Sicherungspunkt „Vor Import“. *(geändert in 0.40)*
+
+**Bestätigung nach Löschen und Ändern** *(neu in 0.45)*: Nach dem Löschen oder Ändern einer Person, Gruppe, eines eigenen Spiels oder eines Ergebnisses bestätigt eine kurze Meldung oben, was geschehen ist, etwa „Ergebnis gelöscht“, „Ergebnis geändert“ oder „„Spieleabend“ geändert“. Hat der Vorgang einen Sicherungspunkt angelegt („Vor Löschen“, „Vor Bearbeiten“), bietet die Meldung „Wiederherstellen“ an und öffnet genau diesen Sicherungspunkt; Archivieren und Wiederbeleben bieten „Rückgängig“. Ohne Änderung und beim Neuanlegen erscheint keine Meldung, denn das Neue steht sichtbar in der Liste. Jede Rückfrage vor dem Löschen nennt „Zurückholbar über Sicherungspunkt „Vor Löschen““.
 
 ### 3.11 Export-Erinnerung
 
@@ -582,7 +589,7 @@ Bezug: FA-VW-02 → 3.3, 3.4
 Als Nutzer möchte ich nicht mehr aktive Gruppen archivieren und bei Bedarf wiederbeleben oder endgültig löschen, damit die Übersicht aufgeräumt bleibt, ohne Statistik zu verlieren.
 Bezug: FA-VW-03, FA-VW-05
 
-- **AK-1:** Gegeben eine aktive Gruppe, wenn ich sie archiviere, dann erscheint sie nicht mehr in der Auswahl für neue Partien und Ergebnisse; ihre Partien und Statistik bleiben im Bereich „Archiv“ einsehbar.
+- **AK-1:** Gegeben eine aktive Gruppe, wenn ich sie archiviere, dann erscheint sie nicht mehr in der Auswahl für neue Partien und Ergebnisse; ihre Partien und Statistik bleiben einsehbar, die Gruppe selbst über „Archiviert“ am Ende der Gruppenliste. *(geändert in 0.44)*
 - **AK-2:** Gegeben eine archivierte Gruppe, wenn ich sie wiederbelebe, dann ist sie wieder normal nutzbar.
 - **AK-3:** Gegeben eine aktive oder archivierte Gruppe, wenn ich „Löschen“ wähle, dann erscheint eine deutliche Warnung mit der Anzahl der betroffenen Partien.
 - **AK-4:** Gegeben ich bestätige das Löschen, dann wird zuvor ein Sicherungspunkt angelegt, und die Gruppe wird mit allen ihren Partien entfernt; die Personen bleiben erhalten.
@@ -590,13 +597,15 @@ Bezug: FA-VW-03, FA-VW-05
 
 #### US-VW-04 Eigenes Spiel archivieren und löschen · S
 Als Nutzer möchte ich eigene Spiele archivieren und löschen können, damit die Spieleliste übersichtlich bleibt. *(geändert in 0.8: Umbenennen ist jetzt US-VW-07)*
-Bezug: FA-VW-04, FA-VW-05
+Bezug: FA-VW-04, FA-VW-05, FA-AB-09
 
 - **AK-1:** *(verschoben nach US-VW-07 AK-1 in 0.8)*
 - **AK-2:** Gegeben ein eigenes Spiel ohne Ergebnisse, wenn ich es lösche und bestätige, dann wird zuvor ein Sicherungspunkt angelegt und das Spiel entfernt.
 - **AK-3:** Gegeben ein eigenes Spiel mit Ergebnissen, wenn ich es löschen will, dann verhindert die App das und bietet stattdessen das Archivieren an.
 - **AK-4:** Gegeben ein archiviertes Spiel, dann erscheint es nicht in der Auswahl für neue Ergebnisse oder Gruppen; bestehende Daten und Statistiken bleiben erhalten, und ich kann es reaktivieren.
 - **AK-5:** Gegeben Catan, dann gibt es weder Archivieren noch Löschen (für Umbenennen siehe US-VW-07 AK-2). *(geändert in 0.8)*
+- **AK-6:** Gegeben ein eigenes Spiel, an das mindestens eine Gruppe gebunden ist (auch eine archivierte), wenn ich es löschen will, dann verhindert die App das und nennt die Gruppen. Wenn ich es archiviere, nennt die Warnung vorher die gebundenen Gruppen, weil sie danach nichts Neues mehr spielen können (E-93). *(neu in 0.43)*
+- **AK-7:** Gegeben ein Notizblock läuft für das Spiel, dann sind Archivieren und Löschen gesperrt (→ 3.5, E-94). *(neu in 0.43)*
 
 #### US-VW-05 Personen und Gruppen im Überblick · M
 Als Nutzer möchte ich sehen, wer in welcher Gruppe ist, und von dort zu Personen und Gruppen springen, damit ich Zusammensetzung und Farben jederzeit nachsehen kann.
@@ -640,7 +649,7 @@ Als Nutzer möchte ich auf der Seite einer Person sehen, wie sie an ihren Tische
 Bezug: FA-VW-08, FA-ER-08 → 3.7, FA-ST-03 → 3.8, E-61
 
 - **AK-1:** Gegeben die Seite einer Person, dann hat sie die Reiter „Tische“ und „Ergebnisse“ und öffnet auf „Tische“ mit Karte, Zahlen, „Umbenennen“ und ihren Tischen (US-VW-05 AK-2, US-VW-06). Der Reiter steht in der Adresse; „Zurück“ aus einem Ergebnis führt in denselben Reiter.
-- **AK-2:** Gegeben ein Tisch der Person mit Partien, dann nennt seine Zeile ihren Rang nach Siegen und ihre Siege, etwa „Rang 2 · 12 Siege“, genau wie die Rangliste der Statistik dieses Tisches ohne Filter (US-ST-02, Folgekriterien nach 3.8); Rang 1 bis 3 in Gold, Silber und Bronze. Ohne Partien steht dort nichts. Zusammengerechnete Werte über mehrere Tische gibt es nicht (US-ST-01 AK-5, E-61).
+- **AK-2:** Gegeben ein Tisch der Person mit Partien, dann nennt seine Zeile ihren Platz in der Rangliste nach Siegen und ihre Siege, etwa „Platz 2 · 12 Siege“, genau wie die Rangliste der Statistik dieses Tisches ohne Filter (US-ST-02, Folgekriterien nach 3.8); Platz 1 bis 3 in Gold, Silber und Bronze. *(geändert in 0.44: „Platz“ statt „Rang“)* Ohne Partien steht dort nichts. Zusammengerechnete Werte über mehrere Tische gibt es nicht (US-ST-01 AK-5, E-61).
 - **AK-3:** Gegeben der Reiter „Ergebnisse“, dann zeigt er alle Partien der Person an allen ihren Tischen wie „Letzte Partien“ (US-VW-08 AK-2) und vorn in der Zeile ihr Ergebnis: „Sieg“, „Unentschieden“, wenn sie mit anderen gewonnen hat, sonst bei Partien mit Plätzen ihren Platz, etwa „Platz 2 · 19:30 · Spieleabend“.
 - **AK-4:** Gegeben der Reiter „Ergebnisse“, dann kann ich die Partien wie in „Letzte Partien“ durchsuchen (US-VW-08 AK-3); ein Eintrag öffnet seine Detailansicht, „Zurück“ führt wieder zur Liste.
 - **AK-5:** Gegeben die Person hat noch keine Partie, dann sagt die Liste das. Wird ein Ergebnis eingetragen, bearbeitet oder gelöscht, sind Liste und Rang sofort aktuell.
@@ -759,7 +768,7 @@ Bezug: FA-PL-01 bis FA-PL-04, Anforderungsdokumentation Kapitel 6.2 und 6.4 → 
 
 - **AK-1:** Gegeben die Platzierungsreihenfolge P1 … Pn, dann wird in der Reihenfolge P1 … Pn, Pn … P1 platziert.
 - **AK-2:** Gegeben das Basisspiel, dann erhält jede Person zwei Siedlungen; gegeben Städte & Ritter, dann erhält jede Person in der Vorwärtsrunde eine Siedlung und in der Rückwärtsrunde eine Stadt.
-- **AK-3:** Gegeben ein neues Gebäude, dann steht es auf einer Inlandkreuzung, die an keine Kreuzung mit bestehendem Gebäude angrenzt, und jede solche Kreuzung hatte bei dieser Ziehung dieselbe Wahrscheinlichkeit.
+- **AK-3:** Gegeben ein neues Gebäude, dann steht es auf einer Inlandkreuzung, die an keine Kreuzung mit bestehendem Gebäude angrenzt, und jede solche Kreuzung hatte bei dieser Ziehung innerhalb des Durchlaufs dieselbe Wahrscheinlichkeit; bei 4 Personen verschiebt das verdeckte Neulosen die gezeigte Ziehung geringfügig (3.2, Anforderungsdokumentation 6.2.6). *(präzisiert in 0.47)*
 - **AK-4:** Gegeben 4 Personen, dann werden immer alle 8 Gebäude regelkonform gesetzt, ohne dass ein bereits angezeigtes Gebäude zurückgenommen oder eine Sackgasse sichtbar wird.
 
 #### US-PL-03 Straßen zufällig platzieren · M
@@ -814,7 +823,7 @@ Bezug: FA-IN-01, FA-IN-08 *(ergänzt in 0.16)*
 
 - **AK-1:** Gegeben die Platzierung eines Gebäudes, dann blinken vor der Festlegung mehrere gültige Kreuzungen auf, bevor die geloste hervorgehoben wird.
 - **AK-2:** Gegeben die Animation, dann blinken nur gültige Kreuzungen bzw. die an das Gebäude angrenzenden Kanten auf.
-- **AK-3:** Gegeben die Animation, dann entsteht sie ohne Kenntnis des Ergebnisses: Start, Reihenfolge und Länge sind zufällig, jeder noch leuchtende Platz ist bis zur Landung gleich wahrscheinlich das Ergebnis, erst die Landung zeigt es. *(neu in 0.16, E-39)*
+- **AK-3:** Gegeben die Animation, dann entsteht sie ohne Kenntnis des Ergebnisses: Start, Reihenfolge und Länge sind zufällig, jeder noch leuchtende Platz ist bis zur Landung gleich wahrscheinlich das Ergebnis, erst die Landung zeigt es. *(neu in 0.16, E-39)* Ausnahme bei 4 Personen: Die leuchtenden Plätze sind wegen des verdeckten Neulosens nicht ganz gleich wahrscheinlich, und im seltenen Stand aus Anforderungsdokumentation 6.2.6 leuchtet einer, der nicht gelost werden kann (E-95). *(ergänzt in 0.47)*
 - **AK-4:** Gegeben ein Stein ist gelost, dann springt ein Licht in der Farbe der Person über die gültigen Plätze, wird langsamer und landet auf dem Ergebnis; danach wird der Stein von oben gesetzt, und ein Lichtring läuft nach außen (Referenz `docs/design/d2-staging-final-preview.html`). *(neu in 0.16)*
 - **AK-5:** Gegeben die Platzierung, dann gibt es oben rechts einen Schalter „Spannungsmodus“; eingeschaltet gilt er ab dem nächsten Stein für alle folgenden, bis ich ihn ausschalte. Bei jeder neuen Partie und nach einem Neustart der App ist er aus. *(neu in 0.16, FA-IN-08)*
 - **AK-6:** Gegeben der Spannungsmodus und ein Gebäude, dann wird das Brett dunkler, alle gültigen Kreuzungen leuchten und erlöschen in zufälliger Reihenfolge, bis zwei bleiben; der Gegner ist rein zufällig. Dann hält die Darstellung mit „Zwei übrig“ an, und erst der Knopf „Duell“ startet das Duell, in dem der Stein zwischen beiden springt und auf dem Ergebnis landet. *(neu in 0.16, FA-IN-08)*
@@ -1089,7 +1098,7 @@ Bezug: FA-DS-03
 - **AK-1:** Gegeben der Bereich „Sicherung“, dann erklärt sein Erklärblatt (ⓘ), dass Sicherungspunkte auf dem Gerät liegen und nur eine Vollsicherung vor Deinstallation, Gerätewechsel, Defekt oder dem Löschen von Browserdaten schützt, und dass das Entfernen des App-Symbols einer Deinstallation gleichkommt.
 - **AK-2:** Gegeben es sind erstmals Daten gespeichert, dann wird dieser Hinweis einmalig von selbst angeboten (AK-3), auch nach einem Update aus einer Version ohne den Hinweis; die leere App zeigt ihn nicht (E-70). *(geändert in 0.33)*
 - **AK-3:** Gegeben es sind Daten gespeichert und der Hinweis ist noch nicht gelesen, dann bietet ihn auf dem Start der Hinweis „Warum ein Backup?“ mit Info-Symbol und Pfeil „›“ an, bis er gelesen ist; ein Tipp darauf öffnet ihn als eigene Seite über dem Start. Oben steht, ob der Speicher auf diesem Gerät geschützt ist, im Browser-Tab auch bei geschütztem Speicher nie als gut, sondern als Hinweis, dass die installierte App sicherer ist, und was hier hilft (z. B. die App installieren, unter Android am besten mit Chrome), darunter, dass auch die installierte App ihre Daten über den Browser verlieren kann, dass nur ein Backup schützt, mindestens im Download-Ordner, besser außerhalb des Geräts, und dass es für verlorene Daten keine Haftung gibt. *(neu in 0.34, geändert in 0.36)*
-- **AK-4:** Gegeben der Hinweis ist geöffnet, dann lassen sich „Verstanden“ und „Zum Backup“ erst nach 15 Sekunden wählen, und bis dahin lässt sich die Seite nicht verlassen; „Zum Backup“ öffnet den Bereich „Daten“. *(neu in 0.34)*
+- **AK-4:** Gegeben der Hinweis ist geöffnet, dann lässt sich „Verstanden“ erst nach 15 Sekunden wählen, und bis dahin lässt sich die Seite nicht verlassen. „Verstanden“ ist der einzige Knopf; ans Backup erinnert US-EI-07. *(neu in 0.34, geändert in 0.46)*
 - **AK-5:** Gegeben dauerhafte Hinweise auf dem Start (dieser Hinweis, „Neue Version“ aus US-UP-01), dann liegen sie in normaler Größe über dem Logo, das an seinem Platz bleibt, und verschieben nichts: „Notizblock“, „Partie“ und die Karten stehen mit und ohne Hinweis an derselben Stelle. Mehrere bilden einen Stapel: Dahinter liegt sichtbar der nächste Hinweis, darunter steht „1/2“; ein Tipp auf „1/2“ oder seitliches Wischen irgendwo auf dem Stapel zeigt den nächsten, ein Tipp auf den vorderen Hinweis öffnet ihn. Vorn liegt der Hinweis zum Datenverlust, ein Hinweis, der erscheint, während der Start offen ist, einmal vorn. Kurze Meldungen wie „Aktualisiert auf …“ oder nach dem Speichern eines Ergebnisses schweben genau über diesem Platz. *(neu in 0.36, K-37)*
 
 ### 4.13 Updates (UP)
@@ -1233,7 +1242,7 @@ Bezug: FA-NB-08, FA-NB-09, FA-ER-04, E-53
 | NFA-I18N-01, -02 | Alle sichtbaren Texte stammen aus ausgelagerten Sprachdateien; keine festen Texte im Code | Code-Review, automatisierte Prüfung | M |
 | NFA-EW-01 bis -06 | Spiele als Module, Regeln als Bausteine, Brettmodell mit optionalem Feldinhalt, Datenmodell ohne Hindernis für Synchronisation | Architektur-Review | M |
 | NFA-EW-07 | Spiellogik und Zufall durch automatisierte Tests abgesichert, einschließlich aller Abnahmekriterien zu LS, PL und SR | Automatisierter Test | M |
-| NFA-EW-08 | Die Behandlung von Sackgassen ist ein austauschbarer Baustein; die Sackgassenquote bei 4 Personen wird in Tests gemessen und dokumentiert | Automatisierter Test | S |
+| NFA-EW-08 | Die Behandlung von Sackgassen ist ein austauschbarer Baustein; die Sackgassenquote bei 4 Personen wird ohne Zufall exakt nachgewiesen (1/4096), in Tests gemessen und dokumentiert *(ergänzt in 0.47)* | Automatisierter Test | S |
 
 Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(ergänzt in 0.5)*
 
@@ -1273,7 +1282,7 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-AB-06 | US-AB-06 |
 | FA-AB-07 | US-AB-05 |
 | FA-AB-08 | US-AB-06 |
-| FA-AB-09 | US-VW-02, US-VW-03, US-EI-03, US-DS-02 |
+| FA-AB-09 | US-VW-02, US-VW-03, US-VW-04, US-EI-03, US-DS-02 |
 | FA-AB-11 | US-AB-07 |
 | FA-LS-01, FA-LS-03, FA-LS-04 | US-LS-02 |
 | FA-LS-02 | US-LS-03 |

@@ -44,7 +44,9 @@ test.describe('US-ST-01 to US-ST-05 statistics of a table (design I3-D)', () => 
     // US-ST-02: another criterion.
     await page.getByRole('radio', { name: 'Längste Serie' }).click();
     await expect(page.getByRole('region', { name: 'Podest nach Längste Serie' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Rang 1, Ben, 2 Siege in Folge' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Platz 1, Ben, 2 Siege in Folge' }),
+    ).toBeVisible();
 
     // US-ST-03 AK-1: only Catan, with victory points.
     await page
@@ -54,7 +56,7 @@ test.describe('US-ST-01 to US-ST-05 statistics of a table (design I3-D)', () => 
     await expect(page.getByRole('radio', { name: 'Ø Siegpunkte' })).toBeVisible();
     await page.getByRole('radio', { name: 'Ø Siegpunkte' }).click();
     await expect(
-      page.getByRole('button', { name: 'Rang 1, Ben, 9,00 Ø Siegpunkte' }),
+      page.getByRole('button', { name: 'Platz 1, Ben, 9,00 Ø Siegpunkte' }),
     ).toBeVisible();
 
     // US-ST-05: a record opens its match; back returns to the same view.
@@ -78,7 +80,7 @@ test.describe('US-ST-01 to US-ST-05 statistics of a table (design I3-D)', () => 
     await sheet.getByLabel('Bis').fill(day(1));
     await sheet.getByRole('button', { name: '3 Partien zeigen' }).click();
     await expect(sheet).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Rang 1, Ben, 2 Siege' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Platz 1, Ben, 2 Siege' })).toBeVisible();
   });
 
   test('US-ST-04: the progression of the wins, highlight, reading a match, filter', async ({
@@ -130,6 +132,35 @@ test.describe('US-ST-01 to US-ST-05 statistics of a table (design I3-D)', () => 
     await expect(
       progression.getByRole('img', { name: 'Verlauf der Siege: Ben 2, Clara 1, Anna 0, David 0' }),
     ).toBeVisible();
+
+    // AK-6, K-47: a tap on the slope between two matches highlights its line. Halfway up the
+    // last slope of Ben (from 1 to 2 wins) no point of a match is near.
+    await plot.evaluate((element) => {
+      element.scrollIntoView({ block: 'center' });
+    });
+    const slope = await progression.locator('svg[role="img"]').evaluate((svg) => {
+      const ends = [...svg.querySelectorAll('[data-testid^="line-"]')].map((path) =>
+        [...(path.getAttribute('d') ?? '').matchAll(/[ML]([\d.]+),([\d.]+)/gu)].map((point) => ({
+          x: Number(point[1]),
+          y: Number(point[2]),
+        })),
+      );
+      // The leader ends highest.
+      const leader = ends.reduce((a, b) => ((b.at(-1)?.y ?? 0) < (a.at(-1)?.y ?? 0) ? b : a));
+      const from = leader.at(-2) ?? { x: 0, y: 0 };
+      const to = leader.at(-1) ?? { x: 0, y: 0 };
+      const box = svg.getBoundingClientRect();
+      return { x: box.left + (from.x + to.x) / 2, y: box.top + (from.y + to.y) / 2 };
+    });
+    await page.mouse.click(slope.x, slope.y);
+    await expect(progression.getByRole('button', { name: 'Ben, 2 Siege' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    // Over the chart the mouse reads the match below it; away from it the line shows the person.
+    await page.mouse.move(1, 1);
+    await expect(progression.getByText('· 2 Siege in 3 Partien')).toBeVisible();
+
     await page
       .getByRole('radiogroup', { name: 'Spiel' })
       .getByRole('radio', { name: /Catan/u })

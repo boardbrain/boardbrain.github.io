@@ -10,6 +10,12 @@ import {
   type HighlightStep,
 } from './highlightPlan';
 
+// The statistical checks here use fixed seeds, so they never fail by chance. If a change rightly
+// alters how many random values a plan uses, all sequences shift, and one of the checks at
+// α = 0.001 may turn red without a fault (fairness report 16.11.2026, G-5). Then try another seed
+// and look at the counts; never loosen the critical value. The structure tests below need no
+// statistics: they show for every seed that nothing before the landing depends on the result.
+
 const SPOTS = ['a', 'b', 'c', 'd', 'e', 'f'] as const;
 type Spot = (typeof SPOTS)[number];
 const RUNS = 6000;
@@ -37,6 +43,35 @@ const allSteps = (plan: HighlightPlan<Spot>): HighlightStep<Spot>[] => [
 ];
 
 const spotOf = (step: HighlightStep<Spot>): Spot | null => ('spot' in step ? step.spot : null);
+
+// The same plan with every place renamed by `rename`.
+function renamed(plan: HighlightPlan<Spot>, rename: ReadonlyMap<Spot, Spot>): HighlightPlan<Spot> {
+  const to = (spot: Spot): Spot => rename.get(spot) ?? spot;
+  const step = (one: HighlightStep<Spot>): HighlightStep<Spot> =>
+    'spot' in one ? { ...one, spot: to(one.spot) } : one;
+  return {
+    ...plan,
+    spots: plan.spots.map(to),
+    result: to(plan.result),
+    hops: plan.hops.map(to),
+    lead: { ...plan.lead, steps: plan.lead.steps.map(step) },
+    duel:
+      plan.duel === null
+        ? null
+        : {
+            rival: to(plan.duel.rival),
+            turns: plan.duel.turns.map(to),
+            part: { ...plan.duel.part, steps: plan.duel.part.steps.map(step) },
+          },
+  };
+}
+
+// Every ordered pair of two different results among `spots`.
+function resultPairs(spots: readonly Spot[]): [Spot, Spot][] {
+  return spots.flatMap((one) =>
+    spots.flatMap((other): [Spot, Spot][] => (one === other ? [] : [[one, other]])),
+  );
+}
 
 // The places still lit after `count` places went out in the lead of a tension plan.
 function litAfter(plan: HighlightPlan<Spot>, count: number): string {
@@ -134,6 +169,63 @@ describe('US-IN-02 highlighting before a piece is fixed (design D-2)', () => {
     }
   });
 
+  it('AK-3: the station right before the landing is the result with 1/n (G-4)', () => {
+    for (const result of ['a', 'f'] as const) {
+      const all = plans(RUNS, (rng) => planHighlight(SPOTS, result, 'building', false, rng));
+      const counts = countBy(
+        all.map((plan) => plan.hops.at(-2)),
+        SPOTS,
+      );
+      expect(isUniform(counts), `counts ${counts.join(' ')}`).toBe(true);
+    }
+  });
+
+  it('AK-3: same seed, other result: the running light takes the same hops at the same times until the landing (structure)', () => {
+    for (const piece of ['building', 'road'] as const) {
+      const spots = piece === 'road' ? SPOTS.slice(0, 3) : SPOTS;
+      const landing = piece === 'road' ? HIGHLIGHT_MS.runRoad : HIGHLIGHT_MS.runBuilding;
+      // Steps at the landing time are the landing itself; everything before must be equal.
+      const beforeLanding = (plan: HighlightPlan<Spot>): HighlightStep<Spot>[] =>
+        plan.lead.steps.filter((step) => step.at < landing - 1e-6);
+      for (const [one, other] of resultPairs(spots)) {
+        for (let seed = 0; seed < 100; seed++) {
+          const first = planHighlight(spots, one, piece, false, new SeededRandomSource(seed));
+          const second = planHighlight(spots, other, piece, false, new SeededRandomSource(seed));
+
+          expect(second.hops.slice(0, -1)).toEqual(first.hops.slice(0, -1));
+          expect([first.hops.at(-1), second.hops.at(-1)]).toEqual([one, other]);
+          expect(beforeLanding(second)).toEqual(beforeLanding(first));
+          expect(beforeLanding(first).length).toBeGreaterThan(0);
+          expect(second.lead.duration).toBe(first.lead.duration);
+        }
+      }
+    }
+  });
+
+  it('AK-3: same seed, other result: the tension mode is the same plan up to the names of the places (structure)', () => {
+    for (const piece of ['building', 'road'] as const) {
+      const spots = piece === 'road' ? SPOTS.slice(0, 3) : SPOTS;
+      for (const [one, other] of resultPairs(spots)) {
+        // The result is renamed to the other result, the remaining places keep their order.
+        const rename = new Map<Spot, Spot>([[one, other]]);
+        const othersOfOne = spots.filter((spot) => spot !== one);
+        const othersOfOther = spots.filter((spot) => spot !== other);
+        othersOfOne.forEach((spot, index) => {
+          rename.set(spot, othersOfOther[index] ?? spot);
+        });
+        for (let seed = 0; seed < 100; seed++) {
+          const first = planHighlight(spots, one, piece, true, new SeededRandomSource(seed));
+          const second = planHighlight(spots, other, piece, true, new SeededRandomSource(seed));
+          const { spots: renamedSpots, ...rest } = renamed(first, rename);
+          const { spots: secondSpots, ...secondRest } = second;
+
+          expect(rest).toEqual(secondRest);
+          expect(new Set(renamedSpots)).toEqual(new Set(secondSpots));
+        }
+      }
+    }
+  });
+
   it('AK-3: the first light tells nothing, also for a road with three edges', () => {
     for (const result of ['a', 'c'] as const) {
       const all = plans(RUNS, (rng) => planHighlight(['a', 'b', 'c'], result, 'road', false, rng));
@@ -207,6 +299,11 @@ describe('US-IN-02 highlighting before a piece is fixed (design D-2)', () => {
         const hits = all.filter((plan) => plan.duel?.turns[station] === result).length;
         expect(isUniform([hits, all.length - hits]), `station ${String(station)}`).toBe(true);
       }
+      // G-4: the station right before the landing, whatever the number of turns.
+      const beforeLanding = all.filter((plan) => plan.duel?.turns.at(-2) === result).length;
+      expect(isUniform([beforeLanding, all.length - beforeLanding]), 'before the landing').toBe(
+        true,
+      );
     }
   });
 

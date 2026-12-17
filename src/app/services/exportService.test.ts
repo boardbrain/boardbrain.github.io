@@ -81,6 +81,7 @@ describe('US-EI-01 full backup (service)', () => {
         id: 's1',
         createdAt: NOW,
         reason: 'manual',
+        effectiveImports: [],
         content: buildSnapshotContent(sampleUserData(), { appVersion: '0.4.0', exportedAt: NOW }),
       }),
     ];
@@ -108,6 +109,7 @@ describe('US-EI-01 full backup (service)', () => {
           changedGroups: 0,
           newGames: 0,
           changedGames: 0,
+          details: { persons: [], groups: [], games: [], matchFields: {} },
         },
       ],
       effective: ['s1'],

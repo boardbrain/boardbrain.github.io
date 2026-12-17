@@ -189,6 +189,7 @@ describe('Architecture 4.4 transaction boundary', () => {
               listAll: () => repositories.persons.listAll(),
               add: () => Promise.reject(new Error('disk full')),
               update: () => Promise.reject(new Error('disk full')),
+              delete: () => Promise.reject(new Error('disk full')),
             },
           }),
         ),
@@ -784,7 +785,7 @@ describe('US-VW-07 Change the points of a custom game', () => {
     });
 
     const counting = aCustomGame({ id: unoId, scoring: 'highest-wins', updatedAt: LATER });
-    expect(result).toEqual({ ok: true, value: counting });
+    expect(result).toEqual({ ok: true, value: { game: counting, snapshot: null } });
     expect(store.customGames).toEqual([counting]);
   });
 
@@ -795,7 +796,7 @@ describe('US-VW-07 Change the points of a custom game', () => {
 
     const result = await service.changeCustomGameScoring({ gameId: unoId, scoring: 'lowest-wins' });
 
-    expect(result.ok && result.value.scoring).toBe('lowest-wins');
+    expect(result.ok && result.value.game.scoring).toBe('lowest-wins');
   });
 
   it('AK-3, K-38: the winners follow the points in the new direction (E-81)', async () => {
@@ -827,11 +828,17 @@ describe('US-VW-07 Change the points of a custom game', () => {
     store.matches = [anna3ben5];
     const service = editSetUp(store);
 
-    await service.changeCustomGameScoring({ gameId: unoId, scoring: 'lowest-wins' });
+    const result = await service.changeCustomGameScoring({ gameId: unoId, scoring: 'lowest-wins' });
 
     expect(store.snapshots).toHaveLength(1);
     const [snapshot] = store.snapshots;
     expect(snapshot?.reason).toBe('before-edit');
+    // I5-C: the message after saving offers this snapshot.
+    expect(result.ok && result.value.snapshot).toEqual({
+      id: snapshot?.id,
+      createdAt: snapshot?.createdAt,
+      reason: 'before-edit',
+    });
     expect(JSON.stringify(snapshot?.payload)).toContain(`"winnerIds":["${ben}"]`);
   });
 
@@ -853,10 +860,11 @@ describe('US-VW-07 Change the points of a custom game', () => {
     store.matches = [tie, ranking, otherGame];
     const service = editSetUp(store);
 
-    await service.changeCustomGameScoring({ gameId: unoId, scoring: 'lowest-wins' });
+    const result = await service.changeCustomGameScoring({ gameId: unoId, scoring: 'lowest-wins' });
 
     expect(store.matches).toEqual([tie, ranking, otherGame]);
     expect(store.snapshots).toEqual([]);
+    expect(result.ok && result.value.snapshot).toBeNull();
   });
 
   it('AK-4: switches points off only while no result of the game has points', async () => {

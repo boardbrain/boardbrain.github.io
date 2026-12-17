@@ -1,10 +1,8 @@
-import { AnimatePresence } from 'motion/react';
 import { useRef, useState } from 'react';
 import type { SnapshotKey, SnapshotReason } from '@/core/backup';
 import { t } from '@/i18n/t';
 import { useCurrentScorePad, useCurrentSession, useSnapshotKeys } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
-import { FloatingBanner } from '@/ui/components/FloatingBanner';
 import {
   AgainIcon,
   CalendarIcon,
@@ -26,10 +24,11 @@ import overview from '@/ui/views/management/Overview.module.css';
 import results from '@/ui/views/management/GroupResults.module.css';
 import { EndLockDialog } from './EndLockDialog';
 import { IconBox } from './MarkRow';
-import { RestoreLock, type LockKind } from './RestoreLock';
-import { failureText, RestoreSheet } from './RestoreSheet';
+import { RestoreLock, restoreLockOf } from './RestoreLock';
+import { RestoreSheet } from './RestoreSheet';
 import { SnapshotsInfoSheet } from './SnapshotsInfoSheet';
-import { REASON_TEXT, snapshotMoment, snapshotSections } from './snapshotsModel';
+import { REASON_TEXT, snapshotSections } from './snapshotsModel';
+import { useRestoreSnapshot } from './useRestoreSnapshot';
 import { useStorageStatus } from './useStorageStatus';
 import data from './DataView.module.css';
 import styles from './SnapshotsPanel.module.css';
@@ -42,9 +41,6 @@ const WARNING_ICON_SIZE = 18;
 const CLOCK_TICK_MS = 15_000;
 // Design I4-C: "Angelegt" for a moment after a manual snapshot.
 const ADDED_MS = 1500;
-// Design I4-C U1: the bar after a restore stays 10 s, after "Rückgängig" 3 s.
-const RESTORED_MS = 10_000;
-const UNDONE_MS = 3000;
 
 const REASON_ICON: Readonly<Record<SnapshotReason, (size: number) => React.JSX.Element>> = {
   'before-delete': (size) => <TrashIcon size={size} />,
@@ -54,17 +50,6 @@ const REASON_ICON: Readonly<Record<SnapshotReason, (size: number) => React.JSX.E
   'before-update': (size) => <ReloadIcon size={size} />,
   daily: (size) => <CalendarIcon size={size} />,
   manual: (size) => <ClockIcon size={size} />,
-};
-
-type Banner = {
-  readonly key: number;
-  readonly text: string;
-  /** The snapshot "Vor Wiederherstellung" that undoes the restore. */
-  readonly undo?: SnapshotKey | undefined;
-  readonly durationMs: number;
-  readonly isOk: boolean;
-  /** Design I4-D W2: a lock if a match or score pad stopped it. */
-  readonly isLocked?: boolean;
 };
 
 /**
@@ -89,11 +74,9 @@ export function SnapshotsPanel({
   const [opened, setOpened] = useState<SnapshotKey | null>(null);
   const [isAskingEnd, setIsAskingEnd] = useState(false);
   const [addedAt, setAddedAt] = useState<number | null>(null);
-  const [banner, setBanner] = useState<Banner | null>(null);
   const [failure, setFailure] = useState<{ readonly error: unknown } | null>(null);
   const isAdding = useRef(false);
-  const isUndoing = useRef(false);
-  const bannerCount = useRef(0);
+  const restore = useRestoreSnapshot();
   if (failure !== null) {
     // An unexpected error: the frame route shows the error screen (K-5).
     throw failure.error;
@@ -101,15 +84,8 @@ export function SnapshotsPanel({
   if (keys === undefined || current === undefined || pad === undefined) {
     return null;
   }
-  // AK-4: locked while a match is in generation or running or a score pad runs, also one of an
-  // unknown version, as the service checks it (Architecture 10.4).
-  const lock: LockKind | null =
-    current.status !== 'none' ? 'match' : pad.status !== 'none' ? 'score-pad' : null;
-
-  function show(next: Omit<Banner, 'key'>): void {
-    bannerCount.current += 1;
-    setBanner({ ...next, key: bannerCount.current });
-  }
+  // AK-4: locked while a match or score pad runs.
+  const lock = restoreLockOf(current, pad);
 
   function add(): void {
     if (isAdding.current) {
@@ -124,57 +100,6 @@ export function SnapshotsPanel({
         setTimeout(() => {
           setAddedAt((shown) => (shown === at ? null : shown));
         }, ADDED_MS);
-      },
-      (error: unknown) => {
-        setFailure({ error });
-      },
-    );
-  }
-
-  async function restore(snapshot: SnapshotKey): Promise<string | null> {
-    try {
-      const result = await backups.restore(snapshot.id);
-      if (!result.ok) {
-        // A match started in another window since the sheet opened: the lock shows by itself.
-        return result.error === 'session-active' ? null : failureText(result.error);
-      }
-      setOpened(null);
-      show({
-        text: t('sicherungspunkte.wiederhergestellt', {
-          zeitpunkt: snapshotMoment(snapshot.createdAt, new Date()),
-        }),
-        undo: result.value,
-        durationMs: RESTORED_MS,
-        isOk: true,
-      });
-      return null;
-    } catch (error: unknown) {
-      setFailure({ error });
-      return null;
-    }
-  }
-
-  function undo(before: SnapshotKey): void {
-    if (isUndoing.current) {
-      return;
-    }
-    isUndoing.current = true;
-    backups.restore(before.id).then(
-      (result) => {
-        isUndoing.current = false;
-        show(
-          result.ok
-            ? { text: t('sicherungspunkte.rueckgaengigGemacht'), durationMs: UNDONE_MS, isOk: true }
-            : {
-                text:
-                  result.error === 'session-active'
-                    ? t('sicherungspunkte.partieLaeuft')
-                    : failureText(result.error),
-                durationMs: RESTORED_MS,
-                isOk: false,
-                isLocked: result.error === 'session-active',
-              },
-        );
       },
       (error: unknown) => {
         setFailure({ error });
@@ -275,7 +200,11 @@ export function SnapshotsPanel({
             setOpened(null);
             setIsAskingEnd(true);
           }}
-          onRestore={() => restore(opened)}
+          onRestore={() =>
+            restore(opened, () => {
+              setOpened(null);
+            })
+          }
           onClose={() => {
             setOpened(null);
           }}
@@ -298,33 +227,6 @@ export function SnapshotsPanel({
           }}
         />
       )}
-      {/* One bar at a time: the next one comes once the last has gone. */}
-      <AnimatePresence mode="wait">
-        {banner !== null && (
-          <FloatingBanner
-            key={banner.key}
-            tone={banner.isOk ? 'ok' : 'warning'}
-            symbol={banner.isOk ? 'check' : banner.isLocked === true ? 'lock' : 'alert'}
-            text={banner.text}
-            action={
-              banner.undo === undefined
-                ? undefined
-                : {
-                    label: t('sicherungspunkte.rueckgaengig'),
-                    onClick: () => {
-                      if (banner.undo !== undefined) {
-                        undo(banner.undo);
-                      }
-                    },
-                  }
-            }
-            durationMs={banner.durationMs}
-            onClose={() => {
-              setBanner((shown) => (shown?.key === banner.key ? null : shown));
-            }}
-          />
-        )}
-      </AnimatePresence>
     </>
   );
 }

@@ -1970,6 +1970,36 @@
         min-width: 0;
         padding: 6px 8px;
       }
+      /* I5-B Q1 (nachgezogen): Textknöpfe mit Symbol statt Pillen. */
+      .q1Acts {
+        display: grid;
+        gap: 2px;
+        justify-items: center;
+      }
+      .q1Row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 8px;
+        justify-content: center;
+      }
+      .q1Btn {
+        display: inline-flex;
+        gap: 7px;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 10px;
+        font: inherit;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--accent-text);
+        background: none;
+        border: 0;
+        border-radius: 999px;
+      }
+      .q1Btn.q1Del {
+        font-size: 0.92rem;
+        color: var(--status-error);
+      }
       .pillRow {
         display: flex;
         flex-wrap: wrap;
@@ -2219,6 +2249,7 @@
         box: 'M3 7h18v4H3zM5 11v9h14v-9M10 15h4',
         flip: 'M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5',
       };
+      ICONS.archive = 'M5 3h14v18H5zM5 12h14M10 7.5h4M10 16.5h4';
       function icon(name, size = 22) {
         const ns = 'http://www.w3.org/2000/svg';
         const svg = document.createElementNS(ns, 'svg');
@@ -2683,17 +2714,18 @@
         return h('button', { class: 'pillBtn' + (cls ? ' ' + cls : ''), onclick }, ic && icon(ic, 15), label);
       }
       // `label`: "Umbenennen" (person, game) or "Bearbeiten" (table); `aria` names the thing for screen readers.
-      function actions(label, aria, onEdit, centered) {
+      function actions(label, aria, onEdit, centered, deleteLabel) {
         if (state.tableAct === 'A')
           return { head: h('div', { style: { display: 'flex', gap: '8px' } }, h('button', { class: 'iconBtn', 'aria-label': aria, style: { color: 'var(--accent-text)' }, onclick: onEdit }, icon('pen', 20)), state.later && ph(moreButton(), 'I5')) };
-        return { below: h('div', { class: 'pillRow', style: centered ? { justifyContent: 'center' } : {} }, pill(label, 'pen', onEdit, 'accentPill'), state.later && ph(h('div', { class: 'pillRow' }, pill('Archivieren', 'box'), pill('Löschen', 'trash', null, 'dangerText')), 'I5')) };
+        // I5-B Q1 (nachgezogen): Text mit Symbol statt Pillen, „… löschen“ rot darunter, immer mittig.
+        return { below: h('div', { class: 'q1Acts' }, h('div', { class: 'q1Row' }, h('button', { class: 'q1Btn', onclick: onEdit }, icon('pen', 16), label), h('button', { class: 'q1Btn' }, icon('archive', 16), 'Archivieren')), h('button', { class: 'q1Btn q1Del' }, deleteLabel)) };
       }
 
       // ---------- person page (D9 from I1-E, with renaming) ----------
       function personPage(p) {
         const gs = groupsOf(p.id);
         const nb = nameBlock('person', p.id, p.name);
-        const lb = actions('Umbenennen', p.name + ' umbenennen', () => startRename('person', p.id));
+        const lb = actions('Umbenennen', p.name + ' umbenennen', () => startRename('person', p.id), true, 'Person löschen');
         const mini = h('div', { class: 'e-card', style: { width: '112px', flex: 'none', gap: '6px', padding: '14px 6px' } },
           h('span', { class: 'corner small' }, gs.length),
           h('span', { style: { display: 'grid', placeItems: 'center', width: '50px', height: '50px', fontSize: '1.4rem', fontWeight: '800', color: 'var(--accent-text)', border: '2px solid var(--accent-text)', borderRadius: '50%' } }, p.name[0]),
@@ -2723,7 +2755,7 @@
         const tabs = state.later ? h('div', { class: 'tabs', role: 'tablist' }, tabBtn('members', 'Am Tisch'), tabBtn('results', 'Ergebnisse'), tabBtn('stats', 'Statistik')) : h('h2', {}, 'Am Tisch · ' + g.members.length);
         const body = tab === 'results' ? resultsMock(g) : tab === 'stats' ? statsMock(g) : memberRows(g);
         const edit = () => openEditor(g);
-        const acts = actions('Bearbeiten', 'Tisch bearbeiten', edit, true);
+        const acts = actions('Bearbeiten', 'Tisch bearbeiten', edit, true, 'Tisch löschen');
         const top = h('div', { style: { display: 'grid', gap: '12px' } },
           bigTable(g, size, false),
           h('div', { class: 'factGrid', style: { justifyContent: 'center' } }, h('span', { class: 'factLine' }, h('span', { class: 'small' }, bindingLong(g))), factLine(g.members.length, 'Personen'), h('span', { class: 'factLine' }, h('span', { class: 'small muted' }, 'angelegt am ' + tableSince(g)))),
@@ -2904,7 +2936,7 @@
       function gamePage(x) {
         const tables = boundTo(x);
         const nb = nameBlock('game', x.id, x.name);
-        const lb = actions('Umbenennen', x.name + ' umbenennen', () => startRename('game', x.id));
+        const lb = actions('Umbenennen', x.name + ' umbenennen', () => startRename('game', x.id), true, 'Spiel löschen');
         const mini = h('div', { class: 'e-card', style: { width: '112px', flex: 'none', gap: '6px', padding: '14px 6px' } },
           h('span', { class: 'corner small' }, tables.length), h('span', { class: 'gameIcon' }, icon('dice', 28)), h('strong', { class: 'small ellipsis' }, x.name), h('span', { class: 'corner br small' }, tables.length));
         const facts = h('div', { style: { display: 'grid', gap: '8px', alignContent: 'center', minWidth: '0', flex: '1' } },
@@ -2977,7 +3009,7 @@
         el.setSelectionRange(pos, pos);
       }
       function render() {
-        document.getElementById('list-row').replaceChildren(h('span', { class: 'label' }, 'Final'), h('span', { class: 'small' }, 'Knöpfe B Kleine Pillen (Personen-, Tisch- und Spielseite gleich) · Umbenennen an Ort und Stelle · Tisch bearbeiten wie Neuer Tisch ohne Bank · Rückfrage bei ungespeicherten Änderungen · Design Holz'));
+        document.getElementById('list-row').replaceChildren(h('span', { class: 'label' }, 'Final'), h('span', { class: 'small' }, 'Knöpfe B, seit I5-B als Text mit Symbol (Personen-, Tisch- und Spielseite gleich) · Umbenennen an Ort und Stelle · Tisch bearbeiten wie Neuer Tisch ohne Bank · Rückfrage bei ungespeicherten Änderungen · Design Holz'));
         document.getElementById('detail-row').replaceChildren();
         document.getElementById('frame-row').replaceChildren(...chips('Gerät', Object.entries(FRAMES), state.frame, (k) => { if (k !== 'device') state.lastFrame = k; state.frame = k; }));
         const p = (n) => DB.persons.find((x) => x.name === n);
@@ -3006,14 +3038,14 @@
         const spec = (title, rows) => h('div', { class: 'card spec' }, h('h2', {}, title), h('ul', {}, rows.map((r) => h('li', { class: 'small' }, r))));
         return h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(20rem, 1fr))', gap: '14px', maxWidth: '1180px', margin: '24px auto 0' } },
           spec('Person umbenennen (US-VW-06)', [
-            'Kleine Pille „✎ Umbenennen“ unter der Karte (wie „Bearbeiten“ am Tisch). Beim Antippen ersetzen Eingabefeld und „Abbrechen | Speichern“ nebeneinander die Zeilen „dabei seit“ und die Pillen; die Höhe bleibt gleich, darunter verschiebt sich nichts. Nur ein Fehler oder Hinweis erscheint darunter.',
+            '„✎ Umbenennen“ als Text mit Symbol mittig unter der Karte, daneben „Archivieren“, darunter rot „Person löschen“ (seit I5-B Q1; vorher kleine Pille). Beim Antippen ersetzen Eingabefeld und „Abbrechen | Speichern“ nebeneinander die Zeilen „dabei seit“ und die Pillen; die Höhe bleibt gleich, darunter verschiebt sich nichts. Nur ein Fehler oder Hinweis erscheint darunter.',
             'Gespeichert wird erst mit „Speichern“ oder der Eingabetaste; „Abbrechen“ oder Esc verwirft ohne Rückfrage, weil das ausdrücklich gewählt ist.',
             'Alles wird schon beim Tippen geprüft, auch bei Spielen und Tischen: Ein Fehler erscheint sofort unter der Karte, und „Speichern“ bleibt gesperrt – bei leerem oder unverändertem Namen ebenso.',
             'Personennamen sind app-weit eindeutig (E-31): Heißt schon eine andere Person so, auch eine archivierte, erscheint sofort beim Tippen ein Fehler, und Speichern bleibt gesperrt (AK-2). Ebenso beim Anlegen (US-PG-01 AK-3).',
             'Der neue Name erscheint danach überall: Liste, Tische, Spielraum (AK-1).',
           ]),
           spec('Tisch bearbeiten (US-VW-02)', [
-            'Kleine Pille „✎ Bearbeiten“ zentriert unter den Angaben; Adresse #/verwaltung/gruppen/‹id›/bearbeiten, damit die Android-Zurück-Taste ihn schließt.',
+            '„✎ Bearbeiten“ als Text mit Symbol zentriert unter den Angaben, daneben „Archivieren“, darunter rot „Tisch löschen“ (seit I5-B Q1); Adresse #/verwaltung/gruppen/‹id›/bearbeiten, damit die Android-Zurück-Taste ihn schließt.',
             'Aussehen wie „Neuer Tisch“: auf dem Handy eine eigene Seite, auf Tablet und PC ein Fenster. Statt der Bank der Hinweis, dass die Personen fest sind (AK-2).',
             'Farben tauschen wie beim Anlegen. Ändert sich die Bindung, bleiben vorhandene Farben; fehlende Catan-Farben werden automatisch vergeben, bei „Catan ausschließen“ fallen sie weg (AK-4, AK-6).',
             '„Nur Catan“ und „Catan ausschließen“ ab 5 Personen gesperrt mit Grund (AK-3).',
@@ -3023,7 +3055,7 @@
           spec('Eigenes Spiel (US-VW-07)', [
             'Eigene Spiele in der Spieleliste sind jetzt Zeilen mit ›; sie öffnen die neue Spielseite #/verwaltung/spiele/‹id›.',
             'Spielseite im Stil der Personenseite: Karte, Name, „angelegt am“, Tische nur für dieses Spiel. Später: Ergebnisse, Statistik (I3), Archivieren, Löschen (I5).',
-            'Umbenennen wie bei Personen: Pille „✎ Umbenennen“ unter der Karte. Ein Name, den schon ein anderes Spiel oder Catan trägt, zeigt beim Tippen einen Fehler und sperrt „Speichern“.',
+            'Umbenennen wie bei Personen: „✎ Umbenennen“ als Text mit Symbol unter Karte und Angaben (seit I5-B Q1). Ein Name, den schon ein anderes Spiel oder Catan trägt, zeigt beim Tippen einen Fehler und sperrt „Speichern“.',
             'Catan ist fest eingebaut: keine Spielseite, kein Umbenennen (AK-2).',
           ]),
           spec('Rückfrage beim Verlassen', [

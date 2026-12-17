@@ -4,6 +4,32 @@ Alle nennenswerten Änderungen an BoardBrain stehen in dieser Datei. Der Aufbau 
 
 Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *Entfernt* und *Sicherheit*.
 
+## [0.5.0] – 2026-12-17
+
+Vierte Testversion: Verwaltung und Archiv. Personen, Tische und eigene Spiele archivieren, wiederbeleben und löschen, mit Sicherungspunkt zum Zurückholen; kurze Bestätigungen nach Änderungen; eine übersichtlichere Diagnose. Gespeicherte Daten bleiben erhalten. Das Update zeigt sich auf dem Start als „Neue Version“ und legt vorher den Sicherungspunkt „Vor Update“ an.
+
+### Neu
+
+- Personen, Tische und eigene Spiele lassen sich archivieren, wiederbeleben und löschen, jeweils auf ihrer Seite. Archiviertes ist für Neues nicht mehr wählbar, Ergebnisse und Statistik bleiben. Danach bietet eine Meldung „Rückgängig“.
+- Vor dem Löschen nennt die App, was mitgeht, etwa die Partien eines Tisches. Ein Sicherungspunkt „Vor Löschen“ hält den Stand fest; die Meldung danach bietet „Wiederherstellen“.
+- Geht Löschen nicht, etwa weil eine Person noch an einem Tisch sitzt oder ein Spiel Ergebnisse hat, nennt die App den Grund und bietet „Stattdessen archivieren“ an.
+- Archiviertes liegt in jeder Liste zugeklappt am Ende unter „Archiviert“; die Suche findet es mit. Ist ein Name an etwas Archiviertes vergeben, sagt die App das und führt hin.
+- Nach dem Löschen oder Bearbeiten eines Ergebnisses und nach dem Ändern einer Person, eines Tisches oder eines Spiels bestätigt eine kurze Meldung, was geschehen ist. Hat die App dabei einen Sicherungspunkt angelegt, bietet die Meldung „Wiederherstellen“.
+
+### Geändert
+
+- „Bearbeiten“ und „Umbenennen“ stehen auf Personen-, Tisch-, Spiel- und Ergebnisseite als Text mit Symbol statt als Pille.
+- Die Zahlen auf den Karten der Verwaltung zählen nur Aktive.
+- Die Personenseite nennt die Stelle in der Rangliste eines Tisches „Platz“ statt „Rang“, wie das Podest und die Ergebnisse.
+- Die Personenliste erklärt wie Tische und Spiele die Zahl in der Ecke der Karten.
+- Die Rückfrage vor dem Löschen eines Ergebnisses sagt „Zurückholbar über Sicherungspunkt „Vor Löschen““ statt „Lässt sich nicht rückgängig machen“.
+- Die Diagnose ist neu geordnet: Die letzten Fehler stehen direkt unter der Zusammenfassung, die übrigen Werte in Gruppen zum Aufklappen mit Kurzwert im Kopf, der Würfeltest am Ende. Speicher und Backup haben eine eigene Gruppe, der belegte Speicher steht in ihrem Kopf. Der Bericht folgt derselben Reihenfolge.
+- Der Hinweis zum Datenverlust endet nur noch mit „Verstanden“. „Zum Backup“ daneben sah aus wie „Später erinnern“; ans Backup erinnert weiter „Backup fällig“.
+
+### Behoben
+
+- Im Verlauf der Siege hebt ein Tipp auf die Schräge zwischen zwei Partien die Linie jetzt hervor; bisher trafen nur Tipps nahe an den Punkten der Partien.
+
 ## [0.4.0] – 2026-12-10
 
 Dritte Testversion: Daten sichern, mitnehmen und zusammenführen. Backups als Datei, Sicherungspunkte zum Zurückgehen, Import von Backups und Dateien von Freunden, Updates erst nach Bestätigung. Gespeicherte Daten bleiben erhalten.
@@ -128,6 +154,7 @@ Erste Veröffentlichung: ein technischer Platzhalter, der zeigt, dass Aufbau, Pr
 
 - Die App lädt Inhalte nur von ihrer eigenen Adresse (Content Security Policy).
 
+[0.5.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.2.0...v0.3.0

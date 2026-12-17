@@ -40,9 +40,19 @@ export const MAX_PLAN_ATTEMPTS = 10_000;
 
 /**
  * Variant B (E-09, Requirements 6.2.5): draws all remaining buildings hidden; a run that ends
- * in a dead end is discarded and drawn again from the first open building. Every single draw
- * stays uniform over the valid vertices (Requirements 6.2.3, 6.2.6). Only a complete run is
- * returned, so nobody ever sees a dead end (US-PL-02 AK-4).
+ * in a dead end is discarded and drawn again from the first open building. Only a complete run
+ * is returned, so nobody ever sees a dead end (US-PL-02 AK-4).
+ *
+ * Fairness (fairness report 16.11.2026, 4.1.4; proven without randomness in `planner.test.ts`):
+ * within a run every draw is uniform over the valid vertices (Requirements 6.2.3). With 2 and 3
+ * persons no run can end in a dead end, so every shown draw is exactly uniform. With 4 persons a
+ * run ends in a dead end with exactly 1/4096, and there is only one: the first six buildings on
+ * the six vertices one edge outward from the centre hex (Requirements 6.2.4). As only runs
+ * without it are shown, a shown draw is slightly shifted: the first building lies on one of
+ * those six vertices with 4092/4095 · 1/24 instead of 1/24 (−0.073 %), elsewhere with
+ * 4096/4095 · 1/24 (+0.024 %). The shift grows as the dead end comes closer and gets rarer at
+ * the same time; in 1 of 1,365 placements five of the six vertices are taken, and the sixth can
+ * no longer be drawn for building 6.
  */
 export class RetryOnDeadEnd implements BuildingPlanner {
   private readonly maxAttempts: number;

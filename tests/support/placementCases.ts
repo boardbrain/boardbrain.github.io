@@ -19,6 +19,27 @@ export function centreBlockers(board: Board): VertexId[] {
 }
 
 /**
+ * The three kinds of inland vertices of the fairness report 16.11.2026 (4.1.4): A the six
+ * corners of the centre hex, B the six `centreBlockers`, C the twelve others at the outer hexes.
+ */
+export type VertexKind = 'A' | 'B' | 'C';
+
+/**
+ * Kind of every inland vertex of the board.
+ */
+export function inlandVertexKinds(board: Board): ReadonlyMap<VertexId, VertexKind> {
+  const blockers = centreBlockers(board);
+  return new Map(
+    board.inlandVertices.map((id): [VertexId, VertexKind] => {
+      if (board.vertices.get(id)?.hexes.some((hex) => hex.q === 0 && hex.r === 0) ?? false) {
+        return [id, 'A'];
+      }
+      return [id, blockers.includes(id) ? 'B' : 'C'];
+    }),
+  );
+}
+
+/**
  * Random words that make the draws pick the given buildings in this order, starting from the
  * fixed buildings. Each word is the index of the vertex among the valid vertices of its draw.
  */

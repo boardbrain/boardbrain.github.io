@@ -117,20 +117,3 @@
   color: var(--color-text-muted);
   text-align: center;
 }
-
-/* BL1: "Bearbeiten" in the middle, 18 px below it "Ergebnis löschen" in the danger colour. */
-.actions {
-  display: grid;
-  gap: 18px;
-  justify-items: center;
-}
-
-.delete {
-  min-height: var(--touch-target-min);
-  padding: 0 var(--space-3);
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--color-danger-text);
-  background: none;
-  border-radius: 999px;
-}

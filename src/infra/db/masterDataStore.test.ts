@@ -3,7 +3,7 @@ import { aMatch } from '@tests/support/resultFakes';
 import { createTestDb } from '@tests/support/testDatabase';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { MasterDataStore } from '@/app/ports';
-import { toGameId, toMatchId, toPersonId } from '@/core/model';
+import { toGameId, toGroupId, toMatchId, toPersonId } from '@/core/model';
 import { InvariantError } from '@/core/shared';
 import type { BoardBrainDb } from './database';
 import { createDexieMasterDataStore } from './masterDataStore';
@@ -150,6 +150,65 @@ describe('US-VW-02, US-VW-06, US-VW-07 updating master data', () => {
   );
 });
 
+describe('I5-A deleting master data (US-VW-01, US-VW-03, US-VW-04)', () => {
+  it('removes a person, a group and a custom game and records each change', async () => {
+    const anna = aPerson();
+    const duo = aGroup();
+    const uno = aCustomGame();
+    await store.transaction(async ({ persons, groups, customGames }) => {
+      await persons.add(anna);
+      await groups.add(duo);
+      await customGames.add(uno);
+    });
+
+    await store.transaction(({ persons }) => persons.delete(anna.id, EARLIER));
+    expect(await db.meta.get('state')).toMatchObject({ value: { lastUserDataChangeAt: EARLIER } });
+    await store.transaction(({ groups }) => groups.delete(duo.id, LATER));
+    await store.transaction(({ customGames }) => customGames.delete(uno.id, LATER));
+
+    expect(await db.persons.count()).toBe(0);
+    expect(await db.groups.count()).toBe(0);
+    expect(await db.games.count()).toBe(0);
+    expect(await db.meta.get('state')).toMatchObject({ value: { lastUserDataChangeAt: LATER } });
+  });
+
+  it('US-VW-03 AK-4: removes the matches of a group and tells how many', async () => {
+    const other = toGroupId('00000000-0000-4000-8000-0000000000c2');
+    const ofOther = aMatch({
+      id: toMatchId('00000000-0000-4000-8000-0000000000d3'),
+      groupId: other,
+    });
+    await db.matches.bulkAdd([
+      aMatch(),
+      aMatch({ id: toMatchId('00000000-0000-4000-8000-0000000000d2') }),
+      ofOther,
+    ]);
+
+    const count = await store.transaction(({ matches }) =>
+      matches.deleteByGroup(aGroup().id, LATER),
+    );
+
+    expect(count).toBe(2);
+    expect(await db.matches.toArray()).toEqual([ofOther]);
+    expect(await db.meta.get('state')).toMatchObject({ value: { lastUserDataChangeAt: LATER } });
+  });
+
+  it('US-VW-04 AK-3: counts the matches of a game', async () => {
+    const unoId = toGameId('00000000-0000-4000-8000-0000000000b1');
+    await db.matches.bulkAdd([
+      aMatch({ gameId: unoId }),
+      aMatch({ id: toMatchId('00000000-0000-4000-8000-0000000000d2'), gameId: unoId }),
+    ]);
+
+    expect(await store.transaction(({ matches }) => matches.countByGame(unoId))).toBe(2);
+    expect(
+      await store.transaction(({ matches }) =>
+        matches.countByGame(toGameId('00000000-0000-4000-8000-0000000000b2')),
+      ),
+    ).toBe(0);
+  });
+});
+
 describe('US-VW-07 AK-4 matches with points of a game', () => {
   const unoId = toGameId('00000000-0000-4000-8000-0000000000b1');
   const otherId = toGameId('00000000-0000-4000-8000-0000000000b2');
@@ -214,6 +273,7 @@ describe('K-38 new winners after a new direction', () => {
         id: 'snapshot-1',
         createdAt: LATER,
         reason: 'before-edit',
+        effectiveImports: [],
         sizeBytes: 2,
         payload: {},
       }),

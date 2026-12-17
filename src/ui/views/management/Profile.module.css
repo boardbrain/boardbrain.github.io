@@ -5,6 +5,16 @@
   align-items: center;
 }
 
+/* Game page (I5-B): profile and actions as one block, only as wide as the profile, so the
+   centred actions stand below it on a wide page too. */
+.head {
+  display: grid;
+  gap: var(--space-6);
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+}
+
 .card {
   position: relative;
   display: grid;
@@ -87,9 +97,7 @@
   white-space: nowrap;
 }
 
-/* Row of small actions below the card (design I1-F, variant B). */
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+/* Design I5-B S1: the stripe of an archived game, which has no tabs, right below the head. */
+.stripe {
+  margin-top: -8px;
 }

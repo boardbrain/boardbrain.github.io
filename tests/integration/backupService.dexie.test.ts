@@ -113,11 +113,15 @@ describe('I4-A services on the database (US-DS-01 to US-DS-03, US-ER-05 AK-2)', 
       appVersion: TEST_APP_VERSION,
     });
 
-    expect(await results.delete(DUO_UNO)).toEqual({ ok: true, value: undefined });
+    const deleted = await results.delete(DUO_UNO);
 
     const [snapshot, ...others] = await db.snapshots.toArray();
     expect(others).toEqual([]);
     expect(snapshot?.reason).toBe('before-delete');
+    expect(deleted).toEqual({
+      ok: true,
+      value: { id: snapshot?.id, createdAt: snapshot?.createdAt, reason: 'before-delete' },
+    });
     const content = readExportFile(snapshot?.payload, { builtInGameIds: SUPPORTED_GAME_IDS });
     expect(content.ok && content.value.data.matches.map((match) => match.id)).toContain(DUO_UNO);
     expect(await db.matches.get(DUO_UNO)).toBeUndefined();
