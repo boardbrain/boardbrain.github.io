@@ -6,7 +6,11 @@ import {
   inlandVertexKinds,
   wordsForBuildings,
 } from '@tests/support/placementCases';
-import { enumerateRuns, type Occupation } from '@tests/support/placementEnumeration';
+import {
+  deadEndChances,
+  enumerateRuns,
+  type Occupation,
+} from '@tests/support/placementEnumeration';
 import { ScriptedRandomSource } from '@tests/support/scriptedRandomSource';
 import { SeededRandomSource } from '@tests/support/seededRandomSource';
 import fc from 'fast-check';
@@ -161,10 +165,14 @@ describe('NFA-EW-08 Dead ends of a run, exact over all occupations (Requirements
   it('with 4 persons the first shown building is 4092/4095 · 1/24 on B and 4096/4095 · 1/24 elsewhere', () => {
     // Only runs without a dead end are shown, so the first building is weighted with the chance
     // that the run starting there succeeds: (1 − dead end | first) / (1 − 1/4096).
-    for (const [vertex, kind] of inlandVertexKinds(board)) {
-      const { deadEnds, denominator } = enumerateRuns(board, rules, 8, [vertex]);
+    const deadEndChance = deadEndChances(board, rules, 8);
+    const fromEmpty = deadEndChance([]);
+    expect(fromEmpty.numerator * 4096n).toBe(fromEmpty.denominator);
 
-      expect(sum(deadEnds) * (kind === 'B' ? 1024n : 1n)).toBe(kind === 'B' ? denominator : 0n);
+    for (const [vertex, kind] of inlandVertexKinds(board)) {
+      const { numerator, denominator } = deadEndChance([vertex]);
+
+      expect(numerator * (kind === 'B' ? 1024n : 1n)).toBe(kind === 'B' ? denominator : 0n);
     }
   });
 });
