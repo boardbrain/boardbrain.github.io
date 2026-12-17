@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Reihenfolge, Zuschnitt der Story-Bündel und Ablauf der Sitzungen mit Claude Code |
-| Version | 0.100 |
+| Version | 0.101 |
 | Stand | 17.12.2026 |
 | Grundlage | BoardBrain_Spezifikation.md (2.2, 2.3, 2.5), Entwicklungsrichtlinien.md (2, 14), BoardBrain_Anforderungsdokumentation.md (13, E-32, E-38, E-39), BoardBrain_Architektur.md (13.6) |
 | Sprache | Deutsch |
@@ -113,6 +113,7 @@
 | 0.98 | 17.12.2026 | Kleine Aufgaben K-15 „Tests zu Zufall und Inszenierung schärfen“ und K-16 „Ganze Generierungen statistisch prüfen“ vor Release 0.5.0 (neue Zeile 7f) und umgesetzt (#119): exakter Sackgassen-Test ohne Zufall, Grenzen der Sackgassen-Messung, Strukturtest des Aufblinkens, Straße an allen drei Arten von Kreuzungen, Wiederholungen der Suite auf GitHub gezählt, 100.000 ganze Generierungen in der statistischen Suite; K-14 folgt als eigener Doku-PR (Wunsch des Product Owners 17.12.2026) (2, 6) |
 | 0.99 | 17.12.2026 | Kleine Aufgabe K-14 „Fairness der Platzierung genau beschreiben“ vor Release 0.5.0 (neue Zeile 7g) und umgesetzt (#120): Anforderungsdokumentation 0.47 mit E-95 (Fund G-2 Weg A, Entscheidung des Product Owners 17.12.2026), Spezifikation 0.47, Architektur 0.88, `docs/test-reports/sackgassen.md` 0.2 (2, 6) |
 | 0.100 | 17.12.2026 | Neue kleine Aufgabe K-50 „WebKit-Hänger im vollen Lauf“ und umgesetzt (#121): lokal höchstens drei WebKit-Browser gleichzeitig, Abfrage der Seite nach einer Zeitüberschreitung (Auftrag des Product Owners 17.12.2026) (2, 6) |
+| 0.101 | 17.12.2026 | Release 0.5.0 vorbereitet (#123); die Suche nach Resten aus der Entwicklung fand nichts, ein eigener Aufräum-PR entfällt; dabei einen unzuverlässigen Komponententest der Tischseite repariert (2, 11) |
 
 ## 1. Zweck
 
@@ -164,7 +165,7 @@ Rangfolge bei Widerspruch bleibt: Anforderungen > Spezifikation > Architektur > 
 | 7f | Kleine Aufgaben K-15 „Tests zu Zufall und Inszenierung schärfen“ und K-16 „Ganze Generierungen statistisch prüfen“ (Kapitel 6) *(neu in 0.98)* | nach K-49, vor Release 0.5.0; ein gemeinsamer PR, K-14 als Doku-PR danach (Wunsch des Product Owners) | umgesetzt (#119) |
 | 7g | Kleine Aufgabe K-14 „Fairness der Platzierung genau beschreiben“ (Kapitel 6) *(neu in 0.99)* | nach K-15 und K-16, vor Release 0.5.0; reiner Doku-PR (Wunsch des Product Owners) | umgesetzt (#120) |
 | 7h | Kleine Aufgabe K-50 „WebKit-Hänger im vollen Lauf“ (Kapitel 6) *(neu in 0.100)* | sofort, unabhängig vom Release (Auftrag des Product Owners) | umgesetzt (#121) |
-| 7a | Release 0.5.0 als Vorabversion nach Richtlinien 3.8 mit I5, K-45, K-46, K-47, K-49, K-14, K-15 und K-16 *(neu in 0.88, K-46 ergänzt in 0.94, K-47 in 0.95, K-49 in 0.97, K-15 und K-16 in 0.98, K-14 in 0.99)* | nach I5, K-46, K-47, K-49, K-14, K-15 und K-16 | offen |
+| 7a | Release 0.5.0 als Vorabversion nach Richtlinien 3.8 mit I5, K-45, K-46, K-47, K-49, K-14, K-15 und K-16 *(neu in 0.88, K-46 ergänzt in 0.94, K-47 in 0.95, K-49 in 0.97, K-15 und K-16 in 0.98, K-14 in 0.99)* | nach I5, K-46, K-47, K-49, K-14, K-15 und K-16 | vorbereitet (#123) |
 | 8 | Inkrement I6 Einstellungen und Feinschliff | nach I5 | offen |
 | 9 | Release 1.0 nach Richtlinien 3.8 mit manueller Abnahme (`docs/Abnahme-Checkliste.md`); davor K-43 *(ergänzt in 0.83)* und K-44 *(ergänzt in 0.86)* | nach I6 | offen |
 
@@ -830,5 +831,5 @@ Ergebnis: Stammdaten vollständig pflegbar (Spezifikation 2.3). Als ganzer Block
 
 ### Hinweise
 
-- **Release 0.5.0** folgt nach I5 mit K-45 (Kapitel 2, Zeile 7a); davor kommen in einem eigenen PR die Reste weg, die es nur während der Entwicklung gab (Entwicklungsrichtlinien 3.8).
+- **Release 0.5.0** folgt nach I5 mit K-45 (Kapitel 2, Zeile 7a); davor kommen in einem eigenen PR die Reste weg, die es nur während der Entwicklung gab (Entwicklungsrichtlinien 3.8). Die Suche (17.12.2026) fand keine: Seit 0.4.0 hat sich kein gespeichertes Format geändert (Datenbankversion 4, Exportformat 1, Protokoll des Service Workers, Sitzung, Notizblock und App-Zustand unverändert); I5 speichert mit den vorhandenen Feldern und Anlässen, die Bestätigungen aus I5-C und die Gruppen der Diagnose aus K-46 speichern nichts. Die einzige Änderung an gespeicherten Typen, `effectiveImports` und `details` als Pflichtfelder (K-45), war selbst das Entfernen eines Rests. Deshalb auch keine eingefrorene Datenbank 0.5.0; `tests/fixtures/databases/0.4.0.json` deckt den Stand ab. *(ergänzt in 0.101)*
 - **Offen nach I5:** K-44 (Wartezeiten unter Android), K-43 vor Release 1.0, K-17 aus der erweiterten Codeanalyse (K-14 bis K-16 vor Release 0.5.0, Zeilen 7f und 7g), danach I6.
