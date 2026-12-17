@@ -1080,7 +1080,6 @@ export const de = {
     haftung: 'Für verlorene Daten gibt es keine Haftung.',
     normal: 'Normalerweise gibt es in der installierten App aber keine Probleme.',
     verstanden: 'Verstanden',
-    zumBackup: 'Zum Backup',
   },
   // I4-G: the reminder of a backup on the start (US-EI-07), in the stack of K-37.
   erinnerung: {

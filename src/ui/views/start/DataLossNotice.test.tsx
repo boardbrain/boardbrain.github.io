@@ -13,7 +13,6 @@ function renderStart(
   return renderWithApp(null, {
     routes: [
       { path: '/', element: <StartView /> },
-      { path: '/daten', element: <p>Daten</p> },
       { path: '/verwaltung', element: <p>Verwaltung</p> },
     ],
     ...options,
@@ -94,14 +93,13 @@ describe('US-DS-04 the one-time hint on data loss (design I4-C H2, S1)', () => {
     expect(page).toHaveTextContent('die installierte App ist aber sicherer');
   });
 
-  it('Z15: the buttons wait 15 s, meanwhile the page cannot be left', async () => {
+  it('AK-4, Z15: "Verstanden" waits 15 s, meanwhile the page cannot be left', async () => {
     const { db, router } = renderStart();
     await db.persons.add(aPerson());
     const page = await notice();
     const understood = within(page).getByRole('button', { name: 'Verstanden' });
 
     expect(understood).toBeDisabled();
-    expect(within(page).getByRole('button', { name: 'Zum Backup' })).toBeDisabled();
     await act(() => router.navigate('/verwaltung'));
     expect(router.state.location.pathname).toBe('/');
 
@@ -128,16 +126,15 @@ describe('US-DS-04 the one-time hint on data loss (design I4-C H2, S1)', () => {
     expect(state?.key === 'state' && state.value.dataLossNoticeSeenAt).toBeTruthy();
   });
 
-  it('AK-2: "Zum Backup" closes it and opens the area "Daten"', async () => {
-    const { db, router } = renderStart();
+  it('AK-4, K-49: "Verstanden" is the only button, nothing beside it looks like "Später"', async () => {
+    const { db } = renderStart();
     await db.persons.add(aPerson());
     const page = await notice();
-    await act(() => vi.advanceTimersByTimeAsync(NOTICE_WAIT_MS));
 
-    fireEvent.click(within(page).getByRole('button', { name: 'Zum Backup' }));
-
-    await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/daten');
-    });
+    expect(
+      within(page)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Verstanden']);
   });
 });
