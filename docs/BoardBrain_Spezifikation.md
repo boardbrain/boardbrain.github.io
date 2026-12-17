@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.46 |
+| Version | 0.47 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
 | Stand | 17.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
@@ -60,6 +60,7 @@
 | 0.44 | 15.12.2026 | Design von I5-B: Archivierte Gruppen liegen zugeklappt unter „Archiviert“ am Ende der Gruppenliste statt in einem eigenen Bereich „Archiv“ (US-VW-03 AK-1); eine einzelne Stelle heißt immer „Platz“, nicht „Rang“, „Rangliste“ und „Rangfolge“ bleiben (US-VW-09 AK-2, Product Owner bei der Abnahme) |
 | 0.45 | 15.12.2026 | I5-C: Nach dem Löschen und Ändern bestätigt eine kurze Meldung, was geschehen ist; hat der Vorgang einen Sicherungspunkt angelegt, bietet sie „Wiederherstellen“ mit genau diesem an; jede Rückfrage vor dem Löschen nennt den Sicherungspunkt „Vor Löschen“ (3.10, Entscheidung des Product Owners 15.12.2026) |
 | 0.46 | 17.12.2026 | Kleine Aufgabe K-49: Der Hinweis zum Datenverlust endet nur mit „Verstanden“; „Zum Backup“ daneben sah aus wie „Später erinnern“ und entfällt, ans Backup erinnert US-EI-07 (US-DS-04 AK-4, Meldung und Entscheidung des Product Owners 17.12.2026) |
+| 0.47 | 17.12.2026 | K-14 (Anforderungsdokumentation 0.47, E-95): Fairness der Platzierung berichtigt; jede Ziehung ist innerhalb eines Durchlaufs gleichverteilt, bei 4 Personen sind die gezeigten Ziehungen durch das verdeckte Neulosen geringfügig verschoben, und im seltenen Stand aus Anforderungsdokumentation 6.2.6 leuchtet beim Aufblinken ein Platz, der nicht gelost werden kann (3.2, US-PL-02 AK-3, US-IN-02 AK-3) |
 
 ## Inhaltsverzeichnis
 
@@ -257,9 +258,9 @@ Verworfene Schritte werden anschließend wieder Schritt für Schritt durchlaufen
 
 Es gelten die Regeln aus Kapitel 6 der Anforderungsdokumentation. Ergänzend:
 
-- **Sackgasse:** Bei 4 Personen kann die Platzierung einen Stand erreichen, in dem für ein weiteres Gebäude keine gültige Inlandkreuzung mehr existiert (Beispiel siehe Anforderungsdokumentation 6.2). Bei 2 und 3 Personen ist das ausgeschlossen.
+- **Sackgasse:** Bei 4 Personen kann die Platzierung einen Stand erreichen, in dem für ein weiteres Gebäude keine gültige Inlandkreuzung mehr existiert (Anforderungsdokumentation 6.2.4). Es gibt genau eine solche Stellung; ein Durchlauf endet mit der Wahrscheinlichkeit 1/4096 darin. Bei 2 und 3 Personen ist eine Sackgasse ausgeschlossen. *(ergänzt in 0.47)*
 - **Behandlung (Variante B, E-09):** Ein Durchlauf, der in eine Sackgasse führt, wird verworfen und neu gelost – ab Beginn der Platzierung bzw. ab dem wiederholten Gebäude. Bereits angezeigte und bestätigte Gebäude werden dabei nie zurückgenommen. Für Nutzer ist eine Sackgasse nie sichtbar.
-- **Fairness:** Jede einzelne Ziehung ist gleichverteilt über alle gültigen Kreuzungen bzw. Kanten. Durch das Verwerfen von Sackgassen ist die Gesamtverteilung auf erfolgreiche Durchläufe bedingt; das wird bewusst in Kauf genommen. Die vorausschauende Gültigkeit (Variante A) ist als PP-14 geparkt.
+- **Fairness:** Innerhalb eines Durchlaufs ist jede Ziehung gleichverteilt über alle gültigen Kreuzungen bzw. Kanten. Bei 2 und 3 Personen gilt das exakt auch für jede gezeigte Ziehung. Bei 4 Personen wird nur ein Durchlauf ohne Sackgasse gezeigt; dadurch sind die gezeigten Ziehungen geringfügig verschoben (beim ersten Gebäude höchstens 0,073 %), und in 1 von 1.365 Platzierungen kann das sechste Gebäude eine gültige Kreuzung nicht bekommen. Das wird bewusst in Kauf genommen (Anforderungsdokumentation 6.2.6, E-95). Die vorausschauende Gültigkeit (Variante A) ist als PP-14 geparkt. *(berichtigt in 0.47)*
 - **Umsetzung:** Zu Beginn der Platzierung bzw. ab einem wiederholten Gebäude werden alle verbleibenden Gebäude verdeckt vorausberechnet und erst Schritt für Schritt angezeigt (Architektur, ADR-010).
 
 ### 3.3 Farbmodell
@@ -767,7 +768,7 @@ Bezug: FA-PL-01 bis FA-PL-04, Anforderungsdokumentation Kapitel 6.2 und 6.4 → 
 
 - **AK-1:** Gegeben die Platzierungsreihenfolge P1 … Pn, dann wird in der Reihenfolge P1 … Pn, Pn … P1 platziert.
 - **AK-2:** Gegeben das Basisspiel, dann erhält jede Person zwei Siedlungen; gegeben Städte & Ritter, dann erhält jede Person in der Vorwärtsrunde eine Siedlung und in der Rückwärtsrunde eine Stadt.
-- **AK-3:** Gegeben ein neues Gebäude, dann steht es auf einer Inlandkreuzung, die an keine Kreuzung mit bestehendem Gebäude angrenzt, und jede solche Kreuzung hatte bei dieser Ziehung dieselbe Wahrscheinlichkeit.
+- **AK-3:** Gegeben ein neues Gebäude, dann steht es auf einer Inlandkreuzung, die an keine Kreuzung mit bestehendem Gebäude angrenzt, und jede solche Kreuzung hatte bei dieser Ziehung innerhalb des Durchlaufs dieselbe Wahrscheinlichkeit; bei 4 Personen verschiebt das verdeckte Neulosen die gezeigte Ziehung geringfügig (3.2, Anforderungsdokumentation 6.2.6). *(präzisiert in 0.47)*
 - **AK-4:** Gegeben 4 Personen, dann werden immer alle 8 Gebäude regelkonform gesetzt, ohne dass ein bereits angezeigtes Gebäude zurückgenommen oder eine Sackgasse sichtbar wird.
 
 #### US-PL-03 Straßen zufällig platzieren · M
@@ -822,7 +823,7 @@ Bezug: FA-IN-01, FA-IN-08 *(ergänzt in 0.16)*
 
 - **AK-1:** Gegeben die Platzierung eines Gebäudes, dann blinken vor der Festlegung mehrere gültige Kreuzungen auf, bevor die geloste hervorgehoben wird.
 - **AK-2:** Gegeben die Animation, dann blinken nur gültige Kreuzungen bzw. die an das Gebäude angrenzenden Kanten auf.
-- **AK-3:** Gegeben die Animation, dann entsteht sie ohne Kenntnis des Ergebnisses: Start, Reihenfolge und Länge sind zufällig, jeder noch leuchtende Platz ist bis zur Landung gleich wahrscheinlich das Ergebnis, erst die Landung zeigt es. *(neu in 0.16, E-39)*
+- **AK-3:** Gegeben die Animation, dann entsteht sie ohne Kenntnis des Ergebnisses: Start, Reihenfolge und Länge sind zufällig, jeder noch leuchtende Platz ist bis zur Landung gleich wahrscheinlich das Ergebnis, erst die Landung zeigt es. *(neu in 0.16, E-39)* Ausnahme bei 4 Personen: Die leuchtenden Plätze sind wegen des verdeckten Neulosens nicht ganz gleich wahrscheinlich, und im seltenen Stand aus Anforderungsdokumentation 6.2.6 leuchtet einer, der nicht gelost werden kann (E-95). *(ergänzt in 0.47)*
 - **AK-4:** Gegeben ein Stein ist gelost, dann springt ein Licht in der Farbe der Person über die gültigen Plätze, wird langsamer und landet auf dem Ergebnis; danach wird der Stein von oben gesetzt, und ein Lichtring läuft nach außen (Referenz `docs/design/d2-staging-final-preview.html`). *(neu in 0.16)*
 - **AK-5:** Gegeben die Platzierung, dann gibt es oben rechts einen Schalter „Spannungsmodus“; eingeschaltet gilt er ab dem nächsten Stein für alle folgenden, bis ich ihn ausschalte. Bei jeder neuen Partie und nach einem Neustart der App ist er aus. *(neu in 0.16, FA-IN-08)*
 - **AK-6:** Gegeben der Spannungsmodus und ein Gebäude, dann wird das Brett dunkler, alle gültigen Kreuzungen leuchten und erlöschen in zufälliger Reihenfolge, bis zwei bleiben; der Gegner ist rein zufällig. Dann hält die Darstellung mit „Zwei übrig“ an, und erst der Knopf „Duell“ startet das Duell, in dem der Stein zwischen beiden springt und auf dem Ergebnis landet. *(neu in 0.16, FA-IN-08)*
