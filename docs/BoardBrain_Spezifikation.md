@@ -60,7 +60,7 @@
 | 0.44 | 15.12.2026 | Design von I5-B: Archivierte Gruppen liegen zugeklappt unter „Archiviert“ am Ende der Gruppenliste statt in einem eigenen Bereich „Archiv“ (US-VW-03 AK-1); eine einzelne Stelle heißt immer „Platz“, nicht „Rang“, „Rangliste“ und „Rangfolge“ bleiben (US-VW-09 AK-2, Product Owner bei der Abnahme) |
 | 0.45 | 15.12.2026 | I5-C: Nach dem Löschen und Ändern bestätigt eine kurze Meldung, was geschehen ist; hat der Vorgang einen Sicherungspunkt angelegt, bietet sie „Wiederherstellen“ mit genau diesem an; jede Rückfrage vor dem Löschen nennt den Sicherungspunkt „Vor Löschen“ (3.10, Entscheidung des Product Owners 15.12.2026) |
 | 0.46 | 17.12.2026 | Kleine Aufgabe K-49: Der Hinweis zum Datenverlust endet nur mit „Verstanden“; „Zum Backup“ daneben sah aus wie „Später erinnern“ und entfällt, ans Backup erinnert US-EI-07 (US-DS-04 AK-4, Meldung und Entscheidung des Product Owners 17.12.2026) |
-| 0.47 | 17.12.2026 | K-14 (Anforderungsdokumentation 0.47, E-95): Fairness der Platzierung berichtigt; jede Ziehung ist innerhalb eines Durchlaufs gleichverteilt, bei 4 Personen sind die gezeigten Ziehungen durch das verdeckte Neulosen geringfügig verschoben, und im seltenen Stand aus Anforderungsdokumentation 6.2.6 leuchtet beim Aufblinken ein Platz, der nicht gelost werden kann (3.2, US-PL-02 AK-3, US-IN-02 AK-3) |
+| 0.47 | 17.12.2026 | K-14 (Anforderungsdokumentation 0.47, E-95): Fairness der Platzierung berichtigt; jede Ziehung ist innerhalb eines Durchlaufs gleichverteilt, bei 4 Personen sind die gezeigten Ziehungen durch das verdeckte Neulosen geringfügig verschoben, und im seltenen Stand aus Anforderungsdokumentation 6.2.6 leuchtet beim Aufblinken ein Platz, der nicht gelost werden kann (3.2, US-PL-02 AK-3, US-IN-02 AK-3); die Sackgassenquote ist exakt nachgewiesen (NFA-EW-08, Test aus K-15) |
 
 ## Inhaltsverzeichnis
 
@@ -1242,7 +1242,7 @@ Bezug: FA-NB-08, FA-NB-09, FA-ER-04, E-53
 | NFA-I18N-01, -02 | Alle sichtbaren Texte stammen aus ausgelagerten Sprachdateien; keine festen Texte im Code | Code-Review, automatisierte Prüfung | M |
 | NFA-EW-01 bis -06 | Spiele als Module, Regeln als Bausteine, Brettmodell mit optionalem Feldinhalt, Datenmodell ohne Hindernis für Synchronisation | Architektur-Review | M |
 | NFA-EW-07 | Spiellogik und Zufall durch automatisierte Tests abgesichert, einschließlich aller Abnahmekriterien zu LS, PL und SR | Automatisierter Test | M |
-| NFA-EW-08 | Die Behandlung von Sackgassen ist ein austauschbarer Baustein; die Sackgassenquote bei 4 Personen wird in Tests gemessen und dokumentiert | Automatisierter Test | S |
+| NFA-EW-08 | Die Behandlung von Sackgassen ist ein austauschbarer Baustein; die Sackgassenquote bei 4 Personen wird ohne Zufall exakt nachgewiesen (1/4096), in Tests gemessen und dokumentiert *(ergänzt in 0.47)* | Automatisierter Test | S |
 
 Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(ergänzt in 0.5)*
 

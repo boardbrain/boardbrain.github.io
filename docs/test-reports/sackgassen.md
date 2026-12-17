@@ -14,7 +14,7 @@
 | Version | Datum | Änderung |
 |---|---|---|
 | 0.1 | 29.10.2026 | Erste Messung mit Bündel I2-A |
-| 0.2 | 17.12.2026 | K-14: exakte Rechnung ergänzt (neu Kapitel 4, Quote genau 1/4096, einzige Sackgassen-Stellung, Verschiebung der gezeigten Ziehungen); Bewertung berichtigt, „jede einzelne Ziehung bleibt exakt gleichverteilt“ gilt nur innerhalb eines Durchlaufs |
+| 0.2 | 17.12.2026 | K-14: exakte Rechnung ergänzt (neu Kapitel 4, Quote genau 1/4096, einzige Sackgassen-Stellung, Verschiebung der gezeigten Ziehungen), Grenzen der Messung und exakter Test aus K-15; Bewertung berichtigt, „jede einzelne Ziehung bleibt exakt gleichverteilt“ gilt nur innerhalb eines Durchlaufs |
 
 ## 1. Worum es geht
 
@@ -26,6 +26,7 @@ Bei 4 Personen kann die Platzierung in eine Sackgasse laufen: Für ein weiteres 
 - Je Spielversion 100.000 vollständige Platzierungen mit 8 Gebäuden auf dem Standardbrett, mit dem echten Zufallsgenerator (`CryptoRandomSource`).
 - Gezählt wird, wie viele Durchläufe je Platzierung nötig waren. Ein Durchlauf mehr als einer heißt: Ein Durchlauf endete in einer Sackgasse und wurde verworfen.
 - Die Spielversion ändert nur die Gebäudeart, nicht die Regeln für die Kreuzungen. Beide Messungen müssen also im Rahmen des Zufalls gleich ausfallen.
+- Seit K-15 scheitert der Test, wenn die Zahl der Sackgassen außerhalb von 10 bis 43 je 100.000 liegt (erwartet 24,4, Kapitel 4; ein fairer Lauf liegt dort in 0,055 % der Fälle). *(ergänzt in 0.2)*
 
 ## 3. Ergebnis
 
@@ -40,7 +41,7 @@ Ein früherer Lauf am selben Tag ergab 26 bzw. 24 Sackgassen.
 
 ## 4. Exakte Rechnung
 
-*(neu in 0.2)* Die Messung schätzt die Quote. Sie lässt sich auch exakt ausrechnen, indem man alle Belegungen durchgeht (Prüfung von Zufall und Fairness vom 16.11.2026, `docs/test-reports/analyse/2026-11-16-zufall-und-fairness.md`, Kapitel 4.1.4; für K-14 am 17.12.2026 unabhängig nachgerechnet).
+*(neu in 0.2)* Die Messung schätzt die Quote. Sie lässt sich auch exakt ausrechnen, indem man alle Belegungen durchgeht (Prüfung von Zufall und Fairness vom 16.11.2026, `docs/test-reports/analyse/2026-11-16-zufall-und-fairness.md`, Kapitel 4.1.4; für K-14 am 17.12.2026 unabhängig nachgerechnet). Seit K-15 prüft das ein Test ohne Zufall bei jedem `npm run check`: `src/games/catan/placement/planner.test.ts` mit der Aufzählung aller Belegungen in `tests/support/placementEnumeration.ts` (Architektur 14.3).
 
 Die 24 Inlandkreuzungen zerfallen in drei Arten:
 
@@ -56,7 +57,7 @@ Die 24 Inlandkreuzungen zerfallen in drei Arten:
 
   | Gebäude | Anteil der Platzierungen, in denen die gezeigte Ziehung nicht exakt gleichverteilt ist | größte Abweichung einer Kreuzung vom gleichen Anteil |
   |---|---|---|
-  | 1 | 100 % | B −0,073 %, A und C +0,024 % |
+  | 1 | 100 % | B −0,073 % (4092/4095 · 1/24), A und C +0,024 % (4096/4095 · 1/24) |
   | 2 | 25 % | −0,29 % bis +0,10 % |
   | 3 | 6,2 % | −1,2 % bis +0,39 % |
   | 4 | 1,5 % | −4,8 % bis +1,6 % |

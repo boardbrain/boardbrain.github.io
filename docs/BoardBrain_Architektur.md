@@ -101,7 +101,7 @@
 | 0.85 | 16.12.2026 | Kleine Aufgabe K-47: Ein Tippen auf den Verlauf misst den kürzesten Abstand zur ganzen Linie, auch zu den Schrägen zwischen zwei Partien und zum Start; bisher zählte nur der Wert am nächsten Punkt einer Partie (13.7) |
 | 0.86 | 16.12.2026 | Kleine Aufgabe K-48: Ein lokaler Lauf der Ende-zu-Ende-Tests endet spätestens nach 45 Minuten mit Bericht (`globalTimeout`); der Entwicklungsserver beobachtet nicht, was Prüfungen und Builds schreiben, und sucht Abhängigkeiten nur ab `index.html` (14.5) |
 | 0.87 | 17.12.2026 | Kleine Aufgabe K-49: Die Seite zum Datenverlust endet nur mit „Verstanden“ über die ganze Breite; „Zum Backup“ daneben sah aus wie „Später erinnern“ und entfällt (13.1) |
-| 0.88 | 17.12.2026 | Kleine Aufgabe K-14 (Anforderungsdokumentation 0.47, E-95): Fairness der Platzierung berichtigt, innerhalb eines Durchlaufs gleichverteilt, Sackgassenquote genau 1/4096, Verschiebung der gezeigten Ziehungen bei 4 Personen (5.4, ADR-010); seltener unmöglicher Leuchtplatz beim Aufblinken (13.6); was nur der exakte Nachweis findet (14.3); Trennschärfe der statistischen Suite, Grenzen und Umgang mit Wiederholungen (14.4) |
+| 0.88 | 17.12.2026 | Kleine Aufgabe K-14 (Anforderungsdokumentation 0.47, E-95): Fairness der Platzierung berichtigt, innerhalb eines Durchlaufs gleichverteilt, Sackgassenquote genau 1/4096, Verschiebung der gezeigten Ziehungen bei 4 Personen (5.4, ADR-010); seltener unmöglicher Leuchtplatz beim Aufblinken (13.6); was nur der exakte Nachweis findet, exakter Test der Sackgassen aus K-15 (14.3); Trennschärfe der statistischen Suite, Grenzen und Umgang mit Wiederholungen, Grenzen der Sackgassen-Messung, ganze Generierungen aus K-16 (14.1, 14.4, 14.7) |
 
 ## Inhaltsverzeichnis
 
@@ -1413,7 +1413,7 @@ Ein Rahmen (`AppLayout`) füllt den Bildschirm: die Ansicht (nur sie scrollt) un
 | Unit-Tests | Vitest | `core`, `games`, `app` (mit Speicher-Attrappen; einen Neustart bildet ein neuer Dienst auf derselben Attrappe ab); Mindestabdeckung 90 % für `core` und `games` | `npm test`, in `npm run check` mit Abdeckungsprüfung |
 | Eigenschaftstests | Vitest mit fast-check | Invarianten über viele zufällige Fälle mit festem Startwert | `npm test` |
 | Exakter Nachweis | Vitest | Verzerrungsfreiheit von `uniformIntFromWords` | `npm test` |
-| Statistische Tests | Vitest, eigene Suite | Gleichverteilung mit dem echten Generator; Sackgassenquote | `npm run test:stat`, vor jedem Merge nach `main` |
+| Statistische Tests | Vitest, eigene Suite | Gleichverteilung mit dem echten Generator, auch über ganze Generierungen; Sackgassenquote | `npm run test:stat`, vor jedem Merge nach `main` |
 | Datenbanktests | Vitest mit `fake-indexeddb` (je Test eine eigene `IDBFactory`); in Komponententests zusätzlich global eingebunden, weil Dexies Live-Abfragen ein globales IndexedDB voraussetzen | Repositories, Transaktionen, Migrationen, Sicherungspunkte; Neustart über eine neue Verbindung zur selben `IDBFactory` | `npm test` |
 
 Komponententests rendern über `renderWithApp` mit einem Daten-Router (`createMemoryRouter`) wie die App, damit `useBlocker` funktioniert. *(neu in 0.14)*
@@ -1461,7 +1461,9 @@ it('bildet die angenommenen Eingabewerte auf jedes Ergebnis gleich oft ab', () =
 
 Wird ein Eingabewert verworfen, fragt die Funktion ein zweites Mal; dieser Fall wird nicht gezählt. Weil `uniformInt` dieselbe Funktion mit 32 Bit verwendet, belegt der Test die Verzerrungsfreiheit des Produktivcodes, nicht einer Nachbildung. Ein zweiter Test prüft, dass verworfene Werte genau die Werte ab `limit` sind.
 
-Nur dieser Nachweis kann eine Modulo-Verzerrung finden: Mit 32-Bit-Werten läge sie in der Größenordnung 10⁻⁹, weit unter dem, was die statistische Suite erkennt (14.4). Dasselbe gilt für die Verschiebung der gezeigten Gebäude durch das verdeckte Neulosen (5.4): Sie ist exakt gerechnet, statistisch wäre schon die −0,073 % beim ersten Gebäude erst mit rund 250 Millionen Ziehungen zu sehen. *(neu in 0.88, S-6 der Prüfung von Zufall und Fairness)*
+Nur dieser Nachweis kann eine Modulo-Verzerrung finden: Mit 32-Bit-Werten läge sie in der Größenordnung 10⁻⁹, weit unter dem, was die statistische Suite erkennt (14.4). Dasselbe gilt für die Verschiebung der gezeigten Gebäude durch das verdeckte Neulosen (5.4): Statistisch wäre schon die −0,073 % beim ersten Gebäude erst mit rund 250 Millionen Ziehungen zu sehen. *(neu in 0.88, S-6 der Prüfung von Zufall und Fairness)*
+
+Die Sackgassen weist ebenso ein Test ohne Zufall exakt nach (K-15, S-1): `tests/support/placementEnumeration.ts` geht alle Belegungen durch, die ein Durchlauf des Planers erreichen kann, und rechnet die Wahrscheinlichkeiten mit ganzen Zahlen (`bigint`) aus. `planner.test.ts` prüft damit: Bei 2 und 3 Personen endet kein Durchlauf in einer Sackgasse; bei 4 Personen genau 1/4096 der Durchläufe, und die einzige Sackgasse sind die sechs B-Kreuzungen; das erste gezeigte Gebäude steht auf einer B-Kreuzung mit 4092/4095 · 1/24, auf jeder anderen mit 4096/4095 · 1/24. *(neu in 0.88)*
 
 ### 14.4 Statistische Tests
 
@@ -1471,8 +1473,8 @@ Die statistische Suite prüft mit dem echten `CryptoRandomSource` und jeweils 10
 |---|---|
 | Person losen | n = 2 bis 12 Personen |
 | Platzierungsreihenfolge | alle n! Reihenfolgen für n = 2, 3, 4 |
-| Kreuzung | gültige Kreuzungen in mehreren festen Brettzuständen (leer, teilweise belegt) |
-| Kante | die 3 angrenzenden Kanten eines Gebäudes |
+| Kreuzung | gültige Kreuzungen in zwei festen Brettzuständen: leer und mit vier der sechs B-Kreuzungen belegt *(geändert in 0.88, K-15)* |
+| Kante | die 3 angrenzenden Kanten eines Gebäudes, an je einer Kreuzung der Arten A, B und C (5.4) |
 | Startrohstoffe mit Zurücklegen | 5 Rohstoffe je Ziehung |
 | Startrohstoffe ohne Zurücklegen | alle geordneten Paare bei k = 2; verbleibende Rohstoffe je Ziehung |
 
@@ -1491,9 +1493,11 @@ Verfahren: Chi-Quadrat-Anpassungstest gegen die Gleichverteilung mit α = 0,001 
 
 Für einen Spieleabend reicht das: Eine Verzerrung unter einigen Prozent merkt niemand. Das Versprechen „exakt gleich“ (NFA-ZF-02) kann keine Statistik tragen; das tut der exakte Nachweis (14.3). Nicht statistisch zu sehen sind deshalb eine Modulo-Verzerrung und die Verschiebung durch das verdeckte Neulosen (5.4). Geprüft wird außerdem der Generator von Node, nicht der der Geräte; für die Geräte gibt es den Würfeltest der Diagnose (13.1).
 
-**Wiederholungen** *(neu in 0.88, S-5)*: Ohne Fehler braucht in rund 1 von 40 Läufen ein Test die Wiederholung, die Suite scheitert zu Unrecht in rund 1 von 40.000 Läufen. Eine kleine echte Verzerrung zeigte sich zuerst als gehäufte Wiederholungen; der Lauf zählt sie deshalb und meldet sie als Hinweis. Faustregel: Braucht derselbe Test in zwei aufeinanderfolgenden Läufen die Wiederholung (ohne Fehler etwa 1 zu einer Million), wird das untersucht, nicht hingenommen.
+**Wiederholungen** *(neu in 0.88, S-5)*: Ohne Fehler braucht in rund 1 von 33 Läufen ein Test die Wiederholung, die Suite scheitert zu Unrecht in rund 1 von 34.000 Läufen (29 Chi-Quadrat-Tests und die zwei Grenzen der Sackgassen-Messung, Stand K-16). Eine kleine echte Verzerrung zeigte sich zuerst als gehäufte Wiederholungen; der Job `stat` auf GitHub (nur bei Pull Requests nach `main`) zählt sie deshalb im Schritt „Count retries of the statistical suite“ und meldet sie als Warnung und in der Zusammenfassung des Laufs (K-15). Faustregel: Braucht derselbe Test in zwei aufeinanderfolgenden Läufen die Wiederholung (ohne Fehler etwa 1 zu einer Million), wird das untersucht, nicht hingenommen.
 
-Zusätzlich misst die Suite für 4 Personen in beiden Spielversionen über 100.000 vollständige Platzierungen, wie oft verdeckt neu gelost werden musste. Das Ergebnis wird in `docs/test-reports/sackgassen.md` festgehalten (NFA-EW-08); `npm run test:stat` läuft mit dem ausführlichen Reporter und gibt die Messung bei jedem Lauf als Anmerkung aus.
+Zusätzlich misst die Suite für 4 Personen in beiden Spielversionen über 100.000 vollständige Platzierungen, wie oft verdeckt neu gelost werden musste. Das Ergebnis wird in `docs/test-reports/sackgassen.md` festgehalten (NFA-EW-08); `npm run test:stat` läuft mit dem ausführlichen Reporter und gibt die Messung bei jedem Lauf als Anmerkung aus. Erwartet sind 24,4 Sackgassen je 100.000 (exakt 1/4096, 14.3); liegt die Zahl außerhalb von 10 bis 43, scheitert der Test (K-15, S-2; ein fairer Lauf liegt dort in 0,055 % der Fälle). *(ergänzt in 0.88)*
+
+**Ganze Generierungen** *(neu in 0.88, K-16)*: Die übrigen Prüfungen rufen die Bausteine einzeln auf. `tests/statistical/generation.stat.test.ts` lässt dagegen 100.000 Generierungen mit 4 Personen durch den echten Ablauf (`CATAN_GENERATION` mit Planer) und den echten Generator laufen und prüft: das erste Gebäude über die 24 Kreuzungen, die Zusammensetzung jeder Platzierung nach Kreuzungsarten A, B, C gegen die exakt gerechnete Verteilung (gezählt je Partie, weil die Gebäude einer Partie über die Abstandsregel zusammenhängen), die 24 Reihenfolgen und die Kante jeder Straße. Die Verschiebung durch das Neulosen kann sie nicht sehen (Trennschärfe oben); sie findet Fehler im Zusammenspiel der Bausteine. Die Suite braucht damit rund 70 Sekunden.
 
 ### 14.5 Ende-zu-Ende-Tests
 
@@ -1539,7 +1543,7 @@ Eine Checkliste in `docs/Abnahme-Checkliste.md` (angelegt mit I1-D) umfasst je P
 | NFA-I18N-01, -02 | ESLint gegen feste Texte (ADR-026) und typisierte Textschlüssel |
 | NFA-EW-01 bis -06 | Architektur-Review anhand von Kapitel 4, 5 und 7; dependency-cruiser |
 | NFA-EW-07 | Unit-, Eigenschafts- und statistische Tests (14.2 bis 14.4) |
-| NFA-EW-08 | Austauschbarer `BuildingPlanner`; Bericht zur Sackgassenquote |
+| NFA-EW-08 | Austauschbarer `BuildingPlanner`; exakter Test der Sackgassenquote (14.3); Bericht zur Sackgassenquote |
 
 ---
 
