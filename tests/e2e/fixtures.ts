@@ -13,6 +13,7 @@ export const test = base.extend<{
   expectedConsoleErrors: RegExp | undefined;
   isInstalledApp: boolean;
   appWindow: undefined;
+  freezeProbe: undefined;
 }>({
   expectedConsoleErrors: [undefined, { option: true }],
   // US-IS-01, US-IS-02 (decision of the Product Owner 10.12.2026): the tests run as the installed
@@ -79,9 +80,82 @@ export const test = base.extend<{
     },
     { auto: true },
   ],
+  // K-50: when a test runs out of time, the page is asked what still works, so that a frozen
+  // browser can be told apart from a slow or wrong test (WebKit under Windows, 17.12.2026). The
+  // answer is attached to the report as "freeze-probe".
+  freezeProbe: [
+    async ({ page }, run, testInfo) => {
+      await run(undefined);
+      if (testInfo.status === 'timedOut' && !page.isClosed()) {
+        await testInfo.attach('freeze-probe', {
+          body: JSON.stringify(await probePage(page), null, 2),
+          contentType: 'application/json',
+        });
+      }
+    },
+    { auto: true },
+  ],
 });
 
 export { expect };
+
+const NO_ANSWER = 'no answer';
+
+// Waits at most `ms` for the promise. A later result or error is dropped: the race handles it.
+async function within<T>(promise: Promise<T>, ms: number): Promise<T | typeof NO_ANSWER> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<typeof NO_ANSWER>((resolve) => {
+    timer = setTimeout(() => {
+      resolve(NO_ANSWER);
+    }, ms);
+  });
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// How many frames the page draws in one second, measured inside the page with its own timer.
+function framesInOneSecond(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let frames = 0;
+        const count = (): void => {
+          frames += 1;
+          requestAnimationFrame(count);
+        };
+        requestAnimationFrame(count);
+        setTimeout(() => {
+          resolve(frames);
+        }, 1000);
+      }),
+  );
+}
+
+// Script runs at all (an answer), timers and frames run (frames in one second), the page can
+// still be painted (a screenshot), and whether painting started the frames again.
+async function probePage(page: Page): Promise<Record<string, unknown>> {
+  const step = async <T>(promise: Promise<T>, ms: number): Promise<T | string> => {
+    try {
+      return await within(promise, ms);
+    } catch (error) {
+      return `error: ${error instanceof Error ? (error.message.split('\n')[0] ?? '') : String(error)}`;
+    }
+  };
+  const visibility = await step(
+    page.evaluate(() => ({ state: document.visibilityState, focus: document.hasFocus() })),
+    3000,
+  );
+  const framesBefore = await step(framesInOneSecond(page), 3000);
+  const screenshot = await step(
+    page.screenshot({ timeout: 5000 }).then((image) => `${String(image.length)} bytes`),
+    6000,
+  );
+  const framesAfter = await step(framesInOneSecond(page), 3000);
+  return { visibility, framesBefore, screenshot, framesAfter };
+}
 
 /**
  * The browser of the test does not protect the storage of the app (US-IS-03 AK-3); call before
