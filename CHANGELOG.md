@@ -4,7 +4,9 @@ Alle nennenswerten Änderungen an BoardBrain stehen in dieser Datei. Der Aufbau 
 
 Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *Entfernt* und *Sicherheit*.
 
-## [Unveröffentlicht]
+## [0.5.0] – 2026-12-17
+
+Vierte Testversion: Verwaltung und Archiv. Personen, Tische und eigene Spiele archivieren, wiederbeleben und löschen, mit Sicherungspunkt zum Zurückholen; kurze Bestätigungen nach Änderungen; eine übersichtlichere Diagnose. Gespeicherte Daten bleiben erhalten. Das Update zeigt sich auf dem Start als „Neue Version“ und legt vorher den Sicherungspunkt „Vor Update“ an.
 
 ### Neu
 
@@ -152,6 +154,7 @@ Erste Veröffentlichung: ein technischer Platzhalter, der zeigt, dass Aufbau, Pr
 
 - Die App lädt Inhalte nur von ihrer eigenen Adresse (Content Security Policy).
 
+[0.5.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.2.0...v0.3.0
