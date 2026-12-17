@@ -22,6 +22,7 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 - Die Personenliste erklärt wie Tische und Spiele die Zahl in der Ecke der Karten.
 - Die Rückfrage vor dem Löschen eines Ergebnisses sagt „Zurückholbar über Sicherungspunkt „Vor Löschen““ statt „Lässt sich nicht rückgängig machen“.
 - Die Diagnose ist neu geordnet: Die letzten Fehler stehen direkt unter der Zusammenfassung, die übrigen Werte in Gruppen zum Aufklappen mit Kurzwert im Kopf, der Würfeltest am Ende. Speicher und Backup haben eine eigene Gruppe, der belegte Speicher steht in ihrem Kopf. Der Bericht folgt derselben Reihenfolge.
+- Der Hinweis zum Datenverlust endet nur noch mit „Verstanden“. „Zum Backup“ daneben sah aus wie „Später erinnern“; ans Backup erinnert weiter „Backup fällig“.
 
 ### Behoben
 
