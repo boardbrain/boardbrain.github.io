@@ -4,6 +4,7 @@ import type {
   BackupRepositories,
   BackupStore,
   ImportHistoryRepository,
+  SettingsRepository,
   SnapshotRepository,
   StoredSession,
 } from '@/app/ports';
@@ -16,6 +17,7 @@ import {
 import type { UserData } from '@/core/exchange';
 import type { IsoTimestamp } from '@/core/model';
 import type { ScorePad } from '@/core/scorepad';
+import { settingsOf, withSettingsChanges } from '@/core/settings';
 import { assert } from '@/core/shared';
 
 /**
@@ -84,12 +86,41 @@ export class SnapshotDraft {
     };
   }
 
+  /** Records a change of the settings like the repositories of `infra/db` (Architecture 7.4). */
+  recordSettingsChange(at: IsoTimestamp): void {
+    this.appState = { ...this.appState, lastSettingsChangeAt: at };
+  }
+
   /** Records a change of user data like the repositories of `infra/db` (Architecture 7.4). */
   recordChange(at: IsoTimestamp): void {
     this.appState = {
       ...this.appState,
       lastUserDataChangeAt: at,
       firstDataAt: this.appState.firstDataAt ?? at,
+    };
+  }
+}
+
+/**
+ * The settings of one transaction in memory as `meta.settings` stores them: work on a copy, taken
+ * over on success.
+ */
+export class SettingsDraft {
+  stored: Readonly<Record<string, unknown>> | undefined;
+
+  constructor(stored: Readonly<Record<string, unknown>> | undefined) {
+    this.stored = structuredClone(stored);
+  }
+
+  /** The repository; a change is recorded in the state data of `draft` (Architecture 7.4). */
+  repository(draft: Pick<SnapshotDraft, 'recordSettingsChange'>): SettingsRepository {
+    return {
+      get: () => Promise.resolve(settingsOf(this.stored)),
+      change: (changes, at) => {
+        this.stored = withSettingsChanges(this.stored, changes);
+        draft.recordSettingsChange(at);
+        return Promise.resolve();
+      },
     };
   }
 }
@@ -105,10 +136,13 @@ export class InMemoryBackupStore implements BackupStore {
   importHistory: ImportHistory = EMPTY_IMPORT_HISTORY;
   session: StoredSession | undefined = undefined;
   scorePad: ScorePad | undefined = undefined;
+  /** `meta.settings` as stored; `undefined` like a database before I6. */
+  settings: Readonly<Record<string, unknown>> | undefined = undefined;
 
   async transaction<T>(work: (repositories: BackupRepositories) => Promise<T>): Promise<T> {
     let data = structuredClone(this.data);
     const draft = new SnapshotDraft(this.snapshots, this.appState, this.importHistory);
+    const settings = new SettingsDraft(this.settings);
     const result = await work({
       userData: {
         readAll: () => Promise.resolve(structuredClone(data)),
@@ -149,8 +183,10 @@ export class InMemoryBackupStore implements BackupStore {
         get: () =>
           Promise.resolve(this.scorePad === undefined ? undefined : structuredClone(this.scorePad)),
       },
+      settings: settings.repository(draft),
     });
     this.data = data;
+    this.settings = settings.stored;
     this.snapshots = draft.snapshots;
     this.appState = draft.appState;
     this.importHistory = draft.importHistory;

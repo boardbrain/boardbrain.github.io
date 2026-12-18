@@ -1,5 +1,6 @@
 import type { CatanColorKey, CustomGame, GameId, Group, ScoringDirection } from '@/core/model';
 import { CATAN_GAME_ID, CATAN_MODULE, canPlayCatan } from '@/games/catan';
+import type { AppSettings } from '@/core/settings';
 import { assert } from '@/core/shared';
 import type { GameModule } from '@/games/types';
 
@@ -102,4 +103,13 @@ export function canGroupPlay(group: Group, gameId: GameId): boolean {
     return canPlayCatan(group);
   }
   return !group.archived && (group.binding.kind === 'global' || group.binding.gameId === gameId);
+}
+
+/**
+ * Whether a game is hidden by the settings (US-SP-05 AK-3, AK-6, FA-SP-06): with
+ * "Ich hasse Catan!" Catan is offered nowhere, and no new Catan match or result comes in; the
+ * results so far stay. Custom games are never hidden.
+ */
+export function isGameHidden(gameId: GameId, settings: Pick<AppSettings, 'hidesCatan'>): boolean {
+  return gameId === CATAN_GAME_ID && settings.hidesCatan;
 }

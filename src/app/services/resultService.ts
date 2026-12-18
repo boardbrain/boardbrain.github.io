@@ -23,12 +23,13 @@ import {
   type ResultRules,
 } from '@/core/results';
 import { SCORE_PAD_SCHEMA_VERSION, totalsOf, type ScorePad } from '@/core/scorepad';
+import type { AppSettings } from '@/core/settings';
 import { assert, err, ok, type Result } from '@/core/shared';
-import { canGroupPlay, findSupportedGame, gameCapabilities } from '@/games/registry';
+import { canGroupPlay, findSupportedGame, gameCapabilities, isGameHidden } from '@/games/registry';
 import type { ResultRepositories, ResultStore, StoredSession } from '@/app/ports';
 import type { ScorePadAccessError } from './scorePadService';
 import { takeSnapshot, type SnapshotDependencies } from './snapshots';
-import type { GroupNotEligibleError, SessionAccessError } from './sessionService';
+import type { CatanHiddenError, GroupNotEligibleError, SessionAccessError } from './sessionService';
 
 /**
  * Error code when a custom game is archived or no longer exists (Specification 3.6: only
@@ -94,7 +95,8 @@ export type ResultService = {
    * Starting values of a new result of this group in this game (US-ER-01): today's date, the
    * default mode, the Catan colours of the group (US-ER-03 AK-1). Rejected for a group or game
    * that is not active or a group that cannot play the game (AK-5), also for a group that no
-   * longer exists: its id may come from an old address.
+   * longer exists: its id may come from an old address; and for Catan with "Ich hasse Catan!"
+   * (`catan-hidden`, US-SP-05 AK-6).
    */
   draft(groupId: GroupId, gameId: GameId): Promise<Result<ResultDraft, ResultTargetError>>;
   /**
@@ -113,7 +115,11 @@ export type ResultService = {
    * which stay fixed, and the current rules of the game; also for a group or game archived since.
    */
   draftOf(matchId: MatchId): Promise<Result<ResultDraft, MatchNotFoundError>>;
-  /** Records a result (US-ER-01, FA-ER-01), also without a generation. */
+  /**
+   * Records a result (US-ER-01, FA-ER-01), also without a generation. A new Catan result is
+   * rejected with "Ich hasse Catan!" (`catan-hidden`, US-SP-05 AK-5, AK-6); results stored
+   * before stay changeable and deletable, and so is the result of a running match.
+   */
   record(input: RecordResultInput): Promise<Result<Match, ResultError | ResultTargetError>>;
   /**
    * Records the result of the running match and ends it in the same transaction (US-AB-06
@@ -149,7 +155,7 @@ export type ResultService = {
 /**
  * Why a result cannot be recorded for this group and game (Specification 3.4, 3.6).
  */
-export type ResultTargetError = GroupNotEligibleError | GameNotEligibleError;
+export type ResultTargetError = GroupNotEligibleError | GameNotEligibleError | CatanHiddenError;
 
 /**
  * Dependencies of the result service, composed in `src/main.tsx`.
@@ -163,7 +169,11 @@ export type ResultServiceDependencies = SnapshotDependencies & {
 // and end it early (PrematureCommitError). So every transaction first reads what it needs
 // directly and then decides with the plain functions below.
 
-type Stored = { readonly groups: readonly Group[]; readonly customGames: readonly CustomGame[] };
+type Stored = {
+  readonly groups: readonly Group[];
+  readonly customGames: readonly CustomGame[];
+  readonly settings: AppSettings;
+};
 
 function findGroup(stored: Stored, groupId: GroupId): Group {
   const group = stored.groups.find((candidate) => candidate.id === groupId);
@@ -200,6 +210,10 @@ function checkTarget(
   group: Group,
   gameId: GameId,
 ): Result<ResultRules, ResultTargetError> {
+  // US-SP-05 AK-6: no new Catan result while Catan is hidden.
+  if (isGameHidden(gameId, stored.settings)) {
+    return err('catan-hidden');
+  }
   let rules = gameCapabilities(gameId);
   if (!rules.isSupported) {
     const game = findCustomGame(stored, gameId);
@@ -279,7 +293,8 @@ export function createResultService(deps: ResultServiceDependencies): ResultServ
   async function readStored(repositories: ResultRepositories): Promise<Stored> {
     const groups = await repositories.groups.listAll();
     const customGames = await repositories.customGames.listAll();
-    return { groups, customGames };
+    const settings = await repositories.settings.get();
+    return { groups, customGames, settings };
   }
 
   // US-ER-01 AK-8: no result in the future of the device's local day.

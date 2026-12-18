@@ -18,6 +18,7 @@ export { hexCenter, hexCorners, vertexPoint, type BoardPoint } from './board/geo
 export { addHex, hexesWithin, hexKey, type HexCoord } from './board/hexCoord';
 export { CATAN_GAME_ID, CATAN_MODULE } from './catanModule';
 export { canPlayCatan } from './eligibility';
+export { admitsCatan, isBindingAllowedWhileCatanHidden } from './hiddenCatan';
 export {
   CATAN_GENERATION,
   CATAN_INITIAL_GAME_STATE,

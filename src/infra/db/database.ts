@@ -16,12 +16,15 @@ import { SCHEMA_VERSIONS } from './schema';
 
 /**
  * Entry of the `meta` store: the state data (Architecture 7.4), since K-9 the recent unexpected
- * errors for the diagnostics and since I4-F the history of the last imports (Architecture 8.4,
- * E-86). Settings follow with their increment. The fields of the state data are all optional and
- * a missing entry means its empty value, so new ones need no new version of the database.
+ * errors for the diagnostics, since I4-F the history of the last imports (Architecture 8.4,
+ * E-86) and since I6-A the settings (Architecture 7.3). The fields of the state data are all
+ * optional and a missing entry means its empty value, so new ones need no new version of the
+ * database. The settings are stored as they are, unknown fields of a newer version included, and
+ * read tolerantly (`core/settings`).
  */
 export type MetaEntry =
   | { readonly key: 'state'; readonly value: AppState }
+  | { readonly key: 'settings'; readonly value: Readonly<Record<string, unknown>> }
   | { readonly key: 'errors'; readonly value: readonly ErrorLogEntry[] }
   | { readonly key: 'imports'; readonly value: ImportHistory };
 

@@ -8,6 +8,7 @@ import {
   userDataRepository,
 } from './backupRepositories';
 import type { BoardBrainDb } from './database';
+import { settingsRepository } from './settingsRepositories';
 
 function repositories(db: BoardBrainDb): BackupRepositories {
   return {
@@ -17,6 +18,7 @@ function repositories(db: BoardBrainDb): BackupRepositories {
     importHistory: importHistoryRepository(db),
     session: { get: () => db.session.get(CURRENT_SESSION_ID) },
     scorePad: { get: () => db.scorePad.get(SCORE_PAD_ID) },
+    settings: settingsRepository(db),
   };
 }
 

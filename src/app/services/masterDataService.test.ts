@@ -23,8 +23,9 @@ import {
   type PersonId,
 } from '@/core/model';
 import { createScorePad, DEFAULT_SCORE_PAD_SETTINGS } from '@/core/scorepad';
+import { DEFAULT_SETTINGS } from '@/core/settings';
 import { InvariantError } from '@/core/shared';
-import { CATAN_INITIAL_GAME_STATE } from '@/games/catan';
+import { CATAN_GAME_ID, CATAN_INITIAL_GAME_STATE } from '@/games/catan';
 import {
   createMasterDataService,
   type CreateGroupInput,
@@ -980,5 +981,155 @@ describe('E-31 Unique group names', () => {
     });
 
     expect(result.ok && result.value.name).toBe('FREITAGSRUNDE');
+  });
+});
+
+describe('US-SP-05 Tables with "Ich hasse Catan!" (service)', () => {
+  const HIDDEN = { ...DEFAULT_SETTINGS, hidesCatan: true };
+  const UNO = aCustomGame();
+  const ONLY_CATAN = { kind: 'game', gameId: CATAN_GAME_ID } as const;
+  const WITHOUT_CATAN = { kind: 'global', excludesCatan: true } as const;
+
+  function hiddenStore(): InMemoryMasterDataStore {
+    const store = new InMemoryMasterDataStore();
+    store.persons = [aPerson({ id: ANNA_ID, name: 'Anna' }), aPerson({ id: BEN_ID, name: 'Ben' })];
+    store.customGames = [UNO];
+    store.settings = HIDDEN;
+    return store;
+  }
+
+  function newTable(fields: Partial<CreateGroupInput>): CreateGroupInput {
+    return {
+      name: 'Neu',
+      binding: WITHOUT_CATAN,
+      personIds: [ANNA_ID, BEN_ID],
+      colors: defaultColors(2, 'group-only'),
+      ...fields,
+    };
+  }
+
+  it('AK-4: a new table excludes Catan or plays another game', async () => {
+    const store = hiddenStore();
+    const service = editSetUp(store);
+
+    const without = await service.createGroup(newTable({}));
+    const uno = await service.createGroup(
+      newTable({ name: 'Uno', binding: { kind: 'game', gameId: UNO.id } }),
+    );
+
+    expect(without.ok && without.value.binding).toEqual(WITHOUT_CATAN);
+    expect(uno.ok && uno.value.binding).toEqual({ kind: 'game', gameId: UNO.id });
+    expect(store.groups).toHaveLength(2);
+  });
+
+  it('AK-4: a new table cannot let Catan in or be "Nur Catan"', async () => {
+    const store = hiddenStore();
+    const service = editSetUp(store);
+    const both = defaultColors(2, 'both');
+
+    for (const binding of [{ kind: 'global' }, { kind: 'global', excludesCatan: false }] as const) {
+      expect(await service.createGroup(newTable({ binding, colors: both }))).toEqual({
+        ok: false,
+        error: 'catan-hidden',
+      });
+    }
+    expect(await service.createGroup(newTable({ binding: ONLY_CATAN, colors: both }))).toEqual({
+      ok: false,
+      error: 'catan-hidden',
+    });
+    expect(store.groups).toEqual([]);
+  });
+
+  it('AK-7: a table that plays Catan keeps its stored binding when edited', async () => {
+    const store = hiddenStore();
+    const table = aGroup();
+    const catanTable = aGroup({
+      id: toGroupId('00000000-0000-4000-8000-0000000000c6'),
+      name: 'Nur Catan',
+      binding: ONLY_CATAN,
+    });
+    store.groups = [table, catanTable];
+    const service = editSetUp(store);
+    const colors = defaultColors(2, 'both');
+
+    const renamed = await service.editGroup({
+      groupId: table.id,
+      name: 'Umbenannt',
+      binding: table.binding,
+      colors,
+    });
+    const renamedCatan = await service.editGroup({
+      groupId: catanTable.id,
+      name: 'Immer noch Catan',
+      binding: ONLY_CATAN,
+      colors,
+    });
+
+    expect(renamed.ok && renamed.value.binding).toEqual(table.binding);
+    expect(renamedCatan.ok && renamedCatan.value.binding).toEqual(ONLY_CATAN);
+    expect(store.groups.map((group) => group.binding)).toEqual([table.binding, ONLY_CATAN]);
+  });
+
+  it('AK-4, US-VW-02 AK-7: a changed binding cannot let Catan in again', async () => {
+    const store = hiddenStore();
+    const without = aGroup({
+      binding: WITHOUT_CATAN,
+      members: aGroup().members.map(({ personId, groupColor }) => ({ personId, groupColor })),
+    });
+    store.groups = [without];
+    const service = editSetUp(store);
+    const both = defaultColors(2, 'both');
+
+    expect(
+      await service.editGroup({
+        groupId: without.id,
+        name: without.name,
+        binding: { kind: 'global' },
+        colors: both,
+      }),
+    ).toEqual({ ok: false, error: 'catan-hidden' });
+    expect(
+      await service.editGroup({
+        groupId: without.id,
+        name: without.name,
+        binding: ONLY_CATAN,
+        colors: both,
+      }),
+    ).toEqual({ ok: false, error: 'catan-hidden' });
+    expect(store.groups).toEqual([without]);
+  });
+
+  it('AK-4: a table may still give up Catan or change to another game', async () => {
+    const store = hiddenStore();
+    const table = aGroup();
+    store.groups = [table];
+    const service = editSetUp(store);
+
+    const result = await service.editGroup({
+      groupId: table.id,
+      name: table.name,
+      binding: { kind: 'game', gameId: UNO.id },
+      colors: defaultColors(2, 'group-only'),
+    });
+
+    expect(result.ok && result.value.binding).toEqual({ kind: 'game', gameId: UNO.id });
+  });
+
+  it('AK-7: after switching off, a table created meanwhile keeps "Catan ausschließen" and can let Catan in (US-VW-02 AK-6)', async () => {
+    const store = hiddenStore();
+    const service = editSetUp(store);
+    const created = await service.createGroup(newTable({}));
+    if (!created.ok) throw new Error(created.error);
+    store.settings = DEFAULT_SETTINGS;
+
+    expect(store.groups[0]?.binding).toEqual(WITHOUT_CATAN);
+    const readmitted = await service.editGroup({
+      groupId: created.value.id,
+      name: created.value.name,
+      binding: { kind: 'global' },
+      colors: defaultColors(2, 'both'),
+    });
+
+    expect(readmitted.ok && readmitted.value.binding).toEqual({ kind: 'global' });
   });
 });

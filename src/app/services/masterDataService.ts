@@ -6,6 +6,7 @@ import {
   createPerson,
   editGroup,
   GROUP_SIZE,
+  isSameBinding,
   renameCustomGame,
   renamePerson,
   tablesOfGame,
@@ -32,7 +33,9 @@ import type { SnapshotKey } from '@/core/backup';
 import { withWinnersFromScores } from '@/core/results';
 import { assert, err, ok, type Result } from '@/core/shared';
 import type { MasterDataRepositories, MasterDataStore } from '@/app/ports';
+import { isBindingAllowedWhileCatanHidden } from '@/games/catan';
 import { findSupportedGame, gameCapabilities } from '@/games/registry';
+import type { CatanHiddenError } from './sessionService';
 import { takeSnapshot, type SnapshotDependencies } from './snapshots';
 
 /**
@@ -177,11 +180,14 @@ export type MasterDataService = {
    * and the binding against the games; a person or game that does not exist is a programming
    * error and throws. A name that another group has is rejected with `name-duplicate` (AK-8). An
    * archived person or an archived bound game is rejected with `person-archived` or
-   * `game-archived` (US-VW-01 AK-4, US-VW-04 AK-4).
+   * `game-archived` (US-VW-01 AK-4, US-VW-04 AK-4). With "Ich hasse Catan!" a binding that lets
+   * Catan in is rejected with `catan-hidden`: a new table excludes Catan (US-SP-05 AK-4).
    */
   createGroup(
     input: CreateGroupInput,
-  ): Promise<Result<Group, GroupError | NameDuplicateError | ArchivedChoiceError>>;
+  ): Promise<
+    Result<Group, GroupError | NameDuplicateError | ArchivedChoiceError | CatanHiddenError>
+  >;
   /**
    * Creates a custom game (US-SP-02), counting points in the given direction or, without one,
    * none (AK-4, FA-SP-07). Same-named games, including supported ones such as Catan, are
@@ -203,13 +209,22 @@ export type MasterDataService = {
    * that another group has is rejected with `name-duplicate` (AK-1). While the group takes part
    * in a match in generation or running, a changed binding is rejected with `group-in-session`
    * (AK-5). A new binding to an archived game is rejected with `game-archived` (US-VW-04 AK-4);
-   * a table already bound to a game archived since keeps its binding and stays editable. A group
-   * or game that does not exist throws.
+   * a table already bound to a game archived since keeps its binding and stays editable. With
+   * "Ich hasse Catan!" a changed binding that lets Catan in is rejected with `catan-hidden`
+   * (US-SP-05 AK-4, US-VW-02 AK-7); the stored binding may stay, because the setting never changes
+   * stored tables (US-SP-05 AK-7). A group or game that does not exist throws.
    */
   editGroup(
     input: EditGroupInput,
   ): Promise<
-    Result<Group, GroupEditError | NameDuplicateError | GroupInSessionError | ArchivedChoiceError>
+    Result<
+      Group,
+      | GroupEditError
+      | NameDuplicateError
+      | GroupInSessionError
+      | ArchivedChoiceError
+      | CatanHiddenError
+    >
   >;
   /**
    * Renames a custom game (US-VW-07). Names of other games, including supported ones such as
@@ -351,7 +366,12 @@ export function createMasterDataService(deps: MasterDataServiceDependencies): Ma
     },
 
     async createGroup({ name, binding, personIds, colors }) {
-      return store.transaction(async ({ persons, customGames, groups }) => {
+      return store.transaction(async ({ persons, customGames, groups, settings }) => {
+        // US-SP-05 AK-4: read in the transaction that stores the table.
+        const { hidesCatan: isCatanHidden } = await settings.get();
+        if (isCatanHidden && !isBindingAllowedWhileCatanHidden(binding, null)) {
+          return err('catan-hidden');
+        }
         const allPersons = await persons.listAll();
         const members = personIds.map((id) => {
           const person = allPersons.find((candidate) => candidate.id === id);
@@ -434,10 +454,16 @@ export function createMasterDataService(deps: MasterDataServiceDependencies): Ma
     },
 
     async editGroup({ groupId, name, binding, colors }) {
-      return store.transaction(async ({ customGames, groups, session, scorePad }) => {
+      return store.transaction(async ({ customGames, groups, session, scorePad, settings }) => {
         const allGroups = await groups.listAll();
         const group = allGroups.find((candidate) => candidate.id === groupId);
         assert(group !== undefined, `group ${groupId} exists`);
+        // US-SP-05 AK-4, AK-7, US-VW-02 AK-7: Catan cannot be let in again; the stored binding
+        // may stay, so a table that plays Catan can still be renamed.
+        const { hidesCatan: isCatanHidden } = await settings.get();
+        if (isCatanHidden && !isBindingAllowedWhileCatanHidden(binding, group.binding)) {
+          return err('catan-hidden');
+        }
         // US-VW-02 AK-5, Architecture 10.4: the service checks the lock itself, not only the UI.
         // Name and colours stay changeable; the match keeps the colours it started with.
         // FA-NB-02: a running score pad locks its table like a match.
@@ -680,15 +706,4 @@ function boundGameOf(gameId: GameId, customGames: readonly CustomGame[]): BoundG
     'the bound game exists',
   );
   return { maxPlayers: GROUP_SIZE.max, hasPlayerColors: false };
-}
-
-function isSameBinding(a: GroupBinding, b: GroupBinding): boolean {
-  if (a.kind === 'global' || b.kind === 'global') {
-    return (
-      a.kind === b.kind &&
-      (a.kind === 'global' && a.excludesCatan === true) ===
-        (b.kind === 'global' && b.excludesCatan === true)
-    );
-  }
-  return a.gameId === b.gameId;
 }

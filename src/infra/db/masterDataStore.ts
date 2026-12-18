@@ -9,6 +9,7 @@ import {
   userDataRepository,
 } from './backupRepositories';
 import type { BoardBrainDb } from './database';
+import { settingsRepository } from './settingsRepositories';
 import { recordUserDataChange } from './userDataChange';
 
 // C-W-3: every repository returns Dexie's own promises (see `userDataChange.ts`).
@@ -92,6 +93,7 @@ function repositories(db: BoardBrainDb): MasterDataRepositories {
     scorePad: {
       get: () => db.scorePad.get(SCORE_PAD_ID),
     },
+    settings: settingsRepository(db),
   };
 }
 
