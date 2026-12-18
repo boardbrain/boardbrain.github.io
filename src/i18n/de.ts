@@ -33,6 +33,7 @@ export const de = {
     verwaltung: 'Verwaltung',
     statistik: 'Statistik',
     daten: 'Daten',
+    einstellungen: 'Einstellungen',
     schliessen: 'Navigation schließen',
   },
   start: {
@@ -58,7 +59,6 @@ export const de = {
     gruppen: 'Tische',
     spiele: 'Spiele',
     nameLeer: 'Bitte gib einen Namen ein.',
-    diagnose: 'Diagnose',
   },
   // Design I5-B: archiving and deleting persons, tables and games (US-VW-01, US-VW-03, US-VW-04)
   archiv: {
@@ -1558,6 +1558,35 @@ export const de = {
     neuLaden: 'Neu laden',
     neueBereit: 'Neue Version {version} bereit',
     neueStarten: 'Neue Version starten',
+  },
+  einstellungen: {
+    titel: 'Einstellungen',
+    spiele: 'Spiele',
+    app: 'App',
+    // US-SP-05 AK-1: title and subtitle of the switch.
+    catan: 'Ich hasse Catan!',
+    catanHinweis: 'Die Catan-Funktionen werden ausgeblendet.',
+    // US-SP-05 AK-2, design I6-B W1 with text T1.
+    catanFrage: 'Catan ausblenden?',
+    catanWeg: 'Nicht mehr in Spielliste und an Tischen',
+    catanBleibt: 'Bisherige Catan-Ergebnisse bleiben in der Statistik',
+    catanZurueck: 'Jederzeit wieder einschaltbar',
+    catanAusblenden: 'Ausblenden',
+    // US-SP-05 AK-8, design I6-B S2.
+    sperreTitel: 'Erst Partie beenden',
+    sperreLaeuft: 'Catan-Partie läuft · {tisch}',
+    sperreLaeuftOhneTisch: 'Catan-Partie läuft',
+    sperreDanach: 'Danach lässt sich Catan ausblenden',
+    sperreBeenden: 'Partie beenden',
+    // US-UP-01 AK-5.
+    version: 'Version {version}',
+    build: 'Build {zeit}',
+    diagnose: 'Diagnose',
+    diagnoseHinweis: 'Technische Werte dieses Geräts',
+    // Design I6-B N2, T2: hints where Catan is missing; the link opens the settings.
+    ausgeblendet: 'Catan ausgeblendet',
+    nurCatan: 'Nur Catan · Catan ausgeblendet',
+    zuDenEinstellungen: 'Einstellungen',
   },
   diagnose: {
     titel: 'Diagnose',

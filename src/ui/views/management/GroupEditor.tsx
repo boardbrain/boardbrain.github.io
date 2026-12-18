@@ -32,6 +32,7 @@ import { Notice } from '@/ui/components/Notice';
 import { nudgeMissing } from '@/ui/components/nudge';
 import { UnsavedChangesGuard } from '@/ui/components/UnsavedChangesGuard';
 import { EndMatchDialog } from '@/ui/views/match/EndMatchDialog';
+import { SwitchRow } from '@/ui/components/SwitchRow';
 import { EndScorePadDialog } from '@/ui/views/scorepad/EndScorePadDialog';
 import { ArchivedNameText } from './ArchiveControls';
 import { archivedNamed, tableHref } from './archiveModel';
@@ -544,29 +545,20 @@ export function GroupEditor({
             }}
           />
           {choice === null && (
-            <PressableButton
-              type="button"
-              className={cx(styles.switchRow, isBindingLocked && styles.locked)}
-              role="switch"
-              aria-checked={isSwitchOn}
-              disabled={isBindingLocked || members.length > GROUP_MAX_PLAYERS_WITH_COLORS}
-              onClick={() => {
+            <SwitchRow
+              title={t('gruppen.catanAusschliessen')}
+              note={
+                members.length > GROUP_MAX_PLAYERS_WITH_COLORS
+                  ? t('gruppen.catanAusschliessenZuViele')
+                  : t('gruppen.catanAusschliessenHinweis')
+              }
+              isOn={isSwitchOn}
+              isLocked={isBindingLocked}
+              isDisabled={members.length > GROUP_MAX_PLAYERS_WITH_COLORS}
+              onToggle={() => {
                 change(memberIds, colors, choice, !isCatanExcluded);
               }}
-            >
-              <span className={styles.switchText}>
-                <strong>{t('gruppen.catanAusschliessen')}</strong>
-                <span className={styles.muted}>
-                  {members.length > GROUP_MAX_PLAYERS_WITH_COLORS
-                    ? t('gruppen.catanAusschliessenZuViele')
-                    : t('gruppen.catanAusschliessenHinweis')}
-                </span>
-              </span>
-              <span
-                className={isSwitchOn ? styles.switchOn : styles.switchOff}
-                aria-hidden="true"
-              />
-            </PressableButton>
+            />
           )}
         </fieldset>
       </div>

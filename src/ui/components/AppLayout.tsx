@@ -7,7 +7,7 @@ import { FloatingBanner } from './FloatingBanner';
 import { HandNavigation, type HandArea } from './HandNavigation';
 import { MessageHost } from './MessageHost';
 import { isHandFolded } from './cardHand';
-import { BoxIcon, ChartIcon, FolderIcon, HomeIcon, RotateIcon } from './Icons';
+import { BoxIcon, ChartIcon, CogIcon, FolderIcon, HomeIcon, RotateIcon } from './Icons';
 import { useIsPhone } from './mediaQueries';
 import { suppressTouchContextMenu } from './touchMenu';
 import { pageOf, usePageScroll } from './usePageScroll';
@@ -17,9 +17,8 @@ const HINT_ICON_SIZE = 56;
 // Design I4-D N1: the note after an update stays 4 s.
 const UPDATE_NOTE_MS = 4000;
 
-// Architecture 13.1: only areas that already exist. Later areas (data I4, settings I6) are one
-// entry each; their look is in docs/design/d3-start-navigation-final-preview.html. The statistics
-// came with I3-D (design KS2: only in the card hand, not on the start).
+// Architecture 13.1: the areas of the hand, their look in docs/design/d3-start-navigation-final-preview.html.
+// The statistics came with I3-D (design KS2: only in the card hand, not on the start).
 const AREAS: readonly HandArea[] = [
   {
     to: '/',
@@ -32,15 +31,15 @@ const AREAS: readonly HandArea[] = [
   { to: '/statistik', label: 'navigation.statistik', icon: ChartIcon },
   // I4-B: export now, snapshots and import follow (design I4-B A2).
   { to: '/daten', label: 'navigation.daten', icon: BoxIcon },
+  // I6-B: the settings, with the diagnostics below them (design I6-B G1).
+  { to: '/einstellungen', label: 'navigation.einstellungen', icon: CogIcon, alsoOn: ['/diagnose'] },
 ];
 
 /**
  * Frame of the app (Architecture 13.1, designs D-3, K-3 and I2-G): the view and the main
  * navigation as a hand of cards at the bottom; on a phone it is folded on every page but the
  * start view. There is no header: every view starts with its own heading, the start view shows
- * the logo (I2-G). The
- * diagnostics view is deliberately missing from the navigation; it is reached via `#/diagnose`
- * only. Phones in landscape only see a hint to turn the phone (NFA-PL-04, E-29). Animations
+ * the logo (I2-G). The diagnostics view belongs to the card "Einstellungen" (design I6-B G1). Phones in landscape only see a hint to turn the phone (NFA-PL-04, E-29). Animations
  * follow the system setting to reduce motion. A long press with a finger opens no browser menu
  * anywhere in the app (K-4). Every page starts at its top, back returns to the place it was left
  * (PO 27.11.2026). After an update or the way back a note floats at the top once (design I4-D

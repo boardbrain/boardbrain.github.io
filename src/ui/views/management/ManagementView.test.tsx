@@ -29,12 +29,12 @@ describe('Architecture 13.1 management overview (design D-3, K-23)', () => {
     ]);
   });
 
-  it('I1-D: links to the diagnostics outside the area cards, for installed apps', async () => {
+  it('I6-B G1: no longer links to the diagnostics, the settings do', async () => {
     renderWithApp(<ManagementView />);
 
     const areas = screen.getByRole('navigation', { name: 'Bereiche der Verwaltung' });
     expect(await within(areas).findAllByRole('link')).toHaveLength(4);
-    expect(screen.getByRole('link', { name: 'Diagnose' })).toHaveAttribute('href', '/diagnose');
+    expect(screen.queryByRole('link', { name: 'Diagnose' })).toBeNull();
   });
 
   it('shows the first names of each area below the title', async () => {

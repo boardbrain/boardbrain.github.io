@@ -1,0 +1,61 @@
+/* The switch of the table editor (design I1-F), shared since I6-B with the settings. */
+.row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+}
+
+.locked {
+  opacity: 0.45;
+}
+
+.text {
+  display: grid;
+}
+
+.note {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.on,
+.off {
+  position: relative;
+  flex-shrink: 0;
+  width: 3.25rem;
+  height: 1.875rem;
+  border-radius: 1rem;
+}
+
+.off {
+  background: var(--color-border);
+}
+
+.on {
+  background: var(--color-accent);
+}
+
+.on::after,
+.off::after {
+  position: absolute;
+  top: 0.1875rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  content: '';
+  background: var(--color-text);
+  border-radius: 50%;
+}
+
+.off::after {
+  left: 0.1875rem;
+}
+
+.on::after {
+  left: 1.5625rem;
+}

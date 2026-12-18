@@ -1,0 +1,31 @@
+/* Design I6-B N2: a quiet line below a list. */
+.hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 0 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* Design I6-B T2: on a table "Nur Catan" a box above the tabs. */
+.box {
+  justify-content: flex-start;
+  padding: 8px 12px;
+  margin: 0;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-4);
+}
+
+/* A capsule lights up when pressed (PO 22.11.2026); the margin keeps the text in its place. */
+.link {
+  padding: 1px 8px;
+  margin: -1px -8px;
+  font-weight: 600;
+  color: var(--color-accent-text);
+  text-decoration: none;
+  border-radius: 999px;
+}

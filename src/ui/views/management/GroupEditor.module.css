@@ -63,58 +63,6 @@
   color: var(--color-text-muted);
 }
 
-.switchRow {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  text-align: left;
-  color: var(--color-text);
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-}
-
-.switchText {
-  display: grid;
-}
-
-.switchOn,
-.switchOff {
-  position: relative;
-  flex-shrink: 0;
-  width: 3.25rem;
-  height: 1.875rem;
-  border-radius: 1rem;
-}
-
-.switchOff {
-  background: var(--color-border);
-}
-
-.switchOn {
-  background: var(--color-accent);
-}
-
-.switchOn::after,
-.switchOff::after {
-  position: absolute;
-  top: 0.1875rem;
-  width: 1.5rem;
-  height: 1.5rem;
-  content: '';
-  background: var(--color-text);
-  border-radius: 50%;
-}
-
-.switchOff::after {
-  left: 0.1875rem;
-}
-
-.switchOn::after {
-  left: 1.5625rem;
-}
-
 /* The save button follows the options, also on phones: one scrolls down past all options to
    reach it (PO 12.11.2026; it used to stay at the bottom edge on phones). */
 .saveBar {
@@ -188,8 +136,4 @@
   background: var(--color-surface-overlay);
   border: 1px solid var(--color-border);
   border-radius: 999px;
-}
-
-.locked {
-  opacity: 0.45;
 }

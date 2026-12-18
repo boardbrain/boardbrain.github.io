@@ -195,7 +195,7 @@ export function DiagnosticsView({
     throw failure.error;
   }
   if (read === undefined) {
-    return <Page title={t('diagnose.titel')} backFallback="/verwaltung" />;
+    return <Page title={t('diagnose.titel')} backFallback="/einstellungen" />;
   }
 
   const input: DiagnosticsInput = { ...read, build, data, errors };
@@ -244,7 +244,7 @@ export function DiagnosticsView({
   }
 
   return (
-    <Page title={t('diagnose.titel')} intro={t('diagnose.einleitung')} backFallback="/verwaltung">
+    <Page title={t('diagnose.titel')} intro={t('diagnose.einleitung')} backFallback="/einstellungen">
       <section className={styles.summary} aria-label={t('diagnose.zusammenfassung')}>
         <p className={hints.length === 0 ? styles.statusOk : styles.statusHint}>
           {hints.length === 0 ? <CheckIcon size={ICON_SIZE} /> : <WarningIcon size={ICON_SIZE} />}

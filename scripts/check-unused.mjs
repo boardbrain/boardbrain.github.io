@@ -13,9 +13,7 @@ const SRC = path.join(ROOT, 'src');
  * Exports that stay although production code does not use them yet, with the reason.
  * Keep this list short; an entry needs a requirement or ADR that uses it later.
  */
-const KEEP_EXPORTS = new Map([
-  ['useSettings', 'I6-B: the settings page and the switches read it (US-SP-05, Umsetzungsplan 12)'],
-]);
+const KEEP_EXPORTS = new Map([]);
 
 function filesIn(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {

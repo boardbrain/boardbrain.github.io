@@ -1,0 +1,32 @@
+/* Design I6-B A3: like the area "Daten", sections with small headings, one column. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-content: start;
+  width: 100%;
+  max-width: var(--page-max-width);
+  padding: var(--page-padding-top) var(--page-padding-side) 28px;
+  margin: 0 auto;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  min-height: var(--page-head-height);
+  margin: 0;
+  font-size: var(--font-size-title);
+  line-height: 1.25;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.heading {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}

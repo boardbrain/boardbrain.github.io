@@ -18,6 +18,7 @@ function renderAt(path: string, updateNote: UpdateNote | null = null): void {
           { path: '/verwaltung', element: <h1>management page</h1> },
           { path: '/verwaltung/personen', element: <h1>persons page</h1> },
           { path: '/partie/neu/tisch', element: <h1>table choice</h1> },
+          { path: '/diagnose', element: <h1>diagnostics</h1> },
         ],
       },
     ],
@@ -51,7 +52,7 @@ describe('US-UP-02 the note after an update (design I4-D N1, S1)', () => {
 });
 
 describe('Architecture 13.1 app frame and navigation', () => {
-  it('shows the main navigation without the diagnostics view and no header (design I2-G)', () => {
+  it('shows the five areas of the main navigation and no header (design I2-G, I6-B)', () => {
     renderAt('/');
 
     expect(screen.queryByRole('banner')).not.toBeInTheDocument();
@@ -62,6 +63,7 @@ describe('Architecture 13.1 app frame and navigation', () => {
       'Verwaltung',
       'Statistik',
       'Daten',
+      'Einstellungen',
     ]);
   });
 
@@ -69,6 +71,14 @@ describe('Architecture 13.1 app frame and navigation', () => {
     renderAt('/');
 
     expect(screen.getByText('Bitte das Handy hochkant drehen')).toBeInTheDocument();
+  });
+
+  it('I6-B G1: the diagnostics belong to the card "Einstellungen"', () => {
+    renderAt('/diagnose');
+
+    expect(within(navigation()).getByRole('link', { name: 'Einstellungen' }).className).toMatch(
+      /activeCard/,
+    );
   });
 
   it('marks the current area, also on sub-pages', () => {
@@ -137,7 +147,7 @@ describe('Design K-3 folded card hand', () => {
       within(navigation())
         .getAllByRole('link')
         .map((card) => card.textContent),
-    ).toEqual(['Start', 'Verwaltung', 'Statistik', 'Daten']);
+    ).toEqual(['Start', 'Verwaltung', 'Statistik', 'Daten', 'Einstellungen']);
   });
 
   it('leads straight to the area with a tap on a folded card and fans out on the start view', async () => {
