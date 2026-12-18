@@ -113,13 +113,15 @@
   transform-origin: 50% 0;
 }
 
-/* NAME_LINE_HEIGHT in cardHand.ts. */
+/* NAME_LINE_HEIGHT in cardHand.ts; on a smaller card the name is scaled down from its top. */
 .name {
   line-height: 17px;
+  transform-origin: 50% 0;
   text-align: center;
 }
 
-/* From six areas and below 360 px the cards get narrower; the fan keeps its form. */
+/* From six areas and below 360 px the cards get smaller in the same proportions (height from
+   AppLayout, symbol and name scaled in cardHand.ts); the fan keeps its form. */
 .compactList .item,
 .compactList .activeItem {
   margin: 0 -6px;

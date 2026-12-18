@@ -1,9 +1,10 @@
 // Design D-3 (docs/design/d3-start-navigation-final-preview.html): the main navigation is a fan of
-// cards. From this many cards, and on a screen narrower than 360 px, the cards get narrower; the
+// cards. From this many cards, and on a screen narrower than 360 px, the cards get smaller in the same proportions; the
 // fan keeps its form, and the outer cards may stick out of the screen. Since I6-B the fanned hand
-// is turned like the folded one, 3° per card instead of 9°, without a real arc (PO 18.12.2026).
+// is turned by 6° per card instead of 9°, without a real arc: a compromise between the old fan
+// and the folded hand with 3° (PO 18.12.2026).
 const COMPACT_FROM = 6;
-const STEP_DEGREES = 3;
+const STEP_DEGREES = 6;
 
 // Design K-3 (docs/design/k3-card-hand-final-preview.html): off the start view the hand is folded
 // into a flat arc that shows only the tops of the cards.
@@ -17,8 +18,29 @@ const FANNED_Y = 16;
 /** Height of a card in px without the bottom safe area. */
 export const CARD_HEIGHT = 104;
 
+/**
+ * Height of a smaller card (70 instead of 86 px wide) in px: the same proportions as a normal
+ * card, so it does not look stretched (PO 19.12.2026). AppLayout.module.css uses the same value.
+ */
+export const COMPACT_CARD_HEIGHT = 85;
+
+/** Height of a card in px, normal or smaller (see `isCompactHand`). */
+export function cardHeight(isCompact: boolean): number {
+  return isCompact ? COMPACT_CARD_HEIGHT : CARD_HEIGHT;
+}
+
+/**
+ * How much smaller symbol and name are on a card of this height than on a normal card: a smaller
+ * card is the normal one scaled down, not a stretched one (PO 19.12.2026).
+ */
+export function contentScale(height: number): number {
+  return height / CARD_HEIGHT;
+}
+
 /** The cards turn around a point below the hand, 140 % of the card height below their top. */
-export const CARD_PIVOT = CARD_HEIGHT * 1.4;
+export function cardPivot(height: number): number {
+  return height * 1.4;
+}
 
 /** How long a card must be pressed in the folded hand to fan out the whole hand, in ms. */
 export const LONG_PRESS_MS = 450;
@@ -33,15 +55,15 @@ export type HandState = 'fanned' | 'folded' | 'open';
 export type CardPose = { readonly rotate: number; readonly y: number };
 
 /**
- * Whether the cards must be narrower (70 instead of 86 px): with many cards or on a narrow screen
- * below 360 px.
+ * Whether the cards must be smaller (70 instead of 86 px wide, in the same proportions): with many
+ * cards or on a narrow screen below 360 px.
  */
 export function isCompactHand(count: number, isNarrowScreen = false): boolean {
   return isNarrowScreen || count >= COMPACT_FROM;
 }
 
 /**
- * Rotation of a fanned card in degrees: 3° per card from the middle, as in the folded hand.
+ * Rotation of a fanned card in degrees: 6° per card from the middle.
  */
 export function cardRotation(index: number, count: number): number {
   return (index - (count - 1) / 2) * STEP_DEGREES;
@@ -73,12 +95,20 @@ function mix(from: number, to: number, progress: number): number {
  * (`active` 0) or active card (`active` 1). Card and symbol are computed from the same two values
  * in every frame, so the symbol can never run ahead of its card.
  */
-export function cardPoseAt(index: number, count: number, fold: number, active: number): CardPose {
-  const foldedY = CARD_HEIGHT - mix(FOLDED_VISIBLE, FOLDED_ACTIVE_VISIBLE, active);
+export function cardPoseAt(
+  index: number,
+  count: number,
+  fold: number,
+  active: number,
+  height = CARD_HEIGHT,
+): CardPose {
+  const foldedY = height - mix(FOLDED_VISIBLE, FOLDED_ACTIVE_VISIBLE, active);
   const foldedRotate = (index - (count - 1) / 2) * FOLDED_STEP_DEGREES;
+  // A smaller card also sinks less into the frame, in proportion to its height.
+  const fannedY = (FANNED_Y * height) / CARD_HEIGHT;
   return {
     rotate: mix(cardRotation(index, count), foldedRotate, fold),
-    y: mix(FANNED_Y, foldedY, fold),
+    y: mix(fannedY, foldedY, fold),
   };
 }
 
@@ -91,8 +121,9 @@ export function cardPose(
   count: number,
   isActive: boolean,
   state: HandState,
+  height = CARD_HEIGHT,
 ): CardPose {
-  return cardPoseAt(index, count, state === 'folded' ? 1 : 0, isActive ? 1 : 0);
+  return cardPoseAt(index, count, state === 'folded' ? 1 : 0, isActive ? 1 : 0, height);
 }
 
 /**
@@ -104,9 +135,11 @@ export function foldedIconTop(
   count: number,
   isActive: boolean,
   iconSize: number,
+  height = CARD_HEIGHT,
 ): number {
-  const { rotate, y } = cardPose(index, count, isActive, 'folded');
-  const visible = CARD_HEIGHT - CARD_PIVOT + (CARD_PIVOT - y) * Math.cos((rotate * Math.PI) / 180);
+  const { rotate, y } = cardPose(index, count, isActive, 'folded', height);
+  const pivot = cardPivot(height);
+  const visible = height - pivot + (pivot - y) * Math.cos((rotate * Math.PI) / 180);
   return Math.max(1, (visible - iconSize) / 2);
 }
 
@@ -121,11 +154,18 @@ export const NAME_LINE_HEIGHT = 17;
 
 const NAME_GAP = 2;
 
-/** Design K-20 F2: top of the symbol on a fanned card; symbol and name sit in the middle. */
-export const FANNED_ICON_TOP = (CARD_HEIGHT - (ICON_SIZE + NAME_GAP + NAME_LINE_HEIGHT)) / 2;
+/**
+ * Design K-20 F2: top of the symbol on a fanned card; symbol and name sit in the middle of the
+ * card, never moved to fit the screen better (PO 19.12.2026).
+ */
+export function fannedIconTop(height = CARD_HEIGHT): number {
+  return (height - (ICON_SIZE + NAME_GAP + NAME_LINE_HEIGHT) * contentScale(height)) / 2;
+}
 
 /** Top of the name on a fanned card, right below the symbol. */
-export const NAME_TOP = FANNED_ICON_TOP + ICON_SIZE + NAME_GAP;
+export function nameTop(height = CARD_HEIGHT): number {
+  return fannedIconTop(height) + (ICON_SIZE + NAME_GAP) * contentScale(height);
+}
 
 /**
  * Where the one symbol of a card sits (design K-20 F2, K-22): in the middle above the name while
@@ -138,14 +178,15 @@ export function iconPoseAt(
   count: number,
   fold: number,
   active: number,
+  height = CARD_HEIGHT,
 ): { readonly top: number; readonly scale: number } {
   const foldedTop = mix(
-    foldedIconTop(index, count, false, FOLDED_ICON_SIZE),
-    foldedIconTop(index, count, true, FOLDED_ICON_SIZE),
+    foldedIconTop(index, count, false, FOLDED_ICON_SIZE, height),
+    foldedIconTop(index, count, true, FOLDED_ICON_SIZE, height),
     active,
   );
   return {
-    top: mix(FANNED_ICON_TOP, foldedTop, fold),
-    scale: mix(1, FOLDED_ICON_SIZE / ICON_SIZE, fold),
+    top: mix(fannedIconTop(height), foldedTop, fold),
+    scale: mix(contentScale(height), FOLDED_ICON_SIZE / ICON_SIZE, fold),
   };
 }

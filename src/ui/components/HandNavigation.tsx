@@ -12,14 +12,16 @@ import { useEffect, useRef, useState } from 'react';
 import { matchPath, NavLink, useLocation } from 'react-router';
 import { t, type TextKey } from '@/i18n/t';
 import {
-  CARD_PIVOT,
+  cardHeight,
+  cardPivot,
   cardPoseAt,
+  contentScale,
   handState,
   ICON_SIZE,
   iconPoseAt,
   isCompactHand,
   LONG_PRESS_MS,
-  NAME_TOP,
+  nameTop,
   type HandState,
 } from './cardHand';
 import { cx } from './classNames';
@@ -81,6 +83,7 @@ function HandCard({
   index,
   count,
   isActive,
+  isCompact,
   state,
   onPressStart,
   onPressEnd,
@@ -90,6 +93,8 @@ function HandCard({
   readonly index: number;
   readonly count: number;
   readonly isActive: boolean;
+  /** Smaller cards in the same proportions (see `isCompactHand`). */
+  readonly isCompact: boolean;
   readonly state: HandState;
   readonly onPressStart: () => void;
   readonly onPressEnd: () => void;
@@ -103,12 +108,17 @@ function HandCard({
   const lift = useMotionValue(0);
   useGlide(fold, isFolded ? 1 : 0, isReduced);
   useGlide(active, isActive ? 1 : 0, isReduced);
-  const rotate = useTransform(() => cardPoseAt(index, count, fold.get(), active.get()).rotate);
-  const y = useTransform(
-    () => cardPoseAt(index, count, fold.get(), active.get()).y - PRESS_LIFT * lift.get(),
+  const height = cardHeight(isCompact);
+  const rotate = useTransform(
+    () => cardPoseAt(index, count, fold.get(), active.get(), height).rotate,
   );
-  const iconY = useTransform(() => iconPoseAt(index, count, fold.get(), active.get()).top);
-  const iconScale = useTransform(() => iconPoseAt(index, count, fold.get(), active.get()).scale);
+  const y = useTransform(
+    () => cardPoseAt(index, count, fold.get(), active.get(), height).y - PRESS_LIFT * lift.get(),
+  );
+  const iconY = useTransform(() => iconPoseAt(index, count, fold.get(), active.get(), height).top);
+  const iconScale = useTransform(
+    () => iconPoseAt(index, count, fold.get(), active.get(), height).scale,
+  );
 
   function press(isDown: boolean): void {
     if (isReduced || (isDown && !isFolded)) return;
@@ -118,7 +128,7 @@ function HandCard({
   return (
     <m.li
       className={isActive ? styles.activeItem : styles.item}
-      style={{ transformOrigin: `50% ${String(CARD_PIVOT)}px`, rotate, y }}
+      style={{ transformOrigin: `50% ${String(cardPivot(height))}px`, rotate, y }}
       transformTemplate={cardTransform}
     >
       <NavLink
@@ -151,7 +161,7 @@ function HandCard({
         </m.span>
         <m.span
           className={styles.name}
-          style={{ top: NAME_TOP }}
+          style={{ top: nameTop(height), scale: contentScale(height) }}
           initial={false}
           animate={{ opacity: isFolded ? 0 : 1 }}
           transition={{ duration: NAME_FADE, delay: isFolded ? 0 : NAME_FADE / 2 }}
@@ -261,6 +271,7 @@ export function HandNavigation({
                 index={index}
                 count={count}
                 isActive={isActive}
+                isCompact={isCompact}
                 state={state}
                 onPressStart={startPress}
                 onPressEnd={cancelPress}

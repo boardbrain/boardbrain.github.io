@@ -3,12 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { t } from '@/i18n/t';
 import { useAppDependencies } from '@/ui/AppDependencies';
+import { cx } from './classNames';
 import { FloatingBanner } from './FloatingBanner';
 import { HandNavigation, type HandArea } from './HandNavigation';
 import { MessageHost } from './MessageHost';
-import { isHandFolded } from './cardHand';
+import { isCompactHand, isHandFolded } from './cardHand';
 import { BoxIcon, ChartIcon, CogIcon, FolderIcon, HomeIcon, RotateIcon } from './Icons';
-import { useIsPhone } from './mediaQueries';
+import { useIsNarrowScreen, useIsPhone } from './mediaQueries';
 import { suppressTouchContextMenu } from './touchMenu';
 import { pageOf, usePageScroll } from './usePageScroll';
 import styles from './AppLayout.module.css';
@@ -49,6 +50,7 @@ const AREAS: readonly HandArea[] = [
 export function AppLayout(): React.JSX.Element {
   const { pathname, search, key } = useLocation();
   const isPhone = useIsPhone();
+  const isCompactCards = isCompactHand(AREAS.length, useIsNarrowScreen());
   const contentRef = useRef<HTMLDivElement>(null);
   usePageScroll(contentRef, pageOf(pathname, search), key, useNavigationType());
   // External system: the browser's context menu on the whole document (K-4).
@@ -60,7 +62,12 @@ export function AppLayout(): React.JSX.Element {
       <MotionConfig reducedMotion="user">
         <div className={styles.layout}>
           <MessageHost isOverStart={pathname === '/'}>
-            <div className={isHandFolded(pathname, isPhone) ? styles.foldedApp : styles.app}>
+            <div
+              className={cx(
+                isHandFolded(pathname, isPhone) ? styles.foldedApp : styles.app,
+                isCompactCards && styles.compactCards,
+              )}
+            >
               <div ref={contentRef} className={styles.content}>
                 <Outlet />
               </div>
