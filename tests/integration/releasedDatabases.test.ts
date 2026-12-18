@@ -322,7 +322,7 @@ describe('Development Guidelines 8.2 no data lost by updates', () => {
         const prepared = await service.open(source);
         if (!prepared.ok) throw new Error(prepared.error);
         expect(service.analyze(prepared.value, SELECT_ALL, NO_DECISIONS).questions).toEqual([]);
-        return service.commit(prepared.value, SELECT_ALL, NO_DECISIONS);
+        return service.commit(prepared.value, SELECT_ALL, NO_DECISIONS, false);
       };
 
       const before = await userDataOf(db);

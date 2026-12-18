@@ -49,6 +49,7 @@ import type { BoardBrainDb } from '@/infra/db/database';
 import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
 import { isStorageFullError } from '@/infra/db/storageFull';
 import formatOne from '../fixtures/exports/format-1.json';
+import { DEFAULT_SETTINGS } from '@/core/settings';
 
 // C-W-3 for I4-E: the import on the real database schema with `fake-indexeddb`. Snapshot "Vor
 // Import" and the records are written in one transaction, or nothing is (US-EI-03 AK-1).
@@ -128,6 +129,7 @@ function fileOf(data: UserData): unknown {
     data,
     { appVersion: TEST_APP_VERSION, exportedAt: '2026-12-01T20:00:00.000Z' },
     {},
+    DEFAULT_SETTINGS,
   );
 }
 
@@ -173,7 +175,7 @@ describe('I4-E import on the database (US-EI-03, US-EI-05)', () => {
   it('AK-1: writes the snapshot "Vor Import" and the records in one transaction', async () => {
     const prepared = await opened(fileOf(friendsData()));
 
-    const result = await imports().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS);
+    const result = await imports().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS, false);
 
     expect(result).toMatchObject({ ok: true, value: { snapshot: { reason: 'before-import' } } });
     const snapshots = await db.snapshots.toArray();
@@ -226,7 +228,12 @@ describe('I4-E import on the database (US-EI-03, US-EI-05)', () => {
     const before = { ...(await userDataOf()), state: await db.meta.get('state') };
 
     await expect(
-      failingAfterPutAll(new Error('disk full')).commit(prepared, SELECT_ALL, FRIENDS_ANSWERS),
+      failingAfterPutAll(new Error('disk full')).commit(
+        prepared,
+        SELECT_ALL,
+        FRIENDS_ANSWERS,
+        false,
+      ),
     ).rejects.toThrow('disk full');
 
     expect({ ...(await userDataOf()), state: await db.meta.get('state') }).toEqual(before);
@@ -242,6 +249,7 @@ describe('I4-E import on the database (US-EI-03, US-EI-05)', () => {
       prepared,
       SELECT_ALL,
       FRIENDS_ANSWERS,
+      false,
     );
 
     expect(result).toEqual({ ok: false, error: 'storage-full' });
@@ -252,7 +260,7 @@ describe('I4-E import on the database (US-EI-03, US-EI-05)', () => {
   it('US-EI-03 AK-1: restoring "Vor Import" gives back every record exactly', async () => {
     const before = await userDataOf();
     const prepared = await opened(fileOf(friendsData()));
-    const result = await imports().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS);
+    const result = await imports().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS, false);
     if (!result.ok || result.value.snapshot === undefined) throw new Error('imported');
     expect(await userDataOf()).not.toEqual(before);
 
@@ -287,7 +295,7 @@ describe('I4-E import on the database (US-EI-03, US-EI-05)', () => {
     await db.groups.update(DUO, { name: 'Anna und Ben' });
     const changed = await userDataOf();
 
-    expect(await imports().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS)).toEqual({
+    expect(await imports().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS, false)).toEqual({
       ok: false,
       error: 'data-changed',
     });
@@ -299,7 +307,7 @@ describe('I4-E import on the database (US-EI-03, US-EI-05)', () => {
     const before = { ...(await userDataOf()), state: await db.meta.get('state') };
     const prepared = await opened(fileOf(sampleUserData()));
 
-    const result = await imports().commit(prepared, SELECT_ALL, NO_DECISIONS);
+    const result = await imports().commit(prepared, SELECT_ALL, NO_DECISIONS, false);
 
     expect(result).toMatchObject({ ok: true, value: { summary: { matches: { added: 0 } } } });
     expect({ ...(await userDataOf()), state: await db.meta.get('state') }).toEqual(before);
@@ -323,7 +331,9 @@ describe('K-38: a full backup after turning the direction of a game', () => {
     expect(turned.matches.find((match) => match.id === SKYJO_PAD)?.winnerIds).toEqual([BEN]);
     const backup = fileOf(turned);
 
-    expect(await imports().commit(await opened(backup), SELECT_ALL, NO_DECISIONS)).toMatchObject({
+    expect(
+      await imports().commit(await opened(backup), SELECT_ALL, NO_DECISIONS, false),
+    ).toMatchObject({
       ok: true,
       value: { summary: { matches: { added: 0 } } },
     });
@@ -331,7 +341,7 @@ describe('K-38: a full backup after turning the direction of a game', () => {
 
     db.close();
     db = createTestDb();
-    const result = await imports().commit(await opened(backup), SELECT_ALL, NO_DECISIONS);
+    const result = await imports().commit(await opened(backup), SELECT_ALL, NO_DECISIONS, false);
 
     expect(result).toMatchObject({ ok: true });
     const restored = await userDataOf();
@@ -351,7 +361,7 @@ describe('NFA-DH-04 the file of format version 1 imports', () => {
       questions: [],
       isComplete: true,
     });
-    const result = await imports().commit(prepared, SELECT_ALL, NO_DECISIONS);
+    const result = await imports().commit(prepared, SELECT_ALL, NO_DECISIONS, false);
 
     expect(result).toMatchObject({ ok: true });
     const data = await userDataOf();
@@ -366,7 +376,7 @@ describe('NFA-DH-04 the file of format version 1 imports', () => {
     });
 
     // The same file again changes nothing (US-EI-03 AK-7).
-    const again = await imports().commit(await opened(formatOne), SELECT_ALL, NO_DECISIONS);
+    const again = await imports().commit(await opened(formatOne), SELECT_ALL, NO_DECISIONS, false);
     expect(again).toMatchObject({ ok: true });
     expect(again.ok && again.value.snapshot).toBeUndefined();
     expect(await userDataOf()).toEqual(data);
@@ -398,8 +408,8 @@ describe('R12 of I4-E: a large file', () => {
     const file = fileOf({ ...data, matches: [...data.matches, ...matches] });
 
     const started = performance.now();
-    const first = await imports().commit(await opened(file), SELECT_ALL, NO_DECISIONS);
-    const second = await imports().commit(await opened(file), SELECT_ALL, NO_DECISIONS);
+    const first = await imports().commit(await opened(file), SELECT_ALL, NO_DECISIONS, false);
+    const second = await imports().commit(await opened(file), SELECT_ALL, NO_DECISIONS, false);
     const elapsed = performance.now() - started;
 
     expect(first).toMatchObject({ ok: true, value: { summary: { matches: { added: 5004 } } } });

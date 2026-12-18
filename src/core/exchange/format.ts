@@ -8,6 +8,7 @@ import type {
   MatchId,
   Person,
 } from '@/core/model';
+import type { SettingsChanges } from '@/core/settings';
 
 /**
  * Marker of a BoardBrain export file (Architecture 8.1).
@@ -42,10 +43,12 @@ export type PartialScope =
   | { readonly type: 'matches'; readonly groupId: GroupId; readonly ids: readonly MatchId[] };
 
 /**
- * Settings in a full backup (FA-EI-09). The settings come with I6; until then there are none, and
- * I6 adds its fields without a new format version: a reader ignores fields it does not know.
+ * Settings in a full backup (FA-EI-09): this app writes all of them; a file read holds those it
+ * knows (`knownSettings`), none in a file of a version before I6. They came without a new format
+ * version, because a reader ignores fields in them it does not know (Architecture 8.2): 0.5.0
+ * reads a backup with settings, and this app reads one of a newer version with more settings.
  */
-export type ExportSettings = Readonly<Record<string, never>>;
+export type ExportSettings = SettingsChanges;
 
 /**
  * State of reminders in a full backup (FA-EI-09, Architecture 7.4). Hints follow with the

@@ -7,10 +7,12 @@ import {
   sampleUserData,
 } from '@tests/support/exchangeFakes';
 import type * as v from 'valibot';
+import { object as vObject, safeParse } from 'valibot';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { CustomGame, Group, Match, Person } from '@/core/model';
 import { buildFullBackup, buildSnapshotContent, readExportFile, type FormatChain } from './index';
 import type { CUSTOM_GAME_SCHEMA, GROUP_SCHEMA, MATCH_SCHEMA, PERSON_SCHEMA } from './schema';
+import { DEFAULT_SETTINGS } from '@/core/settings';
 
 const CONTEXT = { appVersion: '0.4.0', exportedAt: '2026-12-03T20:15:00.000Z' };
 const READ = { builtInGameIds: BUILT_IN_GAME_IDS };
@@ -30,7 +32,7 @@ function snapshotJson(): Json {
 
 function fullJson(): Json {
   const parsed: unknown = JSON.parse(
-    JSON.stringify(buildFullBackup(sampleUserData(), CONTEXT, {})),
+    JSON.stringify(buildFullBackup(sampleUserData(), CONTEXT, {}, DEFAULT_SETTINGS)),
   );
   if (typeof parsed !== 'object' || parsed === null) {
     throw new Error('a file is an object');
@@ -197,6 +199,62 @@ describe('US-EI-03 AK-4, AK-10 reading an export file', () => {
       ok: true,
       value: { settings: {}, appState: { reminderSnoozedUntil: CONTEXT.exportedAt } },
     });
+  });
+
+  it('FA-EI-09: reads the settings of a full backup', () => {
+    const settings = {
+      theme: 'glass',
+      accent: null,
+      hidesCatan: true,
+      keepsScreenOn: false,
+      friendlyStatistics: true,
+    };
+
+    expect(readExportFile({ ...fullJson(), settings }, READ)).toMatchObject({
+      ok: true,
+      value: { settings },
+    });
+  });
+
+  it('Architecture 8.2: leaves out settings with values of a newer version instead of rejecting the backup', () => {
+    const file = {
+      ...fullJson(),
+      settings: { theme: 'neon', accent: 'rose', hidesCatan: 'yes', keepsScreenOn: true },
+    };
+
+    expect(readExportFile(file, READ)).toMatchObject({
+      ok: true,
+      value: { settings: { keepsScreenOn: true } },
+    });
+  });
+
+  it('reads a full backup of a version before I6 without settings', () => {
+    expect(readExportFile({ ...fullJson(), settings: {} }, READ)).toMatchObject({
+      ok: true,
+      value: { settings: {} },
+    });
+  });
+
+  it('FA-EI-09: a full backup with settings passes the check of 0.5.0 (frozen copy)', () => {
+    // Release 0.5.0 checks the settings of a full backup with this schema only; everything else
+    // of format 1 is unchanged. A once-off check with the code of the tag v0.5.0 confirmed it.
+    const settingsOf050 = vObject({});
+    const backup: unknown = JSON.parse(
+      JSON.stringify(
+        buildFullBackup(sampleUserData(), CONTEXT, {}, { ...DEFAULT_SETTINGS, hidesCatan: true }),
+      ),
+    );
+    const read = readExportFile(backup, READ);
+
+    expect(read.ok && read.value.scope.type).toBe('full');
+    expect(
+      safeParse(
+        settingsOf050,
+        typeof backup === 'object' && backup !== null && 'settings' in backup
+          ? backup.settings
+          : null,
+      ).success,
+    ).toBe(true);
   });
 
   it('reads the binding of a table to a game in the file', () => {

@@ -1168,7 +1168,9 @@ function SummaryPage({
   function run(): void {
     startTransition(async () => {
       try {
-        const result = await imports.commit(prepared, selection, decisions);
+        // FA-EI-10: the question about the settings of the file follows with I6-B; until then they
+        // stay as they are, as before I6.
+        const result = await imports.commit(prepared, selection, decisions, false);
         if (result.ok) {
           onDone(result.value);
         } else if (result.error !== 'decisions-incomplete') {

@@ -30,6 +30,7 @@ import {
   type Match,
   type MatchId,
 } from '@/core/model';
+import { changedSettings, type SettingsChanges } from '@/core/settings';
 import { assert, err, ok, type Result } from '@/core/shared';
 import { gameCapabilities, SUPPORTED_GAMES } from '@/games/registry';
 import type { SessionActiveError } from './sessionService';
@@ -53,6 +54,12 @@ export type PreparedImport = {
   readonly fileName: string;
   readonly file: ExportFile;
   readonly local: UserData;
+  /**
+   * The settings of a full backup that differ from mine at that moment, or `null`: only then the
+   * app asks once whether to take them over (FA-EI-10, US-EI-03 AK-8). A file without settings,
+   * e.g. of a version before I6, asks nothing.
+   */
+  readonly differingSettings: SettingsChanges | null;
 };
 
 /**
@@ -84,8 +91,10 @@ export type ImportCommitError =
  */
 export type ImportResult = {
   readonly summary: ImportSummary;
-  /** The snapshot "Vor Import"; missing if the import changed nothing (F5 of I4-E). */
+  /** The snapshot "Vor Import"; missing if the import changed no data (F5 of I4-E). */
   readonly snapshot?: SnapshotKey;
+  /** The settings taken over from the file (FA-EI-10); `null` if none changed. */
+  readonly adoptedSettings: SettingsChanges | null;
 };
 
 /**
@@ -130,12 +139,17 @@ export type ImportService = {
    * not change since `open` (R5), takes the snapshot "Vor Import" with the file name, writes
    * the records and notes the import in the history (US-EI-06, E-83, E-86). Without changes it
    * writes nothing, not even a snapshot (F5). A full backup taken over completely into empty data
-   * counts as the last full backup (F4).
+   * counts as the last full backup (F4). With `shouldAdoptSettings` the settings of a full backup that
+   * differ from mine are taken over in the same transaction (FA-EI-10); they are no user data, so
+   * they alone take no snapshot, and undoing the import keeps them (FA-DS-07). Catan results of the
+   * file come along with "Ich hasse Catan!" as well: they were played elsewhere (US-SP-05 AK-6,
+   * E-82).
    */
   commit(
     prepared: PreparedImport,
     selection: ImportSelection,
     decisions: ImportDecisions,
+    shouldAdoptSettings: boolean,
   ): Promise<Result<ImportResult, ImportCommitError>>;
 };
 
@@ -185,6 +199,11 @@ function writtenCounts(
   return { added: written.length - changed, changed };
 }
 
+// FA-EI-09: only a full backup holds settings.
+function settingsOfFile(file: ExportFile): SettingsChanges {
+  return file.scope.type === 'full' && 'settings' in file ? file.settings : {};
+}
+
 function earlier(at: IsoTimestamp, now: IsoTimestamp): IsoTimestamp {
   return Date.parse(at) > Date.parse(now) ? now : at;
 }
@@ -226,7 +245,11 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
         if (!conflicts.ok) {
           return conflicts;
         }
-        return ok({ fileName: source.name, file: parsed.value, local });
+        const differingSettings = changedSettings(
+          await repositories.settings.get(),
+          settingsOfFile(parsed.value),
+        );
+        return ok({ fileName: source.name, file: parsed.value, local, differingSettings });
       });
     },
 
@@ -247,7 +270,7 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
       return ok({ summary, adopted, hasChanges: isChanging });
     },
 
-    commit(prepared, selection, decisions) {
+    commit(prepared, selection, decisions, shouldAdoptSettings) {
       return store
         .transaction(async (repositories): Promise<Result<ImportResult, ImportCommitError>> => {
           // Architecture 10.4: the service checks the lock itself, not only the UI.
@@ -271,8 +294,15 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
             return plan;
           }
           const { records, summary, hasChanges: isChanging } = plan.value;
+          // FA-EI-10: compared with my settings of this moment, not of `open`.
+          const adoptedSettings = shouldAdoptSettings
+            ? changedSettings(await repositories.settings.get(), settingsOfFile(prepared.file))
+            : null;
           if (!isChanging) {
-            return ok({ summary });
+            if (adoptedSettings !== null) {
+              await repositories.settings.change(adoptedSettings, now);
+            }
+            return ok({ summary, adoptedSettings });
           }
           const snapshot = await takeSnapshot(
             repositories,
@@ -313,7 +343,10 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
               lastFullBackupAt: earlier(prepared.file.exportedAt, now),
             });
           }
-          return ok({ summary, snapshot });
+          if (adoptedSettings !== null) {
+            await repositories.settings.change(adoptedSettings, now);
+          }
+          return ok({ summary, snapshot, adoptedSettings });
         })
         .catch((error: unknown) => {
           if (deps.isStorageFull(error)) {
