@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { findByName, parseGroupId, type CustomGame, type GameId, type Group } from '@/core/model';
-import { CATAN_GAME_ID } from '@/games/catan';
+import { CATAN_GAME_ID, isCatanOnly } from '@/games/catan';
 import { canGroupPlay } from '@/games/registry';
 import { useCustomGames, useGroup, usePlayedGames } from '@/infra/db/readHooks';
 import { t } from '@/i18n/t';
@@ -26,6 +26,8 @@ import { DevCard } from './DevCard';
 import shared from './Match.module.css';
 import styles from './GameChoiceView.module.css';
 import { useToday } from '@/ui/views/games/useToday';
+import { CatanHiddenHint } from '@/ui/views/settings/CatanHiddenHint';
+import { useHidesCatan } from '@/ui/views/settings/useHidesCatan';
 
 const PLUS_SIZE = 14;
 const TROPHY_SIZE = 40;
@@ -66,10 +68,16 @@ export function GameChoiceView(): React.JSX.Element | null {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const today = useToday();
+  const isCatanHidden = useHidesCatan();
   const active = (customGames ?? []).filter((game) => !game.archived);
   const fixed = table ?? null;
+  // US-SP-05 AK-3: with "Ich hasse Catan!" no Catan in the list.
+  const catan: ListedGame[] =
+    isCatanHidden === false
+      ? [{ kind: 'catan', id: CATAN_GAME_ID, name: t('spiele.namen.catan') }]
+      : [];
   const all: ListedGame[] = [
-    { kind: 'catan', id: CATAN_GAME_ID, name: t('spiele.namen.catan') },
+    ...catan,
     ...active.map((game) => ({ kind: 'custom' as const, id: game.id, name: game.name, game })),
   ];
   const sorted = sortGames(
@@ -90,8 +98,13 @@ export function GameChoiceView(): React.JSX.Element | null {
     if (parsedGroup?.ok !== true || table === null || table?.archived === true) {
       return <Navigate to="/verwaltung/gruppen" replace />;
     }
-    if (table === undefined || customGames === undefined) {
+    if (table === undefined || customGames === undefined || isCatanHidden === undefined) {
       return null;
+    }
+    // L8, design I6-B T2: a table "Nur Catan" takes no new result while Catan is hidden; its
+    // page says why.
+    if (isCatanHidden && isCatanOnly(table.binding)) {
+      return <Navigate to={`/verwaltung/gruppen/${table.id}`} replace />;
     }
     const [only] = sorted;
     if (sorted.length === 1 && only !== undefined) {
@@ -144,7 +157,7 @@ export function GameChoiceView(): React.JSX.Element | null {
           {t('spiele.keinTreffer', { suche: trimmedQuery })}
         </p>
       )}
-      {customGames !== undefined && played !== undefined && (
+      {customGames !== undefined && played !== undefined && isCatanHidden !== undefined && (
         <>
           <GameGrid
             listRef={listRef}
@@ -189,6 +202,10 @@ export function GameChoiceView(): React.JSX.Element | null {
                 {t('spiele.neuesSpiel')}
               </PressableLink>
             </div>
+          )}
+          {/* Design I6-B N2: why Catan is missing, and the way back to it. */}
+          {isCatanHidden && (fixed === null || canGroupPlay(fixed, CATAN_GAME_ID)) && (
+            <CatanHiddenHint />
           )}
         </>
       )}

@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { findGroups, parseGameId, type GameId, type Group } from '@/core/model';
 import { CATAN_GAME_ID } from '@/games/catan';
 import { canGroupPlay } from '@/games/registry';
+import { useHidesCatan } from '@/ui/views/settings/useHidesCatan';
 import { t } from '@/i18n/t';
 import { useCurrentScorePad, useCustomGame, useGroups, usePersons } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
@@ -67,6 +68,7 @@ export function ResultTableView({
   const groups = useGroups(db);
   const persons = usePersons(db);
   const current = useCurrentScorePad(db);
+  const isCatanHidden = useHidesCatan();
   const navigate = useNavigate();
   const [details, setDetails] = useState<Group | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -74,14 +76,16 @@ export function ResultTableView({
   const start = isForPad ? '/notizblock/neu' : '/partie/neu';
   const hrefOf = (gameId: GameId, group: Group): string =>
     isForPad ? `/notizblock/neu/${gameId}/${group.id}` : `/ergebnis/neu/${gameId}/${group.id}`;
-  if (game === null || name === null) {
+  // L8, US-SP-05 AK-6: no new Catan result with "Ich hasse Catan!", also from an old address.
+  if (game === null || name === null || (isCatanHidden === true && game === CATAN_GAME_ID)) {
     return <Navigate to={start} replace />;
   }
   if (
     name === undefined ||
     groups === undefined ||
     persons === undefined ||
-    current === undefined
+    current === undefined ||
+    isCatanHidden === undefined
   ) {
     return null;
   }

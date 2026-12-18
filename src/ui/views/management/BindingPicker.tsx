@@ -12,6 +12,8 @@ export type BindingOption = {
   readonly gameId: GameId;
   readonly label: string;
   readonly maxMembers: number;
+  /** Not to choose, e.g. "Nur Catan" while Catan is hidden (US-SP-05 AK-4). */
+  readonly isBlocked?: boolean;
 };
 
 type BindingPickerProps = {
@@ -92,7 +94,7 @@ export function BindingPicker({
             type="button"
             className={choice === option.gameId ? styles.on : styles.off}
             aria-pressed={choice === option.gameId}
-            disabled={isLocked || memberCount > option.maxMembers}
+            disabled={isLocked || option.isBlocked === true || memberCount > option.maxMembers}
             onClick={() => {
               choose(option.gameId);
             }}

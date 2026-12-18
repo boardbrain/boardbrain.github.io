@@ -244,7 +244,11 @@ export function DiagnosticsView({
   }
 
   return (
-    <Page title={t('diagnose.titel')} intro={t('diagnose.einleitung')} backFallback="/einstellungen">
+    <Page
+      title={t('diagnose.titel')}
+      intro={t('diagnose.einleitung')}
+      backFallback="/einstellungen"
+    >
       <section className={styles.summary} aria-label={t('diagnose.zusammenfassung')}>
         <p className={hints.length === 0 ? styles.statusOk : styles.statusHint}>
           {hints.length === 0 ? <CheckIcon size={ICON_SIZE} /> : <WarningIcon size={ICON_SIZE} />}

@@ -12,6 +12,14 @@ export function admitsCatan(binding: GroupBinding): boolean {
 }
 
 /**
+ * Whether a table plays only Catan ("Nur Catan"): with "Ich hasse Catan!" it is greyed, its
+ * results stay reachable, but nothing new begins there (US-SP-05 AK-5).
+ */
+export function isCatanOnly(binding: GroupBinding): boolean {
+  return binding.kind === 'game' && binding.gameId === CATAN_GAME_ID;
+}
+
+/**
  * Whether a table may be stored with `binding` while "Ich hasse Catan!" is on (US-SP-05 AK-4,
  * US-VW-02 AK-7, FA-SP-06): a new or changed binding must not admit Catan, so a new table
  * excludes Catan and "Nur Catan" cannot be chosen. The stored binding of a table may always stay,

@@ -436,6 +436,7 @@ export const de = {
     bindungGesperrt: '{spiel} geht nur mit höchstens {max} Personen. Dieser Tisch hat {count}.',
     catanAusschliessen: 'Catan ausschließen',
     catanAusschliessenHinweis: 'Dann gibt es keine Catan-Farben.',
+    catanAusschliessenFest: 'Fest an: „Ich hasse Catan!“',
     catanAusschliessenZuViele: 'Ab 5 Personen ist Catan ohnehin ausgeschlossen.',
     farbeFuer: 'Farbe für {name}',
     farbenHinweis: 'antippen = tauschen',

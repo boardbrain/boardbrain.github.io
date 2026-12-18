@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { toGameId, type GroupBinding } from '@/core/model';
 import { CATAN_GAME_ID } from './catanModule';
-import { admitsCatan, isBindingAllowedWhileCatanHidden } from './hiddenCatan';
+import { admitsCatan, isBindingAllowedWhileCatanHidden, isCatanOnly } from './hiddenCatan';
 
 const UNO = toGameId('00000000-0000-4000-8000-0000000000c1');
 
@@ -22,6 +22,12 @@ describe('Specification 3.4 bindings that admit Catan', () => {
   it('does not admit Catan with "Catan ausschließen" or another bound game', () => {
     expect(admitsCatan(WITHOUT_CATAN)).toBe(false);
     expect(admitsCatan(ONLY_UNO)).toBe(false);
+  });
+});
+
+describe('US-SP-05 AK-5 tables "Nur Catan"', () => {
+  it('AK-5: only a table bound to Catan plays only Catan', () => {
+    expect(BINDINGS.filter(isCatanOnly)).toEqual([ONLY_CATAN]);
   });
 });
 
