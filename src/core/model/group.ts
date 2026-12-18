@@ -81,6 +81,20 @@ export type GroupError =
 export const GROUP_MAX_PLAYERS_WITH_COLORS = 4;
 
 /**
+ * Whether two bindings are the same (US-VW-02 AK-5); a missing `excludesCatan` means false (E-27).
+ */
+export function isSameBinding(a: GroupBinding, b: GroupBinding): boolean {
+  if (a.kind === 'global' || b.kind === 'global') {
+    return (
+      a.kind === b.kind &&
+      (a.kind === 'global' && a.excludesCatan === true) ===
+        (b.kind === 'global' && b.excludesCatan === true)
+    );
+  }
+  return a.gameId === b.gameId;
+}
+
+/**
  * Persons whose names are equal ignoring case and surrounding spaces, grouped by name
  * (US-PG-02 AK-6, Specification 3.4). Empty if all names are different.
  */

@@ -10,6 +10,7 @@ import { createMasterDataService } from '@/app/services/masterDataService';
 import { createResultService } from '@/app/services/resultService';
 import { createScorePadService } from '@/app/services/scorePadService';
 import { createSessionService } from '@/app/services/sessionService';
+import { createSettingsService } from '@/app/services/settingsService';
 import { createUpdateService } from '@/app/services/updateService';
 import { SUPPORTED_GAMES } from '@/games/registry';
 import { t } from '@/i18n/t';
@@ -23,6 +24,7 @@ import { isNewerThanApp, onUpgradeElsewhere, storedSchemaVersion } from '@/infra
 import { isStorageFullError } from '@/infra/db/storageFull';
 import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
+import { createDexieSettingsStore } from '@/infra/db/settingsRepositories';
 import { readDiagnostics } from '@/infra/platform/diagnostics';
 import { createBrowserFileDelivery } from '@/infra/platform/fileDelivery';
 import { onReturnToForeground } from '@/infra/platform/foreground';
@@ -169,6 +171,7 @@ const dependencies: AppDependencies = {
     isStorageFull: isStorageFullError,
   }),
   scorePad: createScorePadService({ store: createDexieScorePadStore(db), clock: systemClock }),
+  settings: createSettingsService({ store: createDexieSettingsStore(db), clock: systemClock }),
   rng,
   errorLog,
   storage: createStorageProtection(),

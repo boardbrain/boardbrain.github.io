@@ -49,6 +49,7 @@ import {
   type CatanStep,
   type PlacementNotSkippableError,
 } from '@/games/catan';
+import { isGameHidden } from '@/games/registry';
 import type { Clock, SessionRepositories, SessionStore, StoredSession } from '@/app/ports';
 
 /**
@@ -72,6 +73,12 @@ export type SessionActiveError = 'session-active';
  * Error code when the group cannot play Catan (US-AB-01 AK-1, Specification 3.4).
  */
 export type GroupNotEligibleError = 'group-not-eligible';
+
+/**
+ * Error code when Catan is hidden with "Ich hasse Catan!" (US-SP-05, FA-SP-06): no new Catan match
+ * or result (AK-3, AK-5, AK-6) and no table that lets Catan in (AK-4, US-VW-02 AK-7).
+ */
+export type CatanHiddenError = 'catan-hidden';
 
 /**
  * Error code when the step shown is no longer the one waiting for confirmation, e.g. after a
@@ -139,19 +146,22 @@ export type SessionService = {
   isSessionActive(): Promise<boolean>;
   /**
    * Default values for preparing a Catan match with this group (US-AB-01, US-SP-04, US-PG-04).
-   * A group that does not exist throws.
+   * With "Ich hasse Catan!" `catan-hidden` (US-SP-05 AK-3). A group that does not exist throws.
    */
-  prepare(groupId: GroupId): Promise<Result<CatanPreparation, GroupNotEligibleError>>;
+  prepare(
+    groupId: GroupId,
+  ): Promise<Result<CatanPreparation, GroupNotEligibleError | CatanHiddenError>>;
   /**
    * Starts the generation ("Generierung starten", Specification 3.5). Nothing is drawn yet: the
    * first step is shown without a result (US-AB-02 AK-3). A match without any step is running at
    * once. Rejected while another match is in generation or running or a score pad runs (US-AB-05
-   * AK-2, US-NB-01 AK-4). Options and
-   * colours that do not fit, or a group that does not exist, are programming errors and throw.
+   * AK-2, US-NB-01 AK-4), and with "Ich hasse Catan!" (`catan-hidden`, US-SP-05 AK-3, AK-5).
+   * Options and colours that do not fit, or a group that does not exist, are programming errors
+   * and throw.
    */
   start(
     input: StartSessionInput,
-  ): Promise<Result<StoredSession, SessionActiveError | GroupNotEligibleError>>;
+  ): Promise<Result<StoredSession, SessionActiveError | GroupNotEligibleError | CatanHiddenError>>;
   /**
    * "Losen" (US-AB-02 AK-1): confirms the revealed step, if there is one, and draws the next
    * one in one transaction, stored as revealed before it is shown (ADR-014, Architecture 10.1).
@@ -335,6 +345,10 @@ export function createSessionService(deps: SessionServiceDependencies): SessionS
 
     prepare(groupId) {
       return store.transaction(async (repositories) => {
+        // US-SP-05 AK-3: no new Catan match while Catan is hidden.
+        if (isGameHidden(CATAN_GAME_ID, await repositories.settings.get())) {
+          return err('catan-hidden');
+        }
         const group = await findGroup(repositories, groupId);
         if (!canPlayCatan(group)) {
           return err('group-not-eligible');
@@ -356,6 +370,11 @@ export function createSessionService(deps: SessionServiceDependencies): SessionS
           (await repositories.scorePad.get()) !== undefined
         ) {
           return err('session-active');
+        }
+        // US-SP-05 AK-3, AK-5: checked in the transaction that stores the match, so switching the
+        // setting on in another window cannot slip in between.
+        if (isGameHidden(CATAN_GAME_ID, await repositories.settings.get())) {
+          return err('catan-hidden');
         }
         const group = await findGroup(repositories, groupId);
         if (!canPlayCatan(group)) {

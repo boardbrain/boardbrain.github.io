@@ -14,6 +14,7 @@ import type {
   PersonId,
 } from '@/core/model';
 import type { ScorePad } from '@/core/scorepad';
+import type { AppSettings, SettingsChanges } from '@/core/settings';
 import type { CatanGameState, CatanSetup, CatanStep } from '@/games/catan';
 
 /**
@@ -94,6 +95,41 @@ export type ScorePadRepository = {
 };
 
 /**
+ * Read and write access to the settings in `meta.settings` (Architecture 4.4, 7.3). They are no
+ * user data, so writing them records the change of the settings instead (Architecture 7.4).
+ */
+export type SettingsRepository = {
+  /** The settings; the default for every setting that is not stored (a database before I6). */
+  get(): Promise<AppSettings>;
+  /**
+   * Stores `changes` and records the change of the settings at `at` (`lastSettingsChangeAt`),
+   * keeping stored fields this app does not know (ADR-035).
+   */
+  change(changes: SettingsChanges, at: IsoTimestamp): Promise<void>;
+};
+
+/**
+ * Repositories available inside a settings transaction.
+ */
+export type SettingsRepositories = {
+  readonly settings: SettingsRepository;
+  /** The match is only read: "Ich hasse Catan!" is locked while one runs (US-SP-05 AK-8). */
+  readonly session: Pick<SessionRepository, 'get'>;
+};
+
+/**
+ * Storage of the settings. The settings service sets the transaction boundary: the lock and the
+ * change happen together (Architecture 10.4).
+ */
+export type SettingsStore = {
+  /**
+   * Runs `work` in one read-write transaction. If `work` throws, the transaction is rolled
+   * back and the error is passed on. Inside `work`, only the repositories may be awaited.
+   */
+  transaction<T>(work: (repositories: SettingsRepositories) => Promise<T>): Promise<T>;
+};
+
+/**
  * Repositories available inside a score pad transaction.
  */
 export type ScorePadRepositories = {
@@ -127,6 +163,8 @@ export type SessionRepositories = {
   readonly scorePad: Pick<ScorePadRepository, 'get'>;
   /** Groups are only read: the group of a new match is checked (US-AB-01 AK-1). */
   readonly groups: Pick<GroupRepository, 'listAll'>;
+  /** The settings are only read: no new Catan match with "Ich hasse Catan!" (US-SP-05 AK-3). */
+  readonly settings: Pick<SettingsRepository, 'get'>;
 };
 
 /**
@@ -177,6 +215,8 @@ export type MasterDataRepositories = SnapshotRepositories & {
   readonly session: Pick<SessionRepository, 'get'>;
   /** The score pad is only read: it locks like a match (FA-NB-02, Architecture 10.4). */
   readonly scorePad: Pick<ScorePadRepository, 'get'>;
+  /** The settings are only read: no table that lets Catan in with "Ich hasse Catan!" (AK-4). */
+  readonly settings: Pick<SettingsRepository, 'get'>;
 };
 
 /**
@@ -295,6 +335,8 @@ export type ResultRepositories = SnapshotRepositories & {
   readonly session: Pick<SessionRepository, 'get' | 'delete'>;
   /** The running score pad: its result ends it in the same transaction (FA-NB-07). */
   readonly scorePad: Pick<ScorePadRepository, 'get' | 'delete'>;
+  /** The settings are only read: no new Catan result with "Ich hasse Catan!" (US-SP-05 AK-6). */
+  readonly settings: Pick<SettingsRepository, 'get'>;
 };
 
 /**
@@ -318,6 +360,11 @@ export type BackupRepositories = SnapshotRepositories & {
   readonly session: Pick<SessionRepository, 'get'>;
   /** The score pad is only read: it locks like a match (FA-NB-02, Architecture 10.4). */
   readonly scorePad: Pick<ScorePadRepository, 'get'>;
+  /**
+   * The settings: a full backup contains them (FA-EI-09), an import may take them over
+   * (FA-EI-10); a restore leaves them as they are (FA-DS-07).
+   */
+  readonly settings: SettingsRepository;
 };
 
 /**

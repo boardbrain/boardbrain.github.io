@@ -17,6 +17,7 @@ import { createMasterDataService, type MasterDataService } from '@/app/services/
 import { createResultService } from '@/app/services/resultService';
 import { createScorePadService, type ScorePadService } from '@/app/services/scorePadService';
 import { createSessionService, type SessionService } from '@/app/services/sessionService';
+import { createSettingsService } from '@/app/services/settingsService';
 import { createUpdateService, type ThisBuild } from '@/app/services/updateService';
 import { createDexieBackupStore } from '@/infra/db/backupStore';
 import type { BoardBrainDb } from '@/infra/db/database';
@@ -25,6 +26,7 @@ import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
 import { createDexieResultStore } from '@/infra/db/resultStore';
 import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
+import { createDexieSettingsStore } from '@/infra/db/settingsRepositories';
 import { isStorageFullError } from '@/infra/db/storageFull';
 import type { InstallPrompt } from '@/infra/platform/installPrompt';
 import type { PlatformInfo } from '@/infra/platform/platform';
@@ -182,6 +184,10 @@ export function renderWithApp(
           appVersion: '0.1.0',
           supportedGameNames: SUPPORTED_GAME_NAMES,
           isStorageFull: isStorageFullError,
+        }),
+        settings: createSettingsService({
+          store: createDexieSettingsStore(db),
+          clock: fixedClock(),
         }),
         rng: new SeededRandomSource(seed + 1),
         errorLog: createErrorLogService({

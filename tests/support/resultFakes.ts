@@ -10,6 +10,7 @@ import {
   type Person,
 } from '@/core/model';
 import type { ScorePad } from '@/core/scorepad';
+import { DEFAULT_SETTINGS, type AppSettings } from '@/core/settings';
 import { assert } from '@/core/shared';
 import { SnapshotDraft } from './backupFakes';
 import { aGroup, TEST_NOW } from './masterDataFakes';
@@ -51,6 +52,8 @@ export class InMemoryResultStore implements ResultStore {
   customGames: readonly CustomGame[];
   session: StoredSession | undefined = undefined;
   scorePad: ScorePad | undefined = undefined;
+  /** The settings, only read: no new Catan result with "Ich hasse Catan!" (US-SP-05 AK-6). */
+  settings: AppSettings = DEFAULT_SETTINGS;
   /** Moments of the recorded changes of user data (Architecture 7.4). */
   changes: readonly string[] = [];
   /** Only read: the content of the snapshot "Vor Löschen" (US-ER-05 AK-2). */
@@ -120,6 +123,7 @@ export class InMemoryResultStore implements ResultStore {
           return Promise.resolve();
         },
       },
+      settings: { get: () => Promise.resolve(this.settings) },
     });
     this.matches = [...matches.values()];
     this.session = session;

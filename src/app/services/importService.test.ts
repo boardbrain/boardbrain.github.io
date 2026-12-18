@@ -45,6 +45,7 @@ import {
   type PreparedImport,
 } from './importService';
 import { createBackupService, type BackupService } from './backupService';
+import { DEFAULT_SETTINGS } from '@/core/settings';
 
 const NOW = '2026-12-06T18:00:00.000Z';
 const EXPORTED_AT = '2026-12-01T20:00:00.000Z';
@@ -96,7 +97,7 @@ function launch(): ImportService {
 }
 
 function fullBackupOf(data: UserData, exportedAt = EXPORTED_AT): ExportFile {
-  return buildFullBackup(data, { appVersion: TEST_APP_VERSION, exportedAt }, {});
+  return buildFullBackup(data, { appVersion: TEST_APP_VERSION, exportedAt }, {}, DEFAULT_SETTINGS);
 }
 
 function sourceOf(content: unknown, name = FILE_NAME): ImportFileSource {
@@ -243,7 +244,7 @@ describe('US-EI-03 taking over (service)', () => {
     store.data = sampleUserData();
     const prepared = await opened(fullBackupOf(friendsData()));
 
-    const result = await launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS);
+    const result = await launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS, false);
 
     if (!result.ok) throw new Error(result.error);
     expect(result.value.summary.matches.added).toBe(1);
@@ -290,6 +291,7 @@ describe('US-EI-03 taking over (service)', () => {
       prepared,
       { kind: 'some', groupIds: [], gameIds: [], matchIds: [second.id] },
       FRIENDS_ANSWERS,
+      false,
     );
 
     if (!result.ok) throw new Error(result.error);
@@ -303,7 +305,7 @@ describe('US-EI-03 taking over (service)', () => {
     store.appState = { lastUserDataChangeAt: EXPORTED_AT };
     const prepared = await opened(fullBackupOf(sampleUserData()));
 
-    const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS);
+    const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS, false);
 
     if (!result.ok) throw new Error(result.error);
     expect(result.value.snapshot).toBeUndefined();
@@ -322,7 +324,7 @@ describe('US-EI-03 taking over (service)', () => {
   it('F4: a full backup taken over completely into empty data counts as the last full backup', async () => {
     const prepared = await opened(fullBackupOf(sampleUserData()));
 
-    const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS);
+    const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS, false);
 
     if (!result.ok) throw new Error(result.error);
     expect(store.data.matches).toHaveLength(sampleUserData().matches.length);
@@ -332,7 +334,7 @@ describe('US-EI-03 taking over (service)', () => {
   it('F4: a backup from the future counts from now', async () => {
     const prepared = await opened(fullBackupOf(sampleUserData(), '2027-01-01T10:00:00.000Z'));
 
-    await launch().commit(prepared, SELECT_ALL, NO_DECISIONS);
+    await launch().commit(prepared, SELECT_ALL, NO_DECISIONS, false);
 
     expect(store.appState.lastFullBackupAt).toBe(NOW);
   });
@@ -343,6 +345,7 @@ describe('US-EI-03 taking over (service)', () => {
       part,
       { kind: 'some', groupIds: [DUO], gameIds: [], matchIds: [] },
       NO_DECISIONS,
+      false,
     );
     expect(store.data.matches.length).toBeGreaterThan(0);
     expect(store.appState.lastFullBackupAt).toBeUndefined();
@@ -356,7 +359,7 @@ describe('US-EI-03 taking over (service)', () => {
     );
     if (!exported.ok) throw new Error(exported.error);
     const partial = await opened(exported.value);
-    await launch().commit(partial, SELECT_ALL, NO_DECISIONS);
+    await launch().commit(partial, SELECT_ALL, NO_DECISIONS, false);
     expect(store.data.groups.map((group) => group.id)).toEqual([DUO]);
     expect(store.appState.lastFullBackupAt).toBeUndefined();
   });
@@ -370,7 +373,7 @@ describe('US-EI-03 taking over (service)', () => {
       settled: [],
       isComplete: true,
     });
-    const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS);
+    const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS, false);
 
     if (!result.ok) throw new Error(result.error);
     expect(store.data.groups.map((group) => group.id)).toEqual([F_TABLE]);
@@ -381,7 +384,7 @@ describe('US-EI-03 taking over (service)', () => {
     store.data = sampleUserData();
     const prepared = await opened(fullBackupOf(friendsData()));
 
-    await expect(launch().commit(prepared, SELECT_ALL, NO_DECISIONS)).resolves.toEqual({
+    await expect(launch().commit(prepared, SELECT_ALL, NO_DECISIONS, false)).resolves.toEqual({
       ok: false,
       error: 'decisions-incomplete',
     });
@@ -400,7 +403,7 @@ describe('US-EI-03 taking over (service)', () => {
     expect(preview.value.adopted).toEqual([]);
     expect(store.data).toEqual(sampleUserData());
     expect(store.snapshots).toEqual([]);
-    const committed = await launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS);
+    const committed = await launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS, false);
     if (!committed.ok) throw new Error(committed.error);
     expect(preview.value.summary).toEqual(committed.value.summary);
   });
@@ -420,7 +423,7 @@ describe('US-EI-03 taking over (service)', () => {
     const prepared = await opened(fullBackupOf(friendsData()));
     store.session = aStoredSession();
 
-    await expect(launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS)).resolves.toEqual({
+    await expect(launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS, false)).resolves.toEqual({
       ok: false,
       error: 'session-active',
     });
@@ -439,7 +442,7 @@ describe('US-EI-03 taking over (service)', () => {
     };
     const changed = structuredClone(store.data);
 
-    await expect(launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS)).resolves.toEqual({
+    await expect(launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS, false)).resolves.toEqual({
       ok: false,
       error: 'data-changed',
     });
@@ -454,7 +457,7 @@ describe('US-EI-03 taking over (service)', () => {
     isFull = (error) => error === quota;
     failPutAll(quota);
 
-    await expect(launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS)).resolves.toEqual({
+    await expect(launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS, false)).resolves.toEqual({
       ok: false,
       error: 'storage-full',
     });
@@ -468,7 +471,9 @@ describe('US-EI-03 taking over (service)', () => {
     const broken = new Error('broken');
     failPutAll(broken);
 
-    await expect(launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS)).rejects.toBe(broken);
+    await expect(launch().commit(prepared, SELECT_ALL, FRIENDS_ANSWERS, false)).rejects.toBe(
+      broken,
+    );
     expect(store.data).toEqual(sampleUserData());
     expect(store.snapshots).toEqual([]);
   });
@@ -477,7 +482,7 @@ describe('US-EI-03 taking over (service)', () => {
     const file = fullBackupOf(EMPTY);
     const prepared = await opened(file);
 
-    const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS);
+    const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS, false);
 
     if (!result.ok) throw new Error(result.error);
     expect(result.value.snapshot).toBeUndefined();
@@ -504,7 +509,7 @@ describe('US-EI-06 the history of imports (service)', () => {
   async function importFriends(name = FILE_NAME): Promise<string> {
     const opened = await importer().open(sourceOf(fullBackupOf(friendsData()), name));
     if (!opened.ok) throw new Error(opened.error);
-    const result = await importer().commit(opened.value, SELECT_ALL, FRIENDS_ANSWERS);
+    const result = await importer().commit(opened.value, SELECT_ALL, FRIENDS_ANSWERS, false);
     if (!result.ok || result.value.snapshot === undefined) throw new Error('imported');
     return result.value.snapshot.id;
   }
@@ -584,6 +589,7 @@ describe('US-EI-06 the history of imports (service)', () => {
         ...FRIENDS_ANSWERS,
         [`game:${F_DICE}`, { kind: 'map', to: DICE, adoptScoring: true }],
       ]),
+      false,
     );
 
     if (!result.ok) throw new Error(result.error);
@@ -621,6 +627,7 @@ describe('US-EI-06 the history of imports (service)', () => {
       opened.value,
       SELECT_ALL,
       decisionsOf({ [`match:${DUO_UNO}`]: { kind: 'take' } }),
+      false,
     );
 
     if (!result.ok) throw new Error(result.error);
@@ -636,7 +643,7 @@ describe('US-EI-06 the history of imports (service)', () => {
     const opened = await importer().open(sourceOf(fullBackupOf(sampleUserData())));
     if (!opened.ok) throw new Error(opened.error);
 
-    await importer().commit(opened.value, SELECT_ALL, NO_DECISIONS);
+    await importer().commit(opened.value, SELECT_ALL, NO_DECISIONS, false);
 
     expect(store.importHistory).toEqual(EMPTY_IMPORT_HISTORY);
   });
@@ -722,3 +729,177 @@ function failPutAll(error: Error): void {
       }),
     );
 }
+
+describe('FA-EI-10, US-EI-03 AK-8 the settings of a full backup (service)', () => {
+  const CHOSEN = {
+    theme: 'forest',
+    accent: 'berry',
+    hidesCatan: true,
+    keepsScreenOn: true,
+    friendlyStatistics: true,
+  } as const;
+
+  function backupWith(data: UserData, settings: typeof DEFAULT_SETTINGS = CHOSEN): ExportFile {
+    return buildFullBackup(
+      data,
+      { appVersion: TEST_APP_VERSION, exportedAt: EXPORTED_AT },
+      {},
+      settings,
+    );
+  }
+
+  it('AK-8: asks only about the settings that differ from mine', async () => {
+    store.settings = { theme: 'forest', hidesCatan: true };
+
+    const prepared = await opened(backupWith(sampleUserData()));
+
+    expect(prepared.differingSettings).toEqual({
+      accent: 'berry',
+      keepsScreenOn: true,
+      friendlyStatistics: true,
+    });
+  });
+
+  it('AK-8: asks nothing about the same settings, a file without settings or a partial export', async () => {
+    store.settings = { ...CHOSEN };
+    expect((await opened(backupWith(sampleUserData()))).differingSettings).toBeNull();
+
+    store.settings = undefined;
+    const before06 = { ...backupWith(sampleUserData()), settings: {} };
+    expect((await opened(before06)).differingSettings).toBeNull();
+    const partial = buildPartialExport(
+      sampleUserData(),
+      { type: 'groups', ids: [DUO] },
+      { appVersion: TEST_APP_VERSION, exportedAt: EXPORTED_AT },
+      SUPPORTED_GAME_IDS,
+    );
+    if (!partial.ok) throw new Error(partial.error);
+    expect((await opened(partial.value)).differingSettings).toBeNull();
+  });
+
+  it('Architecture 8.2: ignores settings a newer version knows and this one does not', async () => {
+    const newer = {
+      ...backupWith(sampleUserData()),
+      settings: { theme: 'neon', accent: 'teal', sound: false },
+    };
+
+    expect((await opened(newer)).differingSettings).toEqual({ accent: 'teal' });
+  });
+
+  it('FA-EI-10: takes over the differing settings with the data in one go', async () => {
+    store.settings = { theme: 'ocean', sound: false };
+
+    const result = await launch().commit(
+      await opened(backupWith(sampleUserData())),
+      SELECT_ALL,
+      NO_DECISIONS,
+      true,
+    );
+
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.adoptedSettings).toEqual(CHOSEN);
+    expect(store.settings).toEqual({ ...CHOSEN, sound: false });
+    expect(store.appState.lastSettingsChangeAt).toBe(NOW);
+    expect(store.data.matches).toHaveLength(sampleUserData().matches.length);
+  });
+
+  it('FA-EI-10: keeps my settings if I do not take them over', async () => {
+    store.settings = { theme: 'ocean' };
+
+    const result = await launch().commit(
+      await opened(backupWith(sampleUserData())),
+      SELECT_ALL,
+      NO_DECISIONS,
+      false,
+    );
+
+    expect(result.ok && result.value.adoptedSettings).toBeNull();
+    expect(store.settings).toEqual({ theme: 'ocean' });
+    expect(store.appState.lastSettingsChangeAt).toBeUndefined();
+  });
+
+  it('E-80: settings alone are taken over without a snapshot and without an entry in the history', async () => {
+    store.data = sampleUserData();
+    const prepared = await opened(backupWith(sampleUserData()));
+
+    const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS, true);
+
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.snapshot).toBeUndefined();
+    expect(result.value.adoptedSettings).toEqual(CHOSEN);
+    expect(store.settings).toEqual(CHOSEN);
+    expect(store.snapshots).toEqual([]);
+    expect(store.importHistory).toEqual(EMPTY_IMPORT_HISTORY);
+    expect(store.data).toEqual(sampleUserData());
+  });
+
+  it('E-80: settings equal by now write nothing', async () => {
+    store.data = sampleUserData();
+    const prepared = await opened(backupWith(sampleUserData()));
+    store.settings = { ...CHOSEN };
+
+    const result = await launch().commit(prepared, SELECT_ALL, NO_DECISIONS, true);
+
+    expect(result.ok && result.value.adoptedSettings).toBeNull();
+    expect(store.appState).toEqual({});
+  });
+
+  it('AK-7: nothing is taken over while a match runs', async () => {
+    const prepared = await opened(backupWith(sampleUserData()));
+    store.session = aStoredSession();
+
+    expect(await launch().commit(prepared, SELECT_ALL, NO_DECISIONS, true)).toEqual({
+      ok: false,
+      error: 'session-active',
+    });
+    expect(store.settings).toBeUndefined();
+  });
+
+  it('US-SP-05 AK-6, E-82: Catan results of the file come along with "Ich hasse Catan!"', async () => {
+    store.settings = { hidesCatan: true };
+    const catanMatches = sampleUserData().matches.filter(
+      (match) => match.gameId === BUILT_IN_GAME_ID,
+    );
+    expect(catanMatches.length).toBeGreaterThan(0);
+
+    const result = await launch().commit(
+      await opened(backupWith(sampleUserData(), DEFAULT_SETTINGS)),
+      SELECT_ALL,
+      NO_DECISIONS,
+      false,
+    );
+
+    expect(result.ok).toBe(true);
+    expect(store.data.matches.map(({ id }) => id)).toEqual(
+      expect.arrayContaining(catanMatches.map(({ id }) => id)),
+    );
+    expect(store.settings).toEqual({ hidesCatan: true });
+  });
+
+  it('FA-DS-07: undoing the import keeps the settings taken over', async () => {
+    store.data = sampleUserData();
+    const data = friendsData();
+    const result = await launch().commit(
+      await opened(backupWith(data)),
+      SELECT_ALL,
+      FRIENDS_ANSWERS,
+      true,
+    );
+    if (!result.ok || result.value.snapshot === undefined) throw new Error('imported');
+    const backups = createBackupService({
+      store,
+      ids: sequentialIds(),
+      clock: fixedClock(NOW),
+      appVersion: TEST_APP_VERSION,
+    });
+
+    const undone = await backups.restore(result.value.snapshot.id);
+
+    expect(undone.ok).toBe(true);
+    const ids = (records: readonly { readonly id: string }[]): string[] =>
+      records.map(({ id }) => id).toSorted();
+    expect(ids(store.data.matches)).toEqual(ids(sampleUserData().matches));
+    expect(ids(store.data.groups)).toEqual(ids(sampleUserData().groups));
+    expect(store.settings).toEqual(CHOSEN);
+  });
+});

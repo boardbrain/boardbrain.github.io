@@ -4,6 +4,7 @@ import {
   createGroup,
   editGroup,
   findSameNamedPersons,
+  isSameBinding,
   type Group,
   type GroupChanges,
   type NewGroupFields,
@@ -459,5 +460,33 @@ describe('US-VW-02 Edit a group', () => {
     expect(() => editGroup(group, changes(group, { colors: defaultColors(3, 'both') }))).toThrow(
       InvariantError,
     );
+  });
+});
+
+describe('US-VW-02 AK-5: the same binding', () => {
+  const uno = toGameId('00000000-0000-4000-8000-0000000000c1');
+  const kniffel = toGameId('00000000-0000-4000-8000-0000000000c2');
+
+  it('treats a missing "Catan ausschließen" as off (E-27)', () => {
+    expect(isSameBinding({ kind: 'global' }, { kind: 'global', excludesCatan: false })).toBe(true);
+    expect(isSameBinding({ kind: 'global' }, { kind: 'global', excludesCatan: true })).toBe(false);
+    expect(
+      isSameBinding(
+        { kind: 'global', excludesCatan: true },
+        { kind: 'global', excludesCatan: true },
+      ),
+    ).toBe(true);
+  });
+
+  it('compares the bound game', () => {
+    expect(isSameBinding({ kind: 'game', gameId: uno }, { kind: 'game', gameId: uno })).toBe(true);
+    expect(isSameBinding({ kind: 'game', gameId: uno }, { kind: 'game', gameId: kniffel })).toBe(
+      false,
+    );
+  });
+
+  it('never treats a global and a bound table as the same', () => {
+    expect(isSameBinding({ kind: 'global' }, { kind: 'game', gameId: uno })).toBe(false);
+    expect(isSameBinding({ kind: 'game', gameId: uno }, { kind: 'global' })).toBe(false);
   });
 });

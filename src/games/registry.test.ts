@@ -3,7 +3,13 @@ import { isUuidV4, toGameId, toPersonId } from '@/core/model';
 import { InvariantError } from '@/core/shared';
 import { CATAN_GAME_ID, CATAN_MODULE } from '@/games/catan';
 import { describe, expect, it } from 'vitest';
-import { canGroupPlay, findSupportedGame, gameCapabilities, SUPPORTED_GAMES } from './registry';
+import {
+  canGroupPlay,
+  findSupportedGame,
+  gameCapabilities,
+  isGameHidden,
+  SUPPORTED_GAMES,
+} from './registry';
 
 const CUSTOM_GAME_ID = toGameId('0b7e0000-0000-4000-8000-000000000002');
 
@@ -103,5 +109,17 @@ describe('Specification 3.4 compatibility of groups and games', () => {
     const archived = aGroup({ archived: true });
     expect(canGroupPlay(archived, CATAN_GAME_ID)).toBe(false);
     expect(canGroupPlay(archived, CUSTOM_GAME_ID)).toBe(false);
+  });
+});
+
+describe('US-SP-05 AK-3, AK-6 games hidden by "Ich hasse Catan!"', () => {
+  it('hides Catan only while the setting is on', () => {
+    expect(isGameHidden(CATAN_GAME_ID, { hidesCatan: true })).toBe(true);
+    expect(isGameHidden(CATAN_GAME_ID, { hidesCatan: false })).toBe(false);
+  });
+
+  it('never hides a custom game', () => {
+    expect(isGameHidden(CUSTOM_GAME_ID, { hidesCatan: true })).toBe(false);
+    expect(isGameHidden(CUSTOM_GAME_ID, { hidesCatan: false })).toBe(false);
   });
 });

@@ -7,6 +7,7 @@ import type {
 } from '@/app/ports';
 import type { AppState, Snapshot } from '@/core/backup';
 import type { ScorePad } from '@/core/scorepad';
+import { DEFAULT_SETTINGS, type AppSettings } from '@/core/settings';
 import {
   parseLocalDate,
   parseLocalTime,
@@ -104,6 +105,8 @@ export class InMemoryMasterDataStore implements MasterDataStore {
   session: StoredSession | undefined = undefined;
   /** The running score pad, only read for the locks (FA-NB-02). */
   scorePad: ScorePad | undefined = undefined;
+  /** The settings, only read: no table that lets Catan in with "Ich hasse Catan!" (AK-4). */
+  settings: AppSettings = DEFAULT_SETTINGS;
   /** Stored matches: whether points may be switched off (FA-SP-07), new winners (K-38). */
   matches: readonly Match[] = [];
   /** Snapshots, e.g. "Vor Bearbeiten" before new winners (K-38, FA-DS-04). */
@@ -203,6 +206,7 @@ export class InMemoryMasterDataStore implements MasterDataStore {
       scorePad: {
         get: () => Promise.resolve(this.scorePad),
       },
+      settings: { get: () => Promise.resolve(this.settings) },
     });
     this.persons = persons;
     this.customGames = customGames;

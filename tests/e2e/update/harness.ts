@@ -151,6 +151,19 @@ export function buildOf(page: Page): Promise<string> {
 }
 
 /**
+ * The build a page runs; empty while it loads anew, which the app does on its own after a switch
+ * or when a new service worker takes over (R6). Read it with `expect.poll` where that can happen.
+ */
+export async function runningBuild(page: Page): Promise<string> {
+  try {
+    return await buildOf(page);
+  } catch {
+    // Still loading: no build yet.
+    return '';
+  }
+}
+
+/**
  * Loads the page anew and waits until it runs `build`. The app loads anew by itself once the
  * service worker serves another build (R6), so the reload of the test may be cut off by it; then
  * the page is checked until the load of the app is through.
@@ -162,19 +175,7 @@ export async function reloadInto(page: Page, build: BuildName): Promise<void> {
     // The app loaded anew at the same moment; what counts is the build that runs afterwards.
   }
   const expected = await buildIdOf(build);
-  await expect
-    .poll(
-      async () => {
-        try {
-          return await buildOf(page);
-        } catch {
-          // Still loading: no build yet.
-          return '';
-        }
-      },
-      { timeout: 20_000 },
-    )
-    .toBe(expected);
+  await expect.poll(() => runningBuild(page), { timeout: 20_000 }).toBe(expected);
 }
 
 /** Identifier of a test build as written into its `build-info.json`. */

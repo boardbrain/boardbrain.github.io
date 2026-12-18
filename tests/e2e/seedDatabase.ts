@@ -41,6 +41,7 @@ import {
 import { gameCapabilities } from '@/games/registry';
 import { runCatanGeneration } from '@tests/support/catanGeneration';
 import { SeededRandomSource } from '@tests/support/seededRandomSource';
+import { DEFAULT_SETTINGS } from '@/core/settings';
 
 const NOW = '2026-11-01T10:00:00.000Z';
 
@@ -420,6 +421,7 @@ function fileOf(records: FileRecords): { name: string; mimeType: string; buffer:
     records,
     { appVersion: '0.3.1', exportedAt: '2026-11-20T20:00:00.000Z' },
     {},
+    DEFAULT_SETTINGS,
   );
   return {
     name: 'boardbrain_2026-11-20_2000_backup.json.txt',
