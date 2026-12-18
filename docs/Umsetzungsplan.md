@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Reihenfolge, Zuschnitt der Story-Bündel und Ablauf der Sitzungen mit Claude Code |
-| Version | 0.104 |
+| Version | 0.105 |
 | Stand | 18.12.2026 |
 | Grundlage | BoardBrain_Spezifikation.md (2.2, 2.3, 2.5), Entwicklungsrichtlinien.md (2, 14), BoardBrain_Anforderungsdokumentation.md (13, E-32, E-38, E-39), BoardBrain_Architektur.md (13.6) |
 | Sprache | Deutsch |
@@ -117,6 +117,7 @@
 | 0.102 | 17.12.2026 | Release 0.5.0 veröffentlicht (#124, Tag `v0.5.0`); Zuschnitt von I6 (neu Kapitel 12, Entscheidungen des Product Owners): Klärung I6-0 weiterer Einstellungen, Bündel I6-A Fachlogik und Dienst, I6-B Einstellungsseite und „Ich hasse Catan!“, I6-C Designs und Akzentfarbe, I6-D Feinschliff der Bedienung; nach I6 die Vorabversion 0.6.0 (neue Zeile 8a), Release 1.0 übernimmt die Daten der Vorabversionen (Anforderungsdokumentation 0.48, E-96; Spezifikation 0.48); die Diagnose wird sichtbar erreichbar statt über zehnmaliges Tippen, neu K-51; Spielsymbole nicht in Version 1 (E-97), keine Einstellung für die Kartenhand; K-44 auf dem Weg zu 1.0 (#125) (2, 5, 6, 7, 9, 11, 12) |
 | 0.103 | 18.12.2026 | I6-0 umgesetzt (#126): Beratung über weitere Einstellungen (Entscheidungen des Product Owners, Anforderungsdokumentation 0.49, E-98 bis E-101; Spezifikation 0.49; Architektur 0.90); neues Bündel I6-B2 mit „Bildschirm anlassen im Notizblock“ (US-NB-06), „Freundliche Statistik“ (US-ST-07) und „Was ist neu?“ (US-UP-03); I6-A speichert die beiden neuen Einstellungen mit; Texte für „Was ist neu?“ ab Release 0.6.0 (2, 12) |
 | 0.104 | 18.12.2026 | I6-A umgesetzt (#127): Einstellungen, Regeln von „Ich hasse Catan!“ in den Diensten, Einstellungen in Vollsicherung und Import (Entscheidungen des Product Owners, Anforderungsdokumentation 0.50, E-102 bis E-105; Spezifikation 0.50; Architektur 0.91); was I6-B daraus übernimmt (2, 12) |
+| 0.105 | 18.12.2026 | I6-B umgesetzt (#128): Einstellungsseite, „Ich hasse Catan!“ in allen Ansichten, Frage nach den Einstellungen beim Import (Entscheidungen des Product Owners aus der Designrunde, Anforderungsdokumentation 0.51, E-106, E-107; Spezifikation 0.51; Architektur 0.92); Fächer der Kartenhand mit fünf Karten offen (2, 12) |
 
 ## 1. Zweck
 
@@ -169,7 +170,7 @@ Rangfolge bei Widerspruch bleibt: Anforderungen > Spezifikation > Architektur > 
 | 7g | Kleine Aufgabe K-14 „Fairness der Platzierung genau beschreiben“ (Kapitel 6) *(neu in 0.99)* | nach K-15 und K-16, vor Release 0.5.0; reiner Doku-PR (Wunsch des Product Owners) | umgesetzt (#120) |
 | 7h | Kleine Aufgabe K-50 „WebKit-Hänger im vollen Lauf“ (Kapitel 6) *(neu in 0.100)* | sofort, unabhängig vom Release (Auftrag des Product Owners) | umgesetzt (#121) |
 | 7a | Release 0.5.0 als Vorabversion nach Richtlinien 3.8 mit I5, K-45, K-46, K-47, K-49, K-14, K-15 und K-16 *(neu in 0.88, K-46 ergänzt in 0.94, K-47 in 0.95, K-49 in 0.97, K-15 und K-16 in 0.98, K-14 in 0.99)* | nach I5, K-46, K-47, K-49, K-14, K-15 und K-16 | veröffentlicht: vorbereitet (#123), Release-PR nach `main` (#124), Tag `v0.5.0` (17.12.2026) |
-| 8 | Inkrement I6 Einstellungen und Feinschliff: Klärung I6-0, Bündel I6-A, I6-B, I6-B2, I6-C, I6-D (Kapitel 12; I6-B2 *ergänzt in 0.103*) | nach I5, in dieser Reihenfolge | zugeschnitten (#125), I6-0 umgesetzt (#126), I6-A umgesetzt (#127) |
+| 8 | Inkrement I6 Einstellungen und Feinschliff: Klärung I6-0, Bündel I6-A, I6-B, I6-B2, I6-C, I6-D (Kapitel 12; I6-B2 *ergänzt in 0.103*) | nach I5, in dieser Reihenfolge | zugeschnitten (#125), I6-0 umgesetzt (#126), I6-A umgesetzt (#127), I6-B umgesetzt (#128) |
 | 8a | Release 0.6.0 als Vorabversion nach Richtlinien 3.8 *(neu in 0.102, Wunsch des Product Owners)* | nach I6 | offen |
 | 9 | Release 1.0 nach Richtlinien 3.8 mit manueller Abnahme (`docs/Abnahme-Checkliste.md`) auf allen Abnahmegeräten; übernimmt die Daten der Vorabversionen (Anforderungsdokumentation E-96); davor K-43 *(ergänzt in 0.83)* und K-44 *(ergänzt in 0.86)* | nach Release 0.6.0 *(bis 0.101 direkt nach I6)* | offen |
 
@@ -851,7 +852,7 @@ Ergebnis: Einstellungen und Feinschliff; danach die Vorabversion 0.6.0 (Zeile 8a
 |---|---|---|---|
 | I6-0 Weitere Einstellungen klären | Beratung, ohne Code | `docs/i6-settings-options` | umgesetzt (#126) |
 | I6-A Einstellungen: Fachlogik und Dienst | US-SP-05, US-GB-01, US-UP-01 AK-5, US-NB-06, US-ST-07, FA-EI-09, FA-EI-10 (Regeln, Speicher, Dienst) | `feat/us-sp-05-settings-service` | umgesetzt (#127) |
-| I6-B Einstellungsseite und „Ich hasse Catan!“ in der Oberfläche | US-SP-05, US-UP-01 AK-5, FA-EI-10 | `feat/us-sp-05-settings-ui` | offen |
+| I6-B Einstellungsseite und „Ich hasse Catan!“ in der Oberfläche | US-SP-05, US-UP-01 AK-5, FA-EI-10 | `feat/us-sp-05-settings-ui` | umgesetzt (#128) |
 | I6-B2 Bildschirm, freundliche Statistik und „Was ist neu?“ *(neu in 0.103)* | US-NB-06, US-ST-07, US-UP-03 (Oberfläche) | `feat/us-up-03-whats-new` | offen |
 | I6-C Designs und Akzentfarbe | US-GB-01 | `feat/us-gb-01-themes` | offen |
 | I6-D Feinschliff der Bedienung | NFA-GB-04, offene Punkte aus K-4 und I3-C (Kapitel 7) | `feat/polish-touch-and-header` | offen |
@@ -888,6 +889,7 @@ Ergebnis: Einstellungen und Feinschliff; danach die Vorabversion 0.6.0 (Zeile 8a
 - **Aus I6-A:** Die Dienste lehnen schon mit `catan-hidden` ab und das Einschalten während einer Partie mit `session-active`; die Ansichten brauchen dafür Texte und bei der Sperre „Partie beenden“. Die Rückfrage beim Import zeigt `differingSettings` aus `ImportService.open` und gibt die Antwort als `shouldAdoptSettings` an `commit`; bis dahin übergibt `ImportFlowView` `false`. Der Lesehook `useSettings` steht in `KEEP_EXPORTS` von `scripts/check-unused.mjs`, der Eintrag fällt weg, sobald eine Ansicht ihn nutzt. *(ergänzt in 0.104)*
 - **Designrunde:** Aufbau der Einstellungsseite; Platz der Diagnose (in den Einstellungen; ob der Verweis unten in der Verwaltung bleibt); Start und Tische bei eingeschalteter Einstellung; die Rückfrage beim Import.
 - **Tests:** Ende-zu-Ende-Test: einschalten mit Warnung, Catan ist verschwunden, ausschalten, alles wie vorher; die neue Seite in `tests/e2e/boundaries.spec.ts`. Finale Referenz erst nach der Abnahme; Referenzen von D-3 und der Verwaltung nachziehen.
+- **Ergebnis der Designrunde (18.12.2026):** Seite A3 mit Abschnitten, Schalter zuerst, Design später zum Ausklappen; Warnung W1 als Dialog mit Stichworten (T1); Sperre S2 erst beim Tippen mit „Partie beenden“; Diagnose G1 als Zeile in „App“, der Verweis in der Verwaltung entfällt, die Diagnose nennt die Einstellung (V3); Start P2 mit dem Stapel „Partie“, die Spielliste ohne Catan; Hinweis N2 in Spieleverwaltung und Spielliste, sein Verweis lässt den Schalter aufleuchten; Tische T2 nur ausgegraut; Import I1 in „Das passiert“ mit Vorauswahl nach L5. Leitlinie F1: Catan fehlt, wo etwas Neues beginnt, und bleibt, wo es um bisherige Ergebnisse geht (E-106). Die Hand bekommt die fünfte Karte vorerst mit dem Fächer von heute (F0); die Fächerform verfeinert der Product Owner am echten Code. *(ergänzt in 0.105)*
 
 ### I6-B2 Bildschirm, freundliche Statistik und „Was ist neu?“ *(neu in 0.103)*
 
