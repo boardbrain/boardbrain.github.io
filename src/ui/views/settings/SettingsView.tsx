@@ -68,9 +68,9 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
     return <main className={styles.page} />;
   }
 
-  function change(hidesCatan: boolean): void {
+  function change(shouldHide: boolean): void {
     startTransition(async () => {
-      const result = await settings.change({ hidesCatan });
+      const result = await settings.change({ hidesCatan: shouldHide });
       // AK-8: a match started in another window in the meantime.
       if (!result.ok) {
         setDialog('lock');

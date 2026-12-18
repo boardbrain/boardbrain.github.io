@@ -10,6 +10,12 @@
   color: var(--color-text-muted);
 }
 
+/* The dot between the text and the link. */
+.text::after {
+  margin-left: 6px;
+  content: '·';
+}
+
 /* Design I6-B T2: on a table "Nur Catan" a box above the tabs. */
 .box {
   justify-content: flex-start;

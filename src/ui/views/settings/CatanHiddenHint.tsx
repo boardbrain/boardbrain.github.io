@@ -19,8 +19,7 @@ export function CatanHiddenHint({
 }): React.JSX.Element {
   return (
     <p className={cx(styles.hint, isBox && styles.box)}>
-      <span>{text}</span>
-      <span aria-hidden="true">·</span>
+      <span className={styles.text}>{text}</span>
       <PressableLink to="/einstellungen" state={CATAN_SETTING_LINK} className={styles.link}>
         {t('einstellungen.zuDenEinstellungen')}
       </PressableLink>
