@@ -1,8 +1,9 @@
 // Design D-3 (docs/design/d3-start-navigation-final-preview.html): the main navigation is a fan of
 // cards. From this many cards, and on a screen narrower than 360 px, the cards get narrower; the
-// fan keeps its form, and the outer cards may stick out of the screen (PO 18.12.2026, I6-B).
+// fan keeps its form, and the outer cards may stick out of the screen. Since I6-B the fanned hand
+// is turned like the folded one, 3° per card instead of 9°, without a real arc (PO 18.12.2026).
 const COMPACT_FROM = 6;
-const STEP_DEGREES = 9;
+const STEP_DEGREES = 3;
 
 // Design K-3 (docs/design/k3-card-hand-final-preview.html): off the start view the hand is folded
 // into a flat arc that shows only the tops of the cards.
@@ -40,7 +41,7 @@ export function isCompactHand(count: number, isNarrowScreen = false): boolean {
 }
 
 /**
- * Rotation of a card in degrees: 9° per card from the middle, with narrow cards too.
+ * Rotation of a fanned card in degrees: 3° per card from the middle, as in the folded hand.
  */
 export function cardRotation(index: number, count: number): number {
   return (index - (count - 1) / 2) * STEP_DEGREES;
