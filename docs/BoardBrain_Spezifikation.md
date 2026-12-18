@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.48 |
+| Version | 0.49 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 17.12.2026 |
+| Stand | 18.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -62,6 +62,7 @@
 | 0.46 | 17.12.2026 | Kleine Aufgabe K-49: Der Hinweis zum Datenverlust endet nur mit „Verstanden“; „Zum Backup“ daneben sah aus wie „Später erinnern“ und entfällt, ans Backup erinnert US-EI-07 (US-DS-04 AK-4, Meldung und Entscheidung des Product Owners 17.12.2026) |
 | 0.47 | 17.12.2026 | K-14 (Anforderungsdokumentation 0.47, E-95): Fairness der Platzierung berichtigt; jede Ziehung ist innerhalb eines Durchlaufs gleichverteilt, bei 4 Personen sind die gezeigten Ziehungen durch das verdeckte Neulosen geringfügig verschoben, und im seltenen Stand aus Anforderungsdokumentation 6.2.6 leuchtet beim Aufblinken ein Platz, der nicht gelost werden kann (3.2, US-PL-02 AK-3, US-IN-02 AK-3); die Sackgassenquote ist exakt nachgewiesen (NFA-EW-08, Test aus K-15) |
 | 0.48 | 17.12.2026 | Zuschnitt von I6 (Anforderungsdokumentation 0.48, E-96, E-97): Nach I6 folgt die Vorabversion 0.6.0 statt Release 1.0; Release 1.0 übernimmt die Daten der Vorabversionen (2.3); Parkplatz bis PP-25, ohne Symbole für eigene Spiele (2.4) |
+| 0.49 | 18.12.2026 | Beratung I6-0 über weitere Einstellungen (Anforderungsdokumentation 0.49, E-98 bis E-101): neu US-NB-06 „Bildschirm bleibt an im Notizblock“ (C), US-ST-07 „Freundliche Statistik“ (C) und US-UP-03 „Was ist neu?“ (S), alle in I6; 75 Stories (2.3, 2.5, 3.8, 3.12, 4.10, 4.13, 4.16, 6); Parkplatz bis PP-26 mit „Wer fängt an?“ für jedes Spiel (2.4) |
 
 ## Inhaltsverzeichnis
 
@@ -124,13 +125,13 @@ Da es keinen festen Termin gibt (RB-06) und Version 1 erst mit dem vollen Umfang
 | I3 Ergebnisse und Statistik | Gemeinsame Spielliste als Einstieg, Ergebniserfassung mit Siegpunkten, Catan-Farben und Spieldauer, Punkte und Rangfolge bei eigenen Spielen, Notizblock für eigene Spiele mit Punkten, Ergebnisliste, „Letzte Partien“ aller Tische, Partien einer Person, Kennzahlen, Rangliste, Rekorde, Platzverteilung und Spielvergleich, Filter, Diagramme *(geändert in 0.12, 0.19, 0.21, 0.25 und 0.27)* | Langzeitstatistik nutzbar |
 | I4 Daten und Updates | Vollsicherung, Teilexport und Export-Erinnerung, Import mit Konflikten und Zuordnung, automatische und manuelle Sicherungspunkte, Update mit Sicherungsdialog, Installation unter iOS und Hinweis unter Android und Windows, Speicherschutz und Hinweis zum Schutz vor Datenverlust *(geändert in 0.12)* | Daten sicher und teilbar |
 | I5 Verwaltung und Archiv | Personen, Gruppen und eigene Spiele archivieren, wiederbeleben und löschen *(geändert in 0.12 und 0.22; die Unterscheidung der Spiele kam mit I3)* | Stammdaten vollständig pflegbar |
-| I6 Einstellungen und Feinschliff | US-SP-05 „Ich hasse Catan!“, Design und Akzentfarbe *(geändert in 0.12)* | Vorabversion 0.6.0; danach Release 1.0 nach der Abnahme auf allen Geräten *(geändert in 0.48, E-96; bis 0.47 „Kandidat für Release 1.0“)* |
+| I6 Einstellungen und Feinschliff | US-SP-05 „Ich hasse Catan!“, Design und Akzentfarbe, Bildschirm anlassen im Notizblock, freundliche Statistik, „Was ist neu?“ nach einem Update *(geändert in 0.12 und 0.49)* | Vorabversion 0.6.0; danach Release 1.0 nach der Abnahme auf allen Geräten *(geändert in 0.48, E-96; bis 0.47 „Kandidat für Release 1.0“)* |
 
 Jedes Inkrement wird gemäß EP-03 bis EP-06 und EP-10 in Arbeitsbranches entwickelt, die jeweils ein Bündel zusammengehöriger User Stories enthalten (etwa zwei bis vier Bündel je Inkrement, bei einem großen Block wie I2 mehr; der Zuschnitt wird zu Beginn eines Inkrements festgelegt), und vom Product Owner im Pull Request abgenommen (EP-11). Nach `main` gelangte zuerst der Platzhalter aus der Setup-Phase (Release 0.1.0, EP-02). Vor Release 1.0 folgen Vorabversionen (0.x) nach abgeschlossenen Inkrementen, nur nach Freigabe durch den Product Owner und ohne Versprechen für ihre Daten, beginnend mit 0.2.0 nach I2 (E-40); nach I6 folgt die Vorabversion 0.6.0, danach Release 1.0, das die Daten der Vorabversionen übernimmt (E-96). *(präzisiert in 0.5 und 0.18, geändert in 0.48)*
 
 ### 2.4 Abgrenzung: nicht in Version 1
 
-Nicht Teil von Version 1 sind alle Punkte des Parkplatzes (Anforderungsdokumentation, PP-01 bis PP-25; von PP-08 ist die Spieldauer bei Catan seit 0.19 Teil von Version 1), insbesondere: weitere Catan-Modi und die vorausschauende Gültigkeit bei der Platzierung, Landschaften und Zahlenchips in der App, weitere Spiele mit Generierung, Synchronisation, gruppenübergreifende Statistik, Statistik nach Farbe oder Startplatz, Abendsieger, das Brett einer Partie im Ergebnis, Statistik aus den Runden des Notizblocks, Symbole für eigene Spiele, Spieldauer bei anderen Spielen als Catan, Hellmodus, Englisch, kooperative Spiele, ein Protokoll der Ziehungen sowie die gruppenübergreifende Auswahl einzelner Partien beim Export. Ein Austausch per QR-Code ist nicht vorgesehen, auch nicht in späteren Versionen.
+Nicht Teil von Version 1 sind alle Punkte des Parkplatzes (Anforderungsdokumentation, PP-01 bis PP-26; von PP-08 ist die Spieldauer bei Catan seit 0.19 Teil von Version 1), insbesondere: weitere Catan-Modi und die vorausschauende Gültigkeit bei der Platzierung, Landschaften und Zahlenchips in der App, weitere Spiele mit Generierung, Synchronisation, gruppenübergreifende Statistik, Statistik nach Farbe oder Startplatz, Abendsieger, das Brett einer Partie im Ergebnis, Statistik aus den Runden des Notizblocks, Symbole für eigene Spiele, „Wer fängt an?“ für jedes Spiel, Spieldauer bei anderen Spielen als Catan, Hellmodus, Englisch, kooperative Spiele, ein Protokoll der Ziehungen sowie die gruppenübergreifende Auswahl einzelner Partien beim Export. Ein Austausch per QR-Code ist nicht vorgesehen, auch nicht in späteren Versionen.
 
 ### 2.5 Übersicht aller User Stories
 
@@ -208,8 +209,11 @@ Nicht Teil von Version 1 sind alle Punkte des Parkplatzes (Anforderungsdokumenta
 | US-NB-03 | Ziel und Rechenweise *(neu in 0.23)* | S | I3 |
 | US-NB-04 | Notizblock beenden *(neu in 0.23)* | S | I3 |
 | US-NB-05 | Runden im Ergebnis *(neu in 0.23)* | S | I3 |
+| US-NB-06 | Bildschirm bleibt an im Notizblock *(neu in 0.49)* | C | I6 |
+| US-ST-07 | Freundliche Statistik *(neu in 0.49)* | C | I6 |
+| US-UP-03 | Was ist neu? *(neu in 0.49)* | S | I6 |
 
-Summe: 72 User Stories (40 Must, 26 Should, 6 Could). *(berichtigt in 0.12, ergänzt in 0.19, 0.21, 0.23, 0.25 und 0.27)*
+Summe: 75 User Stories (40 Must, 27 Should, 8 Could). *(berichtigt in 0.12, ergänzt in 0.19, 0.21, 0.23, 0.25, 0.27 und 0.49)*
 
 ---
 
@@ -382,6 +386,8 @@ Niederlagen und Unentschieden beenden eine Siegesserie. Mit einem Sieg endet die
 | Kürzeste Partie | Die Partie mit der kleinsten Spieldauer; nur bei Catan und erst ab zwei Partien mit Dauer, und nicht, wenn alle so lang sind wie die längste; bei Gleichstand alle, die frühere zuerst nach 3.7 *(ergänzt in 0.24)* |
 | Bestwert | Die beste Punktzahl einer Person (die höchste, bei „Wenigste Punkte gewinnen“ die niedrigste); nur bei einem einzelnen eigenen Spiel mit Punkten; bei Gleichstand alle Partien mit diesem Wert, die frühere zuerst nach 3.7, je Partie alle Personen mit diesem Wert *(in die Tabelle übernommen und geändert in 0.24)* |
 
+**Freundliche Statistik** *(neu in 0.49, E-99)*: Mit der Einstellung „Freundliche Statistik“ (→ US-ST-07) entfallen die Kennzahlen „Aktuelle Durststrecke“, „Längste Durststrecke“ und „Letzter“, der Rekord „Längste Durststrecke“ und ihre Erklärungen. In der Platzverteilung zählt eine Partie als Letzter dann bei ihrer Platzzahl wie jede andere. Alle übrigen Kennzahlen, Rangliste, Podest, Rekorde und Diagramme bleiben unverändert; die Einstellung ändert keine Daten.
+
 ### 3.9 Kennungen, Export und Import
 
 **Kennungen:** Jeder Datensatz (Person, Gruppe, Spiel, Partie) erhält bei seiner Anlage eine zufällig erzeugte, weltweit eindeutige Kennung. Zwei unabhängig angelegte Datensätze haben daher nie dieselbe Kennung – auch nicht, wenn zwei Personen auf ihren Geräten Partien desselben Abends erfassen. Dieselbe Kennung auf zwei Geräten entsteht nur, wenn ein Datensatz per Export und Import übertragen wurde. Catan hat eine fest eingebaute Kennung, die auf allen Geräten gleich ist.
@@ -458,7 +464,7 @@ Die Erinnerung erscheint, wenn seit der letzten Vollsicherung Daten geändert wu
 | 1 | Die App prüft beim Start und bei der Rückkehr in den Vordergrund, ob eine neue Version verfügbar ist (nur mit Internetverbindung). Die neue Version wird im Hintergrund geladen, aber nicht aktiv. |
 | 2 | Ist keine Partie in Vorbereitung, Generierung oder laufend und kein Notizblock offen, zeigt der Start oben den Hinweis „Neue Version“ mit dem Pfeil „›“, den man antippt; sonst lässt er sich nicht antippen und hat die zweite Zeile „Zum Aktualisieren Partie beenden“ bzw. „Zum Aktualisieren Notizblock beenden“. Angeboten wird nur eine Version, die das Datenformat der laufenden lesen kann (E-73). *(geändert in 0.35 und 0.36)* |
 | 3 | Ein Tipp auf den Hinweis „Neue Version“ öffnet immer den Sicherungsdialog mit den Versionen, dem Datum der letzten Vollsicherung und der Anzahl der seitdem erfassten Ergebnisse bzw. dem Hinweis, dass es keine Änderungen gab. Optionen: „Mit Backup aktualisieren“, „Ohne Backup aktualisieren“, „Abbrechen“. Wird das Backup nicht erstellt, gibt es kein Update (E-74). *(geändert in 0.35 und 0.36)* |
-| 4 | Vor dem Wechsel legt die App den Sicherungspunkt „Vor Update“ an. Anschließend wird die neue Version aktiv, und notwendige Datenmigrationen laufen beim ersten Start. Danach bestätigt eine kurze Meldung die neue Version. |
+| 4 | Vor dem Wechsel legt die App den Sicherungspunkt „Vor Update“ an. Anschließend wird die neue Version aktiv, und notwendige Datenmigrationen laufen beim ersten Start. Danach bestätigt eine kurze Meldung die neue Version, und die App zeigt einmal, was neu ist (US-UP-03). *(ergänzt in 0.49)* |
 | 5 | Nur eine laufende Partie oder ein Notizblock hält das Update auf. Scheitert der Sicherungspunkt, kann man trotzdem aktualisieren; öffnet die neue Version die Daten nicht, startet die vorige wieder; stammen die Daten von einer neueren Version, startet die neueste (E-72). *(neu in 0.35)* |
 
 Eine neue Version wird nie ohne diese Bestätigung aktiv, auch nicht nach einem vollständigen Neustart der App.
@@ -977,6 +983,16 @@ Bezug: FA-ST-09, E-45 → 3.8
 - **AK-4:** Gegeben der Filter „Alle Spiele“, dann zeigt die Statistik die Anzahl der Partien je Spiel, das meistgespielte zuerst.
 - ~~**AK-5:** Ø Abstand zum Sieger~~ *(gestrichen in 0.24, E-59)*
 
+#### US-ST-07 Freundliche Statistik · C *(neu in 0.49)*
+Als Spielende möchten wir eine Statistik ohne Werte, die Verlierer herausstellen, damit niemand am Tisch vorgeführt wird.
+Bezug: FA-ST-11, E-99 → 3.8
+
+- **AK-1:** Gegeben die Einstellungen, dann gibt es den Schalter „Freundliche Statistik“; Standard ist aus. Die Einstellung bleibt gespeichert.
+- **AK-2:** Gegeben der Schalter ist an, dann zeigt die Statistik keine Durststrecke (aktuelle und längste), keine Kennzahl „Letzter“ und keinen Rekord „Längste Durststrecke“, und „So rechnet die Statistik“ erklärt sie nicht (3.8).
+- **AK-3:** Gegeben der Schalter ist an und Partien mit Plätzen im Filter, dann hat der Balken der Platzverteilung keinen Abschnitt „Letzter“; jede Partie zählt bei ihrer Platzzahl.
+- **AK-4:** Gegeben der Schalter ist an, dann bleiben alle übrigen Kennzahlen, Rangliste, Podest, Rekorde, Diagramme und die Plätze einzelner Partien unverändert.
+- **AK-5:** Gegeben ich schalte ihn aus, dann ist alles wie zuvor; die gespeicherten Daten haben sich nie geändert.
+
 ### 4.11 Export und Import (EI)
 
 #### US-EI-01 Vollsicherung exportieren · M
@@ -1133,6 +1149,15 @@ Bezug: FA-UP-03, FA-DS-04 → 3.12
 - **AK-7:** Gegeben beim Bestätigen läuft eine Partie oder ein Notizblock, etwa in einem anderen Fenster begonnen, dann wird nicht aktualisiert, und der Dialog zeigt die Sperre mit „Beenden“. *(neu in 0.35)*
 - **AK-8:** Gegeben das Update läuft, dann steht an Stelle der Knöpfe ein Ladekreis in gleicher Höhe, und der Dialog lässt sich nicht schließen. *(neu in 0.35)*
 
+#### US-UP-03 Was ist neu? · S *(neu in 0.49)*
+Als Nutzer möchte ich nach einem Update sehen, was neu ist, damit ich neue Funktionen bemerke und nutze.
+Bezug: FA-UP-04, E-100 → 3.12
+
+- **AK-1:** Gegeben ein Update wurde angewendet, dann zeigt die App beim ersten Start der neuen Version einmal die wichtigsten Neuerungen dieser Version in wenigen Stichworten; danach erscheinen sie nicht mehr von selbst.
+- **AK-2:** Gegeben die App wurde zum ersten Mal installiert oder die vorige Version wurde gestartet (US-UP-01 AK-6), dann erscheint „Was ist neu?“ nicht.
+- **AK-3:** Gegeben die Einstellungen, dann lässt sich bei der Versionsnummer (US-UP-01 AK-5) jederzeit anzeigen, was in dieser Version neu ist.
+- **AK-4:** Gegeben die Version 0.6.0 oder neuer, dann gibt es zu ihr Texte für „Was ist neu?“; sie entstehen mit dem Release.
+
 ### 4.14 Installation und Speicherschutz (IS)
 
 #### US-IS-01 Nutzung unter iOS nur als installierte App · M
@@ -1218,6 +1243,15 @@ Bezug: FA-NB-08, FA-NB-09, FA-ER-04, E-53
 - **AK-2:** Gegeben ich bearbeite ein Ergebnis mit Runden, dann steht statt der Punktfelder der Notizblock im Formular; ändere ich eine Zahl oder lösche eine Runde, folgen Punkte, Plätze und Sieger. Die letzte Runde lässt sich nicht löschen.
 - **AK-3:** Gegeben ich schalte beim Bearbeiten auf „Sieger oder Rangfolge“, dann warnt die App, dass die Runden verloren gehen und das Ergebnis ohne Punkte nicht in Ø Punkte und Bestwerte eingeht; nach Bestätigung werden die Runden beim Speichern verworfen.
 - **AK-4:** Gegeben Runden sind gespeichert, dann gehen sie in Version 1 nicht in die Statistik ein (PP-24).
+
+#### US-NB-06 Bildschirm bleibt an im Notizblock · C *(neu in 0.49)*
+Als bedienende Person möchte ich, dass der Bildschirm während des Notizblocks nicht ausgeht, damit ich das Gerät zwischen den Runden nicht jedes Mal entsperren muss.
+Bezug: FA-NB-10, E-98
+
+- **AK-1:** Gegeben die Einstellungen, dann gibt es den Schalter „Bildschirm anlassen“ für den Notizblock; Standard ist aus. Die Einstellung bleibt gespeichert.
+- **AK-2:** Gegeben der Schalter ist an und ein Notizblock läuft, solange die App im Vordergrund ist, dann geht der Bildschirm nicht aus, auf jeder Seite der App; nach der Rückkehr in den Vordergrund gilt das wieder.
+- **AK-3:** Gegeben der Notizblock endet (Ergebnis gespeichert oder „Beenden ohne Ergebnis“) oder der Schalter wird ausgeschaltet, dann gilt wieder die Bildschirmsperre des Geräts. Bei einer Catan-Partie bleibt sie immer.
+- **AK-4:** Gegeben das Gerät oder der Browser kann den Bildschirm nicht anlassen, dann sagt die App das beim Schalter.
 
 ---
 
@@ -1317,12 +1351,14 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-NB-05, FA-NB-06 | US-NB-03 |
 | FA-NB-07 | US-NB-04 |
 | FA-NB-08, FA-NB-09 | US-NB-05 |
+| FA-NB-10 | US-NB-06 |
 | FA-ST-01, FA-ST-02, FA-ST-05 | US-ST-01 |
 | FA-ST-03 | US-ST-02 |
 | FA-ST-04 | US-ST-04 |
 | FA-ST-06, FA-ST-07, FA-ST-10 | US-ST-03 |
 | FA-ST-08 | US-ST-05 |
 | FA-ST-09 | US-ST-06 |
+| FA-ST-11 | US-ST-07 |
 | FA-EI-01 | US-EI-01, US-EI-03 |
 | FA-EI-02 | US-EI-02 |
 | FA-EI-03 | US-EI-04 |
@@ -1345,6 +1381,7 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-DS-08 | US-DS-02 |
 | FA-UP-01, FA-UP-02 | US-UP-01 |
 | FA-UP-03 | US-UP-02 |
+| FA-UP-04 | US-UP-03 |
 | FA-IS-01 | US-IS-01 |
 | FA-IS-02 | US-IS-02 |
 | FA-IS-03 | US-IS-03 |

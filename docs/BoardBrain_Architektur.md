@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Architektur und Technologieentscheidungen |
-| Version | 0.89 |
+| Version | 0.90 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 17.12.2026 |
+| Stand | 18.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, BoardBrain_Spezifikation.md |
 | Sprache | Deutsch |
 
@@ -103,6 +103,7 @@
 | 0.87 | 17.12.2026 | Kleine Aufgabe K-49: Die Seite zum Datenverlust endet nur mit „Verstanden“ über die ganze Breite; „Zum Backup“ daneben sah aus wie „Später erinnern“ und entfällt (13.1) |
 | 0.88 | 17.12.2026 | Kleine Aufgabe K-14 (Anforderungsdokumentation 0.47, E-95): Fairness der Platzierung berichtigt, innerhalb eines Durchlaufs gleichverteilt, Sackgassenquote genau 1/4096, Verschiebung der gezeigten Ziehungen bei 4 Personen (5.4, ADR-010); seltener unmöglicher Leuchtplatz beim Aufblinken (13.6); was nur der exakte Nachweis findet, exakter Test der Sackgassen aus K-15 (14.3); Trennschärfe der statistischen Suite, Grenzen und Umgang mit Wiederholungen, Grenzen der Sackgassen-Messung, ganze Generierungen aus K-16 (14.1, 14.4, 14.7) |
 | 0.89 | 17.12.2026 | Kleine Aufgabe K-50: Lokal laufen höchstens drei WebKit-Browser gleichzeitig, einer je WebKit-Gerät, der vierte Worker nimmt solange Chromium; WebKit unter Windows verpasst unter Last gelegentlich ein Aufwachen und zeichnet nichts, bis die nächste Nachricht von Playwright kommt; ein Test, der in seine Zeitgrenze läuft, fragt die Seite ab und hängt das Ergebnis an den Bericht (`freezeProbe`) (14.5) |
+| 0.90 | 18.12.2026 | Beratung I6-0 (Anforderungsdokumentation 0.49, E-98 bis E-100): `SettingsService` und `meta.settings` mit „Bildschirm anlassen im Notizblock“ und „Freundliche Statistik“ (4.4, 7.3); „Was ist neu?“ knüpft an die Bestätigung nach einem Update an (11.4); Bildschirm anlassen mit Screen Wake Lock in `infra/platform` (neu 12.5) |
 
 ## Inhaltsverzeichnis
 
@@ -319,7 +320,7 @@ Anwendungsdienste setzen Fachlogik und Speicher zu vollständigen Abläufen zusa
 | `BackupService` | Sicherungspunkte anlegen, aufbewahren, wiederherstellen; tägliche Prüfung |
 | `UpdateService` | Update-Status abfragen, Sicherungsdialog, Umschaltung auslösen |
 | `PlatformService` | Installationsstatus, persistenter Speicher, Plattformerkennung |
-| `SettingsService` | Design, Akzentfarbe, „Ich hasse Catan!“ (US-SP-05), Hinweisstand; Ton erst nach Version 1 (Anforderungsdokumentation E-38) |
+| `SettingsService` | Design, Akzentfarbe, „Ich hasse Catan!“ (US-SP-05), Bildschirm anlassen im Notizblock (US-NB-06), freundliche Statistik (US-ST-07), Hinweisstand; Ton erst nach Version 1 (Anforderungsdokumentation E-38) *(ergänzt in 0.90)* |
 
 **Umsetzung `ResultService` (I3-A):** `draft(groupId, gameId)` liefert die Startwerte eines neuen Ergebnisses (heutiges Datum, Standardmodus, Catan-Farben der Gruppe), `draftFromSession()` die Vorbelegung aus der laufenden Partie (Spiel, Gruppe, Spielversion, Modus, Farben der Partie, Datum und Uhrzeit des Timer-Beginns, gemessene Dauer; US-AB-06 AK-2). Beide nennen dazu die Beteiligten und die `ResultRules` des Spiels für das Formular. `record` erfasst ein Ergebnis, `recordFromSession` speichert es und löscht die Sitzung in derselben Transaktion (FA-AB-08), `edit` ändert es bei fester Gruppe und festem Spiel (Entscheidung des Product Owners 15.11.2026; auch bei inzwischen archivierter Gruppe), `delete` löscht es, vorerst ohne Sicherungspunkt (Umsetzungsplan Kapitel 9). Erwartbare Fehler sind die von `core/results` sowie `group-not-eligible`, `game-not-eligible` (archiviertes oder fehlendes eigenes Spiel), `session-not-running` und `match-not-found`. Plausibilitätswarnungen und die Warnung vor dem Bearbeiten fragt die Oberfläche vor dem Speichern; der Dienst lehnt nur Ungültiges ab. Der Port `ResultStore` öffnet eine Transaktion über `matches`, `meta`, `groups`, `games` und `session`. Damit nach einem Schreibzugriff in derselben Transaktion weitere folgen können, geben die Schreibmethoden in `infra/db` Dexies eigene Promises zurück (auch `recordUserDataChange`); eine native `async`-Funktion dazwischen ließe die Transaktion zu früh enden. Aus demselben Grund liest jede Transaktion des Dienstes zuerst direkt, was sie braucht (Tische, eigene Spiele, Sitzung), und entscheidet dann mit einfachen Funktionen: Eine `async`-Hilfsfunktion, die eine weitere aufruft, verlor die Transaktion, und der folgende Schreibzugriff endete mit `PrematureCommitError`. Das fand der Test des Dienstes auf der echten Datenbank (`tests/integration/resultService.dexie.test.ts`, C-T-1). *(ergänzt in 0.41)* Lesehooks: `useMatchesOfGroup` (älteste zuerst nach 3.7) und `useMatch`. *(neu in 0.38)* `draftOf(matchId)` liefert die gespeicherten Werte eines Ergebnisses als Startwerte zum Bearbeiten, mit Gruppe und Spiel und den aktuellen Regeln des Spiels, auch bei inzwischen archivierter Gruppe (US-ER-05 AK-4). *(neu in 0.45)*
 
@@ -701,7 +702,7 @@ Eine IndexedDB-Datenbank `boardbrain` mit folgenden Stores (ADR-007):
 | `snapshots` | `id` | `createdAt`, `reason` | Sicherungspunkte (Kapitel 9) |
 | `session` | `id` | – | Genau ein Eintrag `current` oder leer (Kapitel 10) |
 | `scorePad` | `id` | – | Laufender Notizblock: genau ein Eintrag `current` oder leer (10.5); seit Version 3 der Datenbank *(neu in 0.46)* |
-| `meta` | `key` | – | `settings` (Ton, Design, Akzentfarbe, „Ich hasse Catan!“), `state` (Zeitstempel, Hinweise, Erinnerung), `errors` (die letzten fünf unerwarteten Fehler für die Diagnose, keine Nutzerdaten im Sinne von 7.4; seit K-9) und `imports` (Verlauf der letzten drei Importe, 8.4; seit I4-F, *ergänzt in 0.75*) |
+| `meta` | `key` | – | `settings` (Ton, Design, Akzentfarbe, „Ich hasse Catan!“, Bildschirm anlassen im Notizblock, freundliche Statistik; *ergänzt in 0.90*), `state` (Zeitstempel, Hinweise, Erinnerung), `errors` (die letzten fünf unerwarteten Fehler für die Diagnose, keine Nutzerdaten im Sinne von 7.4; seit K-9) und `imports` (Verlauf der letzten drei Importe, 8.4; seit I4-F, *ergänzt in 0.75*) |
 
 ```ts
 // infra/db/database.ts (Skizze)
@@ -1168,6 +1169,7 @@ Weil stets der neueste Service Worker auch ältere Builds ausliefert, gelten fü
 ### 11.4 Weitere Festlegungen
 
 - **Versionsanzeige:** App-Version und Build-Kennung stehen in den Einstellungen (US-UP-01 AK-5). Die Einstellungen kommen mit I6; bis dahin zeigt die Diagnose beide (K-9), und AK-5 wird in I6 nachgewiesen (Entscheidung des Product Owners beim Zuschnitt von I4). Seit I4-D nennt die Diagnose auch die Builds des Service Workers: aktiv, neuester und Rückweg, je Versionsnummer und Commit (`UpdateService.builds()`). *(ergänzt in 0.62 und 0.69)*
+- **Was ist neu (US-UP-03, E-100):** Nach Schritt 7 zeigt die App einmal die Neuerungen der neuen Version. Sie knüpft an die Bestätigung aus Schritt 6 an, die nur nach einem Update entsteht, nie nach der ersten Installation oder dem Rückweg. Die Texte stehen wie alle Texte in `de.ts`, je Version ab 0.6.0, und entstehen im Release-PR; bei der Versionsanzeige in den Einstellungen lassen sie sich wieder öffnen. Wie lange Texte älterer Versionen bleiben, ob eine fehlende Bestätigung (etwa ohne `sessionStorage`) zusätzlich über eine gemerkte Version in `meta.state` aufgefangen wird und wie die Anzeige aussieht, legt das Bündel I6-B2 fest (Umsetzungsplan Kapitel 12). *(neu in 0.90)*
 - **Versionsnummern werden nur gezeigt, nie verglichen** (R8, E-73).
 - **Entwicklung:** Im Entwicklungsserver ist der Service Worker abgeschaltet. Die lokale Abnahme-App (16.6) nutzt das Verfahren vollständig; jeder Build hat eine eigene Kennung und gilt als neue Version. Update-Abläufe werden in Playwright mit echten Builds getestet (11.6).
 - **Umsetzung:** `vite-plugin-pwa` im Modus `injectManifest` erzeugt die Liste der Dateien mit Prüfsummen; der Service Worker selbst ist eigener Code in `src/sw/`. `vite.config.ts` schreibt `build-info.json` und das Meta-Element; `infra/update/channel.ts` spricht mit dem Service Worker (Port `UpdateChannel`), immer mit `registration.active`, und antwortet ohne Service Worker mit `null`.
@@ -1254,6 +1256,10 @@ Beim Start ruft die App `navigator.storage.persisted()` und, falls nötig, `navi
 - Schriften werden als WOFF2-Dateien mitgeliefert, nicht von Google Fonts geladen.
 - Es gibt keine Analyse-, Fehler- oder Telemetriedienste (NFA-DH-03).
 - Die einzigen Netzwerkzugriffe sind die des Service Workers auf GitHub Pages bei Installation und Update.
+
+### 12.5 Bildschirm anlassen *(neu in 0.90)*
+
+Für US-NB-06 hält die App den Bildschirm mit der Browser-Schnittstelle Screen Wake Lock (`navigator.wakeLock.request('screen')`) an, ohne neues Paket und ohne Netzwerk. Wie die übrigen Plattformdienste liegt sie in `infra/platform` hinter einem Port aus `app/ports.ts`; die Oberfläche fordert sie an, solange ein Notizblock läuft und die Einstellung an ist, und gibt sie danach frei. Der Browser gibt die Sperre selbst frei, sobald die App in den Hintergrund geht; bei der Rückkehr in den Vordergrund fordert die App sie neu an. Fehlt die Schnittstelle oder lehnt der Browser ab, sagt die Einstellung das (AK-4). Automatisch prüfen lässt sich nur der Port mit einer Nachbildung; ob der Bildschirm wirklich anbleibt, prüft der Product Owner auf den Abnahmegeräten (`docs/Abnahme-Checkliste.md`). Einzelheiten legt das Bündel I6-B2 fest.
 
 ---
 

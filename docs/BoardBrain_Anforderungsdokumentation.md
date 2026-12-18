@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Anforderungsdokumentation (Ergebnis der Anforderungserhebung) |
-| Version | 0.48 |
+| Version | 0.49 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung (zusammen mit Spezifikation v0.5 und Architektur v0.2) |
-| Stand | 17.12.2026 |
+| Stand | 18.12.2026 |
 | Sprache | Deutsch |
 | Ablage | Ab Abschluss des Setups ausschließlich im Repository unter `docs/` (EP-09) |
 
@@ -62,6 +62,7 @@
 | 0.46 | 14.12.2026 | Zuschnitt von I5 (Entscheidungen des Product Owners): Ein eigenes Spiel lässt sich nicht löschen, solange ein Tisch daran gebunden ist, auch ein archivierter; Archivieren bleibt möglich und nennt die gebundenen Tische (FA-VW-04, E-93); Archivieren und Löschen des Spiels eines laufenden Notizblocks sind gesperrt (FA-AB-09, E-94) |
 | 0.47 | 17.12.2026 | K-14 (Zustimmung des Product Owners 17.12.2026): Fairness der Platzierung nach der exakten Rechnung der Prüfung von Zufall und Fairness (16.11.2026) berichtigt; Regel 6.2.3 gilt innerhalb eines Durchlaufs, die sechs Kreuzungen aus 6.2.4 sind die einzige Sackgassen-Stellung (Quote genau 1/4096), 6.2.6 nennt die Verschiebung der gezeigten Ziehungen bei 4 Personen; neu E-95 (Verschiebung und seltener unmöglicher Leuchtplatz werden hingenommen) |
 | 0.48 | 17.12.2026 | Zuschnitt von I6 (Entscheidungen des Product Owners): Release 1.0 übernimmt die Daten der Vorabversionen, davor folgt nach I6 die Vorabversion 0.6.0 (E-40, neu E-96); Symbole für eigene Spiele nicht in Version 1 (neu E-97, PP-25) |
+| 0.49 | 18.12.2026 | Beratung I6-0 über weitere Einstellungen (Entscheidungen des Product Owners): Bildschirm anlassen während eines Notizblocks (neu FA-NB-10, E-98), freundliche Statistik ohne Durststrecken und „Letzter“ (neu FA-ST-11, E-99), „Was ist neu?“ nach einem Update (neu FA-UP-04, E-100); weitere Einstellungen verworfen (E-101), „Wer fängt an?“ für jedes Spiel in den Parkplatz (PP-26) |
 
 ## Inhaltsverzeichnis
 
@@ -296,6 +297,7 @@ Die Losschritte werden in der Reihenfolge LS-01, LS-03, LS-04, LS-02 ausgeführt
 | FA-ST-08 | Rekorde der Gruppe im gewählten Filter: die längste Siegesserie aller Zeiten mit Person und Zeitraum, die längste Durststrecke mit Person und Zeitraum *(neu in 0.30)*, bei Catan die längste und, ab zwei Partien mit Dauer, die kürzeste Partie nach Spieldauer sowie bei eigenen Spielen mit Punkten der Bestwert je Spiel (die höchste bzw. bei „Wenigste Punkte gewinnen“ die niedrigste Punktzahl) mit Person; jeweils mit Datum und Verweis auf die Partie. *(neu in 0.23, E-44, ergänzt in 0.25 und 0.30)* |
 | FA-ST-09 | Weitere Auswertungen der Gruppe im gewählten Filter *(neu in 0.25, E-45)*: (1) die Platzverteilung je Person, also wie oft sie welchen Platz belegt hat, über alle Partien mit Plätzen; (2) wie oft eine Person Letzter war (größter Platz einer Partie, sofern nicht alle auf Platz 1 stehen); in der Platzverteilung zählt eine solche Partie als „Letzter“ und nicht zusätzlich bei ihrer Platzzahl (E-58, bis 0.29 „Rote Laterne“); (3) im Filter „Alle Spiele“ das Paradespiel je Person, also das Spiel mit ihrer höchsten Siegquote, nur über Spiele mit mindestens fünf Partien und nur mit mindestens einem Sieg, verglichen in ganzen Prozent wie angezeigt (E-67, ergänzt in 0.38); (4) im Filter „Alle Spiele“ die Anzahl der Partien je Spiel mit dem meistgespielten Spiel. ~~(5) der durchschnittliche Abstand zum Sieger in Punkten je Person~~ *(gestrichen in 0.30, E-59)* |
 | FA-ST-10 | Die Statistik lässt sich nach Zeitraum filtern: Gesamt, ein Kalenderjahr mit Partien, die letzten 3 oder 12 Monate oder ein eigener Zeitraum mit Beginn und Ende. Der Filter gilt für alle Kennzahlen, die Rangliste, die Rekorde und die Diagramme. *(neu in 0.30, E-58)* |
+| FA-ST-11 | Die Einstellung „Freundliche Statistik“ blendet die Werte aus, die Verlierer herausstellen: die Durststrecke je Person (FA-ST-02) mit ihrer längsten Durststrecke, den Rekord „Längste Durststrecke“ (FA-ST-08) und wie oft eine Person Letzter war (FA-ST-09 (2)); in der Platzverteilung zählt der letzte Platz dann bei seiner Platzzahl. Alles Übrige bleibt, auch die Form der letzten fünf Partien, die Rangliste und die Plätze der einzelnen Partien. Die Einstellung ändert nur die Anzeige, nie die Daten; ausgeschaltet ist alles wie zuvor. Standard ist aus. *(neu in 0.49, E-99)* |
 
 ### 5.10 Export und Import
 
@@ -335,6 +337,7 @@ Die Losschritte werden in der Reihenfolge LS-01, LS-03, LS-04, LS-02 ausgeführt
 | FA-UP-01 | Ist eine neue Version verfügbar, zeigt die App einen unaufdringlichen Hinweis. |
 | FA-UP-02 | Der Nutzer entscheidet selbst, wann das Update angewendet wird. Eine neue Version wird ausschließlich nach seiner ausdrücklichen Bestätigung aktiv, auch nicht automatisch nach einem Neustart der App. Während einer Partie in Vorbereitung, Generierung oder laufend oder eines laufenden Notizblocks wird kein Update angewendet; der Hinweis sagt dann, was zuerst zu beenden ist. Sonst hält nichts ein Update auf (E-72). *(präzisiert in 0.7 und 0.40)* |
 | FA-UP-03 | Vor jedem Update bietet ein Dialog an, zuerst eine Vollsicherung zu erstellen. Er nennt das Datum der letzten Vollsicherung und die seitdem erfassten Ergebnisse. Wird das gewählte Backup nicht erstellt, findet kein Update statt (E-74). *(neu in 0.7, ergänzt in 0.40)* |
+| FA-UP-04 | Nach einem Update zeigt die App beim ersten Start der neuen Version einmal, was neu ist: die wichtigsten Änderungen dieser Version in wenigen Stichworten. Nach der ersten Installation und nach dem Weg zurück zur vorigen Version erscheint das nicht. In den Einstellungen lässt es sich bei der Versionsnummer jederzeit wieder öffnen. Die Texte gibt es ab Version 0.6.0. *(neu in 0.49, E-100)* |
 
 ### 5.13 Verwaltung *(neu in 0.4)*
 
@@ -372,6 +375,7 @@ Die Losschritte werden in der Reihenfolge LS-01, LS-03, LS-04, LS-02 ausgeführt
 | FA-NB-07 | „Ergebnis speichern“ öffnet das Ergebnisformular (FA-ER-02) mit den Ständen als Punkten und dem Datum und der Uhrzeit des Starts. Mit dem Ergebnis werden alle Runden und ein Ziel gespeichert; Ergebnis speichern und Notizblock beenden geschehen zusammen. |
 | FA-NB-08 | Die Detailansicht eines Ergebnisses mit Runden zeigt die Runden als Notizblock zum Nachlesen. Beim Bearbeiten (FA-ER-04) ändert man die Runden, die Punkte folgen aus ihnen. Wer stattdessen auf „Sieger oder Rangfolge“ umschaltet, verwirft nach einer Warnung die Runden. |
 | FA-NB-09 | Die Runden gehen in Version 1 nicht in die Statistik ein (PP-24), aber in Export und Vollsicherung. |
+| FA-NB-10 | Mit der Einstellung „Bildschirm anlassen“ geht der Bildschirm nicht aus, solange ein Notizblock läuft und die App im Vordergrund ist, auf jeder Seite der App. Endet der Notizblock oder ist die Einstellung aus, gilt wieder die Bildschirmsperre des Geräts. Kann ein Gerät den Bildschirm nicht anlassen, zeigt die App das bei der Einstellung. Bei einer Catan-Partie gilt das nicht. Standard ist aus. *(neu in 0.49, E-98)* |
 
 ## 6. Regelwerk Catan, Modus „Standard“
 
@@ -613,6 +617,10 @@ Das Projekt folgt einem strukturierten, sequenziellen Vorgehen:
 | E-95 | Die Verschiebung der gezeigten Ziehungen durch das verdeckte Neulosen bei 4 Personen (6.2.6) wird hingenommen; das Aufblinken zeigt weiter alle Kreuzungen, die nach 6.2.2 gültig sind, auch im seltenen Stand, in dem eine davon nicht gelost werden kann *(neu in 0.47)* | Die Verschiebung ist am Spieltisch nicht spürbar: höchstens 0,073 % beim ersten Gebäude, der unmögliche Leuchtplatz in 1 von 1.365 Platzierungen mit 4 Personen. Die vorausschauende Gültigkeit (PP-14) machte jede gezeigte Ziehung exakt gleichverteilt, ändert aber E-09 und die Architektur; sie bleibt geparkt, ebenso der Verzicht auf den gespeicherten verdeckten Plan. Ergebnis der Prüfung von Zufall und Fairness (16.11.2026, Fund G-2 Weg A), Entscheidung des Product Owners (17.12.2026) |
 | E-96 | Release 1.0 übernimmt alle Daten der Vorabversionen 0.x und beginnt nicht mit leerer Datenbank. Nach I6 erscheint zuerst die Vorabversion 0.6.0; Release 1.0 folgt nach der vollständigen Abnahme auf allen Abnahmegeräten (`docs/Abnahme-Checkliste.md`) und den letzten Prüfungen auf Geräten *(neu in 0.48)* | Die Testpersonen sammeln seit 0.3.0 Ergebnisse und Statistik über viele Abende; sie dürfen mit 1.0 nicht verloren gehen. Seit 0.3.0 baut jedes Update die Daten um, und ein Test öffnet die Datenbank jedes Releases; die Übernahme kostet deshalb nichts Neues, 1.0 macht die Arbeitsregel nur zur Zusage. Eine eigene Vorabversion nach I6 lässt Einstellungen und Designs an Spieleabenden reifen, bevor diese Zusage gilt. Entscheidung des Product Owners (17.12.2026) |
 | E-97 | Ein wählbares Symbol für eigene Spiele statt des Anfangsbuchstabens ist nicht Teil von Version 1 (PP-25) *(neu in 0.48)* | Für den Spieleabend nicht wichtig (Product Owner 25.11.2026). Das Symbol wäre ein neues Feld am Spiel; weil die Prüfung eines Backups unbekannte Felder an Spielen ablehnt, bräuchte es ein neues Exportformat, und ältere Versionen könnten neue Backups nicht mehr lesen. Entscheidung des Product Owners (17.12.2026) |
+| E-98 | Die Einstellung „Bildschirm anlassen“ gilt nur, solange ein Notizblock läuft, nicht bei einer Catan-Partie; Standard ist aus (FA-NB-10) *(neu in 0.49)* | Beim Notizblock liegt das Gerät zwischen den Runden auf dem Tisch, und nach jeder Sperre muss man es entsperren. Eine Catan-Partie lässt man dagegen nicht dauerhaft offen liegen. Wer Akku sparen will, braucht nichts zu tun. Entscheidung des Product Owners in der Beratung I6-0 (18.12.2026) |
+| E-99 | Die Einstellung „Freundliche Statistik“ blendet Durststrecken und „Letzter“ aus (FA-ST-11) *(neu in 0.49)* | Für Runden, etwa mit Kindern, in denen niemand als Verlierer herausgestellt werden soll. Die Werte bleiben für alle anderen, wie in I3 entschieden. Tatsachen wie die Plätze einer Partie bleiben sichtbar. Entscheidung des Product Owners in der Beratung I6-0 (18.12.2026) |
+| E-100 | Nach einem Update zeigt die App einmal, was neu ist, und kommt damit in I6, nicht in den Parkplatz (FA-UP-04) *(neu in 0.49)* | Die Testpersonen aktualisieren auf dem Weg zu 1.0 mehrmals; ohne Hinweis bemerken sie neue Funktionen wie die Einstellungen nicht. Die App merkt sich ein Update schon heute für die Meldung „Aktualisiert auf …“ (Spezifikation 3.12), daran knüpft die Anzeige an. Entscheidung des Product Owners in der Beratung I6-0 (18.12.2026) |
+| E-101 | Weitere Einstellungen gibt es in Version 1 nicht. Verworfen wurden: die zuletzt gewählten Catan-Optionen je Tisch vorbelegen (Spezifikation A-08 bleibt), Spannungsmodus beim Start an (FA-IN-08 bleibt), Statistik zuerst mit dem laufenden Jahr, häufigere Backup-Erinnerung, Rechenweise des Notizblocks vorwählen, Startrohstoffe gleich aufgedeckt, Farben für Farbschwäche, Name des Geräts, Bedienhinweise ausblenden, neuer Tag erst ab 4 Uhr, „Ich liebe Catan!“ (eigene Spiele und Notizblock ausblenden), Schriftgröße und „Alle Daten löschen“; dazu die Anzeige im Notizblock, wer in der Runde gibt. „Wer fängt an?“ für jedes Spiel kommt in den Parkplatz (PP-26) *(neu in 0.49)* | Jede Einstellung verdoppelt die Zustände, die getestet und auf allen Geräten geprüft werden müssen; aufgenommen wird nur, was am Spieleabend spürbar hilft. Mehrere der verworfenen Ideen kehrten frühere Entscheidungen um (Inszenierung D-2, Aufdecken E-37, Statistik I3) oder bringen nur einen gesparten Tipp. „Wer fängt an?“ passt zum Kern der App, ist aber eine neue Funktion und keine Einstellung. Entscheidungen des Product Owners in der Beratung I6-0 (18.12.2026) |
 
 ---
 
@@ -669,6 +677,7 @@ Die folgenden Ideen sind ausdrücklich nicht Teil von Version 1, werden aber bei
 | PP-23 | Siegquote nach Startplatz bei Catan; setzt voraus, dass die Platzierungsreihenfolge mit dem Ergebnis gespeichert wird *(neu in 0.23)* |
 | PP-24 | Statistik aus den Runden des Notizblocks, etwa Rundensiege, beste Runde oder der Verlauf des Stands *(neu in 0.28)* |
 | PP-25 | Wählbares Symbol für eigene Spiele statt des Anfangsbuchstabens, mit neuem Exportformat (E-97) *(neu in 0.48)* |
+| PP-26 | „Wer fängt an?“ für jedes Spiel: eine Person des Tischs mit der Kartenziehung losen (Baustein FA-LS-05), auch vor eigenen Spielen und dem Notizblock (E-101) *(neu in 0.49)* |
 
 ---
 
