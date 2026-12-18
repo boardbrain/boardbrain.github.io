@@ -534,6 +534,39 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await expectNoProblems(page, 'restoring after deleting');
   });
 
+  test('I6-B: the settings, their dialogs and every page with Catan hidden', async ({ page }) => {
+    await seedMatch(page, { table: BOUNDARY_CATAN_TABLE });
+    await visit(page, '/einstellungen');
+    const catanSwitch = page.getByRole('switch', { name: /Ich hasse Catan!/u });
+    // S2: the lock names the longest table.
+    await catanSwitch.click();
+    await expect(page.getByRole('alertdialog', { name: 'Erst Partie beenden' })).toBeVisible();
+    await expectNoProblems(page, 'lock of "Ich hasse Catan!"');
+    await page.getByRole('button', { name: 'Partie beenden' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Beenden' }).click();
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+
+    await seedBoundary(page);
+    await visit(page, '/einstellungen');
+    await catanSwitch.click();
+    await expect(page.getByRole('alertdialog', { name: 'Catan ausblenden?' })).toBeVisible();
+    await expectNoProblems(page, 'warning of "Ich hasse Catan!"');
+    await page.getByRole('button', { name: 'Ausblenden' }).click();
+    await expect(catanSwitch).toHaveAttribute('aria-checked', 'true');
+    for (const hash of [
+      '/einstellungen',
+      '/',
+      '/partie/neu',
+      '/verwaltung/spiele',
+      '/verwaltung/gruppen',
+      `/verwaltung/gruppen/${LARGE}`,
+      `/verwaltung/gruppen/${LARGE}/bearbeiten`,
+      `/verwaltung/gruppen/${BOUND_TABLE}`,
+    ]) {
+      await visit(page, hash);
+    }
+  });
+
   test('I5-C: the message after changing the longest table name', async ({ page }) => {
     await storageNotProtected(page);
     await seedBoundary(page);
