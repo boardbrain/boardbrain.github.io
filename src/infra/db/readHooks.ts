@@ -27,6 +27,8 @@ import {
   type SnapshotKey,
 } from '@/core/backup';
 import { importHistoryOf, snapshotRepository } from './backupRepositories';
+import type { AppSettings } from '@/core/settings';
+import { settingsRepository } from './settingsRepositories';
 import type { BoardBrainDb } from './database';
 import { readErrorLog } from './errorLogStore';
 import type { PlayedGame } from '@/core/results';
@@ -287,6 +289,15 @@ export function useSnapshotKeys(db: BoardBrainDb): readonly SnapshotKey[] | unde
  */
 export function useImportHistory(db: BoardBrainDb): ImportHistory | undefined {
   return useLiveQuery(() => db.meta.get('imports').then(importHistoryOf), [db]);
+}
+
+/**
+ * The settings, with the defaults for what is not stored (US-SP-05, Architecture 7.3);
+ * `undefined` while loading. The views update themselves on every change, also after an import
+ * took over the settings of a full backup (FA-EI-10).
+ */
+export function useSettings(db: BoardBrainDb): AppSettings | undefined {
+  return useLiveQuery(() => settingsRepository(db).get(), [db]);
 }
 
 /**

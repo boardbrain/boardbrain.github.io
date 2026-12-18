@@ -7,6 +7,7 @@ import type { MasterDataService } from '@/app/services/masterDataService';
 import type { ResultService } from '@/app/services/resultService';
 import type { ScorePadService } from '@/app/services/scorePadService';
 import type { SessionService } from '@/app/services/sessionService';
+import type { SettingsService } from '@/app/services/settingsService';
 import type { UpdateService } from '@/app/services/updateService';
 import type { UpdateNote } from '@/app/ports';
 import type { RandomSource } from '@/core/random';
@@ -33,6 +34,8 @@ export type AppDependencies = {
   readonly exports: ExportService;
   /** Importing export files (Architecture 8.4); the views follow with I4-F. */
   readonly imports: ImportService;
+  /** Changing the settings (US-SP-05, Architecture 4.4); the page follows with I6-B. */
+  readonly settings: SettingsService;
   /**
    * Decorative chance of the views, e.g. which card is pulled out when mixing (Architecture
    * 13.6, NFA-ZF-01); the same source as for drawing. It never decides a result.

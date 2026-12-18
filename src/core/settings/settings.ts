@@ -53,11 +53,6 @@ export const SETTING_NAMES = [
 ] as const satisfies readonly (keyof AppSettings)[];
 
 /**
- * Name of one setting.
- */
-export type SettingName = (typeof SETTING_NAMES)[number];
-
-/**
  * The settings before the user changes any (US-GB-01 AK-1, AK-2; US-SP-05 AK-1; US-NB-06 AK-1;
  * US-ST-07 AK-1): "Holz" with its own accent, every switch off.
  */

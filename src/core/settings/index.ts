@@ -15,7 +15,6 @@ export {
   withSettingsChanges,
   type AccentColor,
   type AppSettings,
-  type SettingName,
   type SettingsChanges,
   type Theme,
 } from './settings';
