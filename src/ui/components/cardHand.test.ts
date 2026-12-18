@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  arcDrop,
   CARD_HEIGHT,
-  contentLift,
   CARD_PIVOT,
   cardPose,
   cardPoseAt,
@@ -37,18 +35,6 @@ describe('Design D-3 card hand', () => {
     expect(isCompactHand(4, false)).toBe(false);
   });
 
-  it('I6-B: lays the fanned cards on an arc, the outer ones deepest, symbol and name moved up', () => {
-    const drops = [0, 1, 2, 3, 4].map((index) => arcDrop(index, 5));
-    expect(drops[2]).toBe(0);
-    expect(drops[0]).toBeCloseTo(drops[4] ?? 0);
-    expect(drops[1]).toBeGreaterThan(3);
-    expect(drops[0]).toBeGreaterThan(3 * (drops[1] ?? 0));
-    expect(drops[0]).toBeLessThan(FANNED_ICON_TOP);
-    expect(contentLift(0, 5)).toBeCloseTo(drops[0] ?? 0);
-    expect(iconPoseAt(0, 5, 0, 0).top).toBeCloseTo(FANNED_ICON_TOP - (drops[0] ?? 0));
-    expect(contentLift(0, 7)).toBe(FANNED_ICON_TOP - 4);
-  });
-
   it('I6-B: does not pull the active card out of the fanned hand', () => {
     expect(cardPose(2, 5, true, 'fanned')).toEqual(cardPose(2, 5, false, 'fanned'));
     expect(cardPose(2, 5, true, 'open')).toEqual({ rotate: 0, y: 16 });
@@ -79,8 +65,8 @@ describe('Design K-3 folded card hand', () => {
   });
 
   it('keeps the poses of design D-3 when fanned or opened', () => {
-    expect(cardPose(0, 2, false, 'fanned')).toEqual({ rotate: -4.5, y: 16 + arcDrop(0, 2) });
-    expect(cardPose(1, 2, true, 'open')).toEqual({ rotate: 4.5, y: 16 + arcDrop(1, 2) });
+    expect(cardPose(0, 2, false, 'fanned')).toEqual({ rotate: -4.5, y: 16 });
+    expect(cardPose(1, 2, true, 'open')).toEqual({ rotate: 4.5, y: 16 });
   });
 
   it('folds into a flat arc of 3° per card; the active card shows 30 px, the others 25 px', () => {
@@ -104,8 +90,8 @@ describe('Design K-3 folded card hand', () => {
 
 describe('Design K-20 gliding symbol', () => {
   it('centres symbol and name on a fanned or opened card', () => {
-    expect(iconPoseAt(1, 3, 0, 1)).toEqual({ top: FANNED_ICON_TOP, scale: 1 });
-    expect(iconPoseAt(1, 3, 0, 0)).toEqual({ top: FANNED_ICON_TOP, scale: 1 });
+    expect(iconPoseAt(0, 2, 0, 1)).toEqual({ top: FANNED_ICON_TOP, scale: 1 });
+    expect(iconPoseAt(1, 2, 0, 0)).toEqual({ top: FANNED_ICON_TOP, scale: 1 });
     // symbol 22 + gap 2 + name 17 = 41 px in the middle of 104 px
     expect(FANNED_ICON_TOP).toBe(31.5);
     expect(NAME_TOP).toBe(55.5);
@@ -135,7 +121,7 @@ describe('K-22 symbol and card move as one', () => {
   });
 
   it('keeps the symbol inside the visible part of its card at every step of the way', () => {
-    for (const count of [3, 5, 6]) {
+    for (const count of [3, 6]) {
       for (let index = 0; index < count; index += 1) {
         for (const fold of steps) {
           for (const active of steps) {

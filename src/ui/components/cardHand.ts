@@ -12,9 +12,6 @@ const FOLDED_VISIBLE = 25;
 // In the fanned hand the cards sink into the frame, the active card as deep as the others: it
 // stands out by its colour and lies on top (design I6-B, PO 18.12.2026).
 const FANNED_Y = 16;
-// The fanned cards lie on an arc of this radius in px: the further out, the deeper (PO 18.12.2026:
-// turned around their own point alone, the outer cards stood higher than the middle ones).
-const FAN_RADIUS = 450;
 
 /** Height of a card in px without the bottom safe area. */
 export const CARD_HEIGHT = 104;
@@ -66,18 +63,6 @@ export function handState(pathname: string, isPhone: boolean, isOpen: boolean): 
   return isOpen ? 'open' : 'folded';
 }
 
-/**
- * I6-B: how much deeper than the middle a fanned card lies on the arc, in px.
- */
-export function arcDrop(index: number, count: number): number {
-  const turn = (cardRotation(index, count) * Math.PI) / 180;
-  return FAN_RADIUS * (1 - Math.cos(turn));
-}
-
-function fannedY(index: number, count: number): number {
-  return FANNED_Y + arcDrop(index, count);
-}
-
 function mix(from: number, to: number, progress: number): number {
   return from + (to - from) * progress;
 }
@@ -92,7 +77,7 @@ export function cardPoseAt(index: number, count: number, fold: number, active: n
   const foldedRotate = (index - (count - 1) / 2) * FOLDED_STEP_DEGREES;
   return {
     rotate: mix(cardRotation(index, count), foldedRotate, fold),
-    y: mix(fannedY(index, count), foldedY, fold),
+    y: mix(FANNED_Y, foldedY, fold),
   };
 }
 
@@ -141,17 +126,6 @@ export const FANNED_ICON_TOP = (CARD_HEIGHT - (ICON_SIZE + NAME_GAP + NAME_LINE_
 /** Top of the name on a fanned card, right below the symbol. */
 export const NAME_TOP = FANNED_ICON_TOP + ICON_SIZE + NAME_GAP;
 
-// The symbol keeps at least this distance in px from the top of its card.
-const ICON_MIN_TOP = 4;
-
-/**
- * I6-B: how far symbol and name move up on a fanned card, so that they stay in its visible part
- * although the card lies deeper on the arc; never closer to the top than 4 px.
- */
-export function contentLift(index: number, count: number): number {
-  return Math.min(arcDrop(index, count), FANNED_ICON_TOP - ICON_MIN_TOP);
-}
-
 /**
  * Where the one symbol of a card sits (design K-20 F2, K-22): in the middle above the name while
  * fanned (`fold` 0), at the top of the visible part and shrunk to the folded size while folded
@@ -170,7 +144,7 @@ export function iconPoseAt(
     active,
   );
   return {
-    top: mix(FANNED_ICON_TOP - contentLift(index, count), foldedTop, fold),
+    top: mix(FANNED_ICON_TOP, foldedTop, fold),
     scale: mix(1, FOLDED_ICON_SIZE / ICON_SIZE, fold),
   };
 }

@@ -14,7 +14,6 @@ import { t, type TextKey } from '@/i18n/t';
 import {
   CARD_PIVOT,
   cardPoseAt,
-  contentLift,
   handState,
   ICON_SIZE,
   iconPoseAt,
@@ -152,7 +151,7 @@ function HandCard({
         </m.span>
         <m.span
           className={styles.name}
-          style={{ top: NAME_TOP - contentLift(index, count) }}
+          style={{ top: NAME_TOP }}
           initial={false}
           animate={{ opacity: isFolded ? 0 : 1 }}
           transition={{ duration: NAME_FADE, delay: isFolded ? 0 : NAME_FADE / 2 }}
