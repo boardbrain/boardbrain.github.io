@@ -1,31 +1,12 @@
-import type { AccentColor, AppSettings, SettingsChanges, Theme } from '@/core/settings';
+import type { AppSettings, SettingsChanges } from '@/core/settings';
 import { t, type TextKey } from '@/i18n/t';
-
-const THEME_NAMES: Readonly<Record<Theme, TextKey>> = {
-  wood: 'einstellungen.designs.wood',
-  ocean: 'einstellungen.designs.ocean',
-  forest: 'einstellungen.designs.forest',
-  glass: 'einstellungen.designs.glass',
-};
-
-const ACCENT_NAMES: Readonly<Record<AccentColor, TextKey>> = {
-  indigo: 'einstellungen.akzente.indigo',
-  blue: 'einstellungen.akzente.blue',
-  teal: 'einstellungen.akzente.teal',
-  green: 'einstellungen.akzente.green',
-  amber: 'einstellungen.akzente.amber',
-  berry: 'einstellungen.akzente.berry',
-};
+import { accentName, themeName } from '@/ui/views/settings/settingNames';
 
 // The settings that are switched on or off, in the order of the settings.
 const SWITCHES = ['hidesCatan', 'keepsScreenOn', 'friendlyStatistics'] as const;
 
 function onOff(isOn: boolean): string {
   return t(isOn ? 'einstellungen.an' : 'einstellungen.aus');
-}
-
-function accentName(accent: AccentColor | null): string {
-  return t(accent === null ? 'einstellungen.akzente.standard' : ACCENT_NAMES[accent]);
 }
 
 function line(name: TextKey, incoming: string, mine: string): string {
@@ -41,7 +22,7 @@ export function settingsLines(changes: SettingsChanges, mine: AppSettings): read
   return [
     theme === undefined
       ? null
-      : line('einstellungen.namen.theme', t(THEME_NAMES[theme]), t(THEME_NAMES[mine.theme])),
+      : line('einstellungen.namen.theme', themeName(theme), themeName(mine.theme)),
     accent === undefined
       ? null
       : line('einstellungen.namen.accent', accentName(accent), accentName(mine.accent)),

@@ -57,3 +57,21 @@ describe('US-UP-01 AK-5 version and build', () => {
     expect(screen.getByRole('link', { name: /Diagnose/u })).toHaveAttribute('href', '/diagnose');
   });
 });
+
+describe('Design I6-B A3: the whole page of I6 from the start', () => {
+  it('shows the later settings greyed and not tappable, without a note', async () => {
+    renderWithApp(<SettingsView build={BUILD} />);
+
+    for (const name of [/Bildschirm anlassen/u, /Freundliche Statistik/u]) {
+      const row = await screen.findByRole('switch', { name });
+      expect(row).toBeDisabled();
+      expect(row).toHaveAttribute('aria-checked', 'false');
+    }
+    expect(catanSwitch()).toBeEnabled();
+    expect(screen.getByRole('heading', { name: 'Aussehen' })).toBeInTheDocument();
+    expect(screen.getByText('Holz ·')).toBeInTheDocument();
+    expect(screen.getByText('Was ist neu?')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Design/u })).not.toBeInTheDocument();
+    expect(screen.queryByText(/später|bald|kommt/iu)).not.toBeInTheDocument();
+  });
+});

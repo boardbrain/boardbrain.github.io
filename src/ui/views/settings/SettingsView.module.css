@@ -1,4 +1,5 @@
-/* Design I6-B A3: like the area "Daten", sections with small headings, one column. */
+/* Design I6-B A3: like the area "Daten", sections with small headings; the switches left and the
+   look and the app right on wide screens. */
 .page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -29,4 +30,48 @@
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--color-text-muted);
+}
+
+.column {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+@media (width >= 60rem) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+
+  .title {
+    grid-column: 1 / -1;
+  }
+}
+
+/* What a later bundle of I6 brings: shown, but greyed like a locked switch. */
+.later {
+  opacity: 0.45;
+}
+
+.value {
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
+  padding-left: 8px;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.accentDot {
+  width: 12px;
+  height: 12px;
+  background: var(--color-accent);
+  border-radius: 50%;
+}
+
+/* Notes wrap like the notes of the switches, so that "Was ist neu?" stays visible at 320 px. */
+.wrap {
+  white-space: normal;
 }
