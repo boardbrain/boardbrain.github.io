@@ -232,3 +232,22 @@
   margin: 0;
   font-size: 1.1rem;
 }
+
+/* Design I6-B I1: the question about the settings of a full backup in "Das passiert". */
+.settings {
+  gap: 6px;
+}
+
+.settingsChoice {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+.settingsWarning {
+  font-weight: 700;
+  color: var(--color-status-warning);
+}
+
+.settingsNote {
+  color: var(--color-text-muted);
+}

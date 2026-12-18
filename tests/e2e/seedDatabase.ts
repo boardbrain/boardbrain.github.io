@@ -41,7 +41,7 @@ import {
 import { gameCapabilities } from '@/games/registry';
 import { runCatanGeneration } from '@tests/support/catanGeneration';
 import { SeededRandomSource } from '@tests/support/seededRandomSource';
-import { DEFAULT_SETTINGS } from '@/core/settings';
+import { DEFAULT_SETTINGS, type AppSettings } from '@/core/settings';
 
 const NOW = '2026-11-01T10:00:00.000Z';
 
@@ -397,8 +397,10 @@ export function importFileOf(
   table: SeedTable,
   results: readonly SeedResult[],
   scoring: Readonly<Record<string, ScoringDirection>> = {},
+  /** The settings of the other device (FA-EI-10); by default the defaults. */
+  settings: AppSettings = DEFAULT_SETTINGS,
 ): { name: string; mimeType: string; buffer: Buffer } {
-  return fileOf(resultRecords(table, results, scoring, 1));
+  return fileOf(resultRecords(table, results, scoring, 1), settings);
 }
 
 type FileRecords = ReturnType<typeof resultRecords>;
@@ -412,16 +414,21 @@ export function ownFileOf(
   results: readonly SeedResult[],
   scoring: Readonly<Record<string, ScoringDirection>>,
   change: (records: FileRecords) => FileRecords,
+  /** The settings of the other device (FA-EI-10); by default the defaults. */
+  settings: AppSettings = DEFAULT_SETTINGS,
 ): { name: string; mimeType: string; buffer: Buffer } {
-  return fileOf(change(resultRecords(table, results, scoring, 0)));
+  return fileOf(change(resultRecords(table, results, scoring, 0)), settings);
 }
 
-function fileOf(records: FileRecords): { name: string; mimeType: string; buffer: Buffer } {
+function fileOf(
+  records: FileRecords,
+  settings: AppSettings = DEFAULT_SETTINGS,
+): { name: string; mimeType: string; buffer: Buffer } {
   const file = buildFullBackup(
     records,
     { appVersion: '0.3.1', exportedAt: '2026-11-20T20:00:00.000Z' },
     {},
-    DEFAULT_SETTINGS,
+    settings,
   );
   return {
     name: 'boardbrain_2026-11-20_2000_backup.json.txt',
