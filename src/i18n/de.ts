@@ -1572,11 +1572,6 @@ export const de = {
   },
   einstellungen: {
     titel: 'Einstellungen',
-    spiele: 'Spiele',
-    notizblock: 'Notizblock',
-    statistik: 'Statistik',
-    aussehen: 'Aussehen',
-    app: 'App',
     // US-SP-05 AK-1: title and subtitle of the switch.
     catan: 'Ich hasse Catan!',
     catanHinweis: 'Die Catan-Funktionen werden ausgeblendet.',
@@ -1593,7 +1588,9 @@ export const de = {
     sperreDanach: 'Danach lässt sich Catan ausblenden',
     sperreBeenden: 'Partie beenden',
     // Design I6-B A3: the whole page of I6 from the start; what comes later is greyed (PO 18.12.).
-    bildschirmHinweis: 'Solange ein Notizblock läuft',
+    // Without headings the title says that it is about the score pad (PO 19.12.2026).
+    bildschirm: 'Bildschirm beim Notizblock an',
+    bildschirmHinweis: 'Geht nicht aus, solange er offen ist',
     freundlichHinweis: 'Ohne Durststrecken und „Letzter“',
     wasIstNeu: 'Was ist neu?',
     // The chosen design, followed by a dot in the accent colour.
@@ -1612,7 +1609,7 @@ export const de = {
       theme: 'Design',
       accent: 'Akzentfarbe',
       hidesCatan: 'Ich hasse Catan!',
-      keepsScreenOn: 'Bildschirm anlassen',
+      keepsScreenOn: 'Bildschirm beim Notizblock',
       friendlyStatistics: 'Freundliche Statistik',
     },
     designs: {

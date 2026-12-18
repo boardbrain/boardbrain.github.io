@@ -12,6 +12,8 @@ type SwitchRowProps = {
   readonly isLocked?: boolean;
   /** Not tappable, without greying. */
   readonly isDisabled?: boolean;
+  /** A row of a grouped box, without its own frame (design I6-B, PO 19.12.2026). */
+  readonly isInGroup?: boolean;
   readonly onToggle: () => void;
   readonly ref?: Ref<HTMLButtonElement>;
 };
@@ -26,6 +28,7 @@ export function SwitchRow({
   isOn,
   isLocked = false,
   isDisabled = false,
+  isInGroup = false,
   onToggle,
   ref,
 }: SwitchRowProps): React.JSX.Element {
@@ -33,7 +36,7 @@ export function SwitchRow({
     <PressableButton
       ref={ref}
       type="button"
-      className={cx(styles.row, isLocked && styles.locked)}
+      className={cx(styles.row, isInGroup && styles.inGroup, isLocked && styles.locked)}
       role="switch"
       aria-checked={isOn}
       disabled={isLocked || isDisabled}

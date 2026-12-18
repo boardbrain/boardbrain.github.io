@@ -64,7 +64,7 @@
 | 0.48 | 17.12.2026 | Zuschnitt von I6 (Anforderungsdokumentation 0.48, E-96, E-97): Nach I6 folgt die Vorabversion 0.6.0 statt Release 1.0; Release 1.0 übernimmt die Daten der Vorabversionen (2.3); Parkplatz bis PP-25, ohne Symbole für eigene Spiele (2.4) |
 | 0.49 | 18.12.2026 | Beratung I6-0 über weitere Einstellungen (Anforderungsdokumentation 0.49, E-98 bis E-101): neu US-NB-06 „Bildschirm bleibt an im Notizblock“ (C), US-ST-07 „Freundliche Statistik“ (C) und US-UP-03 „Was ist neu?“ (S), alle in I6; 75 Stories (2.3, 2.5, 3.8, 3.12, 4.10, 4.13, 4.16, 6); Parkplatz bis PP-26 mit „Wer fängt an?“ für jedes Spiel (2.4) |
 | 0.50 | 18.12.2026 | Planung I6-A (Anforderungsdokumentation 0.50, E-102 bis E-105): „Ich hasse Catan!“ lässt sich während einer Catan-Partie nicht einschalten (3.5, neu US-SP-05 AK-8); Catan-Ergebnisse aus einem Import kommen auch bei eingeschalteter Einstellung mit (US-SP-05 AK-6); die Vollsicherung enthält alle Einstellungen (3.9); die Frage nach den Einstellungen beim Import nur bei abweichenden Einstellungen (3.9 Regel 10, US-EI-03 AK-8) |
-| 0.51 | 18.12.2026 | Umsetzung I6-B (Anforderungsdokumentation 0.51, E-106, E-107): Catan verschwindet nur aus Auswahlen, mit denen etwas Neues beginnt (US-SP-05 AK-3); die Frage nach den Einstellungen beim Import mit Vorauswahl, Rückgängig lässt die Einstellungen (3.9 Regel 10, US-EI-03 AK-8) |
+| 0.51 | 18.12.2026 | Umsetzung I6-B (Anforderungsdokumentation 0.51, E-106, E-107): Catan verschwindet nur aus Auswahlen, mit denen etwas Neues beginnt (US-SP-05 AK-3); die Frage nach den Einstellungen beim Import mit Vorauswahl, Rückgängig lässt die Einstellungen (3.9 Regel 10, US-EI-03 AK-8); der Schalter für den Bildschirm heißt „Bildschirm beim Notizblock an“, weil die Einstellungsseite keine Zwischenüberschriften hat (US-NB-06 AK-1) |
 
 ## Inhaltsverzeichnis
 
@@ -1251,7 +1251,7 @@ Bezug: FA-NB-08, FA-NB-09, FA-ER-04, E-53
 Als bedienende Person möchte ich, dass der Bildschirm während des Notizblocks nicht ausgeht, damit ich das Gerät zwischen den Runden nicht jedes Mal entsperren muss.
 Bezug: FA-NB-10, E-98
 
-- **AK-1:** Gegeben die Einstellungen, dann gibt es den Schalter „Bildschirm anlassen“ für den Notizblock; Standard ist aus. Die Einstellung bleibt gespeichert.
+- **AK-1:** Gegeben die Einstellungen, dann gibt es den Schalter „Bildschirm beim Notizblock an“; Standard ist aus. *(Name geändert in 0.51)* Die Einstellung bleibt gespeichert.
 - **AK-2:** Gegeben der Schalter ist an und ein Notizblock läuft, solange die App im Vordergrund ist, dann geht der Bildschirm nicht aus, auf jeder Seite der App; nach der Rückkehr in den Vordergrund gilt das wieder.
 - **AK-3:** Gegeben der Notizblock endet (Ergebnis gespeichert oder „Beenden ohne Ergebnis“) oder der Schalter wird ausgeschaltet, dann gilt wieder die Bildschirmsperre des Geräts. Bei einer Catan-Partie bleibt sie immer.
 - **AK-4:** Gegeben das Gerät oder der Browser kann den Bildschirm nicht anlassen, dann sagt die App das beim Schalter.

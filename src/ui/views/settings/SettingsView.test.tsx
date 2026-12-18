@@ -62,13 +62,16 @@ describe('Design I6-B A3: the whole page of I6 from the start', () => {
   it('shows the later settings greyed and not tappable, without a note', async () => {
     renderWithApp(<SettingsView build={BUILD} />);
 
-    for (const name of [/Bildschirm anlassen/u, /Freundliche Statistik/u]) {
+    for (const name of [/Bildschirm beim Notizblock an/u, /Freundliche Statistik/u]) {
       const row = await screen.findByRole('switch', { name });
       expect(row).toBeDisabled();
       expect(row).toHaveAttribute('aria-checked', 'false');
     }
     expect(catanSwitch()).toBeEnabled();
-    expect(screen.getByRole('heading', { name: 'Aussehen' })).toBeInTheDocument();
+    // PO 19.12.2026: no headings below the title
+    expect(screen.getAllByRole('heading').map((heading) => heading.textContent)).toEqual([
+      'Einstellungen',
+    ]);
     expect(screen.getByText('Holz ·')).toBeInTheDocument();
     expect(screen.getByText('Was ist neu?')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Design/u })).not.toBeInTheDocument();

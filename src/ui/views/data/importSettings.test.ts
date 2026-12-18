@@ -23,7 +23,7 @@ describe('FA-EI-10 The differing settings of a file (design I6-B I1)', () => {
         { accent: null, keepsScreenOn: false },
         { ...DEFAULT_SETTINGS, accent: 'berry', keepsScreenOn: true },
       ),
-    ).toEqual(['Akzentfarbe: Standard statt Beere', 'Bildschirm anlassen: aus statt an']);
+    ).toEqual(['Akzentfarbe: Standard statt Beere', 'Bildschirm beim Notizblock: aus statt an']);
   });
 
   it('has no line without a difference', () => {
