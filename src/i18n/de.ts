@@ -1708,6 +1708,10 @@ export const de = {
     ja: 'ja',
     nein: 'nein',
     unbekannt: 'unbekannt',
+    einstellungen: 'Einstellungen',
+    catan: 'Ich hasse Catan!',
+    an: 'an',
+    aus: 'aus',
   },
   fehler: {
     // K-5 (U12): the heading shows a table flip, screen readers read the words instead.

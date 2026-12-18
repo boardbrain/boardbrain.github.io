@@ -2,6 +2,7 @@ import type { ErrorLogEntry, StoredBuild, UpdateStatus } from '@/app/ports';
 import type { SnapshotReason } from '@/core/backup';
 import { CURRENT_FORMAT_VERSION } from '@/core/exchange';
 import { DICE_TEST_CRITICAL_VALUE, type DiceTestResult } from '@/core/random';
+import type { AppSettings } from '@/core/settings';
 import { formatBytes, formatDateTime, formatNumber } from '@/i18n/format';
 import { t, type TextKey } from '@/i18n/t';
 import type { DataSummary, RecordCount } from '@/infra/db/readHooks';
@@ -62,6 +63,8 @@ export type DiagnosticsInput = {
   readonly errors: readonly ErrorLogEntry[];
   /** The builds the service worker keeps (Architecture 11.2); `null` without one. */
   readonly builds: UpdateStatus | null;
+  /** The settings of this device (design I6-B V3); `undefined` while loading. */
+  readonly settings: AppSettings | undefined;
 };
 
 type Check = { readonly label: TextKey; readonly isAvailable: boolean };
@@ -122,7 +125,29 @@ function updateRows(builds: UpdateStatus | null): readonly DiagnosticsRow[] {
   ];
 }
 
-function appGroup({ diagnostics, build, builds, data }: DiagnosticsInput): DiagnosticsGroup {
+function onOff(isOn: boolean): string {
+  return t(isOn ? 'diagnose.an' : 'diagnose.aus');
+}
+
+// Design I6-B V3: the settings that change what the app shows, e.g. where Catan went.
+function settingsBlocks(settings: AppSettings | undefined): readonly DiagnosticsBlock[] {
+  return settings === undefined
+    ? []
+    : [
+        {
+          title: t('diagnose.einstellungen'),
+          rows: [row('diagnose.catan', onOff(settings.hidesCatan))],
+        },
+      ];
+}
+
+function appGroup({
+  diagnostics,
+  build,
+  builds,
+  data,
+  settings,
+}: DiagnosticsInput): DiagnosticsGroup {
   return {
     id: 'app',
     title: t('diagnose.app'),
@@ -141,6 +166,7 @@ function appGroup({ diagnostics, build, builds, data }: DiagnosticsInput): Diagn
           row('diagnose.offlineBereit', yesNo(diagnostics.offlineReady), 'info'),
         ],
       },
+      ...settingsBlocks(settings),
       { title: t('diagnose.updateBuilds'), rows: updateRows(builds) },
       // K-46: the versions of the data formats change with an update, so they stand with the app.
       {

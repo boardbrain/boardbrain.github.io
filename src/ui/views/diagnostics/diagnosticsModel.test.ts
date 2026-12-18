@@ -54,6 +54,7 @@ function inputWith(change: Partial<DiagnosticsInput> = {}): DiagnosticsInput {
     data: DATA,
     errors: [],
     builds: null,
+    settings: undefined,
     ...change,
   };
 }
@@ -107,6 +108,26 @@ describe('K-46 groups of the diagnostics', () => {
     expect(groupOf(input, 'storage').blocks.map((block) => block.rows.length)).toEqual([2]);
     const formats = groupOf(input, 'app').blocks.find((block) => block.title === 'Datenformate');
     expect(formats?.rows.map((row) => row.label)).toEqual(['Exportformat']);
+  });
+
+  it('I6-B V3: names "Ich hasse Catan!" under the app, once the settings are loaded', () => {
+    const settings = {
+      theme: 'wood',
+      accent: null,
+      hidesCatan: true,
+      keepsScreenOn: false,
+      friendlyStatistics: false,
+    } as const;
+    const block = groupOf(inputWith({ settings }), 'app').blocks.find(
+      (candidate) => candidate.title === 'Einstellungen',
+    );
+
+    expect(block?.rows.map((line) => `${line.label}: ${line.value}`)).toEqual([
+      'Ich hasse Catan!: an',
+    ]);
+    expect(
+      groupOf(inputWith(), 'app').blocks.some((candidate) => candidate.title === 'Einstellungen'),
+    ).toBe(false);
   });
 
   it('names an unknown browser in the head of the device', () => {

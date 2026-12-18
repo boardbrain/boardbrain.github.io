@@ -267,11 +267,13 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
       expect(valueOf(app, 'Datenbank')).toHaveTextContent(/^Version \d+$/);
     });
     expect(valueOf(app, 'Exportformat')).toHaveTextContent('Version 1');
+    // Design I6-B V3: the settings stand first, e.g. where Catan went.
+    expect(valueOf(app, 'Ich hasse Catan!')).toHaveTextContent('aus');
     expect(
       within(app)
         .getAllByRole('heading', { level: 3 })
         .map((h) => h.textContent),
-    ).toEqual(['Builds', 'Datenformate']);
+    ).toEqual(['Einstellungen', 'Builds', 'Datenformate']);
   });
 
   it('I4-D: names the builds the service worker keeps', async () => {
