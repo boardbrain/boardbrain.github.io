@@ -9,6 +9,7 @@ import {
   openApp,
   openContext,
   reloadInto,
+  runningBuild,
   setUnknownScorePad,
   snapshotReasons,
   startPages,
@@ -24,15 +25,6 @@ import {
 // before; the app reads them after the next load.
 
 let server: PagesServer;
-
-// The build a page runs; empty while it loads anew, which the app does on its own after a switch.
-async function runningBuild(page: Page): Promise<string> {
-  try {
-    return await buildOf(page);
-  } catch {
-    return '';
-  }
-}
 
 test.afterEach(async () => {
   await server.close();
