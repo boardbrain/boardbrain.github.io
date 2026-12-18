@@ -24,18 +24,20 @@ describe('Design D-3 card hand', () => {
     expect([0, 1, 2, 3, 4].map((index) => cardRotation(index, 5))).toEqual([-18, -9, 0, 9, 18]);
   });
 
-  it('gets narrower and flatter from six cards, so later areas still fit on a phone', () => {
+  it('gets narrower cards from six cards, but keeps the form of the fan (I6-B)', () => {
     expect(isCompactHand(5)).toBe(false);
     expect(isCompactHand(6)).toBe(true);
-    expect([0, 5].map((index) => cardRotation(index, 6))).toEqual([-15, 15]);
+    expect([0, 5].map((index) => cardRotation(index, 6))).toEqual([-22.5, 22.5]);
   });
 
-  it('I4-B: is compact on a screen below 360 px, so four cards fit on 320 px', () => {
+  it('I4-B, I6-B: has narrower cards on a screen below 360 px, the fan as usual', () => {
     expect(isCompactHand(4, true)).toBe(true);
     expect(isCompactHand(4, false)).toBe(false);
-    expect([0, 3].map((index) => cardRotation(index, 4, true))).toEqual([-9, 9]);
-    expect(cardPoseAt(0, 4, 0, 0, true).rotate).toBe(-9);
-    expect(cardPoseAt(0, 4, 1, 0, true)).toEqual(cardPoseAt(0, 4, 1, 0));
+  });
+
+  it('I6-B: does not pull the active card out of the fanned hand', () => {
+    expect(cardPose(2, 5, true, 'fanned')).toEqual(cardPose(2, 5, false, 'fanned'));
+    expect(cardPose(2, 5, true, 'open')).toEqual({ rotate: 0, y: 16 });
   });
 });
 
@@ -64,7 +66,7 @@ describe('Design K-3 folded card hand', () => {
 
   it('keeps the poses of design D-3 when fanned or opened', () => {
     expect(cardPose(0, 2, false, 'fanned')).toEqual({ rotate: -4.5, y: 16 });
-    expect(cardPose(1, 2, true, 'open')).toEqual({ rotate: 4.5, y: 4 });
+    expect(cardPose(1, 2, true, 'open')).toEqual({ rotate: 4.5, y: 16 });
   });
 
   it('folds into a flat arc of 3° per card; the active card shows 30 px, the others 25 px', () => {

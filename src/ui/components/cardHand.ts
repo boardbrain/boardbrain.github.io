@@ -1,17 +1,16 @@
 // Design D-3 (docs/design/d3-start-navigation-final-preview.html): the main navigation is a fan of
-// cards. From this many cards they get narrower and the fan flatter, so all fit on a phone; on a
-// screen narrower than 360 px always (I4-B: four cards stuck out at 320 px).
+// cards. From this many cards, and on a screen narrower than 360 px, the cards get narrower; the
+// fan keeps its form, and the outer cards may stick out of the screen (PO 18.12.2026, I6-B).
 const COMPACT_FROM = 6;
 const STEP_DEGREES = 9;
-const COMPACT_STEP_DEGREES = 6;
 
 // Design K-3 (docs/design/k3-card-hand-final-preview.html): off the start view the hand is folded
 // into a flat arc that shows only the tops of the cards.
 const FOLDED_STEP_DEGREES = 3;
 const FOLDED_ACTIVE_VISIBLE = 30;
 const FOLDED_VISIBLE = 25;
-// In the fanned hand the cards sink into the frame; the active card is pulled out.
-const FANNED_ACTIVE_Y = 4;
+// In the fanned hand the cards sink into the frame, the active card as deep as the others: it
+// stands out by its colour and lies on top (design I6-B, PO 18.12.2026).
 const FANNED_Y = 16;
 
 /** Height of a card in px without the bottom safe area. */
@@ -33,23 +32,18 @@ export type HandState = 'fanned' | 'folded' | 'open';
 export type CardPose = { readonly rotate: number; readonly y: number };
 
 /**
- * Whether the cards must be narrower (70 instead of 86 px) and the fan flatter: with many cards
- * or on a narrow screen below 360 px.
+ * Whether the cards must be narrower (70 instead of 86 px): with many cards or on a narrow screen
+ * below 360 px.
  */
 export function isCompactHand(count: number, isNarrowScreen = false): boolean {
   return isNarrowScreen || count >= COMPACT_FROM;
 }
 
 /**
- * Rotation of a card in degrees: 9° per card from the middle, 6° in a compact hand.
+ * Rotation of a card in degrees: 9° per card from the middle, with narrow cards too.
  */
-export function cardRotation(
-  index: number,
-  count: number,
-  isCompact = isCompactHand(count),
-): number {
-  const step = isCompact ? COMPACT_STEP_DEGREES : STEP_DEGREES;
-  return (index - (count - 1) / 2) * step;
+export function cardRotation(index: number, count: number): number {
+  return (index - (count - 1) / 2) * STEP_DEGREES;
 }
 
 /**
@@ -78,19 +72,12 @@ function mix(from: number, to: number, progress: number): number {
  * (`active` 0) or active card (`active` 1). Card and symbol are computed from the same two values
  * in every frame, so the symbol can never run ahead of its card.
  */
-export function cardPoseAt(
-  index: number,
-  count: number,
-  fold: number,
-  active: number,
-  isCompact = isCompactHand(count),
-): CardPose {
-  const fannedY = mix(FANNED_Y, FANNED_ACTIVE_Y, active);
+export function cardPoseAt(index: number, count: number, fold: number, active: number): CardPose {
   const foldedY = CARD_HEIGHT - mix(FOLDED_VISIBLE, FOLDED_ACTIVE_VISIBLE, active);
   const foldedRotate = (index - (count - 1) / 2) * FOLDED_STEP_DEGREES;
   return {
-    rotate: mix(cardRotation(index, count, isCompact), foldedRotate, fold),
-    y: mix(fannedY, foldedY, fold),
+    rotate: mix(cardRotation(index, count), foldedRotate, fold),
+    y: mix(FANNED_Y, foldedY, fold),
   };
 }
 

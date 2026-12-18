@@ -78,7 +78,7 @@
   box-shadow: 0 -4px 12px var(--color-shadow);
 }
 
-/* The active card is pulled out of the hand. */
+/* The active card stands out by its colour; folded it also shows a little more (design K-3). */
 .activeCard {
   font-weight: 700;
   color: var(--color-accent-text);
@@ -119,7 +119,7 @@
   text-align: center;
 }
 
-/* From six areas the cards get narrower so that all fit on a phone. */
+/* From six areas and below 360 px the cards get narrower; the fan keeps its form. */
 .compactList .item,
 .compactList .activeItem {
   margin: 0 -6px;

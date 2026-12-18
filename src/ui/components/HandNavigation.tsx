@@ -80,7 +80,6 @@ function HandCard({
   area,
   index,
   count,
-  isCompact,
   isActive,
   state,
   onPressStart,
@@ -90,7 +89,6 @@ function HandCard({
   readonly area: HandArea;
   readonly index: number;
   readonly count: number;
-  readonly isCompact: boolean;
   readonly isActive: boolean;
   readonly state: HandState;
   readonly onPressStart: () => void;
@@ -105,11 +103,9 @@ function HandCard({
   const lift = useMotionValue(0);
   useGlide(fold, isFolded ? 1 : 0, isReduced);
   useGlide(active, isActive ? 1 : 0, isReduced);
-  const rotate = useTransform(
-    () => cardPoseAt(index, count, fold.get(), active.get(), isCompact).rotate,
-  );
+  const rotate = useTransform(() => cardPoseAt(index, count, fold.get(), active.get()).rotate);
   const y = useTransform(
-    () => cardPoseAt(index, count, fold.get(), active.get(), isCompact).y - PRESS_LIFT * lift.get(),
+    () => cardPoseAt(index, count, fold.get(), active.get()).y - PRESS_LIFT * lift.get(),
   );
   const iconY = useTransform(() => iconPoseAt(index, count, fold.get(), active.get()).top);
   const iconScale = useTransform(() => iconPoseAt(index, count, fold.get(), active.get()).scale);
@@ -264,7 +260,6 @@ export function HandNavigation({
                 area={area}
                 index={index}
                 count={count}
-                isCompact={isCompact}
                 isActive={isActive}
                 state={state}
                 onPressStart={startPress}
