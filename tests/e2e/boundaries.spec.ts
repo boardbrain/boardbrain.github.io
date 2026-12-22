@@ -592,8 +592,9 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     const row = sheet.getByRole('button', { name: /^Frühere Versionen/u });
     await row.click();
     await expect(sheet.getByRole('heading', { level: 3 }).first()).toBeInViewport({ ratio: 1 });
-    // The row stays in view above the versions, so a tap closes them again.
-    await expect(row).toBeInViewport({ ratio: 1 });
+    // The row stays in view above the versions, so a tap closes them again. Not 1: WebKit rounds the
+    // clipping edge of the card to whole pixels, on the iPad 0.4 px of its width are missing.
+    await expect(row).toBeInViewport({ ratio: 0.99 });
     await expectNoProblems(page, '"Was ist neu?" with the earlier versions');
     await row.click();
     await expect(sheet.getByRole('heading', { level: 3 })).toHaveCount(0);
