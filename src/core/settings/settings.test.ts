@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ACCENT_COLORS,
   accentChange,
-  accentChoice,
+  accentsOf,
   changedSettings,
   DEFAULT_SETTINGS,
   defaultAccent,
@@ -46,16 +46,40 @@ describe('Accent colours of the designs (US-GB-01 AK-2)', () => {
     expect(THEMES.map(defaultAccent)).toEqual(['amber', 'blue', 'green', 'violet']);
   });
 
-  it('offers every accent once: the fitting ones with the default first, then the others', () => {
+  it('offers each design its own colours, the default first (E-112)', () => {
+    expect(accentsOf('wood')).toEqual([
+      'amber',
+      'copper',
+      'moss',
+      'sage',
+      'patina',
+      'dove',
+      'plum',
+    ]);
+    expect(accentsOf('forest')).toEqual([
+      'green',
+      'moss',
+      'amber',
+      'teal',
+      'brook',
+      'heather',
+      'raspberry',
+    ]);
+    // "Tiefsee" and "Glas" share the same eight colours.
+    expect([...accentsOf('ocean')].sort()).toEqual([...accentsOf('glass')].sort());
     for (const theme of THEMES) {
-      const { fitting, others } = accentChoice(theme);
-      expect(fitting[0]).toBe(defaultAccent(theme));
-      expect([...fitting, ...others].sort()).toEqual([...ACCENT_COLORS].sort());
+      const accents = accentsOf(theme);
+      expect(accents[0]).toBe(defaultAccent(theme));
+      expect(new Set(accents).size).toBe(accents.length);
+      // NFA-GB-03: 6 to 8 colours
+      expect(accents.length).toBeGreaterThanOrEqual(6);
+      expect(accents.length).toBeLessThanOrEqual(8);
     }
-    expect(accentChoice('wood')).toEqual({
-      fitting: ['amber', 'moss', 'teal', 'berry'],
-      others: ['green', 'sky', 'blue', 'violet'],
-    });
+  });
+
+  it('knows every accent once', () => {
+    expect(ACCENT_COLORS.length).toBe(16);
+    expect(new Set(THEMES.flatMap(accentsOf))).toEqual(new Set(ACCENT_COLORS));
   });
 
   it('brings the default accent back with another design', () => {
@@ -105,6 +129,22 @@ describe('settingsOf: complete settings from stored data', () => {
   });
 });
 
+describe('US-GB-01 AK-2: an accent the design does not offer', () => {
+  it('gives way to the default of the design', () => {
+    expect(settingsOf({ theme: 'wood', accent: 'berry' })).toEqual(DEFAULT_SETTINGS);
+    expect(settingsOf({ theme: 'forest', accent: 'plum' }).accent).toBeNull();
+    expect(settingsOf({ theme: 'forest', accent: 'raspberry' }).accent).toBe('raspberry');
+  });
+
+  it('is nothing a full backup would change', () => {
+    expect(changedSettings(DEFAULT_SETTINGS, { theme: 'wood', accent: 'berry' })).toBeNull();
+    expect(changedSettings(CHOSEN, { theme: 'wood', accent: 'berry' })).toEqual({
+      theme: 'wood',
+      accent: null,
+    });
+  });
+});
+
 describe('withSettingsChanges: storing changes (ADR-035)', () => {
   it('keeps fields a newer version stored', () => {
     expect(withSettingsChanges({ theme: 'ocean', sound: false }, { hidesCatan: true })).toEqual({
@@ -115,9 +155,9 @@ describe('withSettingsChanges: storing changes (ADR-035)', () => {
   });
 
   it('replaces an unknown value of a known setting', () => {
-    expect(settingsOf(withSettingsChanges({ accent: 'rose' }, { accent: 'teal' }))).toEqual({
+    expect(settingsOf(withSettingsChanges({ accent: 'rose' }, { accent: 'patina' }))).toEqual({
       ...DEFAULT_SETTINGS,
-      accent: 'teal',
+      accent: 'patina',
     });
   });
 

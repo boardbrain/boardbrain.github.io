@@ -1,11 +1,9 @@
-import { useState } from 'react';
 import {
   accentChange,
-  accentChoice,
+  accentsOf,
   defaultAccent,
   themeChange,
   THEMES,
-  type AccentColor,
   type AppSettings,
   type SettingsChanges,
   type Theme,
@@ -15,7 +13,6 @@ import { CheckIcon } from '@/ui/components/Icons';
 import { cx } from '@/ui/components/classNames';
 import { PressableButton } from '@/ui/components/Pressable';
 import { SwitchRow } from '@/ui/components/SwitchRow';
-import { Unfold } from '@/ui/components/Unfold';
 import { accentName, themeName } from './settingNames';
 import styles from './DesignChoice.module.css';
 
@@ -27,8 +24,8 @@ type DesignChoiceProps = {
 };
 
 /**
- * Choosing the look of the app (US-GB-01, design I6-C A1, T1, F3): the designs as small pictures of
- * a page, the pattern below them and the accent colours. A choice shows at once in the whole app.
+ * Choosing the look of the app (US-GB-01, design I6-C A1, T1, C): the designs as small pictures of a
+ * page, the pattern below them and the accent colours. A choice shows at once in the whole app.
  */
 export function DesignChoice({ settings, onChange }: DesignChoiceProps): React.JSX.Element {
   const { theme, accent, showsPattern: hasPattern } = settings;
@@ -67,8 +64,7 @@ export function DesignChoice({ settings, onChange }: DesignChoiceProps): React.J
           }}
         />
       </div>
-      {/* Another design starts with its own colours and the others folded in. */}
-      <AccentChoice key={theme} theme={theme} accent={accent} onChange={onChange} />
+      <AccentChoice theme={theme} accent={accent} onChange={onChange} />
     </div>
   );
 }
@@ -96,46 +92,15 @@ function PagePicture({
   );
 }
 
+// Every design offers its own colours (E-112), with their names below, the default marked by a dot.
 function AccentChoice({
   theme,
   accent,
   onChange,
 }: Pick<AppSettings, 'theme' | 'accent'> & Pick<DesignChoiceProps, 'onChange'>): React.JSX.Element {
-  const [isMoreWanted, setIsMoreWanted] = useState(false);
-  const { fitting, others } = accentChoice(theme);
+  const accents = accentsOf(theme);
   const standard = defaultAccent(theme);
   const chosen = accent ?? standard;
-  // The chosen colour is always in sight, so there is nothing to fold in while it is one of the others.
-  const isOtherChosen = others.includes(chosen);
-  const isMoreOpen = isMoreWanted || isOtherChosen;
-  // One place more than fitting colours: for "+3". The others stand in the same columns.
-  const columns = {
-    gridTemplateColumns: `repeat(${String(fitting.length + 1)}, var(--touch-target-min))`,
-  };
-
-  const dot = (color: AccentColor): React.JSX.Element => (
-    <PressableButton
-      key={color}
-      type="button"
-      role="radio"
-      aria-checked={color === chosen}
-      aria-label={
-        color === standard
-          ? t('einstellungen.akzentStandard', { name: accentName(color) })
-          : accentName(color)
-      }
-      className={styles.accent}
-      onClick={() => {
-        onChange(accentChange(theme, color));
-      }}
-    >
-      <span className={styles.dot} style={{ background: `var(--color-accent-${color})` }}>
-        {color === chosen && <CheckIcon size={CHECK_SIZE} />}
-      </span>
-      {color === standard && <span className={styles.standard} />}
-    </PressableButton>
-  );
-
   return (
     <div className={styles.accents}>
       <p className={styles.head}>
@@ -146,42 +111,37 @@ function AccentChoice({
             : accentName(chosen)}
         </span>
       </p>
-      <div role="radiogroup" aria-label={t('einstellungen.namen.accent')}>
-        <span className={styles.group}>
-          {t('einstellungen.akzentPasst', { design: themeName(theme) })}
-        </span>
-        <div className={styles.row} style={columns}>
-          {fitting.map(dot)}
-          {!isOtherChosen && (
+      <div className={styles.box}>
+        <div
+          className={styles.colors}
+          role="radiogroup"
+          aria-label={t('einstellungen.namen.accent')}
+        >
+          {accents.map((color) => (
             <PressableButton
+              key={color}
               type="button"
-              className={styles.accent}
-              aria-expanded={isMoreOpen}
+              role="radio"
+              aria-checked={color === chosen}
               aria-label={
-                isMoreOpen
-                  ? t('einstellungen.akzentWeitereAusblenden')
-                  : t('einstellungen.akzentWeitereZeigen', { anzahl: others.length })
+                color === standard
+                  ? t('einstellungen.akzentStandard', { name: accentName(color) })
+                  : accentName(color)
               }
+              className={styles.accent}
               onClick={() => {
-                setIsMoreWanted(!isMoreWanted);
+                onChange(accentChange(theme, color));
               }}
             >
-              <span className={styles.more} aria-hidden="true">
-                {isMoreOpen
-                  ? t('einstellungen.akzentWeniger')
-                  : t('einstellungen.akzentWeitereZahl', { anzahl: others.length })}
+              <span className={styles.dot} style={{ background: `var(--color-accent-${color})` }}>
+                {color === chosen && <CheckIcon size={CHECK_SIZE} />}
+              </span>
+              <span className={cx(styles.accentLabel, color === standard && styles.standard)}>
+                {accentName(color)}
               </span>
             </PressableButton>
-          )}
+          ))}
         </div>
-        <Unfold isOpen={isMoreOpen}>
-          <span className={cx(styles.group, styles.others)}>
-            {t('einstellungen.akzentWeitere')}
-          </span>
-          <div className={styles.row} style={columns}>
-            {others.map(dot)}
-          </div>
-        </Unfold>
       </div>
     </div>
   );

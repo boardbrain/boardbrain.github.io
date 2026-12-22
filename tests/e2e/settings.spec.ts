@@ -371,15 +371,14 @@ test.describe('US-GB-01 designs, accent colour and pattern (design I6-C)', () =>
     expect(forest[1]).toBe(forest[0]);
     await expect(statusBar(page)).not.toHaveAttribute('content', woodBar ?? '');
 
-    // F3: one of the others folds out and stays in sight after a reload.
-    await accents(page).getByRole('button', { name: '4 weitere Farben' }).click();
-    await accents(page).getByRole('radio', { name: 'Himmel' }).click();
-    await expect(root(page)).toHaveAttribute('data-accent', 'sky');
+    // E-112: "Wald" has colours of its own, and the choice is still there after a reload.
+    await accents(page).getByRole('radio', { name: 'Bach' }).click();
+    await expect(root(page)).toHaveAttribute('data-accent', 'brook');
     await page.reload();
     await expect(root(page)).toHaveAttribute('data-theme', 'forest');
-    await expect(root(page)).toHaveAttribute('data-accent', 'sky');
+    await expect(root(page)).toHaveAttribute('data-accent', 'brook');
     await page.getByRole('button', { name: /^Design Wald/u }).click();
-    await expect(accents(page).getByRole('radio', { name: 'Himmel' })).toBeChecked();
+    await expect(accents(page).getByRole('radio', { name: 'Bach' })).toBeChecked();
     await page.goto('/#/statistik');
     expect(await painted(page)).toEqual(forest);
   });
@@ -428,7 +427,85 @@ test.describe('US-GB-01 designs, accent colour and pattern (design I6-C)', () =>
     await expect.poll(layers).toBe(1);
   });
 
-  test('U1: quick changes end with the last design, and the app stays usable', async ({ page }) => {
+  // Counts the transitions of the whole page and names what moves in the latest one.
+  async function watchFlows(page: Page): Promise<() => Promise<string>> {
+    await page.addInitScript(() => {
+      const start = document.startViewTransition.bind(document);
+      let count = 0;
+      document.startViewTransition = (update) => {
+        const transition = start(update);
+        transition.ready.then(
+          () => {
+            // Motion sets its own animations up at the same moment.
+            setTimeout(() => {
+              count += 1;
+              const moving = document
+                .getAnimations()
+                .flatMap(({ effect }) =>
+                  effect instanceof KeyframeEffect &&
+                  effect.pseudoElement === '::view-transition-new(root)'
+                    ? Object.keys(effect.getKeyframes()[0] ?? {})
+                    : [],
+                );
+              const kind = moving.includes('clipPath')
+                ? 'circle'
+                : moving.includes('opacity')
+                  ? 'fade'
+                  : 'none';
+              document.documentElement.dataset.flow = `${String(count)} ${kind}`;
+            });
+          },
+          () => undefined,
+        );
+        return transition;
+      };
+    });
+    return async () => (await root(page).getAttribute('data-flow')) ?? '';
+  }
+
+  test('the design spreads as a circle, accent and pattern fade', async ({ page }) => {
+    const flow = await watchFlows(page);
+    await openDesign(page);
+    await page.getByRole('radio', { name: 'Tiefsee' }).click();
+    await expect.poll(flow).toBe('1 circle');
+    await accents(page).getByRole('radio', { name: 'Himmel' }).click();
+    await expect.poll(flow).toBe('2 fade');
+    await page.getByRole('switch', { name: /Muster im Hintergrund/u }).click();
+    await expect.poll(flow).toBe('3 fade');
+  });
+
+  test('a tap during the transition is not lost', async ({ page }) => {
+    const flow = await watchFlows(page);
+    await openDesign(page);
+    // The page glides to the unfolded design; taps by position need it at rest for 20 frames.
+    const [wood, ocean, forest, glass] = await page
+      .getByRole('radiogroup', { name: 'Design' })
+      .getByRole('radio')
+      .evaluateAll(async (tiles) => {
+        const centres = (): { x: number; y: number }[] =>
+          tiles.map((tile) => {
+            const { left, top, width, height } = tile.getBoundingClientRect();
+            return { x: Math.round(left + width / 2), y: Math.round(top + height / 2) };
+          });
+        let last = centres();
+        for (let still = 0; still < 20;) {
+          await new Promise(requestAnimationFrame);
+          const now = centres();
+          still = JSON.stringify(now) === JSON.stringify(last) ? still + 1 : 0;
+          last = now;
+        }
+        return last;
+      });
+    // Real taps at once after the start of the transition before; a locator would wait for its end.
+    for (const [index, tile] of [ocean, glass, forest, wood, glass].entries()) {
+      await page.mouse.click(tile?.x ?? 0, tile?.y ?? 0);
+      await expect.poll(flow, { intervals: [20] }).toBe(`${String(index + 1)} circle`);
+    }
+    await expect(page.getByRole('radio', { name: 'Glas', exact: true })).toBeChecked();
+    await expect(root(page)).toHaveAttribute('data-theme', 'glass');
+  });
+
+  test('quick changes end with the last design, and the app stays usable', async ({ page }) => {
     await openDesign(page);
     for (const name of ['Tiefsee', 'Glas', 'Wald']) {
       await page.getByRole('radio', { name }).click();

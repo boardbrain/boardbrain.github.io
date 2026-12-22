@@ -573,13 +573,27 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await seedBoundary(page);
     await visit(page, '/einstellungen');
     await page.getByRole('button', { name: /^Design/u }).click();
-    // "Tiefsee" has the longest row of fitting accents.
-    for (const name of ['Tiefsee', 'Glas']) {
-      await page.getByRole('radio', { name }).click();
-      await expect(page.getByText(`Passt zu ${name}`)).toBeVisible();
-      await page.getByRole('button', { name: /weitere Farben/u }).click();
-      await expect(page.getByText('Weitere', { exact: true })).toBeVisible();
+    const accents = page.getByRole('radiogroup', { name: 'Akzentfarbe' }).getByRole('radio');
+    // "Holz" has the longest names, "Glas" stays for the pages below.
+    for (const [name, count] of [
+      ['Wald', 7],
+      ['Holz', 7],
+      ['Glas', 8],
+    ] as const) {
+      await page.getByRole('radio', { name, exact: true }).click();
+      await expect(accents).toHaveCount(count);
       await expectNoProblems(page, `design ${name}`);
+      // Each name keeps to its own colour.
+      const boxes = await accents.evaluateAll((radios) =>
+        radios.map((radio) => {
+          const label = document.createRange();
+          label.selectNodeContents(radio);
+          const { left, right } = label.getBoundingClientRect();
+          const { left: from, right: to } = radio.getBoundingClientRect();
+          return left >= from && right <= to;
+        }),
+      );
+      expect(boxes, `names of ${name}`).not.toContain(false);
     }
     await page.getByRole('switch', { name: /Muster im Hintergrund/u }).click();
     await expect(page.locator('html')).toHaveAttribute('data-pattern');

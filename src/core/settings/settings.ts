@@ -10,34 +10,28 @@ export const THEMES = ['wood', 'ocean', 'forest', 'glass'] as const;
 export type Theme = (typeof THEMES)[number];
 
 /**
- * Keys of the accent colours to choose from (US-GB-01 AK-2), in the order of the choice.
+ * The accent colours of each design (US-GB-01 AK-2, NFA-GB-03, E-112): every design offers its own
+ * choice, in this order. The first one is the default of the design, as in the design tokens. A tone
+ * made for one design has a key of its own, so a key always means one colour and one name.
  */
-export const ACCENT_COLORS = [
-  'amber',
-  'moss',
-  'green',
-  'teal',
-  'sky',
-  'blue',
-  'violet',
-  'berry',
-] as const;
+const THEME_ACCENTS = {
+  wood: ['amber', 'copper', 'moss', 'sage', 'patina', 'dove', 'plum'],
+  ocean: ['blue', 'amber', 'moss', 'green', 'teal', 'sky', 'violet', 'berry'],
+  forest: ['green', 'moss', 'amber', 'teal', 'brook', 'heather', 'raspberry'],
+  glass: ['violet', 'amber', 'moss', 'green', 'teal', 'sky', 'blue', 'berry'],
+} as const satisfies Readonly<Record<Theme, readonly [string, ...string[]]>>;
 
 /**
  * Key of an accent colour (US-GB-01 AK-2).
  */
-export type AccentColor = (typeof ACCENT_COLORS)[number];
+export type AccentColor = (typeof THEME_ACCENTS)[Theme][number];
 
 /**
- * The accent colours that suit each design best (US-GB-01 AK-2, design I6-C E1): the choice offers
- * them first. The first one is the default accent of the design, as in the design tokens.
+ * All accent colours, each once.
  */
-const FITTING_ACCENTS = {
-  wood: ['amber', 'moss', 'teal', 'berry'],
-  ocean: ['blue', 'amber', 'teal', 'sky', 'violet'],
-  forest: ['green', 'amber', 'moss', 'teal'],
-  glass: ['violet', 'sky', 'blue', 'berry'],
-} as const satisfies Readonly<Record<Theme, readonly [AccentColor, ...AccentColor[]]>>;
+export const ACCENT_COLORS: readonly AccentColor[] = [
+  ...new Set(THEMES.flatMap((theme): readonly AccentColor[] => THEME_ACCENTS[theme])),
+];
 
 /**
  * The settings of the app (Architecture 4.4, 7.3), stored in `meta.settings` and part of a full
@@ -92,19 +86,14 @@ export const DEFAULT_SETTINGS: AppSettings = {
  * The accent a design brings along (US-GB-01 AK-2).
  */
 export function defaultAccent(theme: Theme): AccentColor {
-  return FITTING_ACCENTS[theme][0];
+  return THEME_ACCENTS[theme][0];
 }
 
 /**
- * The accent colours in the two groups of the choice (US-GB-01 AK-2, design I6-C E1): those that
- * suit the design, its default first, and the others in the order of `ACCENT_COLORS`.
+ * The accent colours a design offers, its default first (US-GB-01 AK-2, E-112).
  */
-export function accentChoice(theme: Theme): {
-  readonly fitting: readonly AccentColor[];
-  readonly others: readonly AccentColor[];
-} {
-  const fitting: readonly AccentColor[] = FITTING_ACCENTS[theme];
-  return { fitting, others: ACCENT_COLORS.filter((accent) => !fitting.includes(accent)) };
+export function accentsOf(theme: Theme): readonly AccentColor[] {
+  return THEME_ACCENTS[theme];
 }
 
 /**
@@ -156,10 +145,15 @@ export function knownSettings(raw: unknown): SettingsChanges {
 
 /**
  * The complete settings from stored data: every setting `raw` holds validly, the default for the
- * others (a database of a version before I6 has none).
+ * others (a database of a version before I6 has none). An accent the design does not offer, e.g. of
+ * a newer version, gives way to the default of the design (US-GB-01 AK-2).
  */
 export function settingsOf(raw: unknown): AppSettings {
-  return { ...DEFAULT_SETTINGS, ...knownSettings(raw) };
+  const settings = { ...DEFAULT_SETTINGS, ...knownSettings(raw) };
+  const { theme, accent } = settings;
+  return accent === null || accentsOf(theme).includes(accent)
+    ? settings
+    : { ...settings, accent: null };
 }
 
 /**
@@ -181,11 +175,11 @@ export function changedSettings(
   current: AppSettings,
   incoming: SettingsChanges,
 ): SettingsChanges | null {
+  // What the app would show afterwards: an accent the design does not offer changes nothing.
+  const next = settingsOf({ ...current, ...incoming });
   const changes = Object.fromEntries(
     SETTING_NAMES.flatMap((name) =>
-      incoming[name] === undefined || incoming[name] === current[name]
-        ? []
-        : [[name, incoming[name]]],
+      incoming[name] === undefined || next[name] === current[name] ? [] : [[name, next[name]]],
     ),
   );
   const known = knownSettings(changes);

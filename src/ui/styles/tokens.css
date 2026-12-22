@@ -444,6 +444,24 @@
   --color-accent-violet-text: #c9aef2;
   --color-accent-berry: #a02d78;
   --color-accent-berry-text: #ea98cc;
+
+  /* Tones of their own for "Holz" and "Wald" (E-112): on warm and green grounds the ones above glare. */
+  --color-accent-copper: #97532f;
+  --color-accent-copper-text: #ebb08c;
+  --color-accent-sage: #43734c;
+  --color-accent-sage-text: #9ccfa0;
+  --color-accent-patina: #1f736c;
+  --color-accent-patina-text: #78d0c2;
+  --color-accent-dove: #3a6b88;
+  --color-accent-dove-text: #96c4dc;
+  --color-accent-plum: #784181;
+  --color-accent-plum-text: #d9abdc;
+  --color-accent-brook: #2c6c8c;
+  --color-accent-brook-text: #8fc9e4;
+  --color-accent-heather: #7a4a8c;
+  --color-accent-heather-text: #d8b0e4;
+  --color-accent-raspberry: #983569;
+  --color-accent-raspberry-text: #efa0c0;
   --color-on-accent: #fff;
   --color-backdrop: #000000b3;
   --color-shadow: #0000008c;
@@ -655,9 +673,39 @@
   --color-accent-text: var(--color-accent-amber-text);
 }
 
+:root[data-accent='copper'] {
+  --color-accent: var(--color-accent-copper);
+  --color-accent-text: var(--color-accent-copper-text);
+}
+
 :root[data-accent='moss'] {
   --color-accent: var(--color-accent-moss);
   --color-accent-text: var(--color-accent-moss-text);
+}
+
+:root[data-accent='sage'] {
+  --color-accent: var(--color-accent-sage);
+  --color-accent-text: var(--color-accent-sage-text);
+}
+
+:root[data-accent='patina'] {
+  --color-accent: var(--color-accent-patina);
+  --color-accent-text: var(--color-accent-patina-text);
+}
+
+:root[data-accent='dove'] {
+  --color-accent: var(--color-accent-dove);
+  --color-accent-text: var(--color-accent-dove-text);
+}
+
+:root[data-accent='plum'] {
+  --color-accent: var(--color-accent-plum);
+  --color-accent-text: var(--color-accent-plum-text);
+}
+
+:root[data-accent='blue'] {
+  --color-accent: var(--color-accent-blue);
+  --color-accent-text: var(--color-accent-blue-text);
 }
 
 :root[data-accent='green'] {
@@ -675,11 +723,6 @@
   --color-accent-text: var(--color-accent-sky-text);
 }
 
-:root[data-accent='blue'] {
-  --color-accent: var(--color-accent-blue);
-  --color-accent-text: var(--color-accent-blue-text);
-}
-
 :root[data-accent='violet'] {
   --color-accent: var(--color-accent-violet);
   --color-accent-text: var(--color-accent-violet-text);
@@ -688,4 +731,19 @@
 :root[data-accent='berry'] {
   --color-accent: var(--color-accent-berry);
   --color-accent-text: var(--color-accent-berry-text);
+}
+
+:root[data-accent='brook'] {
+  --color-accent: var(--color-accent-brook);
+  --color-accent-text: var(--color-accent-brook-text);
+}
+
+:root[data-accent='heather'] {
+  --color-accent: var(--color-accent-heather);
+  --color-accent-text: var(--color-accent-heather-text);
+}
+
+:root[data-accent='raspberry'] {
+  --color-accent: var(--color-accent-raspberry);
+  --color-accent-text: var(--color-accent-raspberry-text);
 }

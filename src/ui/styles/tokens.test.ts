@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACCENT_COLORS, defaultAccent, THEMES, type Theme } from '@/core/settings';
+import { ACCENT_COLORS, accentsOf, defaultAccent, THEMES, type Theme } from '@/core/settings';
 import tokens from './tokens.css?raw';
 
 /** Colour with its share of opacity; the channels go from 0 to 255. */
@@ -144,7 +144,7 @@ describe('US-GB-01 designs and accents of the settings', () => {
       expect(propertiesOf(`[data-theme='${theme}']`).has('--color-surface')).toBe(true);
     }
     const accents = [...CSS.matchAll(/data-accent='([a-z]+)'/gu)].map((match) => match[1]);
-    expect(accents).toEqual([...ACCENT_COLORS]);
+    expect([...accents].sort()).toEqual([...ACCENT_COLORS].sort());
   });
 
   it('AK-2: every design brings the default accent the choice marks', () => {
@@ -165,11 +165,10 @@ describe('US-GB-01 designs and accents of the settings', () => {
 });
 
 describe('NFA-GB-02 contrast in every design', () => {
-  const ACCENT_TEXTS = ACCENT_COLORS.map((accent) => `--color-accent-${accent}-text`);
-
   it.each(THEMES)('%s: text, accents and gold reach 4.5:1 on everything they stand on', (theme) => {
+    const accents = accentsOf(theme).map((accent) => `--color-accent-${accent}-text`);
     expect(
-      below(4.5, theme, ['--color-text', '--color-text-muted', '--color-gold', ...ACCENT_TEXTS]),
+      below(4.5, theme, ['--color-text', '--color-text-muted', '--color-gold', ...accents]),
     ).toEqual([]);
   });
 

@@ -187,37 +187,34 @@ describe('US-GB-01 designs and accent colour (design I6-C)', () => {
     expect(screen.getByRole('radio', { name: 'Holz' })).toBeChecked();
   });
 
-  it('AK-2: offers the fitting accents first, the standard marked, the others on demand', async () => {
+  it('AK-2: offers the colours of the design with their names, the standard marked', async () => {
     const user = userEvent.setup();
     const { db } = renderWithApp(<SettingsView build={BUILD} />);
     await openDesign(user);
-    expect(screen.getByText('Passt zu Holz')).toBeInTheDocument();
-    expect(accentNames()).toEqual(['Bernstein, Standard', 'Moos', 'Petrol', 'Beere']);
+    expect(accentNames()).toEqual([
+      'Bernstein, Standard',
+      'Kupfer',
+      'Moos',
+      'Salbei',
+      'Patina',
+      'Taubenblau',
+      'Pflaume',
+    ]);
+    expect(within(accents()).getByText('Taubenblau')).toBeInTheDocument();
     expect(within(accents()).getByRole('radio', { name: 'Bernstein, Standard' })).toBeChecked();
 
-    const more = within(accents()).getByRole('button', { name: '4 weitere Farben' });
-    expect(more).toHaveTextContent('+4');
-    await user.click(more);
-    expect(accentNames().slice(4)).toEqual(['Grün', 'Himmel', 'Blau', 'Violett']);
-    expect(within(accents()).getByRole('button', { name: 'Weitere ausblenden' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
-
-    // One of the others is chosen: it stays in sight, so there is nothing to fold in.
-    await user.click(within(accents()).getByRole('radio', { name: 'Violett' }));
+    await user.click(within(accents()).getByRole('radio', { name: 'Pflaume' }));
     await waitFor(() => {
-      expect(within(accents()).getByRole('radio', { name: 'Violett' })).toBeChecked();
+      expect(within(accents()).getByRole('radio', { name: 'Pflaume' })).toBeChecked();
     });
-    expect(within(accents()).queryByRole('button')).not.toBeInTheDocument();
-    expect(await storedLook(db)).toMatchObject({ accent: 'violet' });
+    expect(await storedLook(db)).toMatchObject({ accent: 'plum' });
 
     // The standard is stored as "none chosen".
     await user.click(within(accents()).getByRole('radio', { name: 'Bernstein, Standard' }));
     await waitFor(async () => {
       expect(await storedLook(db)).toMatchObject({ accent: null });
     });
-    expect(screen.getByText('Bernstein · Standard')).toBeInTheDocument();
+    expect(await screen.findByText('Bernstein · Standard')).toBeInTheDocument();
   });
 
   it('AK-1, AK-2, AK-3: another design is stored and brings its own accent back', async () => {
@@ -239,7 +236,16 @@ describe('US-GB-01 designs and accent colour (design I6-C)', () => {
     });
     expect(await storedLook(db)).toEqual({ theme: 'ocean', accent: null });
     expect(screen.getByRole('button', { name: /^Design/u })).toHaveTextContent('Tiefsee ·');
-    expect(accentNames()).toEqual(['Blau, Standard', 'Bernstein', 'Petrol', 'Himmel', 'Violett']);
+    expect(accentNames()).toEqual([
+      'Blau, Standard',
+      'Bernstein',
+      'Moos',
+      'Grün',
+      'Petrol',
+      'Himmel',
+      'Violett',
+      'Beere',
+    ]);
   });
 
   it('AK-5: the pattern is off by default, switches at once and stays stored', async () => {

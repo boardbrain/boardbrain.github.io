@@ -120,47 +120,45 @@
   color: var(--color-text-muted);
 }
 
-.group {
-  display: block;
-  padding: 0 4px;
-  margin-bottom: 6px;
-  font-size: var(--font-size-tiny);
-  color: var(--color-text-muted);
-}
-
-.others {
-  margin-top: 12px;
-}
-
-.row {
+/* Four colours side by side, all of them in one row where there is room. */
+.colors {
   display: grid;
-  justify-content: space-between;
-  max-width: 26rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px 0;
+}
+
+@container (width >= 34rem) {
+  .colors {
+    grid-template-columns: none;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+  }
 }
 
 .accent {
-  position: relative;
   display: grid;
-  place-items: center;
-  width: var(--touch-target-min);
-  height: var(--touch-target-min);
-  padding: 0;
-  color: var(--color-text);
+  gap: 7px;
+  place-items: start center;
+  min-height: var(--touch-target-min);
+  padding: 4px 0;
+  font-size: var(--font-size-tiny);
+  color: var(--color-text-muted);
   background: transparent;
-  border-radius: 50%;
+  border-radius: var(--radius-2);
 }
 
-.dot,
-.more {
+.accent[aria-checked='true'] {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.dot {
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 50%;
-}
-
-.dot {
   color: var(--color-on-accent);
+  border-radius: 50%;
 }
 
 .accent[aria-checked='true'] .dot {
@@ -169,19 +167,19 @@
     0 0 0 4px var(--color-text);
 }
 
-/* The small dot below the default accent of the design (S2). */
-.standard {
-  position: absolute;
-  bottom: -5px;
-  width: 5px;
-  height: 5px;
-  background: var(--color-text-muted);
-  border-radius: 50%;
+.accentLabel {
+  position: relative;
 }
 
-.more {
-  font-size: var(--font-size-small);
-  font-weight: 600;
-  background: var(--color-surface-overlay);
-  border: 1px solid var(--color-border);
+/* The small dot below the default accent of the design (S2). */
+.standard::after {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2px;
+  content: '';
+  background: var(--color-text-muted);
+  border-radius: 50%;
 }

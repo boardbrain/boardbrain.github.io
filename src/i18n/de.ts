@@ -1630,13 +1630,7 @@ export const de = {
     freundlichHinweis: 'Ohne Durststrecken und „Letzter“',
     // US-GB-01 AK-5, design I6-C T1.
     musterHinweis: 'Passend zum Design',
-    // US-GB-01 AK-2, design I6-C F3: fitting accents first, the others fold out.
-    akzentPasst: 'Passt zu {design}',
-    akzentWeitere: 'Weitere',
-    akzentWeitereZahl: '+{anzahl}',
-    akzentWeniger: '–',
-    akzentWeitereZeigen: '{anzahl} weitere Farben',
-    akzentWeitereAusblenden: 'Weitere ausblenden',
+    // US-GB-01 AK-2: the default accent of the design.
     akzentStandard: '{name}, Standard',
     akzentWert: '{name} · Standard',
     // The chosen design, followed by a dot in the accent colour.
@@ -1675,6 +1669,16 @@ export const de = {
       blue: 'Blau',
       violet: 'Violett',
       berry: 'Beere',
+      // E-112: only in "Holz"
+      copper: 'Kupfer',
+      sage: 'Salbei',
+      patina: 'Patina',
+      dove: 'Taubenblau',
+      plum: 'Pflaume',
+      // E-112: only in "Wald"
+      brook: 'Bach',
+      heather: 'Heide',
+      raspberry: 'Himbeere',
     },
     an: 'an',
     aus: 'aus',

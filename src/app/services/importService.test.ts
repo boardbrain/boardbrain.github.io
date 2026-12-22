@@ -733,7 +733,7 @@ function failPutAll(error: Error): void {
 describe('FA-EI-10, US-EI-03 AK-8 the settings of a full backup (service)', () => {
   const CHOSEN = {
     theme: 'forest',
-    accent: 'berry',
+    accent: 'raspberry',
     showsPattern: true,
     hidesCatan: true,
     keepsScreenOn: true,
@@ -755,7 +755,7 @@ describe('FA-EI-10, US-EI-03 AK-8 the settings of a full backup (service)', () =
     const prepared = await opened(backupWith(sampleUserData()));
 
     expect(prepared.differingSettings).toEqual({
-      accent: 'berry',
+      accent: 'raspberry',
       showsPattern: true,
       keepsScreenOn: true,
       friendlyStatistics: true,
@@ -782,10 +782,10 @@ describe('FA-EI-10, US-EI-03 AK-8 the settings of a full backup (service)', () =
   it('Architecture 8.2: ignores settings a newer version knows and this one does not', async () => {
     const newer = {
       ...backupWith(sampleUserData()),
-      settings: { theme: 'neon', accent: 'teal', sound: false },
+      settings: { theme: 'neon', accent: 'moss', sound: false },
     };
 
-    expect((await opened(newer)).differingSettings).toEqual({ accent: 'teal' });
+    expect((await opened(newer)).differingSettings).toEqual({ accent: 'moss' });
   });
 
   it('FA-EI-10: takes over the differing settings with the data in one go', async () => {

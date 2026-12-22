@@ -7,7 +7,7 @@
 export {
   ACCENT_COLORS,
   accentChange,
-  accentChoice,
+  accentsOf,
   changedSettings,
   DEFAULT_SETTINGS,
   defaultAccent,

@@ -17,6 +17,14 @@ const ACCENT_NAMES: Readonly<Record<AccentColor, TextKey>> = {
   blue: 'einstellungen.akzente.blue',
   violet: 'einstellungen.akzente.violet',
   berry: 'einstellungen.akzente.berry',
+  copper: 'einstellungen.akzente.copper',
+  sage: 'einstellungen.akzente.sage',
+  patina: 'einstellungen.akzente.patina',
+  dove: 'einstellungen.akzente.dove',
+  plum: 'einstellungen.akzente.plum',
+  brook: 'einstellungen.akzente.brook',
+  heather: 'einstellungen.akzente.heather',
+  raspberry: 'einstellungen.akzente.raspberry',
 };
 
 /** The name of a design, e.g. "Holz" (US-GB-01). */

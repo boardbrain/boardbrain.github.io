@@ -19,12 +19,12 @@ function setup(now: string = TEST_NOW): {
 describe('SettingsService: storing the settings (Architecture 4.4, 7.3)', () => {
   it('US-GB-01 AK-3: keeps a chosen design and accent', async () => {
     const { store, service } = setup();
-    const changed = await service.change({ theme: 'forest', accent: 'berry' });
+    const changed = await service.change({ theme: 'forest', accent: 'raspberry' });
     expect(changed).toEqual({
       ok: true,
-      value: { ...DEFAULT_SETTINGS, theme: 'forest', accent: 'berry' },
+      value: { ...DEFAULT_SETTINGS, theme: 'forest', accent: 'raspberry' },
     });
-    expect(store.settings).toEqual({ theme: 'forest', accent: 'berry' });
+    expect(store.settings).toEqual({ theme: 'forest', accent: 'raspberry' });
     const back = await service.change({ accent: null });
     expect(back.ok && back.value.accent).toBeNull();
     expect(store.settings).toEqual({ theme: 'forest', accent: null });
@@ -112,7 +112,7 @@ describe('US-SP-05 "Ich hasse Catan!" in the settings', () => {
     const { store, service } = setup();
     store.settings = { hidesCatan: true };
     store.session = aStoredSession();
-    expect((await service.change({ hidesCatan: true, accent: 'teal' })).ok).toBe(true);
-    expect(store.settings).toEqual({ hidesCatan: true, accent: 'teal' });
+    expect((await service.change({ hidesCatan: true, accent: 'patina' })).ok).toBe(true);
+    expect(store.settings).toEqual({ hidesCatan: true, accent: 'patina' });
   });
 });
