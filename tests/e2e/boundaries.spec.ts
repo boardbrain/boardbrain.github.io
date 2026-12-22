@@ -577,7 +577,7 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     // "Holz" has the longest names, "Glas" stays for the pages below.
     for (const [name, count] of [
       ['Wald', 7],
-      ['Holz', 6],
+      ['Holz', 7],
       ['Glas', 8],
     ] as const) {
       await page.getByRole('radio', { name, exact: true }).click();

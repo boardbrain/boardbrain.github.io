@@ -1674,6 +1674,7 @@ export const de = {
       patina: 'Patina',
       dove: 'Taubenblau',
       plum: 'Pflaume',
+      rose: 'Altrosa',
       // E-112: only in "Wald"
       brook: 'Bach',
       heather: 'Heide',

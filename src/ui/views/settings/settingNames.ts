@@ -21,6 +21,7 @@ const ACCENT_NAMES: Readonly<Record<AccentColor, TextKey>> = {
   patina: 'einstellungen.akzente.patina',
   dove: 'einstellungen.akzente.dove',
   plum: 'einstellungen.akzente.plum',
+  rose: 'einstellungen.akzente.rose',
   brook: 'einstellungen.akzente.brook',
   heather: 'einstellungen.akzente.heather',
   raspberry: 'einstellungen.akzente.raspberry',

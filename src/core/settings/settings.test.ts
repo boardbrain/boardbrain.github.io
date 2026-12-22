@@ -47,7 +47,7 @@ describe('Accent colours of the designs (US-GB-01 AK-2)', () => {
   });
 
   it('offers each design its own colours, the default first (E-112)', () => {
-    expect(accentsOf('wood')).toEqual(['amber', 'moss', 'sage', 'patina', 'dove', 'plum']);
+    expect(accentsOf('wood')).toEqual(['amber', 'moss', 'sage', 'patina', 'dove', 'plum', 'rose']);
     expect(accentsOf('forest')).toEqual([
       'green',
       'moss',
@@ -70,7 +70,7 @@ describe('Accent colours of the designs (US-GB-01 AK-2)', () => {
   });
 
   it('knows every accent once', () => {
-    expect(ACCENT_COLORS.length).toBe(15);
+    expect(ACCENT_COLORS.length).toBe(16);
     expect(new Set(THEMES.flatMap(accentsOf))).toEqual(new Set(ACCENT_COLORS));
   });
 
@@ -147,7 +147,7 @@ describe('withSettingsChanges: storing changes (ADR-035)', () => {
   });
 
   it('replaces an unknown value of a known setting', () => {
-    expect(settingsOf(withSettingsChanges({ accent: 'rose' }, { accent: 'patina' }))).toEqual({
+    expect(settingsOf(withSettingsChanges({ accent: 'indigo' }, { accent: 'patina' }))).toEqual({
       ...DEFAULT_SETTINGS,
       accent: 'patina',
     });

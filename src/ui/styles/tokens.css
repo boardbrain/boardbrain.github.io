@@ -454,6 +454,8 @@
   --color-accent-dove-text: #96c4dc;
   --color-accent-plum: #784181;
   --color-accent-plum-text: #d9abdc;
+  --color-accent-rose: #8d5868;
+  --color-accent-rose-text: #e6b9c5;
   --color-accent-brook: #2c6c8c;
   --color-accent-brook-text: #8fc9e4;
   --color-accent-heather: #7a4a8c;
@@ -694,6 +696,11 @@
 :root[data-accent='plum'] {
   --color-accent: var(--color-accent-plum);
   --color-accent-text: var(--color-accent-plum-text);
+}
+
+:root[data-accent='rose'] {
+  --color-accent: var(--color-accent-rose);
+  --color-accent-text: var(--color-accent-rose-text);
 }
 
 :root[data-accent='blue'] {

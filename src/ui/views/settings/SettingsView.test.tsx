@@ -198,6 +198,7 @@ describe('US-GB-01 designs and accent colour (design I6-C)', () => {
       'Patina',
       'Taubenblau',
       'Pflaume',
+      'Altrosa',
     ]);
     expect(within(accents()).getByText('Taubenblau')).toBeInTheDocument();
     expect(within(accents()).getByRole('radio', { name: 'Bernstein, Standard' })).toBeChecked();
