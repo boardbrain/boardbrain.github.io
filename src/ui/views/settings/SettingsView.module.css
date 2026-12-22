@@ -42,6 +42,15 @@
   opacity: 0.45;
 }
 
+/* A row that opens a sheet looks like the rows with a link. */
+.rowButton {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
 .value {
   display: inline-flex;
   gap: 0.35em;

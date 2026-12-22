@@ -30,10 +30,30 @@ function navigation(): HTMLElement {
 }
 
 describe('US-UP-02 the note after an update (design I4-D N1, S1)', () => {
-  it('tells the new version once', () => {
-    renderAt('/', { kind: 'updated', version: '0.4.0' });
+  it('tells the new version once if it has no texts for "Was ist neu?"', () => {
+    renderAt('/', { kind: 'updated', version: '0.3.9' });
 
-    expect(screen.getByRole('status')).toHaveTextContent('Aktualisiert auf 0.4.0');
+    expect(screen.getByRole('status')).toHaveTextContent('Aktualisiert auf 0.3.9');
+  });
+
+  it('US-UP-03 AK-1: with texts for the version "Was ist neu?" opens once instead', async () => {
+    const user = userEvent.setup();
+    renderAt('/', { kind: 'updated', version: __APP_VERSION__ });
+
+    const sheet = screen.getByRole('dialog', { name: 'Was ist neu?' });
+    expect(sheet).toHaveTextContent(`Aktualisiert auf ${__APP_VERSION__}`);
+    expect(screen.queryByRole('status')).toBeNull();
+
+    await user.click(within(sheet).getByRole('button', { name: 'Verstanden' }));
+    await user.click(within(navigation()).getByRole('link', { name: 'Verwaltung' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('US-UP-03 AK-2: never after the way back, also with texts for the version', () => {
+    renderAt('/', { kind: 'back', version: __APP_VERSION__ });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('Vorige Version');
   });
 
   it('tells the way back with the previous version', () => {
@@ -47,6 +67,7 @@ describe('US-UP-02 the note after an update (design I4-D N1, S1)', () => {
   it('tells nothing after a normal start', () => {
     renderAt('/');
 
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByRole('status')).toBeNull();
   });
 });

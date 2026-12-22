@@ -1,5 +1,5 @@
 import { isCatanOnly } from '@/games/catan';
-import { CatanHiddenHint } from '@/ui/views/settings/CatanHiddenHint';
+import { SettingHint } from '@/ui/views/settings/SettingHint';
 import { useHidesCatan } from '@/ui/views/settings/useHidesCatan';
 import { useId, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -322,7 +322,7 @@ function GroupPage({
             />
           )}
           {isCatanHidden && !group.archived && (
-            <CatanHiddenHint text={t('einstellungen.nurCatan')} isBox />
+            <SettingHint text={t('einstellungen.nurCatan')} setting="hidesCatan" isBox />
           )}
           {/* Design I5-B Q1: "Bearbeiten · Archivieren", "Tisch löschen" below. */}
           <ManageActions

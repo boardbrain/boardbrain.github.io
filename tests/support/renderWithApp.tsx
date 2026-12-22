@@ -8,7 +8,7 @@ import {
   type RouteObject,
 } from 'react-router';
 import { onTestFinished } from 'vitest';
-import type { Clock, FileDelivery, UpdateChannel, UpdateNote } from '@/app/ports';
+import type { Clock, FileDelivery, ScreenKeeper, UpdateChannel, UpdateNote } from '@/app/ports';
 import { createBackupService, type BackupService } from '@/app/services/backupService';
 import { createErrorLogService } from '@/app/services/errorLogService';
 import { createExportService } from '@/app/services/exportService';
@@ -59,6 +59,8 @@ type RenderOptions = {
   readonly platform?: PlatformInfo;
   /** The install dialog of the browser; by default never offered. */
   readonly installPrompt?: InstallPrompt;
+  /** Keeping the screen on; by default supported and never refused. */
+  readonly screenKeeper?: ScreenKeeper;
   /** The service worker; by default none of the new kind, so no update is offered. */
   readonly updateChannel?: UpdateChannel;
   /** The build of the app; by default `id-a`, version 0.4.a. */
@@ -76,6 +78,13 @@ const NO_INSTALL_PROMPT: InstallPrompt = {
   canPrompt: () => false,
   onChange: () => () => undefined,
   prompt: () => Promise.resolve('unavailable'),
+};
+
+const WILLING_SCREEN: ScreenKeeper = {
+  isSupported: true,
+  keepOn: () => () => undefined,
+  isRefused: () => false,
+  onChange: () => () => undefined,
 };
 
 const PERSISTENT_STORAGE: StorageManagerLike = {
@@ -100,6 +109,7 @@ export function renderWithApp(
     storage = PERSISTENT_STORAGE,
     platform = INSTALLED_CHROME,
     installPrompt = NO_INSTALL_PROMPT,
+    screenKeeper = WILLING_SCREEN,
     updateChannel = new FakeChannel(),
     build = TEST_BUILD,
     updateNote = null,
@@ -198,6 +208,7 @@ export function renderWithApp(
         storage: createStorageProtection(storage),
         platform,
         installPrompt,
+        screenKeeper,
         updates: createUpdateService({
           channel: updateChannel,
           notes: new FakeNotes(),

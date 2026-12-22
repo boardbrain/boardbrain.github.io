@@ -1,0 +1,106 @@
+/* "Was ist neu?" (design I6-B2 N1, L1, E1). */
+.head {
+  display: grid;
+  gap: 2px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.subtitle {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* L1: symbol, keyword and a short line. */
+.news {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.itemText {
+  display: grid;
+  min-width: 0;
+}
+
+.itemText small {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* E1: the earlier versions in a card that opens in place, like the rounds of a result. */
+.card {
+  overflow: hidden;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 14px;
+  color: var(--color-text);
+  text-align: left;
+  background: none;
+  border-radius: 0;
+}
+
+.rowText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.rowText small {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.chevron {
+  display: grid;
+  color: var(--color-text-muted);
+}
+
+/* Once open the sheet scrolls so far that the row above and the button below stay in view. */
+.earlier {
+  scroll-margin: 72px 0 calc(128px + env(safe-area-inset-bottom));
+}
+
+.version {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.versionTitle {
+  margin: 0;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.done {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 20px;
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-radius: 10px;
+}

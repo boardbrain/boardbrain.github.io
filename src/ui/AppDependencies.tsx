@@ -9,7 +9,7 @@ import type { ScorePadService } from '@/app/services/scorePadService';
 import type { SessionService } from '@/app/services/sessionService';
 import type { SettingsService } from '@/app/services/settingsService';
 import type { UpdateService } from '@/app/services/updateService';
-import type { UpdateNote } from '@/app/ports';
+import type { ScreenKeeper, UpdateNote } from '@/app/ports';
 import type { RandomSource } from '@/core/random';
 import type { BoardBrainDb } from '@/infra/db/database';
 import type { InstallPrompt } from '@/infra/platform/installPrompt';
@@ -49,6 +49,8 @@ export type AppDependencies = {
   readonly platform: PlatformInfo;
   /** The install dialog of the browser, where it offers one (US-IS-02, Architecture 12.1). */
   readonly installPrompt: InstallPrompt;
+  /** Keeping the screen on during a score pad (US-NB-06, Architecture 12.5). */
+  readonly screenKeeper: ScreenKeeper;
   /** Controlled updates (Architecture 11.3, ADR-035). */
   readonly updates: UpdateService;
   /** What to tell once after the app loaded anew on another build (design I4-D N1). */

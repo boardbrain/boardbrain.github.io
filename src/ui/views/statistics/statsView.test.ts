@@ -120,7 +120,8 @@ describe('US-ST-06 the place bar (K-21, E-62)', () => {
   const bar = (
     places: readonly (readonly [number, number])[],
     lastCount: number,
-  ): ReturnType<typeof placeBarOf> => placeBarOf({ placeCounts: new Map(places), lastCount });
+  ): ReturnType<typeof placeBarOf> =>
+    placeBarOf({ placeCounts: new Map(places), allPlaceCounts: new Map(), lastCount }, false);
 
   it('AK-1: places 1 to 3 each, the places from 4 on as one part, "Letzter" at the right', () => {
     const { segments, label } = bar(
@@ -190,5 +191,42 @@ describe('K-33 the editions in the order of the game', () => {
       'other',
     ]);
     expect(editionOrder(null, ['b', 'a'])).toEqual(['b', 'a']);
+  });
+});
+
+describe('US-ST-07 the place bar of the friendly statistics', () => {
+  const PERSON = {
+    placeCounts: new Map([
+      [1, 5],
+      [4, 1],
+    ]),
+    lastCount: 3,
+  };
+
+  it('AK-3: has no part "Letzter", every match counts at its place', () => {
+    const allPlaceCounts = new Map([
+      [1, 5],
+      [4, 2],
+      [3, 1],
+      [6, 1],
+    ]);
+    const { segments, label } = placeBarOf({ ...PERSON, allPlaceCounts }, true);
+
+    expect(segments).toEqual([
+      { tone: 1, count: 5 },
+      { tone: 3, count: 1 },
+      { tone: 4, count: 3 },
+    ]);
+    expect(label).toBe('1. Platz 5, 3. Platz 1, ab 4. Platz 3');
+  });
+
+  it('AK-3: a person who was only last still has a bar', () => {
+    const { segments, label } = placeBarOf(
+      { placeCounts: new Map(), allPlaceCounts: new Map([[4, 2]]), lastCount: 2 },
+      true,
+    );
+
+    expect(segments).toEqual([{ tone: 4, count: 2 }]);
+    expect(label).toBe('4. Platz 2');
   });
 });

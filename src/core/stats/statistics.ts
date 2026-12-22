@@ -81,6 +81,8 @@ export type PersonStatistics = {
   readonly placedMatches: number;
   /** How often a place was taken, without the matches as last (E-58). */
   readonly placeCounts: ReadonlyMap<number, number>;
+  /** How often a place was taken, the matches as last at their place (FA-ST-11, US-ST-07 AK-3). */
+  readonly allPlaceCounts: ReadonlyMap<number, number>;
   /** How often the person was last: the largest place of a match, unless all share place 1. */
   readonly lastCount: number;
   /**
@@ -183,6 +185,7 @@ type Tally = {
   placeSum: number;
   placedMatches: number;
   placeCounts: Map<number, number>;
+  allPlaceCounts: Map<number, number>;
   lastCount: number;
   scoreSum: number;
   scoredMatches: number;
@@ -201,6 +204,7 @@ function newTally(): Tally {
     placeSum: 0,
     placedMatches: 0,
     placeCounts: new Map(),
+    allPlaceCounts: new Map(),
     lastCount: 0,
     scoreSum: 0,
     scoredMatches: 0,
@@ -288,6 +292,7 @@ function countMatch(
   if (place !== undefined) {
     tally.placeSum += place;
     tally.placedMatches++;
+    tally.allPlaceCounts.set(place, (tally.allPlaceCounts.get(place) ?? 0) + 1);
     // E-58: last is the largest place unless all share place 1; it counts only as last.
     if (lastPlace > 1 && place === lastPlace) {
       tally.lastCount++;
@@ -458,6 +463,7 @@ export function computeStatistics(
         tally.scoredMatches === 0 ? null : roundedAverage(tally.scoreSum, tally.scoredMatches),
       placedMatches: tally.placedMatches,
       placeCounts: tally.placeCounts,
+      allPlaceCounts: tally.allPlaceCounts,
       lastCount: tally.lastCount,
       favoriteGames: gameId === null ? favoritesOf(tally) : [],
     };

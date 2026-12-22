@@ -31,6 +31,7 @@ import { onReturnToForeground } from '@/infra/platform/foreground';
 import { markIosHomeScreenApp } from '@/infra/platform/iosHomeScreenApp';
 import { createInstallPrompt } from '@/infra/platform/installPrompt';
 import { readPlatform } from '@/infra/platform/platform';
+import { createScreenKeeper } from '@/infra/platform/screenKeeper';
 import { createStorageProtection } from '@/infra/platform/storage';
 import { systemClock } from '@/infra/platform/systemClock';
 import { CryptoRandomSource } from '@/infra/random/cryptoRandomSource';
@@ -179,6 +180,7 @@ const dependencies: AppDependencies = {
   platform: readPlatform(),
   // US-IS-02: created before the first render, because the browser offers its dialog early.
   installPrompt: createInstallPrompt(),
+  screenKeeper: createScreenKeeper(),
   updates,
   updateNote: null,
 };

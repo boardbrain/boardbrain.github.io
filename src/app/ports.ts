@@ -529,3 +529,25 @@ export type UpdateNotes = {
   /** The note left before the reload, once; afterwards `null`. */
   take(): UpdateNote | null;
 };
+
+/**
+ * Keeping the screen on (US-NB-06, Architecture 12.5), implemented in `infra/platform` with the
+ * Screen Wake Lock of the browser. Never fails: a device that cannot do it says so with
+ * `isSupported`, a refusal, e.g. to save battery, with `isRefused`.
+ */
+export type ScreenKeeper = {
+  /** Whether the browser can keep the screen on at all. */
+  readonly isSupported: boolean;
+  /**
+   * Keeps the screen on from now on while the app is in the foreground, also after a return to
+   * it. Returns a function that gives the screen back to the device.
+   */
+  readonly keepOn: () => () => void;
+  /** Whether the device refuses at the moment although the screen should stay on. */
+  readonly isRefused: () => boolean;
+  /**
+   * Calls `listener` when `isRefused` changes; returns a function that stops it. Both work
+   * detached, as `useSyncExternalStore` calls them.
+   */
+  readonly onChange: (listener: () => void) => () => void;
+};

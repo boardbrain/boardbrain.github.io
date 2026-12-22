@@ -26,7 +26,7 @@ import { DevCard } from './DevCard';
 import shared from './Match.module.css';
 import styles from './GameChoiceView.module.css';
 import { useToday } from '@/ui/views/games/useToday';
-import { CatanHiddenHint } from '@/ui/views/settings/CatanHiddenHint';
+import { SettingHint } from '@/ui/views/settings/SettingHint';
 import { useHidesCatan } from '@/ui/views/settings/useHidesCatan';
 
 const PLUS_SIZE = 14;
@@ -205,7 +205,7 @@ export function GameChoiceView(): React.JSX.Element | null {
           )}
           {/* Design I6-B N2: why Catan is missing, and the way back to it. */}
           {isCatanHidden && (fixed === null || canGroupPlay(fixed, CATAN_GAME_ID)) && (
-            <CatanHiddenHint />
+            <SettingHint text={t('einstellungen.ausgeblendet')} setting="hidesCatan" />
           )}
         </>
       )}

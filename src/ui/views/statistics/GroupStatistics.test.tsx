@@ -531,3 +531,76 @@ describe('US-ST-05 Records (design I3-D)', () => {
     expect(screen.queryByText('Kürzeste Partie')).not.toBeInTheDocument();
   });
 });
+
+describe('US-ST-07 Freundliche Statistik (design I6-B2 F2)', () => {
+  async function renderFriendly(): Promise<ReturnType<typeof renderWithApp>> {
+    const view = renderWithApp(<StatisticsRoutes />, { path: PAGE });
+    await view.db.meta.put({ key: 'settings', value: { friendlyStatistics: true } });
+    await seed(view.db, MATCHES);
+    return view;
+  }
+
+  it('AK-2, AK-4: no drought and no "Letzter" in the key figures, the others stay', async () => {
+    const user = userEvent.setup();
+    await renderFriendly();
+
+    await user.click(await screen.findByRole('button', { name: 'Platz 3, Clara, 0 Siege' }));
+    const details = screen.getByRole('group', { name: 'Kennzahlen von Clara' });
+    expect(
+      within(details)
+        .getAllByRole('term')
+        .map((term) => term.textContent),
+    ).toEqual(['Siege', 'Siegquote', 'Längste Serie', 'Ø Platz']);
+  });
+
+  it('AK-2, AK-4: the record of the longest drought is gone, the series stays', async () => {
+    await renderFriendly();
+
+    expect(await screen.findByText('Ewige Serie')).toBeInTheDocument();
+    expect(screen.queryByText(/Durststrecke/u)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Letzter/u)).not.toBeInTheDocument();
+  });
+
+  it('AK-3: a last place counts at its number in the place bar', async () => {
+    await renderFriendly();
+    await screen.findByText('Ewige Serie');
+
+    // Catan with 7, 10 and 8 points: Anna was last, on place 3.
+    expect(
+      screen
+        .getAllByRole('img', { name: /Platz \d+/u })
+        .map((bar) => bar.getAttribute('aria-label')),
+    ).toEqual(['1. Platz 1', '3. Platz 1', '2. Platz 1']);
+  });
+
+  it('AK-2: "So rechnet die Statistik" explains neither', async () => {
+    const user = userEvent.setup();
+    await renderFriendly();
+
+    await user.click(await screen.findByRole('button', { name: 'So rechnet die Statistik' }));
+    const sheet = screen.getByRole('dialog', { name: 'So rechnet die Statistik' });
+    expect(sheet).not.toHaveTextContent(/Durststrecke|Letzter/u);
+    expect(within(sheet).getAllByRole('heading', { level: 3 })).toHaveLength(12);
+    expect(sheet).toHaveTextContent('Bei Siegquote und Serie zählt es als Partie ohne Sieg.');
+    expect(sheet).toHaveTextContent('Die „Ewige Serie“ zählt ab zwei Siegen.');
+  });
+
+  it('F2: a small line at the end leads to the switch, only while it is on', async () => {
+    const user = userEvent.setup();
+    const { router, db } = await renderFriendly();
+
+    expect(await screen.findByText('Freundliche Statistik')).toBeInTheDocument();
+    await db.meta.put({ key: 'settings', value: {} });
+    await waitFor(() => {
+      expect(screen.queryByText('Freundliche Statistik')).not.toBeInTheDocument();
+    });
+    expect(screen.getByText('Längste Durststrecke')).toBeInTheDocument();
+
+    await db.meta.put({ key: 'settings', value: { friendlyStatistics: true } });
+    await user.click(await screen.findByRole('link', { name: 'Einstellungen' }));
+    expect(router.state.location).toMatchObject({
+      pathname: '/einstellungen',
+      state: { highlight: 'friendlyStatistics' },
+    });
+  });
+});
