@@ -4,13 +4,31 @@ import { aMatch } from '@tests/support/resultFakes';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { parseLocalDate, toMatchId, toPersonId, type LocalDate, type Match } from '@/core/model';
 import { assert } from '@/core/shared';
 import { CATAN_GAME_ID } from '@/games/catan';
 import type { BoardBrainDb } from '@/infra/db/database';
 import { GroupView } from '@/ui/views/management/GroupView';
 import { ResultDetailView } from '@/ui/views/management/ResultDetailView';
+
+// Data that has not arrived yet, to fix the order in which the database answers.
+const heldBack = vi.hoisted((): { what: 'settings' | 'matches' | null } => ({ what: null }));
+
+vi.mock(import('@/infra/db/readHooks'), async (importOriginal) => {
+  const hooks = await importOriginal();
+  return {
+    ...hooks,
+    useSettings: (db) => {
+      const settings = hooks.useSettings(db);
+      return heldBack.what === 'settings' ? undefined : settings;
+    },
+    useMatchesOfGroup: (db, groupId) => {
+      const matches = hooks.useMatchesOfGroup(db, groupId);
+      return heldBack.what === 'matches' ? undefined : matches;
+    },
+  };
+});
 
 const ANNA = toPersonId('00000000-0000-4000-8000-0000000000a1');
 const BEN = toPersonId('00000000-0000-4000-8000-0000000000a2');
@@ -98,6 +116,32 @@ async function renderStatistics(
   const view = renderWithApp(<StatisticsRoutes />, { path });
   await seed(view.db, matches);
   return view;
+}
+
+// The screen of the test: everything watched is on it.
+class EverythingOnScreen {
+  readonly #onChange: (entries: readonly object[]) => void;
+  constructor(onChange: (entries: readonly object[]) => void) {
+    this.#onChange = onChange;
+  }
+  observe(target: Element): void {
+    queueMicrotask(() => {
+      this.#onChange([{ target, isIntersecting: true, intersectionRatio: 1 }]);
+    });
+  }
+  unobserve(): void {
+    // Nothing to stop: every element is reported once.
+  }
+  disconnect(): void {
+    // As above.
+  }
+}
+
+// The rows of the statistics that have not appeared yet, by their text.
+function waitingRows(): (string | null)[] {
+  return Array.from(document.querySelectorAll('[data-reveal]:not([data-reveal="revealed"])')).map(
+    (row) => row.textContent,
+  );
 }
 
 function podium(): HTMLElement {
@@ -530,4 +574,109 @@ describe('US-ST-05 Records (design I3-D)', () => {
     // The shortest match needs two matches with a duration.
     expect(screen.queryByText('Kürzeste Partie')).not.toBeInTheDocument();
   });
+});
+
+describe('US-ST-07 Freundliche Statistik (design I6-B2 F2)', () => {
+  async function renderFriendly(): Promise<ReturnType<typeof renderWithApp>> {
+    const view = renderWithApp(<StatisticsRoutes />, { path: PAGE });
+    await view.db.meta.put({ key: 'settings', value: { friendlyStatistics: true } });
+    await seed(view.db, MATCHES);
+    return view;
+  }
+
+  it('AK-2, AK-4: no drought and no "Letzter" in the key figures, the others stay', async () => {
+    const user = userEvent.setup();
+    await renderFriendly();
+
+    await user.click(await screen.findByRole('button', { name: 'Platz 3, Clara, 0 Siege' }));
+    const details = screen.getByRole('group', { name: 'Kennzahlen von Clara' });
+    expect(
+      within(details)
+        .getAllByRole('term')
+        .map((term) => term.textContent),
+    ).toEqual(['Siege', 'Siegquote', 'Längste Serie', 'Ø Platz']);
+  });
+
+  it('AK-2, AK-4: the record of the longest drought is gone, the series stays', async () => {
+    await renderFriendly();
+
+    expect(await screen.findByText('Ewige Serie')).toBeInTheDocument();
+    expect(screen.queryByText(/Durststrecke/u)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Letzter/u)).not.toBeInTheDocument();
+  });
+
+  it('AK-3: a last place counts at its number in the place bar', async () => {
+    await renderFriendly();
+    await screen.findByText('Ewige Serie');
+
+    // Catan with 7, 10 and 8 points: Anna was last, on place 3.
+    expect(
+      screen
+        .getAllByRole('img', { name: /Platz \d+/u })
+        .map((bar) => bar.getAttribute('aria-label')),
+    ).toEqual(['1. Platz 1', '3. Platz 1', '2. Platz 1']);
+  });
+
+  it('AK-2: "So rechnet die Statistik" explains neither', async () => {
+    const user = userEvent.setup();
+    await renderFriendly();
+
+    await user.click(await screen.findByRole('button', { name: 'So rechnet die Statistik' }));
+    const sheet = screen.getByRole('dialog', { name: 'So rechnet die Statistik' });
+    expect(sheet).not.toHaveTextContent(/Durststrecke|Letzter/u);
+    expect(within(sheet).getAllByRole('heading', { level: 3 })).toHaveLength(12);
+    expect(sheet).toHaveTextContent('Bei Siegquote und Serie zählt es als Partie ohne Sieg.');
+    expect(sheet).toHaveTextContent('Die „Ewige Serie“ zählt ab zwei Siegen.');
+  });
+
+  it('F2: a small line at the end leads to the switch, only while it is on', async () => {
+    const user = userEvent.setup();
+    const { router, db } = await renderFriendly();
+
+    expect(await screen.findByText('Freundliche Statistik')).toBeInTheDocument();
+    await db.meta.put({ key: 'settings', value: {} });
+    await waitFor(() => {
+      expect(screen.queryByText('Freundliche Statistik')).not.toBeInTheDocument();
+    });
+    expect(screen.getByText('Längste Durststrecke')).toBeInTheDocument();
+
+    await db.meta.put({ key: 'settings', value: { friendlyStatistics: true } });
+    await user.click(await screen.findByRole('link', { name: 'Einstellungen' }));
+    expect(router.state.location).toMatchObject({
+      pathname: '/einstellungen',
+      state: { highlight: 'friendlyStatistics' },
+    });
+  });
+
+  // The rows wait for the screen before their bars and numbers start. If the settings arrived
+  // after the matches, nobody watched them: bars and numbers stayed empty (PO 22.12.2026).
+  it.each(['settings', 'matches'] as const)(
+    'every row appears if the %s arrive last, also after switching while the page is open',
+    async (late) => {
+      vi.stubGlobal('IntersectionObserver', EverythingOnScreen);
+      onTestFinished(() => {
+        heldBack.what = null;
+        vi.unstubAllGlobals();
+      });
+      heldBack.what = late;
+      const { db } = await renderFriendly();
+      await screen.findByRole('tab', { name: 'Statistik' });
+      expect(await db.matches.count()).toBe(MATCHES.length);
+      expect(screen.queryByText('Ewige Serie')).not.toBeInTheDocument();
+
+      heldBack.what = null;
+      await db.meta.put({ key: 'settings', value: { friendlyStatistics: true } });
+      await db.matches.put(CATAN);
+      await screen.findByText('Ewige Serie');
+      await waitFor(() => {
+        expect(waitingRows()).toEqual([]);
+      });
+
+      await db.meta.put({ key: 'settings', value: {} });
+      await screen.findByText('Längste Durststrecke');
+      await waitFor(() => {
+        expect(waitingRows()).toEqual([]);
+      });
+    },
+  );
 });

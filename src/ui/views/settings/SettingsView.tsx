@@ -1,6 +1,14 @@
 import { useReducedMotion } from 'motion/react';
-import { useEffect, useEffectEvent, useRef, useState, useTransition } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import type { AppSettings } from '@/core/settings';
 import { formatDateTime } from '@/i18n/format';
 import { t } from '@/i18n/t';
 import { useCurrentSession, useGroups, useSettings } from '@/infra/db/readHooks';
@@ -8,12 +16,14 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import { ChevronIcon, InfoIcon, PulseIcon } from '@/ui/components/Icons';
 import { cx } from '@/ui/components/classNames';
 import { lightUp } from '@/ui/components/lightUp';
-import { PressableLink } from '@/ui/components/Pressable';
+import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { SwitchRow } from '@/ui/components/SwitchRow';
 import { IconBox } from '@/ui/views/data/MarkRow';
 import overview from '@/ui/views/management/Overview.module.css';
 import { EndMatchDialog } from '@/ui/views/match/EndMatchDialog';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
+import { NewsSheet } from '@/ui/views/news/NewsSheet';
+import { newsOf } from '@/ui/views/news/releaseNews';
 import { themeName } from './settingNames';
 import { highlightedSetting } from './settingsLink';
 import styles from './SettingsView.module.css';
@@ -30,20 +40,22 @@ export type SettingsBuild = {
   readonly isDevelopment: boolean;
 };
 
-type Dialog = 'warning' | 'lock' | 'end';
+type Dialog = 'warning' | 'lock' | 'end' | 'news';
 
 /**
  * The area "Einstellungen" `#/einstellungen` (Architecture 13.1, design I6-B A3): the switches
  * first, then the look and the app with version, build and the way to the diagnostics (G1), in
  * boxes without headings (PO 19.12.2026). The
- * page shows all of I6 from the start; what a later bundle brings (I6-B2, I6-C) is greyed and not
- * tappable, without a note that could shift the page (PO 18.12.). "Ich hasse Catan!"
+ * page shows all of I6 from the start; what a later bundle brings (I6-C) is greyed and not
+ * tappable, without a note that could shift the page (PO 18.12.). "Bildschirm beim Notizblock an"
+ * is greyed with the reason where the device cannot do it (US-NB-06 AK-4, design I6-B2 H1); the
+ * version opens "Was ist neu?" (US-UP-03 AK-3). "Ich hasse Catan!"
  * asks before it hides Catan (US-SP-05 AK-1, AK-2, W1) and cannot be switched on during a Catan
  * match (AK-8, S2: only a tap shows the lock). A hint elsewhere can lead here and let the switch
  * light up.
  */
 export function SettingsView({ build }: { readonly build: SettingsBuild }): React.JSX.Element {
-  const { db, settings } = useAppDependencies();
+  const { db, settings, screenKeeper } = useAppDependencies();
   const current = useSettings(db);
   const running = useCurrentSession(db);
   const groups = useGroups(db);
@@ -53,15 +65,18 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
   const navigate = useNavigate();
   const highlight = highlightedSetting(location.state);
   const catanRef = useRef<HTMLButtonElement>(null);
+  const friendlyRef = useRef<HTMLButtonElement>(null);
   const isReduced = useReducedMotion() === true;
-  const isLoaded = current !== undefined;
+  const isScreenRefused = useSyncExternalStore(screenKeeper.onChange, screenKeeper.isRefused);
+  // As below: the switches are there once both are loaded.
+  const isLoaded = current !== undefined && running !== undefined;
   const clearHighlight = useEffectEvent(() => {
     void navigate('.', { replace: true, state: null });
   });
 
   // Scrolling and Motion (external systems): the setting a hint leads to lights up once.
   useEffect(() => {
-    const element = catanRef.current;
+    const element = (highlight === 'hidesCatan' ? catanRef : friendlyRef).current;
     if (highlight === null || !isLoaded || element === null) {
       return;
     }
@@ -73,10 +88,10 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
     return <main className={styles.page} />;
   }
 
-  function change(shouldHide: boolean): void {
+  function change(changes: Partial<AppSettings>): void {
     startTransition(async () => {
-      const result = await settings.change({ hidesCatan: shouldHide });
-      // AK-8: a match started in another window in the meantime.
+      const result = await settings.change(changes);
+      // US-SP-05 AK-8: a match started in another window in the meantime.
       if (!result.ok) {
         setDialog('lock');
       }
@@ -85,7 +100,7 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
 
   function toggleCatan(): void {
     if (current?.hidesCatan === true) {
-      change(false);
+      change({ hidesCatan: false });
       return;
     }
     setDialog(running?.status === 'none' ? 'warning' : 'lock');
@@ -95,14 +110,37 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
     running.status === 'active'
       ? groups?.find((group) => group.id === running.session.groupId)?.name
       : undefined;
+  const isScreenOn = current.keepsScreenOn && screenKeeper.isSupported;
+  const news = newsOf(build.version);
+  const versionRow = (
+    <>
+      <IconBox>
+        <InfoIcon size={ROW_ICON_SIZE} />
+      </IconBox>
+      <span className={overview.rowText}>
+        <strong className={overview.rowTitle}>
+          {t('einstellungen.version', { version: build.version })}
+        </strong>
+        <span className={cx(overview.rowNote, styles.wrap)}>
+          {[
+            build.isDevelopment
+              ? null
+              : t('einstellungen.build', { zeit: formatDateTime(build.builtAt) }),
+            news === null ? null : t('neues.titel'),
+          ]
+            .filter((part) => part !== null)
+            .join(t('neues.trenner'))}
+        </span>
+      </span>
+    </>
+  );
 
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>{t('einstellungen.titel')}</h1>
 
       <div className={styles.column}>
-        {/* Design I6-B, PO 19.12.2026: no headings; the boxes group the rows. The two later
-            switches (I6-B2) are greyed until they work. */}
+        {/* Design I6-B, PO 19.12.2026: no headings; the boxes group the rows. */}
         <ul className={overview.rows}>
           <li>
             <SwitchRow
@@ -117,21 +155,31 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
           <li>
             <SwitchRow
               title={t('einstellungen.bildschirm')}
-              note={t('einstellungen.bildschirmHinweis')}
-              isOn={current.keepsScreenOn}
+              note={t(
+                !screenKeeper.isSupported
+                  ? 'einstellungen.bildschirmNie'
+                  : isScreenOn && isScreenRefused
+                    ? 'einstellungen.bildschirmAbgelehnt'
+                    : 'einstellungen.bildschirmHinweis',
+              )}
+              isOn={isScreenOn}
               isInGroup
-              isLocked
-              onToggle={() => undefined}
+              isLocked={!screenKeeper.isSupported}
+              onToggle={() => {
+                change({ keepsScreenOn: !current.keepsScreenOn });
+              }}
             />
           </li>
           <li>
             <SwitchRow
+              ref={friendlyRef}
               title={t('einstellungen.namen.friendlyStatistics')}
               note={t('einstellungen.freundlichHinweis')}
               isOn={current.friendlyStatistics}
               isInGroup
-              isLocked
-              onToggle={() => undefined}
+              onToggle={() => {
+                change({ friendlyStatistics: !current.friendlyStatistics });
+              }}
             />
           </li>
         </ul>
@@ -158,25 +206,23 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
 
         <ul className={overview.rows}>
           <li>
-            <div className={overview.row}>
-              <IconBox>
-                <InfoIcon size={ROW_ICON_SIZE} />
-              </IconBox>
-              <span className={overview.rowText}>
-                <strong className={overview.rowTitle}>
-                  {t('einstellungen.version', { version: build.version })}
-                </strong>
-                <span className={cx(overview.rowNote, styles.wrap)}>
-                  {!build.isDevelopment &&
-                    `${t('einstellungen.build', { zeit: formatDateTime(build.builtAt) })} · `}
-                  {/* I6-B2: greyed until "Was ist neu?" opens. */}
-                  <span className={styles.later}>{t('einstellungen.wasIstNeu')}</span>
+            {news === null ? (
+              <div className={overview.row}>{versionRow}</div>
+            ) : (
+              <PressableButton
+                type="button"
+                className={cx(overview.row, styles.rowButton)}
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setDialog('news');
+                }}
+              >
+                {versionRow}
+                <span className={overview.chevron}>
+                  <ChevronIcon size={CHEVRON_SIZE} />
                 </span>
-              </span>
-              <span className={cx(overview.chevron, styles.later)}>
-                <ChevronIcon size={CHEVRON_SIZE} />
-              </span>
-            </div>
+              </PressableButton>
+            )}
           </li>
           <li>
             <PressableLink to="/diagnose" className={overview.row}>
@@ -212,7 +258,7 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
           }}
           onConfirm={() => {
             setDialog(null);
-            change(true);
+            change({ hidesCatan: true });
           }}
         />
       )}
@@ -232,6 +278,14 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
           }}
           onConfirm={() => {
             setDialog('end');
+          }}
+        />
+      )}
+      {dialog === 'news' && news !== null && (
+        <NewsSheet
+          news={news}
+          onClose={() => {
+            setDialog(null);
           }}
         />
       )}

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { DEFAULT_SETTINGS } from '@/core/settings';
 import { expect, test } from './fixtures';
 import {
@@ -7,6 +7,7 @@ import {
   seedDatabase,
   seedMatch,
   seedResults,
+  seedScorePadGames,
   type SeedResult,
   type SeedTable,
 } from './seedDatabase';
@@ -17,6 +18,24 @@ const HIDING = { ...DEFAULT_SETTINGS, hidesCatan: true };
 
 function catanSwitch(page: Page): ReturnType<Page['getByRole']> {
   return page.getByRole('switch', { name: /Ich hasse Catan!/u });
+}
+
+// A hint leads to the settings: its switch lights up golden once (HL1), and the state of the link is
+// used up, so a reload does not light it up again.
+async function expectLitUp(page: Page, row: Locator): Promise<void> {
+  await expect(row).toBeInViewport();
+  // The colour of the fading light, read while it is seen (2.2 s).
+  await expect
+    .poll(() => row.evaluate((element) => element.style.backgroundColor))
+    .toMatch(/^rgba\(\d+, \d+, \d+, 0\.(?!0+\))\d+\)$/u);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const state: unknown = history.state;
+        return typeof state === 'object' && state !== null && 'usr' in state ? state.usr : null;
+      }),
+    )
+    .toBeNull();
 }
 
 async function hideCatan(page: Page): Promise<void> {
@@ -81,6 +100,21 @@ test.describe('US-SP-05 "Ich hasse Catan!" (design I6-B)', () => {
     await expect(catanSwitch(page)).toHaveAttribute('aria-checked', 'false');
     await catanSwitch(page).click();
     await expect(page.getByRole('alertdialog', { name: 'Catan ausblenden?' })).toBeVisible();
+  });
+
+  test('N2: every hint "Catan ausgeblendet" lets the switch light up', async ({ page }) => {
+    await seedDatabase(page, [{ ...TABLE, onlyCatan: true }]);
+    await hideCatan(page);
+    // The list of games, the management of games and a table "Nur Catan".
+    for (const hash of [
+      '/partie/neu',
+      '/verwaltung/spiele',
+      '/verwaltung/gruppen/00000000-0000-4000-8000-000000000101',
+    ]) {
+      await page.goto(`/#${hash}`);
+      await page.locator('main').getByRole('link', { name: 'Einstellungen', exact: true }).click();
+      await expectLitUp(page, catanSwitch(page));
+    }
   });
 
   test('V4: with Catan hidden no page offers Catan, only the hints name it', async ({ page }) => {
@@ -176,5 +210,123 @@ test.describe('FA-EI-10 the settings of a full backup (design I6-B I1)', () => {
       'aria-checked',
       'true',
     );
+  });
+});
+
+test.describe('US-ST-07 "Freundliche Statistik" (design I6-B2)', () => {
+  test('AK-1 to AK-4: on hides droughts and "Letzter", the hint leads back, off shows all', async ({
+    page,
+  }) => {
+    await seedResults(page, TABLE, [
+      { date: '2026-11-10', winners: ['Anna'] },
+      { date: '2026-11-11', winners: ['Anna'] },
+      { date: '2026-11-12', winners: ['Ben'] },
+    ]);
+    const statistics = '/#/statistik/00000000-0000-4000-8000-000000000101';
+    const friendly = page.getByRole('switch', { name: /Freundliche Statistik/u });
+    await page.goto(statistics);
+    await expect(page.getByText('Längste Durststrecke')).toBeVisible();
+
+    await page.goto('/#/einstellungen');
+    await friendly.click();
+    await expect(friendly).toHaveAttribute('aria-checked', 'true');
+    // Opened from the list of tables, like by a person: every number and bar is drawn, in whatever
+    // order the matches and the settings arrive (PO 22.12.2026), and only the droughts are gone.
+    for (let visit = 0; visit < 3; visit++) {
+      await page.goto('/#/statistik');
+      await page.getByRole('link', { name: /^Freitagsrunde/u }).click();
+      const first = page.getByRole('button', { name: 'Platz 1, Anna, 2 Siege' });
+      await first.scrollIntoViewIfNeeded();
+      await expect(first).toContainText(/2\s*67 %/u);
+    }
+    await expect(page.getByText('Ewige Serie')).toBeVisible();
+    await expect(page.getByText(/Durststrecke/u)).toHaveCount(0);
+
+    // F2: the line at the end lets the switch light up.
+    await page.locator('main').getByRole('link', { name: 'Einstellungen', exact: true }).click();
+    await expectLitUp(page, friendly);
+    await friendly.click();
+    await expect(friendly).toHaveAttribute('aria-checked', 'false');
+    await page.goto(statistics);
+    await expect(page.getByText('Längste Durststrecke')).toBeVisible();
+  });
+});
+
+test.describe('US-NB-06 "Bildschirm beim Notizblock an" (design I6-B2)', () => {
+  // The browser of the test: counts the locks on the screen instead of holding a real one. The
+  // number of locks held stands on the document.
+  async function countScreenLocks(page: Page): Promise<void> {
+    await page.addInitScript(() => {
+      let held = 0;
+      const show = (change: number): void => {
+        held += change;
+        document.documentElement.dataset.screenLocks = String(held);
+      };
+      Object.defineProperty(navigator, 'wakeLock', {
+        value: {
+          request: () => {
+            show(1);
+            const lock = Object.assign(new EventTarget(), {
+              released: false,
+              release: () => {
+                lock.released = true;
+                show(-1);
+                return Promise.resolve();
+              },
+            });
+            return Promise.resolve(lock);
+          },
+        },
+      });
+    });
+  }
+
+  test('AK-1 to AK-3: held on every page while a score pad runs, then given back', async ({
+    page,
+  }) => {
+    await countScreenLocks(page);
+    await seedScorePadGames(page, TABLE, { Skyjo: 'lowest-wins' });
+    const root = page.locator('html');
+    const screenSwitch = page.getByRole('switch', { name: /Bildschirm beim Notizblock an/u });
+    await page.goto('/#/einstellungen');
+    await screenSwitch.click();
+    await expect(screenSwitch).toHaveAttribute('aria-checked', 'true');
+    await expect(root).not.toHaveAttribute('data-screen-locks', '1');
+
+    await page.goto('/#/notizblock/neu');
+    await page.getByRole('link', { name: 'Skyjo' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Starten' }).click();
+    await expect(root).toHaveAttribute('data-screen-locks', '1');
+
+    // AK-2: also on another page and after a restart; AK-3: off gives the screen back at once.
+    await page.goto('/#/einstellungen');
+    await page.reload();
+    await expect(root).toHaveAttribute('data-screen-locks', '1');
+    await screenSwitch.click();
+    await expect(root).toHaveAttribute('data-screen-locks', '0');
+    await screenSwitch.click();
+    await expect(root).toHaveAttribute('data-screen-locks', '1');
+
+    // AK-3: the end of the score pad as well.
+    await page.goto('/#/notizblock');
+    await page.getByRole('button', { name: 'Beenden' }).click();
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: /^Beenden/u })
+      .click();
+    await expect(root).toHaveAttribute('data-screen-locks', '0');
+  });
+
+  test('AK-4, H1: a browser without the interface greys the switch and says why', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Reflect.deleteProperty(Navigator.prototype, 'wakeLock');
+    });
+    await page.goto('/#/einstellungen');
+    const row = page.getByRole('switch', { name: /Bildschirm beim Notizblock an/u });
+
+    await expect(row).toBeDisabled();
+    await expect(row).toContainText('Geht auf diesem Gerät nicht');
   });
 });

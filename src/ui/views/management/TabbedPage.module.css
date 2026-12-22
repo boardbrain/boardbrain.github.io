@@ -14,8 +14,10 @@
   margin-top: -8px;
 }
 
+/* The column never grows with the round table, which is 300 px wide (320 px phones have 288). */
 .side {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 

@@ -307,6 +307,9 @@ export const de = {
       rangliste: 'Gleiche Reihenfolge wie das Podest, nur mit allen Personen.',
       siegTitel: 'Sieg und Unentschieden',
       sieg: 'Ein Sieg zählt nur, wenn eine Person allein gewinnt. Gewinnen mehrere zusammen, ist es für jede ein Unentschieden. Bei Siegquote, Serie und Durststrecke zählt es als Partie ohne Sieg.',
+      // US-ST-07 AK-2: the friendly statistics do not explain what they leave out.
+      siegFreundlich:
+        'Ein Sieg zählt nur, wenn eine Person allein gewinnt. Gewinnen mehrere zusammen, ist es für jede ein Unentschieden. Bei Siegquote und Serie zählt es als Partie ohne Sieg.',
       formTitel: 'Letzte fünf',
       form: 'Die fünf Punkte sind die letzten fünf Partien, die neueste rechts. Gefüllt: Sieg, umrandet: Unentschieden, blass: kein Sieg.',
       quoteTitel: 'Siegquote',
@@ -331,6 +334,8 @@ export const de = {
       rekordeTitel: 'Rekorde',
       rekordeSerie:
         '„Ewige Serie“ und „Längste Durststrecke“ zählen ab zwei Partien. Steht dort „seit“, läuft sie noch.',
+      rekordeSerieFreundlich:
+        'Die „Ewige Serie“ zählt ab zwei Siegen. Steht dort „seit“, läuft sie noch.',
       rekordeDauer:
         'Längste und kürzeste Partie gibt es nur, wenn Catan gewählt ist, die kürzeste ab zwei Partien mit Dauer.',
       rekordeBestwert:
@@ -1570,6 +1575,35 @@ export const de = {
     neueBereit: 'Neue Version {version} bereit',
     neueStarten: 'Neue Version starten',
   },
+  // US-UP-03 "Was ist neu?" (design I6-B2): keywords and short lines per version, no sentences. The
+  // release pull request writes them (Development Guidelines 3.8).
+  neues: {
+    titel: 'Was ist neu?',
+    version: 'Version {version} · {datum}',
+    frueher: 'Frühere Versionen',
+    trenner: ' · ',
+    verstanden: 'Verstanden',
+    v050: {
+      archiv: 'Archiv',
+      archivText: 'Personen, Tische und Spiele ablegen und wiederbeleben',
+      loeschen: 'Löschen mit Rückweg',
+      loeschenText: 'Sicherungspunkt „Vor Löschen“ zum Zurückholen',
+      meldungen: 'Kurze Bestätigungen',
+      meldungenText: 'Nach Löschen und Ändern, oft mit „Rückgängig“',
+      diagnose: 'Übersichtliche Diagnose',
+      diagnoseText: 'Letzte Fehler oben, Werte zum Aufklappen',
+    },
+    v040: {
+      daten: 'Bereich „Daten“',
+      datenText: 'Backup speichern oder mit Freunden teilen',
+      punkte: 'Sicherungspunkte',
+      punkteText: 'Zurück zu einem früheren Stand',
+      import: 'Import',
+      importText: 'Backups und Dateien von Freunden einlesen',
+      updates: 'Updates nur nach Bestätigung',
+      updatesText: 'Auf Wunsch mit Backup davor',
+    },
+  },
   einstellungen: {
     titel: 'Einstellungen',
     // US-SP-05 AK-1: title and subtitle of the switch.
@@ -1587,12 +1621,13 @@ export const de = {
     sperreLaeuftOhneTisch: 'Catan-Partie läuft',
     sperreDanach: 'Danach lässt sich Catan ausblenden',
     sperreBeenden: 'Partie beenden',
-    // Design I6-B A3: the whole page of I6 from the start; what comes later is greyed (PO 18.12.).
     // Without headings the title says that it is about the score pad (PO 19.12.2026).
     bildschirm: 'Bildschirm beim Notizblock an',
     bildschirmHinweis: 'Geht nicht aus, solange er offen ist',
+    // US-NB-06 AK-4, design I6-B2 H1.
+    bildschirmNie: 'Geht auf diesem Gerät nicht',
+    bildschirmAbgelehnt: 'Gerät lehnt es gerade ab',
     freundlichHinweis: 'Ohne Durststrecken und „Letzter“',
-    wasIstNeu: 'Was ist neu?',
     // The chosen design, followed by a dot in the accent colour.
     designWert: '{design} ·',
     // US-UP-01 AK-5.

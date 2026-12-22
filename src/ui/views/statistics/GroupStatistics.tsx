@@ -18,7 +18,7 @@ import {
   winProgression,
 } from '@/core/stats';
 import { t } from '@/i18n/t';
-import { useMatchesOfGroup } from '@/infra/db/readHooks';
+import { useMatchesOfGroup, useSettings } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import {
   BoltIcon,
@@ -37,6 +37,7 @@ import { cx } from '@/ui/components/classNames';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
 import { resultHref } from '@/ui/views/management/GroupResults';
 import { durationText, gameNameOf } from '@/ui/views/management/resultList';
+import { SettingHint } from '@/ui/views/settings/SettingHint';
 import { EmptyArt, MatchFilter } from './MatchFilter';
 import { RecordMatchesSheet } from './RecordMatchesSheet';
 import { StatsInfoSheet } from './StatsInfoSheet';
@@ -92,7 +93,8 @@ type GroupStatisticsProps = {
  * the filter bar, a podium of the first three by the chosen criterion, the current series as its
  * own card, the ranking to unfold, records, places and matches per game. The filter stands in the
  * address, so the back key from a record returns to the same view; everything updates itself on
- * every change of a result (US-ER-05 AK-3).
+ * every change of a result (US-ER-05 AK-3). With "Freundliche Statistik" (US-ST-07) droughts and
+ * "Letzter" are left out and a small line at the end says why (design I6-B2 F2).
  */
 export function GroupStatistics({
   group,
@@ -101,6 +103,7 @@ export function GroupStatistics({
 }: GroupStatisticsProps): React.JSX.Element | null {
   const { db } = useAppDependencies();
   const matches = useMatchesOfGroup(db, group.id);
+  const isFriendly = useSettings(db)?.friendlyStatistics;
   const [searchParams, setSearchParams] = useSearchParams();
   const [openPerson, setOpenPerson] = useState<PersonId | null>(null);
   const [isInfoOpen, setInfoOpen] = useState(false);
@@ -108,10 +111,14 @@ export function GroupStatistics({
   const rootRef = useRef<HTMLDivElement>(null);
   const { criterion: requested } = readStatsParams(searchParams);
   useGlide(rootRef, searchParams.toString());
-  // New rows also come with the loaded matches, not only with another filter.
-  useRowReveal(rootRef, `${searchParams.toString()}|${String(matches?.length ?? -1)}`);
+  // New rows also come with the loaded matches and settings, not only with another filter. Both
+  // belong here: the page stays empty until the later one has arrived, in either order.
+  useRowReveal(
+    rootRef,
+    [searchParams.toString(), String(matches?.length), String(isFriendly)].join('|'),
+  );
 
-  if (matches === undefined) {
+  if (matches === undefined || isFriendly === undefined) {
     return null;
   }
   const participants = group.members.map((member) => member.personId);
@@ -231,6 +238,7 @@ export function GroupStatistics({
             criterion={criterion}
             gameId={singleGame}
             customGames={customGames}
+            isFriendly={isFriendly}
             openPerson={openPerson}
             onToggle={(personId) => {
               setOpenPerson(openPerson === personId ? null : personId);
@@ -262,6 +270,7 @@ export function GroupStatistics({
         <div className={styles.part}>
           <Records
             stats={stats}
+            isFriendly={isFriendly}
             groupId={group.id}
             nameOf={nameOf}
             coin={coin}
@@ -269,7 +278,13 @@ export function GroupStatistics({
           />
         </div>
         <div className={styles.part}>
-          <Places stats={stats} ranking={ranking} nameOf={nameOf} coin={coin} />
+          <Places
+            stats={stats}
+            ranking={ranking}
+            isFriendly={isFriendly}
+            nameOf={nameOf}
+            coin={coin}
+          />
         </div>
         {singleGame === null && selection.games.length > 1 && (
           <div className={styles.part}>
@@ -281,6 +296,12 @@ export function GroupStatistics({
               }}
             />
           </div>
+        )}
+        {isFriendly && (
+          <SettingHint
+            text={t('einstellungen.namen.friendlyStatistics')}
+            setting="friendlyStatistics"
+          />
         )}
         {shownRecord !== null && (
           <RecordMatchesSheet
@@ -318,6 +339,7 @@ export function GroupStatistics({
       </MatchFilter>
       {isInfoOpen && (
         <StatsInfoSheet
+          isFriendly={isFriendly}
           onClose={() => {
             setInfoOpen(false);
           }}
@@ -590,6 +612,7 @@ function Ranking({
   criterion,
   gameId,
   customGames,
+  isFriendly,
   openPerson,
   onToggle,
   onInfo,
@@ -601,6 +624,7 @@ function Ranking({
   readonly criterion: RankingCriterion;
   readonly gameId: GameId | null;
   readonly customGames: readonly CustomGame[];
+  readonly isFriendly: boolean;
   readonly openPerson: PersonId | null;
   readonly onToggle: (personId: PersonId) => void;
   readonly onInfo: () => void;
@@ -686,6 +710,7 @@ function Ranking({
                   name={name}
                   gameId={gameId}
                   customGames={customGames}
+                  isFriendly={isFriendly}
                 />
               </Unfold>
             </li>
@@ -717,12 +742,14 @@ function PersonDetails({
   name,
   gameId,
   customGames,
+  isFriendly,
 }: {
   readonly stats: Statistics;
   readonly person: PersonStatistics;
   readonly name: string;
   readonly gameId: GameId | null;
   readonly customGames: readonly CustomGame[];
+  readonly isFriendly: boolean;
 }): React.JSX.Element {
   const hasScores = stats.persons.some((other) => other.averageScore !== null);
   return (
@@ -735,19 +762,21 @@ function PersonDetails({
         <span className={styles.label}>{t('statistik.form')}</span>
         <FormDots person={person} isLarge />
       </div>
-      <dl className={styles.figures}>
+      <dl className={cx(styles.figures, isFriendly && styles.figuresFriendly)}>
         <Figure label={t('statistik.kennzahlen.siege')}>{person.wins}</Figure>
         <Figure label={t('statistik.kennzahlen.siegquote')}>
           {percentText(person.winPercent)}
         </Figure>
-        <Figure label={t('statistik.kennzahlen.durststrecke')}>
-          {person.drought}
-          {person.longestDrought !== null && (
-            <small className={styles.figureNote}>
-              {t('statistik.laengsteWert', { anzahl: person.longestDrought.length })}
-            </small>
-          )}
-        </Figure>
+        {!isFriendly && (
+          <Figure label={t('statistik.kennzahlen.durststrecke')}>
+            {person.drought}
+            {person.longestDrought !== null && (
+              <small className={styles.figureNote}>
+                {t('statistik.laengsteWert', { anzahl: person.longestDrought.length })}
+              </small>
+            )}
+          </Figure>
+        )}
         <Figure label={t('statistik.kennzahlen.laengsteSerie')}>
           {person.longestStreak?.length ?? 0}
         </Figure>
@@ -764,7 +793,7 @@ function PersonDetails({
             {averageText(person.averageScore)}
           </Figure>
         )}
-        {stats.placedMatchCount > 0 && (
+        {!isFriendly && stats.placedMatchCount > 0 && (
           <Figure label={t('statistik.kennzahlen.letzter')}>{person.lastCount}</Figure>
         )}
       </dl>
@@ -773,8 +802,8 @@ function PersonDetails({
           <span className={styles.label}>
             {t('statistik.plaetzePerson', { anzahl: person.placedMatches })}
           </span>
-          <PlaceBar person={person} />
-          <PlaceLegend size={stats.persons.length} />
+          <PlaceBar person={person} isFriendly={isFriendly} />
+          <PlaceLegend size={stats.persons.length} isFriendly={isFriendly} />
         </div>
       )}
       {person.favoriteGames.map((favorite) => (
@@ -800,8 +829,14 @@ function PersonDetails({
   );
 }
 
-function PlaceBar({ person }: { readonly person: PersonStatistics }): React.JSX.Element {
-  const { segments, label } = placeBarOf(person);
+function PlaceBar({
+  person,
+  isFriendly,
+}: {
+  readonly person: PersonStatistics;
+  readonly isFriendly: boolean;
+}): React.JSX.Element {
+  const { segments, label } = placeBarOf(person, isFriendly);
   // Every part shows its number in as little room as possible (K-21, E-62).
   return (
     <RevealBar className={styles.placeBar} label={label}>
@@ -821,26 +856,33 @@ function PlaceBar({ person }: { readonly person: PersonStatistics }): React.JSX.
   );
 }
 
-function PlaceLegend({ size }: { readonly size: number }): React.JSX.Element {
-  // The largest place is always "Letzter", so the numbers go up to one below the table size.
-  const numbers = Array.from(
-    { length: Math.min(size - 1, GROUPED_PLACE) },
-    (_, index) => index + 1,
-  );
+function PlaceLegend({
+  size,
+  isFriendly,
+}: {
+  readonly size: number;
+  readonly isFriendly: boolean;
+}): React.JSX.Element {
+  // The largest place is always "Letzter", so the numbers go up to one below the table size; the
+  // friendly statistics count it as a place like the others (US-ST-07 AK-3).
+  const largest = isFriendly ? size : size - 1;
+  const numbers = Array.from({ length: Math.min(largest, GROUPED_PLACE) }, (_, index) => index + 1);
   return (
     <span className={styles.legend} aria-hidden="true">
       {numbers.map((place) => (
         <span key={place}>
           <i className={styles[`place${String(place)}`]} />
-          {place === GROUPED_PLACE && size - 1 > GROUPED_PLACE
+          {place === GROUPED_PLACE && largest > GROUPED_PLACE
             ? t('statistik.platzAbVier')
             : t('statistik.platzKurz', { platz: place })}
         </span>
       ))}
-      <span>
-        <i className={styles.placeLast} />
-        {t('statistik.letzter')}
-      </span>
+      {!isFriendly && (
+        <span>
+          <i className={styles.placeLast} />
+          {t('statistik.letzter')}
+        </span>
+      )}
     </span>
   );
 }
@@ -883,12 +925,14 @@ function matchEntries(records: readonly MatchRecord[]): RecordEntry[] {
 
 function Records({
   stats,
+  isFriendly,
   groupId,
   nameOf,
   coin,
   onShow,
 }: {
   readonly stats: Statistics;
+  readonly isFriendly: boolean;
   readonly groupId: string;
   readonly nameOf: Names;
   readonly coin: CoinOf;
@@ -912,7 +956,7 @@ function Records({
       value: matchCountText(records.longestDrought[0]?.length ?? 0),
       amount: records.longestDrought[0]?.length ?? 0,
       format: matchCountText,
-      entries: runEntries(records.longestDrought),
+      entries: isFriendly ? [] : runEntries(records.longestDrought),
       icon: <CactusIcon size={18} />,
       tone: styles.recordDrought,
     },
@@ -1152,11 +1196,13 @@ function RecordHolder({
 function Places({
   stats,
   ranking,
+  isFriendly,
   nameOf,
   coin,
 }: {
   readonly stats: Statistics;
   readonly ranking: readonly RankedPerson[];
+  readonly isFriendly: boolean;
   readonly nameOf: Names;
   readonly coin: CoinOf;
 }): React.JSX.Element | null {
@@ -1187,12 +1233,12 @@ function Places({
                   {t('statistik.platzSchnitt', { wert: averageText(person.averagePlace) })}
                 </small>
               </span>
-              <PlaceBar person={person} />
+              <PlaceBar person={person} isFriendly={isFriendly} />
             </span>
           </li>
         ))}
       </ul>
-      <PlaceLegend size={stats.persons.length} />
+      <PlaceLegend size={stats.persons.length} isFriendly={isFriendly} />
     </section>
   );
 }

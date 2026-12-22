@@ -384,13 +384,19 @@ export type PlaceSegment = {
 /**
  * The place bar of a person (US-ST-06 AK-1, K-21, E-62): places 1 to 3 each, the places from 4
  * on as one part, "Letzter" at the right; parts without matches are left out. The label reads
- * the bar as it is seen.
+ * the bar as it is seen. The friendly statistics have no part "Letzter": every match counts at
+ * its place (US-ST-07 AK-3).
  */
-export function placeBarOf(person: Pick<PersonStatistics, 'placeCounts' | 'lastCount'>): {
+export function placeBarOf(
+  person: Pick<PersonStatistics, 'placeCounts' | 'allPlaceCounts' | 'lastCount'>,
+  isFriendly: boolean,
+): {
   readonly segments: readonly PlaceSegment[];
   readonly label: string;
 } {
-  const places = [...person.placeCounts].toSorted(([a], [b]) => a - b);
+  const places = [...(isFriendly ? person.allPlaceCounts : person.placeCounts)].toSorted(
+    ([a], [b]) => a - b,
+  );
   const single = places.filter(([place, count]) => place < GROUPED_PLACE && count > 0);
   const grouped = places.filter(([place, count]) => place >= GROUPED_PLACE && count > 0);
   const groupedCount = grouped.reduce((sum, [, count]) => sum + count, 0);
@@ -410,10 +416,12 @@ export function placeBarOf(person: Pick<PersonStatistics, 'placeCounts' | 'lastC
         : t('statistik.platzAnzahl', { platz: onlyPlace, anzahl: groupedCount }),
     );
   }
-  if (person.lastCount > 0) {
-    segments.push({ tone: 'last', count: person.lastCount });
+  if (!isFriendly) {
+    if (person.lastCount > 0) {
+      segments.push({ tone: 'last', count: person.lastCount });
+    }
+    parts.push(t('statistik.letzterAnzahl', { anzahl: person.lastCount }));
   }
-  parts.push(t('statistik.letzterAnzahl', { anzahl: person.lastCount }));
   return { segments, label: parts.join(', ') };
 }
 

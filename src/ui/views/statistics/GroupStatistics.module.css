@@ -528,6 +528,31 @@
   }
 }
 
+/* US-ST-07: without droughts and "Letzter" three to six tiles are left. They fill their rows, so
+   the setting leaves no gap: a last single tile takes the row, four stand two by two, of five the
+   last two share a row. */
+@media (width < 24.375rem) {
+  .figuresFriendly > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width >= 24.375rem) {
+  .figuresFriendly {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .figuresFriendly > * {
+    grid-column: span 2;
+  }
+
+  .figuresFriendly:has(> :nth-child(4):last-child) > *,
+  .figuresFriendly > :nth-child(4):nth-last-child(2),
+  .figuresFriendly > :nth-child(5):last-child {
+    grid-column: span 3;
+  }
+}
+
 .figure {
   display: grid;
   align-content: start;

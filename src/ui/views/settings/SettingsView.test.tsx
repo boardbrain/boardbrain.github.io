@@ -1,10 +1,21 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import type { ScreenKeeper } from '@/app/ports';
 import { renderWithApp } from '@tests/support/renderWithApp';
 import { SettingsView } from './SettingsView';
 
 const BUILD = { version: '0.6.0', builtAt: '2026-12-18T19:14:00.000Z', isDevelopment: false };
+
+function keeper(changes: Partial<ScreenKeeper>): ScreenKeeper {
+  return {
+    isSupported: true,
+    keepOn: () => () => undefined,
+    isRefused: () => false,
+    onChange: () => () => undefined,
+    ...changes,
+  };
+}
 
 function catanSwitch(): HTMLElement {
   return screen.getByRole('switch', { name: /Ich hasse Catan!/u });
@@ -58,22 +69,97 @@ describe('US-UP-01 AK-5 version and build', () => {
   });
 });
 
+describe('US-NB-06 "Bildschirm beim Notizblock an"', () => {
+  const NAME = /Bildschirm beim Notizblock an/u;
+
+  it('AK-1: is off by default, switches at once and stays stored', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<SettingsView build={BUILD} />);
+    const row = await screen.findByRole('switch', { name: NAME });
+    expect(row).toHaveAttribute('aria-checked', 'false');
+
+    await user.click(row);
+    await waitFor(() => {
+      expect(row).toHaveAttribute('aria-checked', 'true');
+    });
+    expect((await db.meta.get('settings'))?.value).toMatchObject({ keepsScreenOn: true });
+  });
+
+  it('AK-4, H1: is greyed with the reason where the device cannot do it', async () => {
+    const { db } = renderWithApp(<SettingsView build={BUILD} />, {
+      screenKeeper: keeper({ isSupported: false }),
+    });
+    // Switched on elsewhere, e.g. taken over from a backup.
+    await db.meta.put({ key: 'settings', value: { keepsScreenOn: true } });
+
+    const row = await screen.findByRole('switch', { name: NAME });
+    expect(row).toBeDisabled();
+    expect(row).toHaveTextContent('Geht auf diesem Gerät nicht');
+    expect(row).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('AK-4: says when the device refuses at the moment, and stays tappable', async () => {
+    const { db } = renderWithApp(<SettingsView build={BUILD} />, {
+      screenKeeper: keeper({ isRefused: () => true }),
+    });
+    const row = await screen.findByRole('switch', { name: NAME });
+    expect(row).toHaveTextContent('Geht nicht aus, solange er offen ist');
+
+    await db.meta.put({ key: 'settings', value: { keepsScreenOn: true } });
+    await waitFor(() => {
+      expect(row).toHaveTextContent('Gerät lehnt es gerade ab');
+    });
+    expect(row).toBeEnabled();
+  });
+});
+
+describe('US-ST-07 "Freundliche Statistik"', () => {
+  it('AK-1: is off by default, switches at once and stays stored', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<SettingsView build={BUILD} />);
+    const row = await screen.findByRole('switch', { name: /Freundliche Statistik/u });
+    expect(row).toHaveAttribute('aria-checked', 'false');
+
+    await user.click(row);
+    await waitFor(() => {
+      expect(row).toHaveAttribute('aria-checked', 'true');
+    });
+    expect((await db.meta.get('settings'))?.value).toMatchObject({ friendlyStatistics: true });
+  });
+});
+
+describe('US-UP-03 AK-3 "Was ist neu?" at the version', () => {
+  it('opens the novelties of the running version, again and again', async () => {
+    const user = userEvent.setup();
+    renderWithApp(<SettingsView build={{ ...BUILD, version: __APP_VERSION__ }} />);
+    const row = await screen.findByRole('button', { name: /Was ist neu\?/u });
+
+    for (let round = 0; round < 2; round++) {
+      await user.click(row);
+      const sheet = screen.getByRole('dialog', { name: 'Was ist neu?' });
+      expect(sheet).toHaveTextContent(`Version ${__APP_VERSION__}`);
+      await user.click(within(sheet).getByRole('button', { name: 'Verstanden' }));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    }
+  });
+
+  it('without texts for the version the row only names it', async () => {
+    renderWithApp(<SettingsView build={{ ...BUILD, version: '0.0.1' }} />);
+
+    expect(await screen.findByText('Version 0.0.1')).toBeInTheDocument();
+    expect(screen.queryByText(/Was ist neu\?/u)).not.toBeInTheDocument();
+  });
+});
+
 describe('Design I6-B A3: the whole page of I6 from the start', () => {
-  it('shows the later settings greyed and not tappable, without a note', async () => {
+  it('shows the design of I6-C greyed and not tappable, without a note', async () => {
     renderWithApp(<SettingsView build={BUILD} />);
 
-    for (const name of [/Bildschirm beim Notizblock an/u, /Freundliche Statistik/u]) {
-      const row = await screen.findByRole('switch', { name });
-      expect(row).toBeDisabled();
-      expect(row).toHaveAttribute('aria-checked', 'false');
-    }
-    expect(catanSwitch()).toBeEnabled();
+    expect(await screen.findByText('Holz ·')).toBeInTheDocument();
     // PO 19.12.2026: no headings below the title
     expect(screen.getAllByRole('heading').map((heading) => heading.textContent)).toEqual([
       'Einstellungen',
     ]);
-    expect(screen.getByText('Holz ·')).toBeInTheDocument();
-    expect(screen.getByText('Was ist neu?')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Design/u })).not.toBeInTheDocument();
     expect(screen.queryByText(/später|bald|kommt/iu)).not.toBeInTheDocument();
   });

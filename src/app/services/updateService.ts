@@ -207,7 +207,7 @@ export function createUpdateService(deps: UpdateServiceDependencies): UpdateServ
       if (!(await channel.switchTo(offer.cache))) {
         return err('switch-refused');
       }
-      reloadAfter(true, { kind: 'updated', version: offer.to });
+      reloadAfter(true, { kind: 'updated', version: offer.to, from: build.version });
       return ok(undefined);
     },
 
@@ -228,6 +228,7 @@ export function createUpdateService(deps: UpdateServiceDependencies): UpdateServ
       return reloadAfter(await channel.switchTo(latest.cache), {
         kind: 'updated',
         version: latest.to,
+        from: build.version,
       });
     },
 

@@ -51,6 +51,8 @@ const NOW = '2026-11-01T10:00:00.000Z';
 export type SeedTable = {
   readonly name: string;
   readonly members: readonly string[];
+  /** A table "Nur Catan"; by default a table for every game. */
+  readonly onlyCatan?: boolean;
 };
 
 // `space` gives the records of an import file other ids than the seeded ones with the same names.
@@ -86,7 +88,8 @@ function recordsOf(
     id: toGroupId(uuid(101 + tableIndex, space)),
     name: table.name,
     archived: false,
-    binding: { kind: 'global' },
+    binding:
+      table.onlyCatan === true ? { kind: 'game', gameId: CATAN_GAME_ID } : { kind: 'global' },
     members: table.members.map((name, seat) => {
       const personId = idOf.get(name);
       const groupColor = GROUP_COLOR_KEYS[seat];

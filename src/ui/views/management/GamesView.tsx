@@ -16,7 +16,7 @@ import { CatanGameCard, CustomGameCard, GameGrid, NewGameCard } from '@/ui/views
 import { ArchiveFold } from './ArchiveControls';
 import persons from './PersonsView.module.css';
 import { useToday } from '@/ui/views/games/useToday';
-import { CatanHiddenHint } from '@/ui/views/settings/CatanHiddenHint';
+import { SettingHint } from '@/ui/views/settings/SettingHint';
 import { useHidesCatan } from '@/ui/views/settings/useHidesCatan';
 
 const SEARCH_LABELS = {
@@ -121,7 +121,9 @@ export function GamesView({
             ))}
           </GameGrid>
           {/* Design I6-B N2: why Catan is missing, and the way back to it. */}
-          {isCatanHidden && trimmedQuery === '' && <CatanHiddenHint />}
+          {isCatanHidden && trimmedQuery === '' && (
+            <SettingHint text={t('einstellungen.ausgeblendet')} setting="hidesCatan" />
+          )}
           <ArchiveFold count={foundArchived.length} isOpenAnyway={trimmedQuery !== ''}>
             <GameGrid label={t('archiv.archiviert')}>
               {foundArchived.map((game) => (

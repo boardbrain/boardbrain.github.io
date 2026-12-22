@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.51 |
+| Version | 0.52 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 18.12.2026 |
+| Stand | 22.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -65,6 +65,7 @@
 | 0.49 | 18.12.2026 | Beratung I6-0 über weitere Einstellungen (Anforderungsdokumentation 0.49, E-98 bis E-101): neu US-NB-06 „Bildschirm bleibt an im Notizblock“ (C), US-ST-07 „Freundliche Statistik“ (C) und US-UP-03 „Was ist neu?“ (S), alle in I6; 75 Stories (2.3, 2.5, 3.8, 3.12, 4.10, 4.13, 4.16, 6); Parkplatz bis PP-26 mit „Wer fängt an?“ für jedes Spiel (2.4) |
 | 0.50 | 18.12.2026 | Planung I6-A (Anforderungsdokumentation 0.50, E-102 bis E-105): „Ich hasse Catan!“ lässt sich während einer Catan-Partie nicht einschalten (3.5, neu US-SP-05 AK-8); Catan-Ergebnisse aus einem Import kommen auch bei eingeschalteter Einstellung mit (US-SP-05 AK-6); die Vollsicherung enthält alle Einstellungen (3.9); die Frage nach den Einstellungen beim Import nur bei abweichenden Einstellungen (3.9 Regel 10, US-EI-03 AK-8) |
 | 0.51 | 18.12.2026 | Umsetzung I6-B (Anforderungsdokumentation 0.51, E-106, E-107): Catan verschwindet nur aus Auswahlen, mit denen etwas Neues beginnt (US-SP-05 AK-3); die Frage nach den Einstellungen beim Import mit Vorauswahl, Rückgängig lässt die Einstellungen (3.9 Regel 10, US-EI-03 AK-8); der Schalter für den Bildschirm heißt „Bildschirm beim Notizblock an“, weil die Einstellungsseite keine Zwischenüberschriften hat (US-NB-06 AK-1) |
+| 0.52 | 22.12.2026 | Umsetzung I6-B2 (Anforderungsdokumentation 0.52, E-108 bis E-110): „Frühere Versionen“ in „Was ist neu?“ (neu US-UP-03 AK-5), das Blatt ersetzt die kurze Meldung nach dem Update, außer die Versionsnummer ist dieselbe (3.12, US-UP-03 AK-1, AK-2); Hinweis am Ende der freundlichen Statistik (3.8, neu US-ST-07 AK-6) |
 
 ## Inhaltsverzeichnis
 
@@ -388,7 +389,7 @@ Niederlagen und Unentschieden beenden eine Siegesserie. Mit einem Sieg endet die
 | Kürzeste Partie | Die Partie mit der kleinsten Spieldauer; nur bei Catan und erst ab zwei Partien mit Dauer, und nicht, wenn alle so lang sind wie die längste; bei Gleichstand alle, die frühere zuerst nach 3.7 *(ergänzt in 0.24)* |
 | Bestwert | Die beste Punktzahl einer Person (die höchste, bei „Wenigste Punkte gewinnen“ die niedrigste); nur bei einem einzelnen eigenen Spiel mit Punkten; bei Gleichstand alle Partien mit diesem Wert, die frühere zuerst nach 3.7, je Partie alle Personen mit diesem Wert *(in die Tabelle übernommen und geändert in 0.24)* |
 
-**Freundliche Statistik** *(neu in 0.49, E-99)*: Mit der Einstellung „Freundliche Statistik“ (→ US-ST-07) entfallen die Kennzahlen „Aktuelle Durststrecke“, „Längste Durststrecke“ und „Letzter“, der Rekord „Längste Durststrecke“ und ihre Erklärungen. In der Platzverteilung zählt eine Partie als Letzter dann bei ihrer Platzzahl wie jede andere. Alle übrigen Kennzahlen, Rangliste, Podest, Rekorde und Diagramme bleiben unverändert; die Einstellung ändert keine Daten.
+**Freundliche Statistik** *(neu in 0.49, E-99)*: Mit der Einstellung „Freundliche Statistik“ (→ US-ST-07) entfallen die Kennzahlen „Aktuelle Durststrecke“, „Längste Durststrecke“ und „Letzter“, der Rekord „Längste Durststrecke“ und ihre Erklärungen. In der Platzverteilung zählt eine Partie als Letzter dann bei ihrer Platzzahl wie jede andere. Alle übrigen Kennzahlen, Rangliste, Podest, Rekorde und Diagramme bleiben unverändert; die Einstellung ändert keine Daten. Am Ende der Statistik nennt eine kleine Zeile die Einstellung und führt zu ihr *(ergänzt in 0.52, E-109)*.
 
 ### 3.9 Kennungen, Export und Import
 
@@ -466,7 +467,7 @@ Die Erinnerung erscheint, wenn seit der letzten Vollsicherung Daten geändert wu
 | 1 | Die App prüft beim Start und bei der Rückkehr in den Vordergrund, ob eine neue Version verfügbar ist (nur mit Internetverbindung). Die neue Version wird im Hintergrund geladen, aber nicht aktiv. |
 | 2 | Ist keine Partie in Vorbereitung, Generierung oder laufend und kein Notizblock offen, zeigt der Start oben den Hinweis „Neue Version“ mit dem Pfeil „›“, den man antippt; sonst lässt er sich nicht antippen und hat die zweite Zeile „Zum Aktualisieren Partie beenden“ bzw. „Zum Aktualisieren Notizblock beenden“. Angeboten wird nur eine Version, die das Datenformat der laufenden lesen kann (E-73). *(geändert in 0.35 und 0.36)* |
 | 3 | Ein Tipp auf den Hinweis „Neue Version“ öffnet immer den Sicherungsdialog mit den Versionen, dem Datum der letzten Vollsicherung und der Anzahl der seitdem erfassten Ergebnisse bzw. dem Hinweis, dass es keine Änderungen gab. Optionen: „Mit Backup aktualisieren“, „Ohne Backup aktualisieren“, „Abbrechen“. Wird das Backup nicht erstellt, gibt es kein Update (E-74). *(geändert in 0.35 und 0.36)* |
-| 4 | Vor dem Wechsel legt die App den Sicherungspunkt „Vor Update“ an. Anschließend wird die neue Version aktiv, und notwendige Datenmigrationen laufen beim ersten Start. Danach bestätigt eine kurze Meldung die neue Version, und die App zeigt einmal, was neu ist (US-UP-03). *(ergänzt in 0.49)* |
+| 4 | Vor dem Wechsel legt die App den Sicherungspunkt „Vor Update“ an. Anschließend wird die neue Version aktiv, und notwendige Datenmigrationen laufen beim ersten Start. Danach zeigt die App einmal „Was ist neu?“ und bestätigt darin die neue Version (US-UP-03); gibt es zu ihr keine Texte oder ist die Versionsnummer dieselbe geblieben (E-110), bestätigt sie eine kurze Meldung. *(ergänzt in 0.49, geändert in 0.52)* |
 | 5 | Nur eine laufende Partie oder ein Notizblock hält das Update auf. Scheitert der Sicherungspunkt, kann man trotzdem aktualisieren; öffnet die neue Version die Daten nicht, startet die vorige wieder; stammen die Daten von einer neueren Version, startet die neueste (E-72). *(neu in 0.35)* |
 
 Eine neue Version wird nie ohne diese Bestätigung aktiv, auch nicht nach einem vollständigen Neustart der App.
@@ -995,6 +996,7 @@ Bezug: FA-ST-11, E-99 → 3.8
 - **AK-3:** Gegeben der Schalter ist an und Partien mit Plätzen im Filter, dann hat der Balken der Platzverteilung keinen Abschnitt „Letzter“; jede Partie zählt bei ihrer Platzzahl.
 - **AK-4:** Gegeben der Schalter ist an, dann bleiben alle übrigen Kennzahlen, Rangliste, Podest, Rekorde, Diagramme und die Plätze einzelner Partien unverändert.
 - **AK-5:** Gegeben ich schalte ihn aus, dann ist alles wie zuvor; die gespeicherten Daten haben sich nie geändert.
+- **AK-6:** Gegeben der Schalter ist an und die Statistik eines Tisches, dann steht an ihrem Ende klein „Freundliche Statistik · Einstellungen“; ein Tipp führt zu den Einstellungen und lässt den Schalter aufleuchten. *(neu in 0.52, E-109)*
 
 ### 4.11 Export und Import (EI)
 
@@ -1156,10 +1158,11 @@ Bezug: FA-UP-03, FA-DS-04 → 3.12
 Als Nutzer möchte ich nach einem Update sehen, was neu ist, damit ich neue Funktionen bemerke und nutze.
 Bezug: FA-UP-04, E-100 → 3.12
 
-- **AK-1:** Gegeben ein Update wurde angewendet, dann zeigt die App beim ersten Start der neuen Version einmal die wichtigsten Neuerungen dieser Version in wenigen Stichworten; danach erscheinen sie nicht mehr von selbst.
-- **AK-2:** Gegeben die App wurde zum ersten Mal installiert oder die vorige Version wurde gestartet (US-UP-01 AK-6), dann erscheint „Was ist neu?“ nicht.
+- **AK-1:** Gegeben ein Update auf eine neue Version wurde angewendet, dann zeigt die App beim ersten Start dieser Version einmal die wichtigsten Neuerungen dieser Version in wenigen Stichworten; danach erscheinen sie nicht mehr von selbst.
+- **AK-2:** Gegeben die App wurde zum ersten Mal installiert oder die vorige Version wurde gestartet (US-UP-01 AK-6), dann erscheint „Was ist neu?“ nicht; nach einem neuen Build mit derselben Versionsnummer meldet die App nur kurz „Aktualisiert auf …“. *(ergänzt in 0.52, E-110)*
 - **AK-3:** Gegeben die Einstellungen, dann lässt sich bei der Versionsnummer (US-UP-01 AK-5) jederzeit anzeigen, was in dieser Version neu ist.
 - **AK-4:** Gegeben die Version 0.6.0 oder neuer, dann gibt es zu ihr Texte für „Was ist neu?“; sie entstehen mit dem Release.
+- **AK-5:** Gegeben es gibt frühere Versionen mit Texten, dann lassen sie sich in „Was ist neu?“ unter „Frühere Versionen“ aufklappen, höchstens vier, die neueste zuerst, jede mit ihrem Datum; auch nach einem Sprung über mehrere Versionen zeigt die App von selbst nur die neueste. *(neu in 0.52, E-108)*
 
 ### 4.14 Installation und Speicherschutz (IS)
 

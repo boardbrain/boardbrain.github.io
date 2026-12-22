@@ -46,7 +46,7 @@ async function offered(page: Page, to: BuildName): Promise<void> {
   await page.reload();
 }
 
-test('US-UP-01, US-UP-02: hint, sheet, "Abbrechen", update with all data, note', async ({
+test('US-UP-01 to US-UP-03: hint, sheet, "Abbrechen", update with all data, "Was ist neu?"', async ({
   browser,
 }) => {
   server = await startPages('a');
@@ -68,14 +68,34 @@ test('US-UP-01, US-UP-02: hint, sheet, "Abbrechen", update with all data, note',
 
   // AK-3, AK-4: the update takes the snapshot, switches and loads anew; nothing gets lost.
   await updateWithoutBackup(page);
-  // N1: the note comes with the new build and stays 4 s.
-  await expect(page.getByRole('status').filter({ hasText: 'Aktualisiert auf' })).toBeVisible({
-    timeout: 20_000,
-  });
+  // US-UP-03 AK-1: "Was ist neu?" comes with the new build and tells the update.
+  const news = page.getByRole('dialog', { name: 'Was ist neu?' });
+  await expect(news.getByText('Aktualisiert auf')).toBeVisible({ timeout: 20_000 });
   expect(await buildOf(page)).toBe(await buildIdOf('b'));
   await expect(page.getByText('Neue Version')).toBeHidden();
   expect(await storedPersons(page)).toEqual(['Person A']);
   expect(await snapshotReasons(page)).toContain('before-update');
+
+  // US-UP-03 AK-1: only once; AK-3: any time from the version in the settings.
+  await news.getByRole('button', { name: 'Verstanden' }).click();
+  await expect(news).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeAttached();
+  await expect(news).toBeHidden();
+  await page.goto('/#/einstellungen');
+  await page.getByRole('button', { name: /Was ist neu\?/ }).click();
+  await expect(news.getByText(/^Version .+ · /).first()).toBeVisible();
+  await news.getByRole('button', { name: 'Verstanden' }).click();
+
+  // US-UP-03 AK-2: another build of the same version only tells that it runs (E-110).
+  await page.goto('/#/');
+  server.deploy('c');
+  await findUpdate(page, 'c');
+  await page.reload();
+  await updateWithoutBackup(page);
+  await expect(page.getByRole('status')).toContainText('Aktualisiert auf', { timeout: 20_000 });
+  expect(await buildOf(page)).toBe(await buildIdOf('c'));
+  await expect(news).toBeHidden();
   await context.close();
 });
 
@@ -146,6 +166,8 @@ test('H3: a build whose upgrade fails goes back to the previous one, data unchan
   });
   expect(await buildOf(page)).toBe(await buildIdOf('a'));
   expect(await storedPersons(page)).toEqual(['Person A']);
+  // US-UP-03 AK-2: nothing is new after the way back.
+  await expect(page.getByRole('dialog')).toBeHidden();
   await context.close();
 });
 
@@ -205,7 +227,7 @@ test('R6: after the update in one window, the other one loads the new build', as
 test('K-22 boundaries: hint, sheet and the way back on the narrowest phone', async ({
   browser,
 }) => {
-  server = await startPages('a');
+  server = await startPages('b');
   const context = await browser.newContext({
     baseURL: server.url,
     serviceWorkers: 'allow',
@@ -217,7 +239,7 @@ test('K-22 boundaries: hint, sheet and the way back on the narrowest phone', asy
   await expect(page.getByText('Neue Version')).toBeVisible();
   await expectNoProblems(page, 'start with the hint');
   await page.getByRole('button', { name: 'Neue Version' }).click();
-  // The test builds share their number, so the title is the long one with the moment.
+  // Both test builds share their number, so the title is the long one with the moment.
   const sheet = page.getByRole('dialog', { name: /^Update (.+) → \1 · / });
   await expect(sheet).toBeVisible();
   await expectNoProblems(page, 'sheet before the update');

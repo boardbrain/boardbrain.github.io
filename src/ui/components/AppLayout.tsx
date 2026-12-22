@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { t } from '@/i18n/t';
 import { useAppDependencies } from '@/ui/AppDependencies';
+import { NewsSheet } from '@/ui/views/news/NewsSheet';
+import { newsAfterReload } from '@/ui/views/news/releaseNews';
+import { useScreenDuringScorePad } from '@/ui/views/scorepad/useScreenDuringScorePad';
 import { cx } from './classNames';
 import { FloatingBanner } from './FloatingBanner';
 import { HandNavigation, type HandArea } from './HandNavigation';
@@ -18,7 +21,8 @@ const HINT_ICON_SIZE = 56;
 // Design I4-D N1: the note after an update stays 4 s.
 const UPDATE_NOTE_MS = 4000;
 
-// Architecture 13.1: the areas of the hand, their look in docs/design/d3-start-navigation-final-preview.html.
+// Architecture 13.1: the areas of the hand, their look in
+// docs/design/i6b2-settings-final-preview.html (concept: design D-3).
 // The statistics came with I3-D (design KS2: only in the card hand, not on the start).
 const AREAS: readonly HandArea[] = [
   {
@@ -43,8 +47,10 @@ const AREAS: readonly HandArea[] = [
  * the logo (I2-G). The diagnostics view belongs to the card "Einstellungen" (design I6-B G1). Phones in landscape only see a hint to turn the phone (NFA-PL-04, E-29). Animations
  * follow the system setting to reduce motion. A long press with a finger opens no browser menu
  * anywhere in the app (K-4). Every page starts at its top, back returns to the place it was left
- * (PO 27.11.2026). After an update or the way back a note floats at the top once (design I4-D
- * N1, S1). Messages that outlive a page, e.g. after deleting, float from the `MessageHost`
+ * (PO 27.11.2026). After an update to a new version "Was ist neu?" opens once (US-UP-03, design
+ * I6-B2 N1); after the way back, another build of the same version or without texts for the
+ * version, a note floats at the top once (design I4-D N1, S1).
+ * During a score pad the screen stays on if the settings say so (US-NB-06). Messages that outlive a page, e.g. after deleting, float from the `MessageHost`
  * (design I5-B).
  */
 export function AppLayout(): React.JSX.Element {
@@ -57,6 +63,12 @@ export function AppLayout(): React.JSX.Element {
   useEffect(() => suppressTouchContextMenu(document), []);
   const { updateNote: noteAtStart } = useAppDependencies();
   const [updateNote, setUpdateNote] = useState(noteAtStart);
+  // US-UP-03 AK-2: the first installation leaves no note.
+  const news = newsAfterReload(updateNote);
+  const closeNote = (): void => {
+    setUpdateNote(null);
+  };
+  useScreenDuringScorePad();
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
@@ -75,7 +87,7 @@ export function AppLayout(): React.JSX.Element {
             </div>
           </MessageHost>
           <AnimatePresence>
-            {updateNote !== null && (
+            {updateNote !== null && news === null && (
               <FloatingBanner
                 key="update"
                 symbol={updateNote.kind === 'back' ? 'back' : 'reload'}
@@ -84,12 +96,11 @@ export function AppLayout(): React.JSX.Element {
                 })}
                 durationMs={UPDATE_NOTE_MS}
                 isOverStart={pathname === '/'}
-                onClose={() => {
-                  setUpdateNote(null);
-                }}
+                onClose={closeNote}
               />
             )}
           </AnimatePresence>
+          {news !== null && <NewsSheet news={news} isAfterUpdate onClose={closeNote} />}
           <div className={styles.rotateHint}>
             <span className={styles.rotateIcon}>
               <RotateIcon size={HINT_ICON_SIZE} />

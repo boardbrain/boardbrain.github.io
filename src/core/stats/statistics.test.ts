@@ -384,6 +384,28 @@ describe('US-ST-06 places and games', () => {
     expect(anna.placedMatches).toBe(3);
   });
 
+  it('US-ST-07 AK-3: also counts every match at its place, the last ones included', () => {
+    const stats = computeStatistics(
+      series([
+        { game: SKYJO, winners: [ANNA], scores: [5, 10, 20, 30] },
+        { game: SKYJO, winners: [BEN], scores: [30, 5, 30, 10] },
+      ]),
+      TABLE,
+      null,
+      gameOf,
+    );
+
+    expect([...personOf(stats.persons, ANNA).allPlaceCounts]).toEqual([
+      [1, 1],
+      [3, 1],
+    ]);
+    expect([...personOf(stats.persons, CLARA).allPlaceCounts]).toEqual([[3, 2]]);
+    expect([...personOf(stats.persons, DAVID).allPlaceCounts]).toEqual([
+      [4, 1],
+      [2, 1],
+    ]);
+  });
+
   it('AK-3: the favourite game needs five matches and a win; ties by matches, then first played', () => {
     const many = series([
       ...Array.from({ length: 5 }, () => ({ game: SKYJO, winners: [ANNA] as PersonId[] })),
@@ -523,6 +545,9 @@ describe('Specification 3.8 invariants (property tests)', () => {
             expect(person.currentStreak === 0 || person.drought === 0).toBe(true);
             const counted = [...person.placeCounts.values()].reduce((sum, n) => sum + n, 0);
             expect(counted + person.lastCount).toBe(person.placedMatches);
+            // US-ST-07 AK-3: no match gets lost without the part "Letzter".
+            const all = [...person.allPlaceCounts.values()].reduce((sum, n) => sum + n, 0);
+            expect(all).toBe(person.placedMatches);
             expect(person.form.length).toBe(Math.min(5, filtered.length));
             const place = person.averagePlace ?? 1;
             expect(place).toBeGreaterThanOrEqual(1);

@@ -567,6 +567,65 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     }
   });
 
+  test('I6-B: the hint of a table "Nur Catan" keeps the margins of the page', async ({ page }) => {
+    await seedDatabase(page, [{ ...BOUNDARY_CATAN_TABLE, onlyCatan: true }]);
+    await visit(page, '/einstellungen');
+    await page.getByRole('switch', { name: /Ich hasse Catan!/u }).click();
+    await page.getByRole('button', { name: 'Ausblenden' }).click();
+    await visit(page, `/verwaltung/gruppen/${LARGE}`);
+    const hint = page.locator('main p').filter({ hasText: 'Catan ausgeblendet' });
+    // The round table is wider than the page here; it must not stretch what stands below it.
+    const right = (box: { x: number; width: number } | null): number =>
+      box === null ? NaN : Math.round(box.x + box.width);
+    expect(right(await hint.boundingBox())).toBeLessThanOrEqual(
+      right(await page.getByRole('tablist').boundingBox()),
+    );
+  });
+
+  test('I6-B2: "Was ist neu?" folded out and in, "Verstanden" stays in reach', async ({ page }) => {
+    await visit(page, '/einstellungen');
+    await page.getByRole('button', { name: /Was ist neu\?/u }).click();
+    const sheet = page.getByRole('dialog', { name: 'Was ist neu?' });
+    await expect(sheet.getByRole('button', { name: 'Verstanden' })).toBeInViewport({ ratio: 1 });
+    await expectNoProblems(page, '"Was ist neu?"');
+
+    const row = sheet.getByRole('button', { name: /^Frühere Versionen/u });
+    await row.click();
+    await expect(sheet.getByRole('heading', { level: 3 }).first()).toBeInViewport({ ratio: 1 });
+    // The row stays in view above the versions, so a tap closes them again. Not 1: WebKit rounds the
+    // clipping edge of the card to whole pixels, on the iPad 0.4 px of its width are missing.
+    await expect(row).toBeInViewport({ ratio: 0.99 });
+    await expectNoProblems(page, '"Was ist neu?" with the earlier versions');
+    await row.click();
+    await expect(sheet.getByRole('heading', { level: 3 })).toHaveCount(0);
+    await sheet.getByRole('button', { name: 'Verstanden' }).click();
+    await expect(sheet).toHaveCount(0);
+  });
+
+  test('I6-B2: the friendly statistics of 12 persons, their explanation and the hint', async ({
+    page,
+  }) => {
+    await seedBoundary(page);
+    await visit(page, '/einstellungen');
+    const friendly = page.getByRole('switch', { name: /Freundliche Statistik/u });
+    await friendly.click();
+    await expect(friendly).toHaveAttribute('aria-checked', 'true');
+    for (const hash of [`/statistik/${LARGE}`, `/statistik/${CATAN_TABLE}`]) {
+      await visit(page, hash);
+      await expect(page.locator('main').getByRole('link', { name: 'Einstellungen' })).toBeVisible();
+      await expect(page.getByText(/Durststrecke|Letzter$/u)).toHaveCount(0);
+      await page
+        .getByRole('button', { name: /^Platz 1, /u })
+        .first()
+        .click();
+      await expect(page.getByRole('group', { name: /^Kennzahlen von/u })).toBeVisible();
+      await expectNoProblems(page, `friendly key figures ${hash}`);
+    }
+    await page.getByRole('button', { name: 'So rechnet die Statistik' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expectNoProblems(page, 'friendly explanation');
+  });
+
   test('I5-C: the message after changing the longest table name', async ({ page }) => {
     await storageNotProtected(page);
     await seedBoundary(page);
