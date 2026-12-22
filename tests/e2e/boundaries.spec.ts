@@ -567,6 +567,21 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     }
   });
 
+  test('I6-B: the hint of a table "Nur Catan" keeps the margins of the page', async ({ page }) => {
+    await seedDatabase(page, [{ ...BOUNDARY_CATAN_TABLE, onlyCatan: true }]);
+    await visit(page, '/einstellungen');
+    await page.getByRole('switch', { name: /Ich hasse Catan!/u }).click();
+    await page.getByRole('button', { name: 'Ausblenden' }).click();
+    await visit(page, `/verwaltung/gruppen/${LARGE}`);
+    const hint = page.locator('main p').filter({ hasText: 'Catan ausgeblendet' });
+    // The round table is wider than the page here; it must not stretch what stands below it.
+    const right = (box: { x: number; width: number } | null): number =>
+      box === null ? NaN : Math.round(box.x + box.width);
+    expect(right(await hint.boundingBox())).toBeLessThanOrEqual(
+      right(await page.getByRole('tablist').boundingBox()),
+    );
+  });
+
   test('I6-B2: "Was ist neu?" folded out and in, "Verstanden" stays in reach', async ({ page }) => {
     await visit(page, '/einstellungen');
     await page.getByRole('button', { name: /Was ist neu\?/u }).click();
