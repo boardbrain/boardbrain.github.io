@@ -26,13 +26,9 @@ export type ReleaseNews = {
 };
 
 /**
- * The most versions with texts: the newest and four earlier ones (design I6-B2 E1). The release
- * pull request adds the new version on top and drops the oldest (Development Guidelines 3.8).
- */
-export const NEWS_MAX_VERSIONS = 5;
-
-/**
- * The novelties per version, newest first (US-UP-03). Small fixes of a version share one item.
+ * The novelties per version, newest first (US-UP-03): the newest and at most four earlier versions
+ * (design I6-B2 E1). The release pull request adds the new version on top and drops the oldest
+ * (Development Guidelines 3.8). Small fixes of a version share one item.
  *
  * The texts for 0.5.0 and 0.4.0 are only for testing before 0.6.0; the pull request that prepares
  * 0.6.0 replaces them with the texts for 0.6.0 (Umsetzungsplan chapter 12, I6-B2).

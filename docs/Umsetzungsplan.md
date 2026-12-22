@@ -4,8 +4,8 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Reihenfolge, Zuschnitt der Story-Bündel und Ablauf der Sitzungen mit Claude Code |
-| Version | 0.105 |
-| Stand | 18.12.2026 |
+| Version | 0.106 |
+| Stand | 22.12.2026 |
 | Grundlage | BoardBrain_Spezifikation.md (2.2, 2.3, 2.5), Entwicklungsrichtlinien.md (2, 14), BoardBrain_Anforderungsdokumentation.md (13, E-32, E-38, E-39), BoardBrain_Architektur.md (13.6) |
 | Sprache | Deutsch |
 
@@ -118,6 +118,7 @@
 | 0.103 | 18.12.2026 | I6-0 umgesetzt (#126): Beratung über weitere Einstellungen (Entscheidungen des Product Owners, Anforderungsdokumentation 0.49, E-98 bis E-101; Spezifikation 0.49; Architektur 0.90); neues Bündel I6-B2 mit „Bildschirm anlassen im Notizblock“ (US-NB-06), „Freundliche Statistik“ (US-ST-07) und „Was ist neu?“ (US-UP-03); I6-A speichert die beiden neuen Einstellungen mit; Texte für „Was ist neu?“ ab Release 0.6.0 (2, 12) |
 | 0.104 | 18.12.2026 | I6-A umgesetzt (#127): Einstellungen, Regeln von „Ich hasse Catan!“ in den Diensten, Einstellungen in Vollsicherung und Import (Entscheidungen des Product Owners, Anforderungsdokumentation 0.50, E-102 bis E-105; Spezifikation 0.50; Architektur 0.91); was I6-B daraus übernimmt (2, 12) |
 | 0.105 | 18.12.2026 | I6-B umgesetzt (#128): Einstellungsseite, „Ich hasse Catan!“ in allen Ansichten, Frage nach den Einstellungen beim Import (Entscheidungen des Product Owners aus der Designrunde, Anforderungsdokumentation 0.51, E-106, E-107; Spezifikation 0.51; Architektur 0.92); Fächer der Kartenhand mit fünf Karten am echten Code festgelegt (2, 12) |
+| 0.106 | 22.12.2026 | I6-B2 umgesetzt (#129): „Was ist neu?“ mit früheren Versionen, „Bildschirm beim Notizblock an“, „Freundliche Statistik“ (Entscheidungen des Product Owners aus zwei Designrunden, Anforderungsdokumentation 0.52, E-108, E-109; Spezifikation 0.52; Architektur 0.93); der Schalter leuchtet nach einem Hinweis wieder auf; Texte zum Testen für 0.5.0 und 0.4.0 bis zum Release 0.6.0 (2, 12) |
 
 ## 1. Zweck
 
@@ -170,7 +171,7 @@ Rangfolge bei Widerspruch bleibt: Anforderungen > Spezifikation > Architektur > 
 | 7g | Kleine Aufgabe K-14 „Fairness der Platzierung genau beschreiben“ (Kapitel 6) *(neu in 0.99)* | nach K-15 und K-16, vor Release 0.5.0; reiner Doku-PR (Wunsch des Product Owners) | umgesetzt (#120) |
 | 7h | Kleine Aufgabe K-50 „WebKit-Hänger im vollen Lauf“ (Kapitel 6) *(neu in 0.100)* | sofort, unabhängig vom Release (Auftrag des Product Owners) | umgesetzt (#121) |
 | 7a | Release 0.5.0 als Vorabversion nach Richtlinien 3.8 mit I5, K-45, K-46, K-47, K-49, K-14, K-15 und K-16 *(neu in 0.88, K-46 ergänzt in 0.94, K-47 in 0.95, K-49 in 0.97, K-15 und K-16 in 0.98, K-14 in 0.99)* | nach I5, K-46, K-47, K-49, K-14, K-15 und K-16 | veröffentlicht: vorbereitet (#123), Release-PR nach `main` (#124), Tag `v0.5.0` (17.12.2026) |
-| 8 | Inkrement I6 Einstellungen und Feinschliff: Klärung I6-0, Bündel I6-A, I6-B, I6-B2, I6-C, I6-D (Kapitel 12; I6-B2 *ergänzt in 0.103*) | nach I5, in dieser Reihenfolge | zugeschnitten (#125), I6-0 umgesetzt (#126), I6-A umgesetzt (#127), I6-B umgesetzt (#128) |
+| 8 | Inkrement I6 Einstellungen und Feinschliff: Klärung I6-0, Bündel I6-A, I6-B, I6-B2, I6-C, I6-D (Kapitel 12; I6-B2 *ergänzt in 0.103*) | nach I5, in dieser Reihenfolge | zugeschnitten (#125), I6-0 umgesetzt (#126), I6-A umgesetzt (#127), I6-B umgesetzt (#128), I6-B2 umgesetzt (#129) |
 | 8a | Release 0.6.0 als Vorabversion nach Richtlinien 3.8 *(neu in 0.102, Wunsch des Product Owners)* | nach I6 | offen |
 | 9 | Release 1.0 nach Richtlinien 3.8 mit manueller Abnahme (`docs/Abnahme-Checkliste.md`) auf allen Abnahmegeräten; übernimmt die Daten der Vorabversionen (Anforderungsdokumentation E-96); davor K-43 *(ergänzt in 0.83)* und K-44 *(ergänzt in 0.86)* | nach Release 0.6.0 *(bis 0.101 direkt nach I6)* | offen |
 
@@ -853,7 +854,7 @@ Ergebnis: Einstellungen und Feinschliff; danach die Vorabversion 0.6.0 (Zeile 8a
 | I6-0 Weitere Einstellungen klären | Beratung, ohne Code | `docs/i6-settings-options` | umgesetzt (#126) |
 | I6-A Einstellungen: Fachlogik und Dienst | US-SP-05, US-GB-01, US-UP-01 AK-5, US-NB-06, US-ST-07, FA-EI-09, FA-EI-10 (Regeln, Speicher, Dienst) | `feat/us-sp-05-settings-service` | umgesetzt (#127) |
 | I6-B Einstellungsseite und „Ich hasse Catan!“ in der Oberfläche | US-SP-05, US-UP-01 AK-5, FA-EI-10 | `feat/us-sp-05-settings-ui` | umgesetzt (#128) |
-| I6-B2 Bildschirm, freundliche Statistik und „Was ist neu?“ *(neu in 0.103)* | US-NB-06, US-ST-07, US-UP-03 (Oberfläche) | `feat/us-up-03-whats-new` | offen |
+| I6-B2 Bildschirm, freundliche Statistik und „Was ist neu?“ *(neu in 0.103)* | US-NB-06, US-ST-07, US-UP-03 (Oberfläche) | `feat/us-up-03-whats-new` | umgesetzt (#129) |
 | I6-C Designs und Akzentfarbe | US-GB-01 | `feat/us-gb-01-themes` | offen |
 | I6-D Feinschliff der Bedienung | NFA-GB-04, offene Punkte aus K-4 und I3-C (Kapitel 7) | `feat/polish-touch-and-header` | offen |
 
@@ -897,6 +898,7 @@ Ergebnis: Einstellungen und Feinschliff; danach die Vorabversion 0.6.0 (Zeile 8a
 - **Designrunde:** Platz und Namen der beiden Schalter stehen seit I6-B fest (dort ausgegraut); offen bleibt, ob „Bildschirm anlassen“ auch im Blatt „Einstellungen“ des Notizblocks steht; Aussehen von „Was ist neu?“; die Statistik mit eingeschaltetem Schalter.
 - **Vor der Umsetzung klären:** ob „Was ist neu?“ nach einem Sprung über mehrere Versionen auch die übersprungenen zeigt; ob eine fehlende Bestätigung (etwa ohne `sessionStorage`) über eine gemerkte Version in `meta.state` aufgefangen wird; die Texte für 0.6.0.
 - **Tests:** Port des Bildschirms mit Nachbildung, von Hand auf den Abnahmegeräten (`docs/Abnahme-Checkliste.md`); Komponenten- und Ende-zu-Ende-Tests der Statistik mit und ohne Schalter; „Was ist neu?“ in `updateViews.spec.ts` mit echten Builds (nach einem Update ja, nach dem Rückweg nein); neue Blätter in `tests/e2e/boundaries.spec.ts`. Dazu ein Schritt in Entwicklungsrichtlinien 3.8: Jeder Release-PR schreibt die Texte für „Was ist neu?“.
+- **Ergebnis der Designrunden (22.12.2026):** „Was ist neu?“ als Blatt von unten, das sich nach dem Update einmal öffnet (N1), je Neuerung Symbol, Stichwort und kurze Zeile (L1), von selbst nur die neueste Version (V2), „Frühere Versionen“ klappen im Blatt auf wie die Runden eines Ergebnisses (E1), höchstens vier, mit Datum; gespeichert wird dafür nichts. Kann ein Gerät den Bildschirm nicht anlassen, ist der Schalter ausgegraut mit Grund (H1); im Notizblock-Blatt steht er nicht (B1). Freundliche Statistik mit kleiner Zeile am Ende (F2). Zum Testen gibt es Texte für 0.5.0 und 0.4.0, die der Release-PR 0.6.0 ersetzt. Dazu behoben: Die Hinweise „Catan ausgeblendet · Einstellungen“ aus I6-B ließen den Schalter nicht aufleuchten. *(ergänzt in 0.106)*
 
 ### I6-C Designs und Akzentfarbe
 
@@ -912,6 +914,6 @@ Ergebnis: Einstellungen und Feinschliff; danach die Vorabversion 0.6.0 (Zeile 8a
 
 ### Hinweise
 
-- **Release 0.6.0** folgt nach I6 (Zeile 8a); davor kommen in einem eigenen PR die Reste weg, die es nur während der Entwicklung gab (Entwicklungsrichtlinien 3.8). Speichert I6 neue Daten (Einstellungen), kommt die Datenbank 0.6.0 nach `tests/fixtures/databases`. Der Release-PR schreibt die ersten Texte für „Was ist neu?“ (US-UP-03).
+- **Release 0.6.0** folgt nach I6 (Zeile 8a); davor kommen in einem eigenen PR die Reste weg, die es nur während der Entwicklung gab (Entwicklungsrichtlinien 3.8). Speichert I6 neue Daten (Einstellungen), kommt die Datenbank 0.6.0 nach `tests/fixtures/databases`. Der Release-PR schreibt die ersten Texte für „Was ist neu?“ (US-UP-03) und ersetzt damit die Texte für 0.5.0 und 0.4.0 in `releaseNews.ts` und `de.ts`, die nur zum Testen da sind (I6-B2).
 - **Weg zu 1.0** (Zeile 9): K-43, K-44, volle Abnahme nach `docs/Abnahme-Checkliste.md` auf allen Abnahmegeräten; Release 1.0 übernimmt die Daten (E-96), und die Regel „keine Daten durch Updates verlieren“ wird zur Zusage.
 - **Offen außerhalb von I6:** K-17 (Grafiken), K-51 (Gimmick auf der Versionsnummer).
