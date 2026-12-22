@@ -65,7 +65,7 @@
 | 0.49 | 18.12.2026 | Beratung I6-0 über weitere Einstellungen (Anforderungsdokumentation 0.49, E-98 bis E-101): neu US-NB-06 „Bildschirm bleibt an im Notizblock“ (C), US-ST-07 „Freundliche Statistik“ (C) und US-UP-03 „Was ist neu?“ (S), alle in I6; 75 Stories (2.3, 2.5, 3.8, 3.12, 4.10, 4.13, 4.16, 6); Parkplatz bis PP-26 mit „Wer fängt an?“ für jedes Spiel (2.4) |
 | 0.50 | 18.12.2026 | Planung I6-A (Anforderungsdokumentation 0.50, E-102 bis E-105): „Ich hasse Catan!“ lässt sich während einer Catan-Partie nicht einschalten (3.5, neu US-SP-05 AK-8); Catan-Ergebnisse aus einem Import kommen auch bei eingeschalteter Einstellung mit (US-SP-05 AK-6); die Vollsicherung enthält alle Einstellungen (3.9); die Frage nach den Einstellungen beim Import nur bei abweichenden Einstellungen (3.9 Regel 10, US-EI-03 AK-8) |
 | 0.51 | 18.12.2026 | Umsetzung I6-B (Anforderungsdokumentation 0.51, E-106, E-107): Catan verschwindet nur aus Auswahlen, mit denen etwas Neues beginnt (US-SP-05 AK-3); die Frage nach den Einstellungen beim Import mit Vorauswahl, Rückgängig lässt die Einstellungen (3.9 Regel 10, US-EI-03 AK-8); der Schalter für den Bildschirm heißt „Bildschirm beim Notizblock an“, weil die Einstellungsseite keine Zwischenüberschriften hat (US-NB-06 AK-1) |
-| 0.52 | 22.12.2026 | Umsetzung I6-B2 (Anforderungsdokumentation 0.52, E-108 bis E-110): „Frühere Versionen“ in „Was ist neu?“ (neu US-UP-03 AK-5), das Blatt ersetzt die kurze Meldung nach dem Update, außer die Versionsnummer ist dieselbe (3.12, US-UP-03 AK-1, AK-2); Hinweis am Ende der freundlichen Statistik (3.8, neu US-ST-07 AK-5) |
+| 0.52 | 22.12.2026 | Umsetzung I6-B2 (Anforderungsdokumentation 0.52, E-108 bis E-110): „Frühere Versionen“ in „Was ist neu?“ (neu US-UP-03 AK-5), das Blatt ersetzt die kurze Meldung nach dem Update, außer die Versionsnummer ist dieselbe (3.12, US-UP-03 AK-1, AK-2); Hinweis am Ende der freundlichen Statistik (3.8, neu US-ST-07 AK-6) |
 
 ## Inhaltsverzeichnis
 
@@ -995,8 +995,8 @@ Bezug: FA-ST-11, E-99 → 3.8
 - **AK-2:** Gegeben der Schalter ist an, dann zeigt die Statistik keine Durststrecke (aktuelle und längste), keine Kennzahl „Letzter“ und keinen Rekord „Längste Durststrecke“, und „So rechnet die Statistik“ erklärt sie nicht (3.8).
 - **AK-3:** Gegeben der Schalter ist an und Partien mit Plätzen im Filter, dann hat der Balken der Platzverteilung keinen Abschnitt „Letzter“; jede Partie zählt bei ihrer Platzzahl.
 - **AK-4:** Gegeben der Schalter ist an, dann bleiben alle übrigen Kennzahlen, Rangliste, Podest, Rekorde, Diagramme und die Plätze einzelner Partien unverändert.
-- **AK-5:** Gegeben der Schalter ist an und die Statistik eines Tisches, dann steht an ihrem Ende klein „Freundliche Statistik · Einstellungen“; ein Tipp führt zu den Einstellungen und lässt den Schalter aufleuchten. *(neu in 0.52, E-109)*
 - **AK-5:** Gegeben ich schalte ihn aus, dann ist alles wie zuvor; die gespeicherten Daten haben sich nie geändert.
+- **AK-6:** Gegeben der Schalter ist an und die Statistik eines Tisches, dann steht an ihrem Ende klein „Freundliche Statistik · Einstellungen“; ein Tipp führt zu den Einstellungen und lässt den Schalter aufleuchten. *(neu in 0.52, E-109)*
 
 ### 4.11 Export und Import (EI)
 
