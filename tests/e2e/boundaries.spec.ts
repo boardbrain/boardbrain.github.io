@@ -567,6 +567,33 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     }
   });
 
+  test('I6-C: the design folded out with every accent, and pages in "Glas" with pattern', async ({
+    page,
+  }) => {
+    await seedBoundary(page);
+    await visit(page, '/einstellungen');
+    await page.getByRole('button', { name: /^Design/u }).click();
+    // "Tiefsee" has the longest row of fitting accents.
+    for (const name of ['Tiefsee', 'Glas']) {
+      await page.getByRole('radio', { name }).click();
+      await expect(page.getByText(`Passt zu ${name}`)).toBeVisible();
+      await page.getByRole('button', { name: /weitere Farben/u }).click();
+      await expect(page.getByText('Weitere', { exact: true })).toBeVisible();
+      await expectNoProblems(page, `design ${name}`);
+    }
+    await page.getByRole('switch', { name: /Muster im Hintergrund/u }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-pattern');
+    for (const hash of [
+      '/',
+      '/partie/neu',
+      `/verwaltung/gruppen/${LARGE}`,
+      `/verwaltung/gruppen/${LARGE}/bearbeiten`,
+      `/statistik/${LARGE}`,
+    ]) {
+      await visit(page, hash);
+    }
+  });
+
   test('I6-B: the hint of a table "Nur Catan" keeps the margins of the page', async ({ page }) => {
     await seedDatabase(page, [{ ...BOUNDARY_CATAN_TABLE, onlyCatan: true }]);
     await visit(page, '/einstellungen');

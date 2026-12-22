@@ -330,3 +330,113 @@ test.describe('US-NB-06 "Bildschirm beim Notizblock an" (design I6-B2)', () => {
     await expect(row).toContainText('Geht auf diesem Gerät nicht');
   });
 });
+
+test.describe('US-GB-01 designs, accent colour and pattern (design I6-C)', () => {
+  const root = (page: Page): Locator => page.locator('html');
+  const accents = (page: Page): Locator => page.getByRole('radiogroup', { name: 'Akzentfarbe' });
+  const statusBar = (page: Page): Locator => page.locator('meta[name="theme-color"]');
+
+  async function openDesign(page: Page): Promise<void> {
+    await page.goto('/#/einstellungen');
+    await page.getByRole('button', { name: /^Design/u }).click();
+    await expect(accents(page)).toBeVisible();
+  }
+
+  // The colour of the page and of the strip behind the status bar of iPhone and iPad.
+  function painted(page: Page): Promise<readonly string[]> {
+    return page.evaluate(() =>
+      ['html', '.statusBarStrip'].map((selector) => {
+        const element = document.querySelector(selector);
+        return element === null ? '' : getComputedStyle(element).backgroundColor;
+      }),
+    );
+  }
+
+  test('AK-1 to AK-3: design and accent show at once in the whole app and stay', async ({
+    page,
+  }) => {
+    await openDesign(page);
+    const wood = await painted(page);
+    const woodBar = await statusBar(page).getAttribute('content');
+    await accents(page).getByRole('radio', { name: 'Moos' }).click();
+    await expect(root(page)).toHaveAttribute('data-accent', 'moss');
+
+    // S2: another design brings its own accent back.
+    await page.getByRole('radio', { name: 'Wald' }).click();
+    await expect(root(page)).toHaveAttribute('data-theme', 'forest');
+    await expect(root(page)).not.toHaveAttribute('data-accent');
+    await expect(accents(page).getByRole('radio', { name: 'Grün, Standard' })).toBeChecked();
+    const forest = await painted(page);
+    expect(forest[0]).not.toBe(wood[0]);
+    expect(forest[1]).toBe(forest[0]);
+    await expect(statusBar(page)).not.toHaveAttribute('content', woodBar ?? '');
+
+    // F3: one of the others folds out and stays in sight after a reload.
+    await accents(page).getByRole('button', { name: '4 weitere Farben' }).click();
+    await accents(page).getByRole('radio', { name: 'Himmel' }).click();
+    await expect(root(page)).toHaveAttribute('data-accent', 'sky');
+    await page.reload();
+    await expect(root(page)).toHaveAttribute('data-theme', 'forest');
+    await expect(root(page)).toHaveAttribute('data-accent', 'sky');
+    await page.getByRole('button', { name: /^Design Wald/u }).click();
+    await expect(accents(page).getByRole('radio', { name: 'Himmel' })).toBeChecked();
+    await page.goto('/#/statistik');
+    expect(await painted(page)).toEqual(forest);
+  });
+
+  test('AK-3: the next start shows the design before the app has loaded', async ({ page }) => {
+    await openDesign(page);
+    await page.getByRole('radio', { name: 'Glas' }).click();
+    await expect(root(page)).toHaveAttribute('data-theme', 'glass');
+    await page.getByRole('switch', { name: /Muster im Hintergrund/u }).click();
+    await expect(root(page)).toHaveAttribute('data-pattern');
+    const glass = await painted(page);
+    const bar = await statusBar(page).getAttribute('content');
+
+    let letAppLoad = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      letAppLoad = resolve;
+    });
+    await page.route(/\/assets\/.*\.js$/u, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.reload({ waitUntil: 'commit' });
+    await expect(root(page)).toHaveAttribute('data-theme', 'glass');
+    await expect(root(page)).toHaveAttribute('data-pattern');
+    await expect(statusBar(page)).toHaveAttribute('content', bar ?? '');
+    await expect.poll(() => painted(page)).toEqual(glass);
+    await expect(page.locator('#root')).toBeEmpty();
+
+    letAppLoad();
+    await expect(page.getByRole('heading', { level: 1, name: 'Einstellungen' })).toBeVisible();
+    await expect(root(page)).toHaveAttribute('data-theme', 'glass');
+  });
+
+  test('AK-6: the pattern lies over the background, off by default', async ({ page }) => {
+    const layers = (): Promise<number> =>
+      root(page).evaluate(
+        (element) => getComputedStyle(element).backgroundImage.split('url(').length - 1,
+      );
+    await openDesign(page);
+    expect(await layers()).toBe(0);
+    const pattern = page.getByRole('switch', { name: /Muster im Hintergrund/u });
+    await pattern.click();
+    await expect(pattern).toHaveAttribute('aria-checked', 'true');
+    await expect.poll(layers).toBe(1);
+    await page.reload();
+    await expect.poll(layers).toBe(1);
+  });
+
+  test('U1: quick changes end with the last design, and the app stays usable', async ({ page }) => {
+    await openDesign(page);
+    for (const name of ['Tiefsee', 'Glas', 'Wald']) {
+      await page.getByRole('radio', { name }).click();
+    }
+    await expect(page.getByRole('radio', { name: 'Wald' })).toBeChecked();
+    await expect(root(page)).toHaveAttribute('data-theme', 'forest');
+    await page.getByRole('link', { name: 'Verwaltung' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Verwaltung' })).toBeVisible();
+    await expect(root(page)).toHaveAttribute('data-theme', 'forest');
+  });
+});
