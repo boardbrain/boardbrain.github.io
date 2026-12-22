@@ -31,13 +31,14 @@ function parts(text: string): readonly string[] {
   const result: string[] = [];
   let depth = 0;
   let start = 0;
-  [...text].forEach((char, index) => {
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text.charAt(index);
     depth += char === '(' ? 1 : char === ')' ? -1 : 0;
     if (char === ',' && depth === 0) {
       result.push(text.slice(start, index).trim());
       start = index + 1;
     }
-  });
+  }
   return [...result, text.slice(start).trim()];
 }
 
@@ -70,7 +71,7 @@ function colorOf(value: string, design: ReadonlyMap<string, string>): Rgba {
   if (hex === undefined) {
     throw new Error(`Unknown colour ${value}`);
   }
-  const long = hex.length <= 4 ? [...hex].map((digit) => digit + digit).join('') : hex;
+  const long = hex.length <= 4 ? hex.replaceAll(/./gu, '$&$&') : hex;
   const at = (index: number): number => Number.parseInt(long.slice(index, index + 2), 16);
   return [at(0), at(2), at(4), long.length === 8 ? at(6) / 255 : 1];
 }
@@ -154,7 +155,7 @@ describe('US-GB-01 designs and accents of the settings', () => {
     }
   });
 
-  it('AK-6: every design has a pattern for the app and one for its tile', () => {
+  it('AK-5: every design has a pattern for the app and one for its tile', () => {
     for (const theme of THEMES) {
       expect(designOf(theme).get('--pattern-art')).toBe(`url('./patterns/${theme}.svg')`);
       expect(designOf(theme).get('--pattern-tile-art')).toBe(`url('./patterns/${theme}-tile.svg')`);

@@ -48,7 +48,7 @@ export type AppSettings = {
   readonly theme: Theme;
   /** Chosen accent colour, or `null` for the default accent of the design (US-GB-01 AK-2). */
   readonly accent: AccentColor | null;
-  /** "Muster im Hintergrund": a fine pattern that suits the design (US-GB-01 AK-6). */
+  /** "Muster im Hintergrund": a fine pattern that suits the design (US-GB-01 AK-5). */
   readonly showsPattern: boolean;
   /** "Ich hasse Catan!": Catan is hidden in the whole app (US-SP-05, FA-SP-06). */
   readonly hidesCatan: boolean;
@@ -76,7 +76,7 @@ export const SETTING_NAMES = [
 ] as const satisfies readonly (keyof AppSettings)[];
 
 /**
- * The settings before the user changes any (US-GB-01 AK-1, AK-2, AK-6; US-SP-05 AK-1;
+ * The settings before the user changes any (US-GB-01 AK-1, AK-2, AK-5; US-SP-05 AK-1;
  * US-NB-06 AK-1; US-ST-07 AK-1): "Holz" with its own accent, every switch off.
  */
 export const DEFAULT_SETTINGS: AppSettings = {

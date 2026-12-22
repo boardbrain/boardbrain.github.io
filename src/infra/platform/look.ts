@@ -13,7 +13,7 @@ export type LookScope = {
   readonly getComputedStyle: (element: Element) => Pick<CSSStyleDeclaration, 'getPropertyValue'>;
 };
 
-/** Shows a look in the whole app (US-GB-01 AK-1, AK-2, AK-6). */
+/** Shows a look in the whole app (US-GB-01 AK-1, AK-2, AK-5). */
 export type LookPainter = {
   /** Whether the document already shows this look, e.g. after the first frame. */
   isShown(look: Look): boolean;

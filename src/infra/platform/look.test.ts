@@ -37,7 +37,7 @@ afterEach(() => {
 });
 
 describe('US-GB-01 showing the look', () => {
-  it('AK-1, AK-2, AK-6: sets design, accent, pattern and the colour of the status bar', () => {
+  it('AK-1, AK-2, AK-5: sets design, accent, pattern and the colour of the status bar', () => {
     const painter = createLookPainter();
     expect(painter.isShown(GLASS)).toBe(false);
     painter.show(GLASS);

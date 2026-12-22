@@ -413,7 +413,7 @@ test.describe('US-GB-01 designs, accent colour and pattern (design I6-C)', () =>
     await expect(root(page)).toHaveAttribute('data-theme', 'glass');
   });
 
-  test('AK-6: the pattern lies over the background, off by default', async ({ page }) => {
+  test('AK-5: the pattern lies over the background, off by default', async ({ page }) => {
     const layers = (): Promise<number> =>
       root(page).evaluate(
         (element) => getComputedStyle(element).backgroundImage.split('url(').length - 1,

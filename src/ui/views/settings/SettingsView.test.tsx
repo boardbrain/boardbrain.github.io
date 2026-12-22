@@ -242,7 +242,7 @@ describe('US-GB-01 designs and accent colour (design I6-C)', () => {
     expect(accentNames()).toEqual(['Blau, Standard', 'Bernstein', 'Petrol', 'Himmel', 'Violett']);
   });
 
-  it('AK-6: the pattern is off by default, switches at once and stays stored', async () => {
+  it('AK-5: the pattern is off by default, switches at once and stays stored', async () => {
     const user = userEvent.setup();
     const { db } = renderWithApp(<SettingsView build={BUILD} />);
     await openDesign(user);

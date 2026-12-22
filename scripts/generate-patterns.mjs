@@ -1,4 +1,4 @@
-// Generates the patterns of the designs in src/ui/styles/patterns (US-GB-01 AK-6, design I6-C):
+// Generates the patterns of the designs in src/ui/styles/patterns (US-GB-01 AK-5, design I6-C):
 // annual rings for "Holz", swell for "Tiefsee", bark for "Wald" and facets for "Glas". Run with
 // `npm run patterns` after a change; the files are committed. Two versions each: one for the
 // background of the app, faint, fine and gone after the upper third (D4), and a stronger one for

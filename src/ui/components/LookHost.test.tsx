@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 describe('US-GB-01 the look of the whole app', () => {
-  it('AK-1, AK-2, AK-3, AK-6: follows the stored settings and keeps the copy for the start', async () => {
+  it('AK-1, AK-2, AK-3, AK-5: follows the stored settings and keeps the copy for the start', async () => {
     const { db } = renderWithApp(<LookHost />);
     await waitFor(() => {
       expect(shown()).toEqual(['wood', null, null]);

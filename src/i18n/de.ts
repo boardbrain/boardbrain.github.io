@@ -1628,7 +1628,7 @@ export const de = {
     bildschirmNie: 'Geht auf diesem Gerät nicht',
     bildschirmAbgelehnt: 'Gerät lehnt es gerade ab',
     freundlichHinweis: 'Ohne Durststrecken und „Letzter“',
-    // US-GB-01 AK-6, design I6-C T1.
+    // US-GB-01 AK-5, design I6-C T1.
     musterHinweis: 'Passend zum Design',
     // US-GB-01 AK-2, design I6-C F3: fitting accents first, the others fold out.
     akzentPasst: 'Passt zu {design}',

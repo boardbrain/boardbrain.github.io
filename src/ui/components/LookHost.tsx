@@ -9,7 +9,7 @@ const FLOW = { duration: 0.33, ease: 'easeInOut' } as const;
 
 /**
  * Shows the design, the accent colour and the pattern of the settings in the whole app (US-GB-01
- * AK-1, AK-2, AK-6), also after a change in another window or by an import. Draws nothing itself.
+ * AK-1, AK-2, AK-5), also after a change in another window or by an import. Draws nothing itself.
  */
 export function LookHost(): null {
   const { db, look: painter } = useAppDependencies();

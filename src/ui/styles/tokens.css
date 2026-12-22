@@ -514,7 +514,7 @@
   --page-padding-side: 16px;
   --page-head-height: 52px;
 
-  /* The pattern over the background, only when switched on (US-GB-01 AK-6), see below. */
+  /* The pattern over the background, only when switched on (US-GB-01 AK-5), see below. */
   --pattern: none;
 
   /* Pressed state (K-4, NFA-GB-04): cards rise and darken, controls shimmer in their text colour */
@@ -644,7 +644,7 @@
   --shadow-stats-box: var(--shadow-box);
 }
 
-/* "Muster im Hintergrund" (US-GB-01 AK-6) switched on. */
+/* "Muster im Hintergrund" (US-GB-01 AK-5) switched on. */
 :root[data-pattern] {
   --pattern: var(--pattern-art);
 }

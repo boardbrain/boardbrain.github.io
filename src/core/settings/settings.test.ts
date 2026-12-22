@@ -24,7 +24,7 @@ const CHOSEN: AppSettings = {
   friendlyStatistics: true,
 };
 
-describe('Settings defaults (US-GB-01 AK-1, AK-2, AK-6; US-SP-05 AK-1; US-NB-06 AK-1; US-ST-07 AK-1)', () => {
+describe('Settings defaults (US-GB-01 AK-1, AK-2, AK-5; US-SP-05 AK-1; US-NB-06 AK-1; US-ST-07 AK-1)', () => {
   it('starts with "Holz", its own accent and every switch off', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       theme: 'wood',
