@@ -1,3 +1,4 @@
+import type { UpdateNote } from '@/app/ports';
 import type { TextKey } from '@/i18n/t';
 import {
   ArchiveIcon,
@@ -73,4 +74,15 @@ export function newsOf(
   const index = releases.findIndex((release) => release.version === version);
   const current = releases[index];
   return current === undefined ? null : { current, earlier: releases.slice(index + 1) };
+}
+
+/**
+ * What to show by itself after a reload (US-UP-03 AK-1, AK-2): the news of the new version, `null`
+ * after the way back and after another build with the same number, as the builds between two
+ * releases have it (E-110). Only whether the numbers are the same counts, never which is higher
+ * (R8, E-73). A note without the number before comes from 0.5.0 or older, thus from an older
+ * version.
+ */
+export function newsAfterReload(note: UpdateNote | null): NewsOfVersion | null {
+  return note?.kind === 'updated' && note.from !== note.version ? newsOf(note.version) : null;
 }

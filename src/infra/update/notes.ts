@@ -6,6 +6,7 @@ const NOTE_KEY = 'boardbrain-update-note';
 const NOTE = v.object({
   kind: v.picklist(['updated', 'back']),
   version: v.string(),
+  from: v.optional(v.string()),
 });
 
 /** The storage of the browser tab as far as the notes need it; passed in for tests. */

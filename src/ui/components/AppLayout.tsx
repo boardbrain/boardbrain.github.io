@@ -4,7 +4,7 @@ import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { t } from '@/i18n/t';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { NewsSheet } from '@/ui/views/news/NewsSheet';
-import { newsOf } from '@/ui/views/news/releaseNews';
+import { newsAfterReload } from '@/ui/views/news/releaseNews';
 import { useScreenDuringScorePad } from '@/ui/views/scorepad/useScreenDuringScorePad';
 import { cx } from './classNames';
 import { FloatingBanner } from './FloatingBanner';
@@ -46,8 +46,9 @@ const AREAS: readonly HandArea[] = [
  * the logo (I2-G). The diagnostics view belongs to the card "Einstellungen" (design I6-B G1). Phones in landscape only see a hint to turn the phone (NFA-PL-04, E-29). Animations
  * follow the system setting to reduce motion. A long press with a finger opens no browser menu
  * anywhere in the app (K-4). Every page starts at its top, back returns to the place it was left
- * (PO 27.11.2026). After an update "Was ist neu?" opens once (US-UP-03, design I6-B2 N1); after the
- * way back, or without texts for the version, a note floats at the top once (design I4-D N1, S1).
+ * (PO 27.11.2026). After an update to a new version "Was ist neu?" opens once (US-UP-03, design
+ * I6-B2 N1); after the way back, another build of the same version or without texts for the
+ * version, a note floats at the top once (design I4-D N1, S1).
  * During a score pad the screen stays on if the settings say so (US-NB-06). Messages that outlive a page, e.g. after deleting, float from the `MessageHost`
  * (design I5-B).
  */
@@ -61,8 +62,8 @@ export function AppLayout(): React.JSX.Element {
   useEffect(() => suppressTouchContextMenu(document), []);
   const { updateNote: noteAtStart } = useAppDependencies();
   const [updateNote, setUpdateNote] = useState(noteAtStart);
-  // AK-2: never after the way back; the first installation leaves no note.
-  const news = updateNote?.kind === 'updated' ? newsOf(updateNote.version) : null;
+  // US-UP-03 AK-2: the first installation leaves no note.
+  const news = newsAfterReload(updateNote);
   const closeNote = (): void => {
     setUpdateNote(null);
   };

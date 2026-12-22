@@ -36,9 +36,22 @@ describe('US-UP-02 the note after an update (design I4-D N1, S1)', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Aktualisiert auf 0.3.9');
   });
 
+  it('US-UP-03 AK-2: another build of the same version only tells that it runs (E-110)', () => {
+    renderAt('/', { kind: 'updated', version: __APP_VERSION__, from: __APP_VERSION__ });
+
+    expect(screen.getByRole('status')).toHaveTextContent(`Aktualisiert auf ${__APP_VERSION__}`);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('US-UP-03 AK-1: an update from 0.5.0, which does not name itself, opens it', () => {
+    renderAt('/', { kind: 'updated', version: __APP_VERSION__ });
+
+    expect(screen.getByRole('dialog', { name: 'Was ist neu?' })).toBeInTheDocument();
+  });
+
   it('US-UP-03 AK-1: with texts for the version "Was ist neu?" opens once instead', async () => {
     const user = userEvent.setup();
-    renderAt('/', { kind: 'updated', version: __APP_VERSION__ });
+    renderAt('/', { kind: 'updated', version: __APP_VERSION__, from: '0.4.9' });
 
     const sheet = screen.getByRole('dialog', { name: 'Was ist neu?' });
     expect(sheet).toHaveTextContent(`Aktualisiert auf ${__APP_VERSION__}`);

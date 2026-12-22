@@ -518,6 +518,8 @@ export type UpdateNote = {
   readonly kind: 'updated' | 'back';
   /** Version number of the build that should run now. */
   readonly version: string;
+  /** Version number of the build before an update; builds up to 0.5.0 did not write it. */
+  readonly from?: string | undefined;
 };
 
 /**

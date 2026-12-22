@@ -158,6 +158,9 @@ function buildInformation(info: BuildInfo): Plugin {
 // a version of the database schema to the build, one whose upgrade works ("upgrade") or fails
 // ("failing-upgrade"). Never set for a published build; the published code does not change.
 const TEST_SCHEMA = process.env.BOARDBRAIN_TEST_SCHEMA ?? '';
+// Likewise BOARDBRAIN_TEST_VERSION: a build with another version number, for the update to a new
+// version instead of another build of the same one (US-UP-03).
+const APP_VERSION = process.env.BOARDBRAIN_TEST_VERSION ?? packageJson.version;
 
 function testSchema(): Plugin {
   const upgrade =
@@ -261,7 +264,7 @@ export default defineConfig(({ mode }) => {
   const builtAt = new Date().toISOString();
   const info: BuildInfo = {
     buildId: `${builtAt}-${commit === '' ? 'unknown' : commit}`,
-    version: packageJson.version,
+    version: APP_VERSION,
     commit,
     builtAt,
     dbVersion: latestSchemaVersion() + (TEST_SCHEMA === '' ? 0 : 1),
@@ -282,7 +285,7 @@ export default defineConfig(({ mode }) => {
       alias: { '@': path.resolve(import.meta.dirname, 'src') },
     },
     define: {
-      __APP_VERSION__: JSON.stringify(packageJson.version),
+      __APP_VERSION__: JSON.stringify(APP_VERSION),
       __BUILD_COMMIT__: JSON.stringify(commit),
       __BUILD_TIME__: JSON.stringify(builtAt),
       __BUILD_ID__: JSON.stringify(info.buildId),
