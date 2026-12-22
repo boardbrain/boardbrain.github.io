@@ -13,6 +13,7 @@ import type { ScreenKeeper, UpdateNote } from '@/app/ports';
 import type { RandomSource } from '@/core/random';
 import type { BoardBrainDb } from '@/infra/db/database';
 import type { InstallPrompt } from '@/infra/platform/installPrompt';
+import type { LookPainter } from '@/infra/platform/look';
 import type { PlatformInfo } from '@/infra/platform/platform';
 import type { StorageProtection } from '@/infra/platform/storage';
 
@@ -34,7 +35,7 @@ export type AppDependencies = {
   readonly exports: ExportService;
   /** Importing export files (Architecture 8.4); the views follow with I4-F. */
   readonly imports: ImportService;
-  /** Changing the settings (US-SP-05, Architecture 4.4); the page follows with I6-B. */
+  /** Changing the settings (US-GB-01, US-SP-05, US-NB-06, US-ST-07, Architecture 4.4). */
   readonly settings: SettingsService;
   /**
    * Decorative chance of the views, e.g. which card is pulled out when mixing (Architecture
@@ -51,6 +52,8 @@ export type AppDependencies = {
   readonly installPrompt: InstallPrompt;
   /** Keeping the screen on during a score pad (US-NB-06, Architecture 12.5). */
   readonly screenKeeper: ScreenKeeper;
+  /** Showing design, accent and pattern in the document (US-GB-01, Architecture 13.4). */
+  readonly look: LookPainter;
   /** Controlled updates (Architecture 11.3, ADR-035). */
   readonly updates: UpdateService;
   /** What to tell once after the app loaded anew on another build (design I4-D N1). */

@@ -1,0 +1,187 @@
+/* The unfolded row "Design" (US-GB-01, design I6-C): tiles, pattern and accent colours. */
+.body {
+  display: grid;
+  gap: 14px;
+  padding: 12px 10px 14px;
+}
+
+.box {
+  container-type: inline-size;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@container (width >= 30rem) {
+  .tiles {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.tile {
+  display: grid;
+  gap: 6px;
+  padding: 6px 6px 8px;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: center;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.tile[aria-checked='true'] {
+  border-color: var(--color-accent-text);
+  box-shadow: inset 0 0 0 1px var(--color-accent-text);
+}
+
+.tile[aria-checked='true'] .tileName {
+  color: var(--color-accent-text);
+}
+
+/* A page of the app in small, in the colours of its own design. */
+.picture {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  height: 92px;
+  padding: 10px 9px;
+  overflow: hidden;
+  background-color: var(--color-surface);
+  background-image: var(--background-image);
+  background-repeat: no-repeat;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+}
+
+.withPattern {
+  background-image: var(--pattern-tile-art), var(--background-image);
+}
+
+.pictureTitle {
+  width: 46%;
+  height: 7px;
+  background: var(--color-text);
+  border-radius: 5px;
+}
+
+.pictureBox {
+  height: 24px;
+  padding: 6px 6px 0;
+  margin-top: 3px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+}
+
+.pictureLine {
+  display: block;
+  width: 55%;
+  height: 4px;
+  background: var(--color-text-muted);
+  border-radius: 5px;
+}
+
+.pictureButton {
+  justify-self: end;
+  width: 42%;
+  height: 14px;
+  margin-top: 3px;
+  background: var(--color-accent);
+  border-radius: 999px;
+}
+
+/* The switch over the whole width, divided like the rows of the box around it. */
+.pattern {
+  margin: 0 -10px;
+  border: solid var(--color-border);
+  border-width: 1px 0;
+}
+
+.accents {
+  display: grid;
+  gap: 14px;
+}
+
+.head {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 0 4px;
+  margin: 0;
+  font-size: var(--font-size-small);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.group {
+  display: block;
+  padding: 0 4px;
+  margin-bottom: 6px;
+  font-size: var(--font-size-tiny);
+  color: var(--color-text-muted);
+}
+
+.others {
+  margin-top: 12px;
+}
+
+.row {
+  display: grid;
+  justify-content: space-between;
+  max-width: 26rem;
+}
+
+.accent {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  padding: 0;
+  color: var(--color-text);
+  background: transparent;
+  border-radius: 50%;
+}
+
+.dot,
+.more {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.dot {
+  color: var(--color-on-accent);
+}
+
+.accent[aria-checked='true'] .dot {
+  box-shadow:
+    0 0 0 2px var(--color-surface-raised-solid),
+    0 0 0 4px var(--color-text);
+}
+
+/* The small dot below the default accent of the design (S2). */
+.standard {
+  position: absolute;
+  bottom: -5px;
+  width: 5px;
+  height: 5px;
+  background: var(--color-text-muted);
+  border-radius: 50%;
+}
+
+.more {
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  background: var(--color-surface-overlay);
+  border: 1px solid var(--color-border);
+}

@@ -1628,6 +1628,17 @@ export const de = {
     bildschirmNie: 'Geht auf diesem Gerät nicht',
     bildschirmAbgelehnt: 'Gerät lehnt es gerade ab',
     freundlichHinweis: 'Ohne Durststrecken und „Letzter“',
+    // US-GB-01 AK-6, design I6-C T1.
+    musterHinweis: 'Passend zum Design',
+    // US-GB-01 AK-2, design I6-C F3: fitting accents first, the others fold out.
+    akzentPasst: 'Passt zu {design}',
+    akzentWeitere: 'Weitere',
+    akzentWeitereZahl: '+{anzahl}',
+    akzentWeniger: '–',
+    akzentWeitereZeigen: '{anzahl} weitere Farben',
+    akzentWeitereAusblenden: 'Weitere ausblenden',
+    akzentStandard: '{name}, Standard',
+    akzentWert: '{name} · Standard',
     // The chosen design, followed by a dot in the accent colour.
     designWert: '{design} ·',
     // US-UP-01 AK-5.
@@ -1643,6 +1654,7 @@ export const de = {
     namen: {
       theme: 'Design',
       accent: 'Akzentfarbe',
+      showsPattern: 'Muster im Hintergrund',
       hidesCatan: 'Ich hasse Catan!',
       keepsScreenOn: 'Bildschirm beim Notizblock',
       friendlyStatistics: 'Freundliche Statistik',
@@ -1655,11 +1667,13 @@ export const de = {
     },
     akzente: {
       standard: 'Standard',
-      indigo: 'Indigo',
-      blue: 'Blau',
-      teal: 'Türkis',
-      green: 'Grün',
       amber: 'Bernstein',
+      moss: 'Moos',
+      green: 'Grün',
+      teal: 'Petrol',
+      sky: 'Himmel',
+      blue: 'Blau',
+      violet: 'Violett',
       berry: 'Beere',
     },
     an: 'an',

@@ -11,7 +11,7 @@ describe('FA-EI-10 The differing settings of a file (design I6-B I1)', () => {
       ),
     ).toEqual([
       'Design: Tiefsee statt Holz',
-      'Akzentfarbe: Türkis statt Standard',
+      'Akzentfarbe: Petrol statt Standard',
       'Ich hasse Catan!: an statt aus',
       'Freundliche Statistik: an statt aus',
     ]);

@@ -223,7 +223,7 @@
   place-items: center;
   width: 64px;
   height: 64px;
-  color: var(--color-surface-raised);
+  color: var(--color-surface-raised-solid);
   background: var(--color-status-ok);
   border-radius: 50%;
 }

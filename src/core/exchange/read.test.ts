@@ -205,6 +205,7 @@ describe('US-EI-03 AK-4, AK-10 reading an export file', () => {
     const settings = {
       theme: 'glass',
       accent: null,
+      showsPattern: true,
       hidesCatan: true,
       keepsScreenOn: false,
       friendlyStatistics: true,

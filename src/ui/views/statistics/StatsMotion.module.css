@@ -75,3 +75,8 @@
   font-weight: 600;
   opacity: 0.75;
 }
+
+/* On the accent fill the small number needs the full contrast. */
+.segment[aria-checked='true'] .note {
+  opacity: 1;
+}

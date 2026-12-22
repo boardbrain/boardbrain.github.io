@@ -2,8 +2,8 @@ import type { AppSettings, SettingsChanges } from '@/core/settings';
 import { t, type TextKey } from '@/i18n/t';
 import { accentName, themeName } from '@/ui/views/settings/settingNames';
 
-// The settings that are switched on or off, in the order of the settings.
-const SWITCHES = ['hidesCatan', 'keepsScreenOn', 'friendlyStatistics'] as const;
+// The settings that are switched on or off, in the order of `SETTING_NAMES`.
+const SWITCHES = ['showsPattern', 'hidesCatan', 'keepsScreenOn', 'friendlyStatistics'] as const;
 
 function onOff(isOn: boolean): string {
   return t(isOn ? 'einstellungen.an' : 'einstellungen.aus');

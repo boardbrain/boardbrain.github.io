@@ -54,7 +54,7 @@
 .ring1 {
   box-shadow:
     0 0 0 2px var(--color-surface),
-    0 0 0 4px var(--color-accent-text),
+    0 0 0 4px var(--color-gold),
     var(--shadow-stats-leader);
 }
 
@@ -75,7 +75,7 @@
   top: -58%;
   left: 50%;
   display: grid;
-  color: var(--color-accent-text);
+  color: var(--color-gold);
   transform: translateX(-50%) rotate(-8deg);
 }
 
@@ -89,7 +89,7 @@
   background: var(--gradient-stats-hero), var(--color-surface-raised);
   border: 1px solid var(--color-border);
   border-radius: 16px;
-  box-shadow: inset 0 1px 0 var(--color-stats-edge);
+  box-shadow: var(--shadow-stats-box);
 }
 
 .glow {
@@ -188,7 +188,7 @@
 
 .stepFirst .stepNumber {
   font-size: 1.75rem;
-  color: var(--color-accent-text);
+  color: var(--color-gold);
 }
 
 .stepValue small {
@@ -213,7 +213,7 @@
 
 .block1 {
   background: var(--gradient-podium-1);
-  box-shadow: inset 0 2px 0 var(--color-accent-text);
+  box-shadow: inset 0 2px 0 var(--color-gold);
 }
 
 .block2 {
@@ -360,7 +360,7 @@
   background: var(--color-surface-raised);
   border: 1px solid var(--color-border);
   border-radius: 16px;
-  box-shadow: inset 0 1px 0 var(--color-stats-edge);
+  box-shadow: var(--shadow-stats-box);
 }
 
 .card > li + li {
@@ -397,7 +397,7 @@
 }
 
 .rank1 {
-  color: var(--color-accent-text);
+  color: var(--color-gold);
 }
 
 .rank2 {
@@ -447,7 +447,7 @@
 }
 
 .barGold {
-  background: var(--color-accent-text);
+  background: var(--color-gold);
 }
 
 .rankValue {
@@ -489,11 +489,11 @@
 }
 
 .formWin {
-  background: var(--color-accent-text);
+  background: var(--color-gold);
 }
 
 .formDraw {
-  box-shadow: inset 0 0 0 1.5px var(--color-accent-text);
+  box-shadow: inset 0 0 0 1.5px var(--color-gold);
 }
 
 .formNone {
@@ -659,7 +659,7 @@
 }
 
 .place1 {
-  background: var(--color-accent-text);
+  background: var(--color-gold);
 }
 
 .place2 {

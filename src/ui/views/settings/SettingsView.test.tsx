@@ -1,7 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { ScreenKeeper } from '@/app/ports';
+import type { BoardBrainDb } from '@/infra/db/database';
 import { renderWithApp } from '@tests/support/renderWithApp';
 import { SettingsView } from './SettingsView';
 
@@ -151,16 +152,107 @@ describe('US-UP-03 AK-3 "Was ist neu?" at the version', () => {
   });
 });
 
-describe('Design I6-B A3: the whole page of I6 from the start', () => {
-  it('shows the design of I6-C greyed and not tappable, without a note', async () => {
-    renderWithApp(<SettingsView build={BUILD} />);
+describe('US-GB-01 designs and accent colour (design I6-C)', () => {
+  const storedLook = async (db: BoardBrainDb): Promise<unknown> =>
+    (await db.meta.get('settings'))?.value;
 
-    expect(await screen.findByText('Holz ·')).toBeInTheDocument();
+  async function openDesign(user: UserEvent): Promise<void> {
+    await user.click(await screen.findByRole('button', { name: /^Design/u }));
+  }
+  const accents = (): HTMLElement => screen.getByRole('radiogroup', { name: 'Akzentfarbe' });
+  const accentNames = (): readonly (string | null)[] =>
+    within(accents())
+      .getAllByRole('radio')
+      .map((radio) => radio.getAttribute('aria-label'));
+
+  it('names the chosen design in its row, folded in at first', async () => {
+    const user = userEvent.setup();
+    renderWithApp(<SettingsView build={BUILD} />);
+    const row = await screen.findByRole('button', { name: /^Design/u });
+    expect(row).toHaveTextContent('Holz ·');
+    expect(row).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     // PO 19.12.2026: no headings below the title
     expect(screen.getAllByRole('heading').map((heading) => heading.textContent)).toEqual([
       'Einstellungen',
     ]);
-    expect(screen.queryByRole('button', { name: /Design/u })).not.toBeInTheDocument();
-    expect(screen.queryByText(/später|bald|kommt/iu)).not.toBeInTheDocument();
+
+    await user.click(row);
+    expect(row).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      within(screen.getByRole('radiogroup', { name: 'Design' }))
+        .getAllByRole('radio')
+        .map((radio) => radio.textContent),
+    ).toEqual(['Holz', 'Tiefsee', 'Wald', 'Glas']);
+    expect(screen.getByRole('radio', { name: 'Holz' })).toBeChecked();
+  });
+
+  it('AK-2: offers the fitting accents first, the standard marked, the others on demand', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<SettingsView build={BUILD} />);
+    await openDesign(user);
+    expect(screen.getByText('Passt zu Holz')).toBeInTheDocument();
+    expect(accentNames()).toEqual(['Bernstein, Standard', 'Moos', 'Petrol', 'Beere']);
+    expect(within(accents()).getByRole('radio', { name: 'Bernstein, Standard' })).toBeChecked();
+
+    const more = within(accents()).getByRole('button', { name: '4 weitere Farben' });
+    expect(more).toHaveTextContent('+4');
+    await user.click(more);
+    expect(accentNames().slice(4)).toEqual(['Grün', 'Himmel', 'Blau', 'Violett']);
+    expect(within(accents()).getByRole('button', { name: 'Weitere ausblenden' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+
+    // One of the others is chosen: it stays in sight, so there is nothing to fold in.
+    await user.click(within(accents()).getByRole('radio', { name: 'Violett' }));
+    await waitFor(() => {
+      expect(within(accents()).getByRole('radio', { name: 'Violett' })).toBeChecked();
+    });
+    expect(within(accents()).queryByRole('button')).not.toBeInTheDocument();
+    expect(await storedLook(db)).toMatchObject({ accent: 'violet' });
+
+    // The standard is stored as "none chosen".
+    await user.click(within(accents()).getByRole('radio', { name: 'Bernstein, Standard' }));
+    await waitFor(async () => {
+      expect(await storedLook(db)).toMatchObject({ accent: null });
+    });
+    expect(screen.getByText('Bernstein · Standard')).toBeInTheDocument();
+  });
+
+  it('AK-1, AK-2, AK-3: another design is stored and brings its own accent back', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<SettingsView build={BUILD} />);
+    await db.meta.put({ key: 'settings', value: { theme: 'wood', accent: 'moss' } });
+    await openDesign(user);
+    await waitFor(() => {
+      expect(within(accents()).getByRole('radio', { name: 'Moos' })).toBeChecked();
+    });
+
+    // Tapping the chosen design again changes nothing.
+    await user.click(screen.getByRole('radio', { name: 'Holz' }));
+    expect(await storedLook(db)).toEqual({ theme: 'wood', accent: 'moss' });
+
+    await user.click(screen.getByRole('radio', { name: 'Tiefsee' }));
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: 'Tiefsee' })).toBeChecked();
+    });
+    expect(await storedLook(db)).toEqual({ theme: 'ocean', accent: null });
+    expect(screen.getByRole('button', { name: /^Design/u })).toHaveTextContent('Tiefsee ·');
+    expect(accentNames()).toEqual(['Blau, Standard', 'Bernstein', 'Petrol', 'Himmel', 'Violett']);
+  });
+
+  it('AK-6: the pattern is off by default, switches at once and stays stored', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<SettingsView build={BUILD} />);
+    await openDesign(user);
+    const pattern = screen.getByRole('switch', { name: /Muster im Hintergrund/u });
+    expect(pattern).toHaveAttribute('aria-checked', 'false');
+    expect(pattern).toHaveTextContent('Passend zum Design');
+    await user.click(pattern);
+    await waitFor(() => {
+      expect(pattern).toHaveAttribute('aria-checked', 'true');
+    });
+    expect(await storedLook(db)).toMatchObject({ showsPattern: true });
   });
 });

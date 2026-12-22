@@ -83,6 +83,7 @@ describe('US-SP-05, US-GB-01, US-NB-06, US-ST-07 settings on the database', () =
     const changed: AppSettings = {
       theme: 'glass',
       accent: 'berry',
+      showsPattern: true,
       hidesCatan: true,
       keepsScreenOn: true,
       friendlyStatistics: true,
@@ -211,6 +212,7 @@ describe('FA-EI-09, FA-EI-10, FA-DS-07 settings in backups on the database', () 
   const OTHER: AppSettings = {
     theme: 'ocean',
     accent: 'teal',
+    showsPattern: true,
     hidesCatan: true,
     keepsScreenOn: true,
     friendlyStatistics: true,

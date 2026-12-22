@@ -40,7 +40,7 @@
   font-size: 13px;
   font-weight: 800;
   color: var(--color-surface);
-  border: 2px solid var(--color-surface-raised);
+  border: 2px solid var(--color-surface-raised-solid);
   border-radius: 50%;
 }
 
@@ -63,8 +63,8 @@
   width: 18px;
   height: 18px;
   color: var(--color-surface);
-  background: var(--color-accent-text);
-  border: 2px solid var(--color-surface-raised);
+  background: var(--color-gold);
+  border: 2px solid var(--color-surface-raised-solid);
   border-radius: 50%;
 }
 

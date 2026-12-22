@@ -66,7 +66,11 @@
 }
 
 .card {
-  background: linear-gradient(160deg, var(--color-surface-overlay), var(--color-surface-raised));
+  background: linear-gradient(
+    160deg,
+    var(--color-surface-overlay-solid),
+    var(--color-surface-raised-solid)
+  );
   border: 1px solid var(--color-border);
   box-shadow: 0 6px 18px var(--color-shadow);
 }

@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ACCENT_COLORS,
+  accentChange,
+  accentChoice,
   changedSettings,
   DEFAULT_SETTINGS,
+  defaultAccent,
   knownSettings,
   SETTING_NAMES,
   settingsOf,
+  themeChange,
+  THEMES,
   withSettingsChanges,
   type AppSettings,
 } from './index';
@@ -12,16 +18,18 @@ import {
 const CHOSEN: AppSettings = {
   theme: 'glass',
   accent: 'berry',
+  showsPattern: true,
   hidesCatan: true,
   keepsScreenOn: true,
   friendlyStatistics: true,
 };
 
-describe('Settings defaults (US-GB-01 AK-1, AK-2; US-SP-05 AK-1; US-NB-06 AK-1; US-ST-07 AK-1)', () => {
+describe('Settings defaults (US-GB-01 AK-1, AK-2, AK-6; US-SP-05 AK-1; US-NB-06 AK-1; US-ST-07 AK-1)', () => {
   it('starts with "Holz", its own accent and every switch off', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       theme: 'wood',
       accent: null,
+      showsPattern: false,
       hidesCatan: false,
       keepsScreenOn: false,
       friendlyStatistics: false,
@@ -30,6 +38,33 @@ describe('Settings defaults (US-GB-01 AK-1, AK-2; US-SP-05 AK-1; US-NB-06 AK-1; 
 
   it('names every setting once', () => {
     expect([...SETTING_NAMES].sort()).toEqual(Object.keys(DEFAULT_SETTINGS).sort());
+  });
+});
+
+describe('Accent colours of the designs (US-GB-01 AK-2)', () => {
+  it('names the default accent of every design', () => {
+    expect(THEMES.map(defaultAccent)).toEqual(['amber', 'blue', 'green', 'violet']);
+  });
+
+  it('offers every accent once: the fitting ones with the default first, then the others', () => {
+    for (const theme of THEMES) {
+      const { fitting, others } = accentChoice(theme);
+      expect(fitting[0]).toBe(defaultAccent(theme));
+      expect([...fitting, ...others].sort()).toEqual([...ACCENT_COLORS].sort());
+    }
+    expect(accentChoice('wood')).toEqual({
+      fitting: ['amber', 'moss', 'teal', 'berry'],
+      others: ['green', 'sky', 'blue', 'violet'],
+    });
+  });
+
+  it('brings the default accent back with another design', () => {
+    expect(themeChange('ocean')).toEqual({ theme: 'ocean', accent: null });
+  });
+
+  it('stores the default accent as "none chosen"', () => {
+    expect(accentChange('wood', 'amber')).toEqual({ accent: null });
+    expect(accentChange('ocean', 'amber')).toEqual({ accent: 'amber' });
   });
 });
 
@@ -43,7 +78,8 @@ describe('knownSettings: reading stored or imported settings tolerantly (Archite
     expect(
       knownSettings({
         theme: 'neon',
-        accent: 'rose',
+        accent: 'indigo',
+        showsPattern: 'dots',
         hidesCatan: 'yes',
         keepsScreenOn: 1,
         friendlyStatistics: null,

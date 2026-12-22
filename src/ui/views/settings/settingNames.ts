@@ -9,11 +9,13 @@ const THEME_NAMES: Readonly<Record<Theme, TextKey>> = {
 };
 
 const ACCENT_NAMES: Readonly<Record<AccentColor, TextKey>> = {
-  indigo: 'einstellungen.akzente.indigo',
-  blue: 'einstellungen.akzente.blue',
-  teal: 'einstellungen.akzente.teal',
-  green: 'einstellungen.akzente.green',
   amber: 'einstellungen.akzente.amber',
+  moss: 'einstellungen.akzente.moss',
+  green: 'einstellungen.akzente.green',
+  teal: 'einstellungen.akzente.teal',
+  sky: 'einstellungen.akzente.sky',
+  blue: 'einstellungen.akzente.blue',
+  violet: 'einstellungen.akzente.violet',
   berry: 'einstellungen.akzente.berry',
 };
 

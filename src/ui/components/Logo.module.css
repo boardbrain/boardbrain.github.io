@@ -6,11 +6,11 @@
 }
 
 .faceTop {
-  stop-color: var(--color-surface-overlay);
+  stop-color: var(--color-surface-overlay-solid);
 }
 
 .faceBottom {
-  stop-color: var(--color-surface-raised);
+  stop-color: var(--color-surface-raised-solid);
 }
 
 .shadow {
@@ -18,7 +18,7 @@
 }
 
 .back {
-  fill: var(--color-surface-raised);
+  fill: var(--color-surface-raised-solid);
   stroke: var(--color-accent-text);
   stroke-width: 1.1;
 }

@@ -6,11 +6,15 @@
  */
 export {
   ACCENT_COLORS,
+  accentChange,
+  accentChoice,
   changedSettings,
   DEFAULT_SETTINGS,
+  defaultAccent,
   knownSettings,
   SETTING_NAMES,
   settingsOf,
+  themeChange,
   THEMES,
   withSettingsChanges,
   type AccentColor,

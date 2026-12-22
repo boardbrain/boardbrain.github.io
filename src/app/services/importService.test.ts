@@ -734,6 +734,7 @@ describe('FA-EI-10, US-EI-03 AK-8 the settings of a full backup (service)', () =
   const CHOSEN = {
     theme: 'forest',
     accent: 'berry',
+    showsPattern: true,
     hidesCatan: true,
     keepsScreenOn: true,
     friendlyStatistics: true,
@@ -755,6 +756,7 @@ describe('FA-EI-10, US-EI-03 AK-8 the settings of a full backup (service)', () =
 
     expect(prepared.differingSettings).toEqual({
       accent: 'berry',
+      showsPattern: true,
       keepsScreenOn: true,
       friendlyStatistics: true,
     });

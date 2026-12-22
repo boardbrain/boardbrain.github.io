@@ -67,6 +67,7 @@ describe('US-EI-01 full backup (service)', () => {
     expect(file.settings).toEqual({
       theme: 'ocean',
       accent: null,
+      showsPattern: false,
       hidesCatan: true,
       keepsScreenOn: false,
       friendlyStatistics: false,

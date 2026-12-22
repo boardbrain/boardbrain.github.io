@@ -10,14 +10,34 @@ export const THEMES = ['wood', 'ocean', 'forest', 'glass'] as const;
 export type Theme = (typeof THEMES)[number];
 
 /**
- * Keys of the accent colours to choose from (US-GB-01 AK-2).
+ * Keys of the accent colours to choose from (US-GB-01 AK-2), in the order of the choice.
  */
-export const ACCENT_COLORS = ['indigo', 'blue', 'teal', 'green', 'amber', 'berry'] as const;
+export const ACCENT_COLORS = [
+  'amber',
+  'moss',
+  'green',
+  'teal',
+  'sky',
+  'blue',
+  'violet',
+  'berry',
+] as const;
 
 /**
  * Key of an accent colour (US-GB-01 AK-2).
  */
 export type AccentColor = (typeof ACCENT_COLORS)[number];
+
+/**
+ * The accent colours that suit each design best (US-GB-01 AK-2, design I6-C E1): the choice offers
+ * them first. The first one is the default accent of the design, as in the design tokens.
+ */
+const FITTING_ACCENTS = {
+  wood: ['amber', 'moss', 'teal', 'berry'],
+  ocean: ['blue', 'amber', 'teal', 'sky', 'violet'],
+  forest: ['green', 'amber', 'moss', 'teal'],
+  glass: ['violet', 'sky', 'blue', 'berry'],
+} as const satisfies Readonly<Record<Theme, readonly [AccentColor, ...AccentColor[]]>>;
 
 /**
  * The settings of the app (Architecture 4.4, 7.3), stored in `meta.settings` and part of a full
@@ -28,6 +48,8 @@ export type AppSettings = {
   readonly theme: Theme;
   /** Chosen accent colour, or `null` for the default accent of the design (US-GB-01 AK-2). */
   readonly accent: AccentColor | null;
+  /** "Muster im Hintergrund": a fine pattern that suits the design (US-GB-01 AK-6). */
+  readonly showsPattern: boolean;
   /** "Ich hasse Catan!": Catan is hidden in the whole app (US-SP-05, FA-SP-06). */
   readonly hidesCatan: boolean;
   /** "Bildschirm anlassen" while a score pad runs (US-NB-06, FA-NB-10). */
@@ -47,22 +69,58 @@ export type SettingsChanges = Partial<AppSettings>;
 export const SETTING_NAMES = [
   'theme',
   'accent',
+  'showsPattern',
   'hidesCatan',
   'keepsScreenOn',
   'friendlyStatistics',
 ] as const satisfies readonly (keyof AppSettings)[];
 
 /**
- * The settings before the user changes any (US-GB-01 AK-1, AK-2; US-SP-05 AK-1; US-NB-06 AK-1;
- * US-ST-07 AK-1): "Holz" with its own accent, every switch off.
+ * The settings before the user changes any (US-GB-01 AK-1, AK-2, AK-6; US-SP-05 AK-1;
+ * US-NB-06 AK-1; US-ST-07 AK-1): "Holz" with its own accent, every switch off.
  */
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'wood',
   accent: null,
+  showsPattern: false,
   hidesCatan: false,
   keepsScreenOn: false,
   friendlyStatistics: false,
 };
+
+/**
+ * The accent a design brings along (US-GB-01 AK-2).
+ */
+export function defaultAccent(theme: Theme): AccentColor {
+  return FITTING_ACCENTS[theme][0];
+}
+
+/**
+ * The accent colours in the two groups of the choice (US-GB-01 AK-2, design I6-C E1): those that
+ * suit the design, its default first, and the others in the order of `ACCENT_COLORS`.
+ */
+export function accentChoice(theme: Theme): {
+  readonly fitting: readonly AccentColor[];
+  readonly others: readonly AccentColor[];
+} {
+  const fitting: readonly AccentColor[] = FITTING_ACCENTS[theme];
+  return { fitting, others: ACCENT_COLORS.filter((accent) => !fitting.includes(accent)) };
+}
+
+/**
+ * Choosing a design (US-GB-01 AK-2, design I6-C S2): its default accent comes back with it.
+ */
+export function themeChange(theme: Theme): SettingsChanges {
+  return { theme, accent: null };
+}
+
+/**
+ * Choosing an accent colour (US-GB-01 AK-2): the default of the design is stored as "none chosen",
+ * so there is only one way to store it.
+ */
+export function accentChange(theme: Theme, accent: AccentColor): SettingsChanges {
+  return { accent: accent === defaultAccent(theme) ? null : accent };
+}
 
 function isTheme(value: unknown): value is Theme {
   return THEMES.some((theme) => theme === value);
@@ -85,10 +143,11 @@ export function knownSettings(raw: unknown): SettingsChanges {
   if (!isRecord(raw)) {
     return {};
   }
-  const { theme, accent, hidesCatan, keepsScreenOn, friendlyStatistics } = raw;
+  const { theme, accent, showsPattern, hidesCatan, keepsScreenOn, friendlyStatistics } = raw;
   return {
     ...(isTheme(theme) ? { theme } : {}),
     ...(isAccent(accent) ? { accent } : {}),
+    ...(typeof showsPattern === 'boolean' ? { showsPattern } : {}),
     ...(typeof hidesCatan === 'boolean' ? { hidesCatan } : {}),
     ...(typeof keepsScreenOn === 'boolean' ? { keepsScreenOn } : {}),
     ...(typeof friendlyStatistics === 'boolean' ? { friendlyStatistics } : {}),

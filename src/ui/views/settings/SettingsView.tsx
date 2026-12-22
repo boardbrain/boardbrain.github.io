@@ -2,28 +2,31 @@ import { useReducedMotion } from 'motion/react';
 import {
   useEffect,
   useEffectEvent,
+  useId,
   useRef,
   useState,
   useSyncExternalStore,
   useTransition,
 } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import type { AppSettings } from '@/core/settings';
+import type { SettingsChanges } from '@/core/settings';
 import { formatDateTime } from '@/i18n/format';
 import { t } from '@/i18n/t';
 import { useCurrentSession, useGroups, useSettings } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
-import { ChevronIcon, InfoIcon, PulseIcon } from '@/ui/components/Icons';
+import { ChevronDownIcon, ChevronIcon, InfoIcon, PulseIcon } from '@/ui/components/Icons';
 import { cx } from '@/ui/components/classNames';
 import { lightUp } from '@/ui/components/lightUp';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { SwitchRow } from '@/ui/components/SwitchRow';
+import { Unfold } from '@/ui/components/Unfold';
 import { IconBox } from '@/ui/views/data/MarkRow';
 import overview from '@/ui/views/management/Overview.module.css';
 import { EndMatchDialog } from '@/ui/views/match/EndMatchDialog';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import { NewsSheet } from '@/ui/views/news/NewsSheet';
 import { newsOf } from '@/ui/views/news/releaseNews';
+import { DesignChoice } from './DesignChoice';
 import { themeName } from './settingNames';
 import { highlightedSetting } from './settingsLink';
 import styles from './SettingsView.module.css';
@@ -60,6 +63,8 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
   const running = useCurrentSession(db);
   const groups = useGroups(db);
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [isDesignOpen, setIsDesignOpen] = useState(false);
+  const designId = useId();
   const [, startTransition] = useTransition();
   const location = useLocation();
   const navigate = useNavigate();
@@ -88,7 +93,7 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
     return <main className={styles.page} />;
   }
 
-  function change(changes: Partial<AppSettings>): void {
+  function change(changes: SettingsChanges): void {
     startTransition(async () => {
       const result = await settings.change(changes);
       // US-SP-05 AK-8: a match started in another window in the meantime.
@@ -186,10 +191,18 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
       </div>
 
       <div className={styles.column}>
-        {/* I6-C: greyed until the designs can be chosen; the row will fold the choice out. */}
+        {/* US-GB-01, design I6-C A1: the row folds the choice out. */}
         <ul className={overview.rows}>
           <li>
-            <div className={cx(overview.row, styles.later)} aria-disabled="true">
+            <PressableButton
+              type="button"
+              className={cx(overview.row, styles.rowButton)}
+              aria-expanded={isDesignOpen}
+              aria-controls={designId}
+              onClick={() => {
+                setIsDesignOpen(!isDesignOpen);
+              }}
+            >
               <span className={overview.rowText}>
                 <strong className={overview.rowTitle}>{t('einstellungen.namen.theme')}</strong>
               </span>
@@ -197,9 +210,14 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
                 {t('einstellungen.designWert', { design: themeName(current.theme) })}
                 <span className={styles.accentDot} />
               </span>
-              <span className={overview.chevron}>
-                <ChevronIcon size={CHEVRON_SIZE} />
+              <span className={cx(overview.chevron, isDesignOpen && styles.up)}>
+                <ChevronDownIcon size={CHEVRON_SIZE} />
               </span>
+            </PressableButton>
+            <div id={designId}>
+              <Unfold isOpen={isDesignOpen}>
+                <DesignChoice settings={current} onChange={change} />
+              </Unfold>
             </div>
           </li>
         </ul>
