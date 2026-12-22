@@ -1,41 +1,60 @@
 import { describe, expect, it } from 'vitest';
 import {
   CARD_HEIGHT,
-  CARD_PIVOT,
+  cardHeight,
+  cardPivot,
+  COMPACT_CARD_HEIGHT,
+  contentScale,
   cardPose,
   cardPoseAt,
   ICON_SIZE,
   iconPoseAt,
   cardRotation,
-  FANNED_ICON_TOP,
+  fannedIconTop,
   foldedIconTop,
-  NAME_TOP,
+  nameTop,
   handState,
   isCompactHand,
   isHandFolded,
 } from './cardHand';
 
 describe('Design D-3 card hand', () => {
-  it('fans two cards symmetrically by 9° per card', () => {
-    expect([0, 1].map((index) => cardRotation(index, 2))).toEqual([-4.5, 4.5]);
+  it('I6-B: fans two cards symmetrically by 6° per card', () => {
+    expect([0, 1].map((index) => cardRotation(index, 2))).toEqual([-3, 3]);
   });
 
   it('keeps the middle card upright with an odd count', () => {
-    expect([0, 1, 2, 3, 4].map((index) => cardRotation(index, 5))).toEqual([-18, -9, 0, 9, 18]);
+    expect([0, 1, 2, 3, 4].map((index) => cardRotation(index, 5))).toEqual([-12, -6, 0, 6, 12]);
   });
 
-  it('gets narrower and flatter from six cards, so later areas still fit on a phone', () => {
+  it('gets narrower cards from six cards, but keeps the form of the fan (I6-B)', () => {
     expect(isCompactHand(5)).toBe(false);
     expect(isCompactHand(6)).toBe(true);
     expect([0, 5].map((index) => cardRotation(index, 6))).toEqual([-15, 15]);
   });
 
-  it('I4-B: is compact on a screen below 360 px, so four cards fit on 320 px', () => {
+  it('I4-B, I6-B: has narrower cards on a screen below 360 px, the fan as usual', () => {
     expect(isCompactHand(4, true)).toBe(true);
     expect(isCompactHand(4, false)).toBe(false);
-    expect([0, 3].map((index) => cardRotation(index, 4, true))).toEqual([-9, 9]);
-    expect(cardPoseAt(0, 4, 0, 0, true).rotate).toBe(-9);
-    expect(cardPoseAt(0, 4, 1, 0, true)).toEqual(cardPoseAt(0, 4, 1, 0));
+  });
+
+  it('I6-B: scales a smaller card down instead of stretching it (PO 19.12.2026)', () => {
+    expect(cardHeight(false)).toBe(CARD_HEIGHT);
+    expect(cardHeight(true)).toBe(COMPACT_CARD_HEIGHT);
+    // 70 x 85 px has the proportions of 86 x 104 px
+    expect(COMPACT_CARD_HEIGHT / 70).toBeCloseTo(CARD_HEIGHT / 86, 1);
+    expect(contentScale(COMPACT_CARD_HEIGHT)).toBeCloseTo(70 / 86, 2);
+  });
+
+  it('I6-B: keeps the folded hand of smaller cards as it is, 25 and 30 px visible', () => {
+    expect(cardPose(0, 5, false, 'folded', COMPACT_CARD_HEIGHT).y).toBe(COMPACT_CARD_HEIGHT - 25);
+    expect(cardPose(0, 5, true, 'folded', COMPACT_CARD_HEIGHT).y).toBe(COMPACT_CARD_HEIGHT - 30);
+    expect(cardPose(0, 5, true, 'folded', COMPACT_CARD_HEIGHT).rotate).toBe(-6);
+  });
+
+  it('I6-B: does not pull the active card out of the fanned hand', () => {
+    expect(cardPose(2, 5, true, 'fanned')).toEqual(cardPose(2, 5, false, 'fanned'));
+    expect(cardPose(2, 5, true, 'open')).toEqual({ rotate: 0, y: 16 });
   });
 });
 
@@ -63,8 +82,8 @@ describe('Design K-3 folded card hand', () => {
   });
 
   it('keeps the poses of design D-3 when fanned or opened', () => {
-    expect(cardPose(0, 2, false, 'fanned')).toEqual({ rotate: -4.5, y: 16 });
-    expect(cardPose(1, 2, true, 'open')).toEqual({ rotate: 4.5, y: 4 });
+    expect(cardPose(0, 2, false, 'fanned')).toEqual({ rotate: -3, y: 16 });
+    expect(cardPose(1, 2, true, 'open')).toEqual({ rotate: 3, y: 16 });
   });
 
   it('folds into a flat arc of 3° per card; the active card shows 30 px, the others 25 px', () => {
@@ -88,11 +107,24 @@ describe('Design K-3 folded card hand', () => {
 
 describe('Design K-20 gliding symbol', () => {
   it('centres symbol and name on a fanned or opened card', () => {
-    expect(iconPoseAt(0, 2, 0, 1)).toEqual({ top: FANNED_ICON_TOP, scale: 1 });
-    expect(iconPoseAt(1, 2, 0, 0)).toEqual({ top: FANNED_ICON_TOP, scale: 1 });
+    expect(iconPoseAt(0, 2, 0, 1)).toEqual({ top: fannedIconTop(), scale: 1 });
+    expect(iconPoseAt(1, 2, 0, 0)).toEqual({ top: fannedIconTop(), scale: 1 });
     // symbol 22 + gap 2 + name 17 = 41 px in the middle of 104 px
-    expect(FANNED_ICON_TOP).toBe(31.5);
-    expect(NAME_TOP).toBe(55.5);
+    expect(fannedIconTop()).toBe(31.5);
+    expect(nameTop()).toBe(55.5);
+  });
+
+  it('I6-B: centres the scaled down symbol and name on a smaller card, on every card', () => {
+    const scale = contentScale(COMPACT_CARD_HEIGHT);
+    for (const index of [0, 2, 4]) {
+      expect(iconPoseAt(index, 5, 0, 0, COMPACT_CARD_HEIGHT)).toEqual({
+        top: fannedIconTop(COMPACT_CARD_HEIGHT),
+        scale,
+      });
+    }
+    const top = fannedIconTop(COMPACT_CARD_HEIGHT);
+    const bottom = nameTop(COMPACT_CARD_HEIGHT) + 17 * scale;
+    expect((top + bottom) / 2).toBeCloseTo(COMPACT_CARD_HEIGHT / 2);
   });
 
   it('moves the same symbol to the top of a folded card and shrinks it to 16 px', () => {
@@ -119,16 +151,18 @@ describe('K-22 symbol and card move as one', () => {
   });
 
   it('keeps the symbol inside the visible part of its card at every step of the way', () => {
-    for (const count of [3, 6]) {
-      for (let index = 0; index < count; index += 1) {
-        for (const fold of steps) {
-          for (const active of steps) {
-            const { rotate, y } = cardPoseAt(index, count, fold, active);
-            const visible =
-              CARD_HEIGHT - CARD_PIVOT + (CARD_PIVOT - y) * Math.cos((rotate * Math.PI) / 180);
-            const { top, scale } = iconPoseAt(index, count, fold, active);
-            expect(top).toBeGreaterThanOrEqual(1);
-            expect(top + ICON_SIZE * scale).toBeLessThanOrEqual(visible);
+    for (const height of [CARD_HEIGHT, COMPACT_CARD_HEIGHT]) {
+      const pivot = cardPivot(height);
+      for (const count of [3, 6]) {
+        for (let index = 0; index < count; index += 1) {
+          for (const fold of steps) {
+            for (const active of steps) {
+              const { rotate, y } = cardPoseAt(index, count, fold, active, height);
+              const visible = height - pivot + (pivot - y) * Math.cos((rotate * Math.PI) / 180);
+              const { top, scale } = iconPoseAt(index, count, fold, active, height);
+              expect(top).toBeGreaterThanOrEqual(1);
+              expect(top + ICON_SIZE * scale).toBeLessThanOrEqual(visible);
+            }
           }
         }
       }

@@ -16,6 +16,8 @@ import { CatanGameCard, CustomGameCard, GameGrid, NewGameCard } from '@/ui/views
 import { ArchiveFold } from './ArchiveControls';
 import persons from './PersonsView.module.css';
 import { useToday } from '@/ui/views/games/useToday';
+import { CatanHiddenHint } from '@/ui/views/settings/CatanHiddenHint';
+import { useHidesCatan } from '@/ui/views/settings/useHidesCatan';
 
 const SEARCH_LABELS = {
   open: t('spiele.suchen'),
@@ -56,7 +58,10 @@ export function GamesView({
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const trimmedQuery = query.trim();
-  const isCatanFound = findByName([{ name: t('spiele.namen.catan') }], query).length > 0;
+  const isCatanHidden = useHidesCatan();
+  // US-SP-05 AK-3: with "Ich hasse Catan!" no Catan in the management of the games.
+  const isCatanFound =
+    isCatanHidden === false && findByName([{ name: t('spiele.namen.catan') }], query).length > 0;
   const found = findByName(active, query);
   const foundArchived = findByName(archived, query);
   const toggleSearch = (): void => {
@@ -97,7 +102,7 @@ export function GamesView({
       {trimmedQuery !== '' && found.length === 0 && foundArchived.length === 0 && !isCatanFound && (
         <p className={persons.hint}>{t('spiele.keinTreffer', { suche: trimmedQuery })}</p>
       )}
-      {customGames !== undefined && played !== undefined && (
+      {customGames !== undefined && played !== undefined && isCatanHidden !== undefined && (
         <>
           <GameGrid
             label={t('spiele.karten')}
@@ -115,6 +120,8 @@ export function GamesView({
               />
             ))}
           </GameGrid>
+          {/* Design I6-B N2: why Catan is missing, and the way back to it. */}
+          {isCatanHidden && trimmedQuery === '' && <CatanHiddenHint />}
           <ArchiveFold count={foundArchived.length} isOpenAnyway={trimmedQuery !== ''}>
             <GameGrid label={t('archiv.archiviert')}>
               {foundArchived.map((game) => (

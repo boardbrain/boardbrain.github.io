@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent, useRef, useState, useTransition } from 'reac
 import { Navigate, useBlocker, useNavigate, useSearchParams } from 'react-router';
 import type { ImportCommitError } from '@/app/services/importService';
 import {
+  isEmptyUserData,
   SELECT_ALL,
   type ImportAnalysis,
   type ImportDecision,
@@ -10,6 +11,8 @@ import {
   type ImportSelection,
 } from '@/core/exchange';
 import type { Group } from '@/core/model';
+import type { SettingsChanges } from '@/core/settings';
+import { useSettings } from '@/infra/db/readHooks';
 import { t, type TextKey } from '@/i18n/t';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { CheckIcon, FileIcon, WarningIcon } from '@/ui/components/Icons';
@@ -19,6 +22,7 @@ import { cx } from '@/ui/components/classNames';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
 import { useToday } from '@/ui/views/games/useToday';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
+import { SlidingSegments } from '@/ui/views/statistics/StatsMotion';
 import overview from '@/ui/views/management/Overview.module.css';
 import { countText } from './dataModel';
 import {
@@ -54,6 +58,7 @@ import {
   type Proposal,
 } from './importFlow';
 import { importLookup, type ImportLookup } from './importLookup';
+import { settingsLines } from './importSettings';
 import {
   hasAnswers,
   markChoices,
@@ -1098,7 +1103,13 @@ function SheetOf({
   );
 }
 
-function Parts({ parts }: { readonly parts: readonly SummaryPart[] }): React.JSX.Element {
+function Parts({
+  parts,
+  children,
+}: {
+  readonly parts: readonly SummaryPart[];
+  readonly children?: React.ReactNode;
+}): React.JSX.Element {
   return (
     <div className={restore.consequences}>
       {parts.map((part) => (
@@ -1119,6 +1130,56 @@ function Parts({ parts }: { readonly parts: readonly SummaryPart[] }): React.JSX
           ))}
         </div>
       ))}
+      {children}
+    </div>
+  );
+}
+
+type SettingsAnswer = 'keep' | 'adopt';
+
+// FA-EI-10, design I6-B I1: the settings of a full backup that differ from mine, asked once
+// before "Importieren"; undoing the import keeps them (L4).
+function SettingsQuestion({
+  differing,
+  isAdopting,
+  onAnswer,
+}: {
+  readonly differing: SettingsChanges;
+  readonly isAdopting: boolean;
+  readonly onAnswer: (answer: SettingsAnswer) => void;
+}): React.JSX.Element | null {
+  const { db } = useAppDependencies();
+  const mine = useSettings(db);
+  if (mine === undefined) {
+    return null;
+  }
+  return (
+    <div className={cx(restore.part, isAdopting && restore.back, styles.settings)}>
+      <p className={restore.partLabel}>{t('daten.importieren.einstellungenDatei')}</p>
+      {settingsLines(differing, mine).map((line) => (
+        <p key={line} className={restore.item}>
+          {line}
+        </p>
+      ))}
+      <SlidingSegments
+        label={t('daten.importieren.einstellungen')}
+        options={[
+          { key: 'keep', label: t('daten.importieren.meineBehalten') },
+          { key: 'adopt', label: t('daten.importieren.einstellungenUebernehmen') },
+        ]}
+        selected={isAdopting ? 'adopt' : 'keep'}
+        onSelect={onAnswer}
+        isSmall
+        className={styles.settingsChoice}
+      />
+      {isAdopting && differing.hidesCatan === true && (
+        <p className={cx(restore.item, styles.settingsWarning)}>
+          {t('daten.importieren.catanWirdAusgeblendet')}
+        </p>
+      )}
+      <p className={cx(restore.item, styles.settingsNote)}>
+        {t('daten.importieren.einstellungenBleiben')}
+      </p>
     </div>
   );
 }
@@ -1150,11 +1211,17 @@ function SummaryPage({
     null,
   );
   const [error, setError] = useState<{ readonly error: unknown } | null>(null);
+  const [settingsAnswer, setSettingsAnswer] = useState<SettingsAnswer | null>(null);
   const [isPending, startTransition] = useTransition();
   if (error !== null) {
     throw error.error;
   }
   const { prepared, selection, flow } = session;
+  const differing = prepared.differingSettings;
+  // L5 of I6-B: into empty data the settings come along, otherwise mine stay unless chosen.
+  const isAdopting =
+    differing !== null &&
+    (settingsAnswer ?? (isEmptyUserData(prepared.local) ? 'adopt' : 'keep')) === 'adopt';
   const decisions = flow.answers.decisions;
   const preview = imports.preview(prepared, selection, decisions);
   if (!preview.ok) {
@@ -1164,13 +1231,13 @@ function SummaryPage({
   const parts = summaryParts(preview.value.summary, linesOf(analysis, lookup));
   const changes = ruleChanges(preview.value.adopted, analysis);
   const hasChanges = preview.value.hasChanges && !isNothing;
+  // Settings alone are something to import, too (FA-EI-10), but take no snapshot.
+  const canImport = hasChanges || isAdopting;
 
   function run(): void {
     startTransition(async () => {
       try {
-        // FA-EI-10: the question about the settings of the file follows with I6-B; until then they
-        // stay as they are, as before I6.
-        const result = await imports.commit(prepared, selection, decisions, false);
+        const result = await imports.commit(prepared, selection, decisions, isAdopting);
         if (result.ok) {
           onDone(result.value);
         } else if (result.error !== 'decisions-incomplete') {
@@ -1184,7 +1251,11 @@ function SummaryPage({
   const failureText = failure === null ? null : COMMIT_ERROR[failure];
   return (
     <Page
-      title={t(hasChanges ? 'daten.importieren.dasPassiert' : 'daten.importieren.nichtsNeues')}
+      title={t(
+        hasChanges || differing !== null
+          ? 'daten.importieren.dasPassiert'
+          : 'daten.importieren.nichtsNeues',
+      )}
       subtitle={fileMoment(prepared)}
       backFallback={TAB}
       hasFooter
@@ -1192,10 +1263,18 @@ function SummaryPage({
       {isNothing && <FileBox session={session} />}
       {!hasChanges && <p className={page.status}>{t('daten.importieren.allesSchonDa')}</p>}
       {hasChanges && changes.length > 0 && <Changes changes={changes} />}
-      <Parts parts={parts} />
+      <Parts parts={parts}>
+        {differing !== null && (
+          <SettingsQuestion
+            differing={differing}
+            isAdopting={isAdopting}
+            onAnswer={setSettingsAnswer}
+          />
+        )}
+      </Parts>
       {hasChanges && <p className={page.status}>{t('daten.importieren.vorher')}</p>}
       <div className={page.footer}>
-        {hasChanges ? (
+        {canImport ? (
           <PressableButton
             type="button"
             className={styles.primary}
@@ -1262,6 +1341,27 @@ function linesOf(analysis: ImportAnalysis, lookup: ImportLookup): ReturnType<typ
   return answerLines(analysis, nameHere, lookup.games);
 }
 
+// Design I6-B I1: what became of the settings of the file.
+function SettingsDone({
+  adopted,
+}: {
+  readonly adopted: SettingsChanges | null;
+}): React.JSX.Element {
+  let summary: TextKey = 'daten.importieren.einstellungenBehalten';
+  if (adopted !== null) {
+    summary =
+      adopted.hidesCatan === true
+        ? 'daten.importieren.einstellungenUebernommenCatan'
+        : 'daten.importieren.einstellungenUebernommen';
+  }
+  return (
+    <div className={cx(restore.part, adopted !== null && restore.back)}>
+      <p className={restore.partLabel}>{t('daten.importieren.einstellungen')}</p>
+      <p className={restore.partSummary}>{t(summary)}</p>
+    </div>
+  );
+}
+
 // D1: after importing, what was taken over; "Fertig" leads back to the tab.
 function DonePage({
   session,
@@ -1275,6 +1375,7 @@ function DonePage({
   readonly onDone: () => void;
 }): React.JSX.Element {
   const result = session.result;
+  const adopted = result?.adoptedSettings ?? null;
   // L8 of PO 08.12.2026: the names as on "Das passiert", not only the numbers.
   const parts =
     result === null
@@ -1294,8 +1395,16 @@ function DonePage({
         </m.span>
         <h2 className={styles.doneHead}>{t('daten.importieren.uebernommen')}</h2>
       </div>
-      <Parts parts={parts} />
-      <p className={page.status}>{t('daten.importieren.rueckgaengigUnter')}</p>
+      <Parts parts={parts}>
+        {session.prepared.differingSettings !== null && <SettingsDone adopted={adopted} />}
+      </Parts>
+      <p className={page.status}>
+        {t(
+          adopted === null
+            ? 'daten.importieren.rueckgaengigUnter'
+            : 'daten.importieren.rueckgaengigUnterEinstellungen',
+        )}
+      </p>
       <div className={page.footer}>
         <PressableButton type="button" className={styles.primary} onClick={onDone}>
           {t('daten.importieren.fertigKnopf')}

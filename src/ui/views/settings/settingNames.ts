@@ -1,0 +1,28 @@
+import type { AccentColor, Theme } from '@/core/settings';
+import { t, type TextKey } from '@/i18n/t';
+
+const THEME_NAMES: Readonly<Record<Theme, TextKey>> = {
+  wood: 'einstellungen.designs.wood',
+  ocean: 'einstellungen.designs.ocean',
+  forest: 'einstellungen.designs.forest',
+  glass: 'einstellungen.designs.glass',
+};
+
+const ACCENT_NAMES: Readonly<Record<AccentColor, TextKey>> = {
+  indigo: 'einstellungen.akzente.indigo',
+  blue: 'einstellungen.akzente.blue',
+  teal: 'einstellungen.akzente.teal',
+  green: 'einstellungen.akzente.green',
+  amber: 'einstellungen.akzente.amber',
+  berry: 'einstellungen.akzente.berry',
+};
+
+/** The name of a design, e.g. "Holz" (US-GB-01). */
+export function themeName(theme: Theme): string {
+  return t(THEME_NAMES[theme]);
+}
+
+/** The name of an accent colour; none chosen is "Standard" (US-GB-01). */
+export function accentName(accent: AccentColor | null): string {
+  return t(accent === null ? 'einstellungen.akzente.standard' : ACCENT_NAMES[accent]);
+}

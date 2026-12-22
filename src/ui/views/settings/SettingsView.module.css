@@ -1,0 +1,65 @@
+/* Design I6-B A3: boxes of rows without headings (PO 19.12.2026); the switches left and the look
+   and the app right on wide screens. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-content: start;
+  width: 100%;
+  max-width: var(--page-max-width);
+  padding: var(--page-padding-top) var(--page-padding-side) 28px;
+  margin: 0 auto;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  min-height: var(--page-head-height);
+  margin: 0;
+  font-size: var(--font-size-title);
+  line-height: 1.25;
+}
+
+.column {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+@media (width >= 60rem) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+
+  .title {
+    grid-column: 1 / -1;
+  }
+}
+
+/* What a later bundle of I6 brings: shown, but greyed like a locked switch. */
+.later {
+  opacity: 0.45;
+}
+
+.value {
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
+  padding-left: 8px;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.accentDot {
+  width: 12px;
+  height: 12px;
+  background: var(--color-accent);
+  border-radius: 50%;
+}
+
+/* Notes wrap like the notes of the switches, so that "Was ist neu?" stays visible at 320 px. */
+.wrap {
+  white-space: normal;
+}

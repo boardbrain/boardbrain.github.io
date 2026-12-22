@@ -10,7 +10,8 @@ export const NARROWEST = 320;
  * Everything on the page that breaks on a narrow screen (K-22): the page is wider than the
  * screen, a scrolling area also scrolls sideways, a control lies outside the screen or is cut
  * off by a frame, or a shortened name shows hardly anything. Controls in a row that scrolls
- * sideways count as reachable.
+ * sideways count as reachable. The cards of the hand may stick out of the screen as long as their
+ * symbol in the middle stays visible (I6-B, PO 18.12.2026).
  */
 export function boundaryProblems(): string[] {
   const problems: string[] = [];
@@ -50,6 +51,13 @@ export function boundaryProblems(): string[] {
   for (const control of Array.from(controls)) {
     const box = control.getBoundingClientRect();
     if (box.width === 0 || box.height === 0 || control.closest('[aria-hidden="true"]') !== null) {
+      continue;
+    }
+    if (control.closest('nav[aria-label="Hauptnavigation"]') !== null) {
+      const middle = (box.left + box.right) / 2;
+      if (middle < 0 || middle > width) {
+        problems.push(`card outside the screen: ${name(control)}`);
+      }
       continue;
     }
     let { left, right } = box;

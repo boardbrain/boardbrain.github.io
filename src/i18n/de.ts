@@ -33,6 +33,7 @@ export const de = {
     verwaltung: 'Verwaltung',
     statistik: 'Statistik',
     daten: 'Daten',
+    einstellungen: 'Einstellungen',
     schliessen: 'Navigation schließen',
   },
   start: {
@@ -58,7 +59,6 @@ export const de = {
     gruppen: 'Tische',
     spiele: 'Spiele',
     nameLeer: 'Bitte gib einen Namen ein.',
-    diagnose: 'Diagnose',
   },
   // Design I5-B: archiving and deleting persons, tables and games (US-VW-01, US-VW-03, US-VW-04)
   archiv: {
@@ -436,6 +436,7 @@ export const de = {
     bindungGesperrt: '{spiel} geht nur mit höchstens {max} Personen. Dieser Tisch hat {count}.',
     catanAusschliessen: 'Catan ausschließen',
     catanAusschliessenHinweis: 'Dann gibt es keine Catan-Farben.',
+    catanAusschliessenFest: 'Fest an: „Ich hasse Catan!“',
     catanAusschliessenZuViele: 'Ab 5 Personen ist Catan ohnehin ausgeschlossen.',
     farbeFuer: 'Farbe für {name}',
     farbenHinweis: 'antippen = tauschen',
@@ -1470,6 +1471,16 @@ export const de = {
       fertig: 'Import fertig',
       uebernommen: 'Übernommen',
       rueckgaengigUnter: 'Rückgängig unter „Letzte Importe“',
+      // FA-EI-10, design I6-B I1: the settings of a full backup, asked once in "Das passiert".
+      einstellungen: 'Einstellungen',
+      einstellungenDatei: 'Einstellungen der Datei',
+      einstellungenUebernehmen: 'Übernehmen',
+      catanWirdAusgeblendet: 'Catan wird dann ausgeblendet',
+      einstellungenBleiben: '„Rückgängig“ lässt die Einstellungen',
+      einstellungenUebernommen: 'Übernommen',
+      einstellungenUebernommenCatan: 'Übernommen · Catan ausgeblendet',
+      einstellungenBehalten: 'Deine behalten',
+      rueckgaengigUnterEinstellungen: 'Rückgängig unter „Letzte Importe“ · Einstellungen bleiben',
       fertigKnopf: 'Fertig',
       // B10: leaving with answers asks first.
       abbrechenFrage: 'Import abbrechen?',
@@ -1516,7 +1527,7 @@ export const de = {
         felderGeaendert: '{felder} geändert',
         rueckgaengig: 'Rückgängig',
         frage: 'Import rückgängig machen?',
-        warnung: 'Alles seit dem Import geht verloren',
+        warnung: 'Alles seit dem Import geht verloren · Einstellungen bleiben',
         gemacht: 'Import rückgängig gemacht',
         nichtGefunden: 'Diesen Import gibt es nicht mehr.',
       },
@@ -1558,6 +1569,67 @@ export const de = {
     neuLaden: 'Neu laden',
     neueBereit: 'Neue Version {version} bereit',
     neueStarten: 'Neue Version starten',
+  },
+  einstellungen: {
+    titel: 'Einstellungen',
+    // US-SP-05 AK-1: title and subtitle of the switch.
+    catan: 'Ich hasse Catan!',
+    catanHinweis: 'Die Catan-Funktionen werden ausgeblendet.',
+    // US-SP-05 AK-2, design I6-B W1 with text T1.
+    catanFrage: 'Catan ausblenden?',
+    catanWeg: 'Nicht mehr in Spielliste und an Tischen',
+    catanBleibt: 'Bisherige Catan-Ergebnisse bleiben in der Statistik',
+    catanZurueck: 'Jederzeit wieder einschaltbar',
+    catanAusblenden: 'Ausblenden',
+    // US-SP-05 AK-8, design I6-B S2.
+    sperreTitel: 'Erst Partie beenden',
+    sperreLaeuft: 'Catan-Partie läuft · {tisch}',
+    sperreLaeuftOhneTisch: 'Catan-Partie läuft',
+    sperreDanach: 'Danach lässt sich Catan ausblenden',
+    sperreBeenden: 'Partie beenden',
+    // Design I6-B A3: the whole page of I6 from the start; what comes later is greyed (PO 18.12.).
+    // Without headings the title says that it is about the score pad (PO 19.12.2026).
+    bildschirm: 'Bildschirm beim Notizblock an',
+    bildschirmHinweis: 'Geht nicht aus, solange er offen ist',
+    freundlichHinweis: 'Ohne Durststrecken und „Letzter“',
+    wasIstNeu: 'Was ist neu?',
+    // The chosen design, followed by a dot in the accent colour.
+    designWert: '{design} ·',
+    // US-UP-01 AK-5.
+    version: 'Version {version}',
+    build: 'Build {zeit}',
+    diagnose: 'Diagnose',
+    diagnoseHinweis: 'Technische Werte dieses Geräts',
+    // Design I6-B N2, T2: hints where Catan is missing; the link opens the settings.
+    ausgeblendet: 'Catan ausgeblendet',
+    nurCatan: 'Nur Catan · Catan ausgeblendet',
+    zuDenEinstellungen: 'Einstellungen',
+    // FA-EI-10: names and values of the settings, e.g. in the question of an import.
+    namen: {
+      theme: 'Design',
+      accent: 'Akzentfarbe',
+      hidesCatan: 'Ich hasse Catan!',
+      keepsScreenOn: 'Bildschirm beim Notizblock',
+      friendlyStatistics: 'Freundliche Statistik',
+    },
+    designs: {
+      wood: 'Holz',
+      ocean: 'Tiefsee',
+      forest: 'Wald',
+      glass: 'Glas',
+    },
+    akzente: {
+      standard: 'Standard',
+      indigo: 'Indigo',
+      blue: 'Blau',
+      teal: 'Türkis',
+      green: 'Grün',
+      amber: 'Bernstein',
+      berry: 'Beere',
+    },
+    an: 'an',
+    aus: 'aus',
+    statt: '{name}: {neu} statt {alt}',
   },
   diagnose: {
     titel: 'Diagnose',
@@ -1678,6 +1750,10 @@ export const de = {
     ja: 'ja',
     nein: 'nein',
     unbekannt: 'unbekannt',
+    einstellungen: 'Einstellungen',
+    catan: 'Ich hasse Catan!',
+    an: 'an',
+    aus: 'aus',
   },
   fehler: {
     // K-5 (U12): the heading shows a table flip, screen readers read the words instead.

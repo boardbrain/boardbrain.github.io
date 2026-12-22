@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { DICE_TEST_ROLLS, runDiceTest, type DiceTestResult } from '@/core/random';
 import { formatNumber } from '@/i18n/format';
 import { t } from '@/i18n/t';
-import { useDataSummary, useErrorLog } from '@/infra/db/readHooks';
+import { useDataSummary, useErrorLog, useSettings } from '@/infra/db/readHooks';
 import type { Diagnostics } from '@/infra/platform/diagnostics';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { cx } from '@/ui/components/classNames';
@@ -167,6 +167,7 @@ export function DiagnosticsView({
   const [diceTest, setDiceTest] = useState<DiceTestResult | undefined>();
   const [isCopied, setIsCopied] = useState(false);
   const data = useDataSummary(db);
+  const settings = useSettings(db);
   const errors = useErrorLog(db) ?? [];
 
   // External systems: the browser interfaces of the device and the service worker, read anew each
@@ -195,10 +196,10 @@ export function DiagnosticsView({
     throw failure.error;
   }
   if (read === undefined) {
-    return <Page title={t('diagnose.titel')} backFallback="/verwaltung" />;
+    return <Page title={t('diagnose.titel')} backFallback="/einstellungen" />;
   }
 
-  const input: DiagnosticsInput = { ...read, build, data, errors };
+  const input: DiagnosticsInput = { ...read, build, data, errors, settings };
   const hints = diagnosticsHints(input);
   const groups = diagnosticsGroups(input);
   const dice = diceTestBrief(diceTest);
@@ -244,7 +245,11 @@ export function DiagnosticsView({
   }
 
   return (
-    <Page title={t('diagnose.titel')} intro={t('diagnose.einleitung')} backFallback="/verwaltung">
+    <Page
+      title={t('diagnose.titel')}
+      intro={t('diagnose.einleitung')}
+      backFallback="/einstellungen"
+    >
       <section className={styles.summary} aria-label={t('diagnose.zusammenfassung')}>
         <p className={hints.length === 0 ? styles.statusOk : styles.statusHint}>
           {hints.length === 0 ? <CheckIcon size={ICON_SIZE} /> : <WarningIcon size={ICON_SIZE} />}

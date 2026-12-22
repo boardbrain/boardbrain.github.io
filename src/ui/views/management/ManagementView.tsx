@@ -6,14 +6,13 @@ import { PlayingCard } from '@/ui/components/PlayingCard';
 import { useAreaCards } from '@/ui/views/areaCards';
 import { recentCardNote } from './recentMatches';
 import styles from './ManagementView.module.css';
-import { PressableLink } from '@/ui/components/Pressable';
 import { useToday } from '@/ui/views/games/useToday';
 
 /**
  * Overview of the management area `#/verwaltung` (Architecture 13.1, design D-3): persons,
  * tables and games as a grid of playing cards, then "Letzte Partien" with the number of all
  * matches and the latest one (US-VW-08 AK-1, design K-23 K1, N1); only here, not on the start.
- * The archive follows with its increment.
+ * The diagnostics moved to the settings with I6-B (design G1).
  */
 export function ManagementView(): React.JSX.Element {
   const { db } = useAppDependencies();
@@ -51,12 +50,6 @@ export function ManagementView(): React.JSX.Element {
           )}
         </div>
       </nav>
-      {/* I1-D: installed apps have no address bar. Until the settings of I6 open the diagnostics
-          after tapping the version ten times, this link sits in the bottom padding and moves
-          nothing. */}
-      <PressableLink to="/diagnose" className={styles.diagnostics}>
-        {t('verwaltung.diagnose')}
-      </PressableLink>
     </main>
   );
 }

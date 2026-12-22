@@ -78,7 +78,7 @@
   box-shadow: 0 -4px 12px var(--color-shadow);
 }
 
-/* The active card is pulled out of the hand. */
+/* The active card stands out by its colour; folded it also shows a little more (design K-3). */
 .activeCard {
   font-weight: 700;
   color: var(--color-accent-text);
@@ -113,13 +113,15 @@
   transform-origin: 50% 0;
 }
 
-/* NAME_LINE_HEIGHT in cardHand.ts. */
+/* NAME_LINE_HEIGHT in cardHand.ts; on a smaller card the name is scaled down from its top. */
 .name {
   line-height: 17px;
+  transform-origin: 50% 0;
   text-align: center;
 }
 
-/* From six areas the cards get narrower so that all fit on a phone. */
+/* From six areas and below 360 px the cards get smaller in the same proportions (height from
+   AppLayout, symbol and name scaled in cardHand.ts); the fan keeps its form. */
 .compactList .item,
 .compactList .activeItem {
   margin: 0 -6px;

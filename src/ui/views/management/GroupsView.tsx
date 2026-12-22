@@ -1,3 +1,5 @@
+import { isCatanOnly } from '@/games/catan';
+import { useHidesCatan } from '@/ui/views/settings/useHidesCatan';
 import { useState } from 'react';
 import { findGroups, type Group, type GroupMatch, type Person } from '@/core/model';
 import { t } from '@/i18n/t';
@@ -46,6 +48,8 @@ export function GroupsView(): React.JSX.Element {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  // US-SP-05 AK-5, design I6-B T2: tables "Nur Catan" greyed, their results stay reachable.
+  const isCatanHidden = useHidesCatan() === true;
 
   const activePersons = (persons ?? []).filter((person) => !person.archived);
   const canCreate = activePersons.length >= MIN_PERSONS_FOR_GROUP;
@@ -63,7 +67,11 @@ export function GroupsView(): React.JSX.Element {
         <PressableLink
           to={`/verwaltung/gruppen/${group.id}`}
           look="card"
-          className={cx(cardParts.card, styles.card)}
+          className={cx(
+            cardParts.card,
+            styles.card,
+            isCatanHidden && isCatanOnly(group.binding) && styles.catanHidden,
+          )}
         >
           <span className={cardParts.corner} aria-hidden="true">
             {count}

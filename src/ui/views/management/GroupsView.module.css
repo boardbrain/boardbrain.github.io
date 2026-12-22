@@ -37,6 +37,12 @@
   margin-bottom: clamp(2px, 2cqi, 6px);
 }
 
+/* US-SP-05 AK-5, design I6-B T2: a table "Nur Catan" while Catan is hidden. */
+.catanHidden {
+  filter: grayscale(0.9);
+  opacity: 0.55;
+}
+
 .newCard {
   gap: clamp(6px, 5cqi, 10px);
 }

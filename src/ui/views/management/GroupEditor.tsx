@@ -1,3 +1,5 @@
+import { CATAN_GAME_ID } from '@/games/catan';
+import { useHidesCatan } from '@/ui/views/settings/useHidesCatan';
 import { useReducedMotion } from 'motion/react';
 import { useId, useRef, useState, useTransition, type SubmitEvent } from 'react';
 import {
@@ -32,6 +34,7 @@ import { Notice } from '@/ui/components/Notice';
 import { nudgeMissing } from '@/ui/components/nudge';
 import { UnsavedChangesGuard } from '@/ui/components/UnsavedChangesGuard';
 import { EndMatchDialog } from '@/ui/views/match/EndMatchDialog';
+import { SwitchRow } from '@/ui/components/SwitchRow';
 import { EndScorePadDialog } from '@/ui/views/scorepad/EndScorePadDialog';
 import { ArchivedNameText } from './ArchiveControls';
 import { archivedNamed, tableHref } from './archiveModel';
@@ -174,12 +177,17 @@ export function GroupEditor({
   const nameId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const isReduced = useReducedMotion() === true;
+  // US-SP-05 AK-4: with "Ich hasse Catan!" a new table excludes Catan, the switch is fixed on and
+  // "Nur Catan" cannot be chosen; a stored table keeps its binding (AK-7) and shows no Catan
+  // colours (AK-5).
+  const isCatanHidden = useHidesCatan() === true;
+  const isExclusionForced = isCatanHidden && group === undefined;
 
   const members = memberIds.flatMap((id) => {
     const person = persons.find((candidate) => candidate.id === id);
     return person === undefined ? [] : [person];
   });
-  const scheme = schemeOf(members.length, choice, isCatanExcluded);
+  const scheme = schemeOf(members.length, choice, isCatanExcluded || isExclusionForced);
   const name = typedName ?? '';
   const sameNamed = findSameNamedPersons(members);
   // US-PG-02 AK-3: fewer than 2 or more than 12 members cannot be saved.
@@ -218,6 +226,7 @@ export function GroupEditor({
     gameId: game.id,
     label: t(game.nameKey),
     maxMembers: game.playerCount.max,
+    isBlocked: isCatanHidden && game.id === CATAN_GAME_ID,
   }));
   // US-VW-04 AK-4: an archived game is offered for no new binding; the one a table is still bound
   // to stays chosen, marked "archiviert" (design I5-B).
@@ -241,7 +250,10 @@ export function GroupEditor({
     const allowedChoice = isChoiceAllowed(nextChoice, nextIds.length) ? nextChoice : null;
     setMemberIds(nextIds);
     setColors(
-      normalizeColors(nextColors, schemeOf(nextIds.length, allowedChoice, isNextCatanExcluded)),
+      normalizeColors(
+        nextColors,
+        schemeOf(nextIds.length, allowedChoice, isNextCatanExcluded || isExclusionForced),
+      ),
     );
     setChoice(allowedChoice);
     setIsCatanExcluded(isNextCatanExcluded);
@@ -266,7 +278,7 @@ export function GroupEditor({
   function save(): void {
     // Unexpected errors in the transition reach the error boundary of the view (ADR-025).
     startTransition(async () => {
-      const binding = toBinding(choice, isCatanExcluded);
+      const binding = toBinding(choice, isCatanExcluded || isExclusionForced);
       const result =
         group === undefined
           ? await masterData.createGroup({ name, binding, personIds: memberIds, colors })
@@ -323,7 +335,7 @@ export function GroupEditor({
       return [];
     }
     // The Catan colour is a marker at the seat only where the group has one besides the group colour.
-    const catanColor = scheme === 'both' ? memberColors.catanColor : undefined;
+    const catanColor = scheme === 'both' && !isCatanHidden ? memberColors.catanColor : undefined;
     const farbe = t(`farben.${memberColors.groupColor}`);
     const label =
       catanColor === undefined
@@ -340,7 +352,8 @@ export function GroupEditor({
     ];
   });
 
-  const isSwitchOn = isCatanExcluded || members.length > GROUP_MAX_PLAYERS_WITH_COLORS;
+  const isSwitchOn =
+    isCatanExcluded || isCatanHidden || members.length > GROUP_MAX_PLAYERS_WITH_COLORS;
 
   return (
     <form
@@ -449,28 +462,29 @@ export function GroupEditor({
                 />
               </>
             )}
-            {activeColors.catanColor !== undefined && (
-              <>
-                <span className={styles.muted}>
-                  {scheme === 'catan-only'
-                    ? t('gruppen.farbeCatanGruppeTitel')
-                    : t('gruppen.farbeCatanTitel')}
-                </span>
-                <ColorPicker
-                  label={t(
-                    scheme === 'catan-only' ? 'gruppen.farbeCatanGruppe' : 'gruppen.farbeCatan',
-                    { name: activePerson.name },
-                  )}
-                  palette="catan"
-                  options={CATAN_COLOR_KEYS}
-                  selected={activeColors.catanColor}
-                  holderOf={(color) => holderOf('catanColor', color)}
-                  onSelect={(color) => {
-                    setColor('catan', color);
-                  }}
-                />
-              </>
-            )}
+            {activeColors.catanColor !== undefined &&
+              (scheme === 'catan-only' || !isCatanHidden) && (
+                <>
+                  <span className={styles.muted}>
+                    {scheme === 'catan-only'
+                      ? t('gruppen.farbeCatanGruppeTitel')
+                      : t('gruppen.farbeCatanTitel')}
+                  </span>
+                  <ColorPicker
+                    label={t(
+                      scheme === 'catan-only' ? 'gruppen.farbeCatanGruppe' : 'gruppen.farbeCatan',
+                      { name: activePerson.name },
+                    )}
+                    palette="catan"
+                    options={CATAN_COLOR_KEYS}
+                    selected={activeColors.catanColor}
+                    holderOf={(color) => holderOf('catanColor', color)}
+                    onSelect={(color) => {
+                      setColor('catan', color);
+                    }}
+                  />
+                </>
+              )}
           </section>
         )}
       </div>
@@ -544,29 +558,22 @@ export function GroupEditor({
             }}
           />
           {choice === null && (
-            <PressableButton
-              type="button"
-              className={cx(styles.switchRow, isBindingLocked && styles.locked)}
-              role="switch"
-              aria-checked={isSwitchOn}
-              disabled={isBindingLocked || members.length > GROUP_MAX_PLAYERS_WITH_COLORS}
-              onClick={() => {
+            <SwitchRow
+              title={t('gruppen.catanAusschliessen')}
+              note={
+                isCatanHidden
+                  ? t('gruppen.catanAusschliessenFest')
+                  : members.length > GROUP_MAX_PLAYERS_WITH_COLORS
+                    ? t('gruppen.catanAusschliessenZuViele')
+                    : t('gruppen.catanAusschliessenHinweis')
+              }
+              isOn={isSwitchOn}
+              isLocked={isBindingLocked || isCatanHidden}
+              isDisabled={members.length > GROUP_MAX_PLAYERS_WITH_COLORS}
+              onToggle={() => {
                 change(memberIds, colors, choice, !isCatanExcluded);
               }}
-            >
-              <span className={styles.switchText}>
-                <strong>{t('gruppen.catanAusschliessen')}</strong>
-                <span className={styles.muted}>
-                  {members.length > GROUP_MAX_PLAYERS_WITH_COLORS
-                    ? t('gruppen.catanAusschliessenZuViele')
-                    : t('gruppen.catanAusschliessenHinweis')}
-                </span>
-              </span>
-              <span
-                className={isSwitchOn ? styles.switchOn : styles.switchOff}
-                aria-hidden="true"
-              />
-            </PressableButton>
+            />
           )}
         </fieldset>
       </div>

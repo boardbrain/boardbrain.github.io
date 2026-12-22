@@ -48,6 +48,7 @@ import { installGlobalErrorHandlers } from '@/ui/globalErrorHandlers';
 import { MarkListView, MatchMarkView, TableChoiceView } from '@/ui/views/data/DataSelectionViews';
 import { ImportRecordView } from '@/ui/views/data/ImportRecordView';
 import { DataView } from '@/ui/views/data/DataView';
+import { SettingsView } from '@/ui/views/settings/SettingsView';
 import { DiagnosticsView } from '@/ui/views/diagnostics/DiagnosticsView';
 import { InstallGuideView } from '@/ui/views/install/InstallGuideView';
 import { installGateOf } from '@/ui/views/install/installModel';
@@ -299,6 +300,19 @@ const router = createHashRouter([
       {
         path: '/partie/uebersicht',
         lazy: matchRoute((match) => view(<match.MatchOverviewView />)),
+      },
+      // I6-B: the settings (US-SP-05, US-UP-01 AK-5, design I6-B).
+      {
+        path: '/einstellungen',
+        element: view(
+          <SettingsView
+            build={{
+              version: __APP_VERSION__,
+              builtAt: __BUILD_TIME__,
+              isDevelopment: import.meta.env.DEV,
+            }}
+          />,
+        ),
       },
       {
         path: '/diagnose',
