@@ -17,7 +17,6 @@ const ACCENT_NAMES: Readonly<Record<AccentColor, TextKey>> = {
   blue: 'einstellungen.akzente.blue',
   violet: 'einstellungen.akzente.violet',
   berry: 'einstellungen.akzente.berry',
-  copper: 'einstellungen.akzente.copper',
   sage: 'einstellungen.akzente.sage',
   patina: 'einstellungen.akzente.patina',
   dove: 'einstellungen.akzente.dove',

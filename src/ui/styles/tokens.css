@@ -446,8 +446,6 @@
   --color-accent-berry-text: #ea98cc;
 
   /* Tones of their own for "Holz" and "Wald" (E-112): on warm and green grounds the ones above glare. */
-  --color-accent-copper: #97532f;
-  --color-accent-copper-text: #ebb08c;
   --color-accent-sage: #43734c;
   --color-accent-sage-text: #9ccfa0;
   --color-accent-patina: #1f736c;
@@ -671,11 +669,6 @@
 :root[data-accent='amber'] {
   --color-accent: var(--color-accent-amber);
   --color-accent-text: var(--color-accent-amber-text);
-}
-
-:root[data-accent='copper'] {
-  --color-accent: var(--color-accent-copper);
-  --color-accent-text: var(--color-accent-copper-text);
 }
 
 :root[data-accent='moss'] {

@@ -15,7 +15,7 @@ export type Theme = (typeof THEMES)[number];
  * made for one design has a key of its own, so a key always means one colour and one name.
  */
 const THEME_ACCENTS = {
-  wood: ['amber', 'copper', 'moss', 'sage', 'patina', 'dove', 'plum'],
+  wood: ['amber', 'moss', 'sage', 'patina', 'dove', 'plum'],
   ocean: ['blue', 'amber', 'moss', 'green', 'teal', 'sky', 'violet', 'berry'],
   forest: ['green', 'moss', 'amber', 'teal', 'brook', 'heather', 'raspberry'],
   glass: ['violet', 'amber', 'moss', 'green', 'teal', 'sky', 'blue', 'berry'],

@@ -1199,7 +1199,7 @@ Als Nutzer möchte ich Design und Akzentfarbe ändern, damit die App meinem Gesc
 Bezug: NFA-GB-03
 
 - **AK-1:** Gegeben die Einstellungen, dann kann ich eines der Designs „Holz“, „Tiefsee“, „Wald“ und „Glas“ wählen; Standard ist „Holz“.
-- **AK-2:** Gegeben die Einstellungen, dann kann ich aus den Akzentfarben wählen, die das gewählte Design anbietet (sieben bei „Holz“ und „Wald“, acht bei „Tiefsee“ und „Glas“, E-112), jede mit ihrem Namen; ohne Auswahl und nach jedem Wechsel des Designs gilt die Standard-Akzentfarbe des Designs (Bernstein bei „Holz“, Blau bei „Tiefsee“, Grün bei „Wald“, Violett bei „Glas“), die ein Punkt markiert. *(geändert in 0.53)*
+- **AK-2:** Gegeben die Einstellungen, dann kann ich aus den Akzentfarben wählen, die das gewählte Design anbietet (sechs bei „Holz“, sieben bei „Wald“, acht bei „Tiefsee“ und „Glas“, E-112), jede mit ihrem Namen; ohne Auswahl und nach jedem Wechsel des Designs gilt die Standard-Akzentfarbe des Designs (Bernstein bei „Holz“, Blau bei „Tiefsee“, Grün bei „Wald“, Violett bei „Glas“), die ein Punkt markiert. *(geändert in 0.53)*
 - **AK-3:** Gegeben ich wähle ein Design oder eine Akzentfarbe, dann wirkt die Wahl sofort und bleibt gespeichert; auch beim nächsten Start erscheint die App von Anfang an im gewählten Design. *(ergänzt in 0.53)*
 - **AK-4:** Gegeben ein beliebiges Design, dann sind Catan- und Gruppenfarben, das Brett, die Karten einer Partie und die Farben der Plätze unverändert und gut erkennbar. *(ergänzt in 0.53)*
 - **AK-5:** Gegeben die Einstellungen, wenn ich „Muster im Hintergrund“ einschalte, dann liegt im oberen Teil des Hintergrunds ein feines Muster passend zum Design; Standard ist aus, die Wahl wirkt sofort und bleibt gespeichert. *(neu in 0.53)*

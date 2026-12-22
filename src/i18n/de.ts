@@ -1670,7 +1670,6 @@ export const de = {
       violet: 'Violett',
       berry: 'Beere',
       // E-112: only in "Holz"
-      copper: 'Kupfer',
       sage: 'Salbei',
       patina: 'Patina',
       dove: 'Taubenblau',

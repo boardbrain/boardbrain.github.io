@@ -47,15 +47,7 @@ describe('Accent colours of the designs (US-GB-01 AK-2)', () => {
   });
 
   it('offers each design its own colours, the default first (E-112)', () => {
-    expect(accentsOf('wood')).toEqual([
-      'amber',
-      'copper',
-      'moss',
-      'sage',
-      'patina',
-      'dove',
-      'plum',
-    ]);
+    expect(accentsOf('wood')).toEqual(['amber', 'moss', 'sage', 'patina', 'dove', 'plum']);
     expect(accentsOf('forest')).toEqual([
       'green',
       'moss',
@@ -78,7 +70,7 @@ describe('Accent colours of the designs (US-GB-01 AK-2)', () => {
   });
 
   it('knows every accent once', () => {
-    expect(ACCENT_COLORS.length).toBe(16);
+    expect(ACCENT_COLORS.length).toBe(15);
     expect(new Set(THEMES.flatMap(accentsOf))).toEqual(new Set(ACCENT_COLORS));
   });
 

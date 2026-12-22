@@ -193,7 +193,6 @@ describe('US-GB-01 designs and accent colour (design I6-C)', () => {
     await openDesign(user);
     expect(accentNames()).toEqual([
       'Bernstein, Standard',
-      'Kupfer',
       'Moos',
       'Salbei',
       'Patina',
