@@ -230,7 +230,15 @@ test.describe('US-ST-07 "Freundliche Statistik" (design I6-B2)', () => {
     await page.goto('/#/einstellungen');
     await friendly.click();
     await expect(friendly).toHaveAttribute('aria-checked', 'true');
-    await page.goto(statistics);
+    // Opened from the list of tables, like by a person: every number and bar is drawn, in whatever
+    // order the matches and the settings arrive (PO 22.12.2026), and only the droughts are gone.
+    for (let visit = 0; visit < 3; visit++) {
+      await page.goto('/#/statistik');
+      await page.getByRole('link', { name: /^Freitagsrunde/u }).click();
+      const first = page.getByRole('button', { name: 'Platz 1, Anna, 2 Siege' });
+      await first.scrollIntoViewIfNeeded();
+      await expect(first).toContainText(/2\s*67 %/u);
+    }
     await expect(page.getByText('Ewige Serie')).toBeVisible();
     await expect(page.getByText(/Durststrecke/u)).toHaveCount(0);
 

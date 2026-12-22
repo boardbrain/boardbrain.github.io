@@ -111,8 +111,12 @@ export function GroupStatistics({
   const rootRef = useRef<HTMLDivElement>(null);
   const { criterion: requested } = readStatsParams(searchParams);
   useGlide(rootRef, searchParams.toString());
-  // New rows also come with the loaded matches, not only with another filter.
-  useRowReveal(rootRef, `${searchParams.toString()}|${String(matches?.length ?? -1)}`);
+  // New rows also come with the loaded matches and settings, not only with another filter. Both
+  // belong here: the page stays empty until the later one has arrived, in either order.
+  useRowReveal(
+    rootRef,
+    [searchParams.toString(), String(matches?.length), String(isFriendly)].join('|'),
+  );
 
   if (matches === undefined || isFriendly === undefined) {
     return null;
@@ -758,7 +762,7 @@ function PersonDetails({
         <span className={styles.label}>{t('statistik.form')}</span>
         <FormDots person={person} isLarge />
       </div>
-      <dl className={styles.figures}>
+      <dl className={cx(styles.figures, isFriendly && styles.figuresFriendly)}>
         <Figure label={t('statistik.kennzahlen.siege')}>{person.wins}</Figure>
         <Figure label={t('statistik.kennzahlen.siegquote')}>
           {percentText(person.winPercent)}
