@@ -21,7 +21,8 @@ const HINT_ICON_SIZE = 56;
 // Design I4-D N1: the note after an update stays 4 s.
 const UPDATE_NOTE_MS = 4000;
 
-// Architecture 13.1: the areas of the hand, their look in docs/design/d3-start-navigation-final-preview.html.
+// Architecture 13.1: the areas of the hand, their look in
+// docs/design/i6b2-settings-final-preview.html (concept: design D-3).
 // The statistics came with I3-D (design KS2: only in the card hand, not on the start).
 const AREAS: readonly HandArea[] = [
   {

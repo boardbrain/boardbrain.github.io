@@ -511,7 +511,7 @@
       <h1>K-3 Kartenhand: finale Referenz</h1>
       <p>
         <b>Verbindliche Referenz für K-3</b> (gewählt in fünf Runden in <code>hand-stack-preview.html</code>, Variante E2 mit Stil D5, flachem Bogen aus D2 und 30 px). Gilt nur
-        auf dem Handy (unter 600 px Breite); auf Tablet und PC bleibt die Kartenhand überall aufgefächert wie in D-3. Auf dem Handy ist sie nur auf dem Start wie in D-3 aufgefächert. Auf allen anderen Seiten, auch in der Verwaltung, fährt sie in einen flachen Bogen ein (3° je Karte); die
+        auf dem Handy (unter 600 px Breite); auf Tablet und PC bleibt die Kartenhand überall aufgefächert. Seit I6-B (nachgezogen mit I6-B2) hat sie fünf Karten: aufgefächert 6° je Karte statt 9°, alle gleich tief, die aktive nur an Farbe und Lage obenauf zu erkennen; äußere Karten dürfen über den Rand ragen. Unter 360 px sind die Karten in gleichen Proportionen kleiner (70 × 85 px), siehe <code>i6b2-settings-final-preview.html</code>. Auf dem Handy ist sie nur auf dem Start aufgefächert. Auf allen anderen Seiten, auch in der Verwaltung, fährt sie in einen flachen Bogen ein (3° je Karte); die
         aktive Karte zeigt 30 px, die übrigen 25 px, jeweils mit einem Symbol von 16 px. Kurz tippen führt direkt in den Bereich; jede Karte hat eine Tippfläche von mindestens
         44 px Höhe und der Breite ihres Platzes (70 px). Langes Drücken (450 ms) fächert die Hand mit Namen über dem abgedunkelten Inhalt auf; ein Tipp daneben oder Escape
         schließt sie, ein Seitenwechsel ebenso. Die Seiten selbst sind hier vereinfacht; ihr Inhalt richtet sich nach ihren eigenen Referenzen.
@@ -643,8 +643,7 @@
         ['scroll', 'Erst beim Scrollen nach unten'],
       ];
       const CARDS = [
-        ['2', 'Jetzt (2)'],
-        ['5', 'Später (5)'],
+        ['5', 'Fünf Karten (seit I6-B)'],
       ];
       const SYSTEMS = [
         ['gesture', 'Android Gesten'],
@@ -667,7 +666,7 @@
         ['hide', 'unsichtbar'],
         ['show', 'sichtbar'],
       ];
-      const opts = { mode: 'instant', cards: '2', system: 'gesture', size: '30', show: 'expand', hits: 'hide', style: 'd5' };
+      const opts = { mode: 'instant', cards: '5', system: 'gesture', size: '30', show: 'expand', hits: 'hide', style: 'd5' };
       // Visible height of the front card (S5) or the active card (S6, D), chosen above.
       const sizeOf = (variant) => (opts.size === 'r2' ? (variant === 'edge' ? 20 : 18) : Number(opts.size));
       // From this height the cards show more of the menu: symbol and name (S5), symbols on all cards (S6).
@@ -701,7 +700,7 @@
         ['verwaltung', 'folder', 'Verwaltung'],
         ['statistik', 'chart', 'Statistik'],
         ['daten', 'box', 'Daten'],
-        ['einstellungen', 'cog', 'Einstell.'],
+        ['einstellungen', 'cog', 'Einstellungen'],
       ];
       const TOP = AREAS.map(([id]) => id);
       const PEOPLE = ['Anna', 'Ben', 'Carla', 'David', 'Elif', 'Finn', 'Greta', 'Hannes', 'Ida', 'Jonas', 'Kemal', 'Lea', 'Mats', 'Nora', 'Oskar', 'Pia'];
@@ -769,7 +768,7 @@
 
       function fanned(i, n, active) {
         const c = i - (n - 1) / 2;
-        return { x: c * FAN_STEP, r: c * 9, y: active ? 4 : 16, pt: 32, w: 86, face: 1, tab: 0, mini: 0 };
+        return { x: c * FAN_STEP, r: c * 6, y: 16, pt: 32, w: 86, face: 1, tab: 0, mini: 0 };
       }
 
       function folded(variant, i, n, depth, active, width) {
@@ -855,7 +854,7 @@
 
         const cards = areas.map(([id, ic, label]) => {
           const b = document.createElement('button');
-          b.className = 'navCard' + (TOP.indexOf(id) > 1 ? ' ghost' : '');
+          b.className = 'navCard';
           b.innerHTML = `<span class="face">${icon(ic)}${label}</span><span class="tab">${icon(ic, 16)}${label === 'Einstell.' ? 'Einstellungen' : label}<span class="chev">${icon('up', 16)}</span></span><span class="mini">${icon(ic, 16)}</span>`;
           b.onclick = () => {
             // The click after a long press only lifts the finger; it must not leave the page.
