@@ -1,12 +1,11 @@
 /* Main navigation as a hand of cards over the bottom of the view; the cards stick out below and
-   are cut off by the frame. Below its top edge the content fades into the surface colour within
-   48px. A gradient instead of a mask on the view: a mask would make the view a stacking context
-   and trap overlays such as the table editor below the hand. Ending in the surface colour, the
-   hand passes into the area that Android paints behind the gesture bar in that colour. The
-   height comes from AppLayout (--hand-height); the cards keep their full height and reach up
-   out of a folded hand. */
+   are cut off by the frame. Below its top edge the content fades into the background of the page
+   within 48px (PageFloor). The height comes from AppLayout (--hand-height); the cards keep their
+   full height and reach up out of a folded hand. */
 .hand,
 .foldedHand {
+  --floor-fade: 48px;
+
   position: absolute;
   right: 0;
   bottom: 0;
@@ -16,12 +15,11 @@
   align-items: flex-end;
   justify-content: center;
   height: var(--hand-height);
-  background: linear-gradient(180deg, transparent, var(--color-surface) 48px);
 }
 
 /* Design K-3: the folded hand is lower, so the content fades out over a shorter distance. */
 .foldedHand {
-  background: linear-gradient(180deg, transparent, var(--color-surface) 32px);
+  --floor-fade: 32px;
 }
 
 /* Design K-3: a long press dims the whole app below the opened hand; a tap closes it. Dialogs

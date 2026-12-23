@@ -95,6 +95,7 @@ import {
 import { IconBox, MarkRow } from './MarkRow';
 import { useDragMarking } from './useDragMarking';
 import { snapshotMoment } from './snapshotsModel';
+import floor from '@/ui/components/PageFloor.module.css';
 import page from './DataView.module.css';
 import restore from './SnapshotsPanel.module.css';
 import styles from './ImportFlow.module.css';
@@ -333,7 +334,7 @@ function FilePage({
     >
       <FileBox session={session} />
       <p className={styles.note}>{t('daten.importieren.erstDanach')}</p>
-      <div className={cx(page.footer, styles.footer)}>
+      <div className={cx(page.footer, floor.floor, styles.footer)}>
         <PressableButton type="button" className={styles.secondary} onClick={onChoose}>
           {t('daten.importieren.auswaehlen')}
         </PressableButton>
@@ -486,7 +487,7 @@ function PickPage({
           </section>
         )}
       </div>
-      <div ref={footerRef} className={page.footer}>
+      <div ref={footerRef} className={cx(page.footer, floor.floor)}>
         <PressableButton
           type="button"
           className={styles.primary}
@@ -712,7 +713,7 @@ function AskPage({
           </>
         )}
       </div>
-      <div className={page.footer}>{footer}</div>
+      <div className={cx(page.footer, floor.floor)}>{footer}</div>
       <SheetOf
         sheet={sheets.at(-1)}
         session={session}
@@ -1273,7 +1274,7 @@ function SummaryPage({
         )}
       </Parts>
       {hasChanges && <p className={page.status}>{t('daten.importieren.vorher')}</p>}
-      <div className={page.footer}>
+      <div className={cx(page.footer, floor.floor)}>
         {canImport ? (
           <PressableButton
             type="button"
@@ -1405,7 +1406,7 @@ function DonePage({
             : 'daten.importieren.rueckgaengigUnterEinstellungen',
         )}
       </p>
-      <div className={page.footer}>
+      <div className={cx(page.footer, floor.floor)}>
         <PressableButton type="button" className={styles.primary} onClick={onDone}>
           {t('daten.importieren.fertigKnopf')}
         </PressableButton>

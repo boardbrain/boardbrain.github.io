@@ -28,6 +28,7 @@ import { cx } from '@/ui/components/classNames';
 import { fieldChain } from '@/ui/components/fieldChain';
 import { nudgeMissing } from '@/ui/components/nudge';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
+import floor from '@/ui/components/PageFloor.module.css';
 import shared from '@/ui/views/match/Match.module.css';
 import options from '@/ui/views/match/OptionsView.module.css';
 import colorStyles from '@/ui/views/match/ColorsView.module.css';
@@ -612,7 +613,7 @@ export function ResultForm({
         />
       </section>
 
-      <div className={styles.footer}>
+      <div className={cx(styles.footer, floor.floor)}>
         <Unfold isOpen={failure !== null} isQuick>
           <Notice tone="error">
             <p>{failure}</p>

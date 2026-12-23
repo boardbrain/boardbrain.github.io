@@ -27,6 +27,7 @@ import {
 import { cx } from './classNames';
 import { useIsNarrowScreen } from './mediaQueries';
 import styles from './HandNavigation.module.css';
+import floor from './PageFloor.module.css';
 
 // A pressed card of the folded hand rises a little (NFA-GB-04).
 const PRESS_LIFT = 8;
@@ -253,7 +254,7 @@ export function HandNavigation({
         )}
       </AnimatePresence>
       <nav
-        className={isFolded ? styles.foldedHand : styles.hand}
+        className={cx(isFolded ? styles.foldedHand : styles.hand, floor.floor)}
         aria-label={t('navigation.titel')}
         data-state={state}
       >

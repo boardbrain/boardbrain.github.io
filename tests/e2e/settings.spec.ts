@@ -14,6 +14,9 @@ import {
 
 const TABLE: SeedTable = { name: 'Freitagsrunde', members: ['Anna', 'Ben', 'Clara', 'David'] };
 const CATAN_RESULT: SeedResult = { date: '2026-11-10', winners: ['Anna'] };
+// The form of a new result for the first seeded game and table.
+const RESULT_FORM =
+  '/ergebnis/neu/00000000-0000-4000-8000-000000000201/00000000-0000-4000-8000-000000000101';
 const HIDING = { ...DEFAULT_SETTINGS, hidesCatan: true };
 
 function catanSwitch(page: Page): ReturnType<Page['getByRole']> {
@@ -36,6 +39,39 @@ async function expectLitUp(page: Page, row: Locator): Promise<void> {
       }),
     )
     .toBeNull();
+}
+
+// The largest difference of a colour channel (0 to 255) between two pictures of the same size.
+async function largestDifference(page: Page, one: Buffer, other: Buffer): Promise<number> {
+  const blank = await page.context().newPage();
+  const result = await blank.evaluate(
+    async ([one64, other64]) => {
+      async function pixels(data: string): Promise<ImageData> {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext('2d');
+        if (context === null) throw new Error('no canvas');
+        context.drawImage(image, 0, 0);
+        return context.getImageData(0, 0, image.width, image.height);
+      }
+      const [{ data: first }, { data: second }] = await Promise.all([
+        pixels(one64),
+        pixels(other64),
+      ]);
+      let most = 0;
+      first.forEach((value, index) => {
+        most = Math.max(most, Math.abs(value - (second[index] ?? 0)));
+      });
+      return most;
+    },
+    [one.toString('base64'), other.toString('base64')] as const,
+  );
+  await blank.close();
+  return result;
 }
 
 async function hideCatan(page: Page): Promise<void> {
@@ -573,6 +609,46 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
       await expect(page.getByRole('radio', { name: 'Samt' })).toBeVisible();
       await expect(page.getByRole('radio', { name: 'Glas', exact: true })).toHaveCount(0);
       await find();
+    });
+
+    // PO 23.12.2026: on the iPad the patch of colour at the bottom ended at the cards.
+    test('its background goes on behind the card hand and a save button', async ({ page }) => {
+      await seedResults(page, TABLE, [{ ...CATAN_RESULT, game: 'Wizard' }]);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await openStart(page);
+      await logo(page).focus();
+      for (let tap = 0; tap < 5; tap += 1) {
+        await page.keyboard.press('Enter');
+      }
+      await expect(root(page)).toHaveAttribute('data-theme', 'glass');
+      const strips = page.locator('[class*="floor"]');
+      for (const [hash, count] of [
+        ['/', 1],
+        [RESULT_FORM, 2],
+        ['/daten/tische', 2],
+      ] as const) {
+        await page.goto(`/#${hash}`);
+        await expect(strips).toHaveCount(count);
+        // Only the background and the strips; they are decoration, so found by their class.
+        const only = await page.addStyleTag({
+          content:
+            '#root * { visibility: hidden !important } [class*="floor"]::before { visibility: visible }',
+        });
+        const withStrips = await page.screenshot();
+        const without = await page.addStyleTag({
+          content: '[class*="floor"]::before { display: none !important }',
+        });
+        // The fade rounds by up to 3 steps of a colour; a strip in one plain colour differs by far
+        // more (57).
+        const difference = await largestDifference(page, withStrips, await page.screenshot());
+        expect(difference, hash).toBeLessThanOrEqual(5);
+        await without.evaluate((element) => {
+          element.parentNode?.removeChild(element);
+        });
+        await only.evaluate((element) => {
+          element.parentNode?.removeChild(element);
+        });
+      }
     });
 
     test('after a pause the logo is as before, and counting starts anew', async ({ page }) => {

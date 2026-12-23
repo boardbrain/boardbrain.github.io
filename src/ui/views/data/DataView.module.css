@@ -180,13 +180,14 @@
 
 /* The buttons stay above the card hand while the list scrolls below it (like a result). */
 .footer {
+  --floor-fade: 18px;
+
   position: sticky;
   bottom: calc(-1 * var(--hand-height, 0px));
   z-index: 2;
   display: grid;
   padding: 14px var(--page-padding-side) calc(16px + var(--hand-height, 0px));
   margin: auto calc(-1 * var(--page-padding-side)) calc(-24px - var(--hand-height, 0px));
-  background: linear-gradient(180deg, transparent, var(--color-surface) 18px);
 }
 
 /* Dimmed by the box around them, not twice. */
