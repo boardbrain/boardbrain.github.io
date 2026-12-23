@@ -30,6 +30,7 @@
 }
 
 .tile {
+  position: relative;
   display: grid;
   gap: 6px;
   padding: 6px 6px 8px;
@@ -49,6 +50,17 @@
 
 .tile[aria-checked='true'] .tileName {
   color: var(--color-accent-text);
+}
+
+/* The joker that found "Glas", over the corner of its tile (J1). */
+.joker {
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  width: 23px;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px var(--color-shadow));
 }
 
 /* A page of the app in small, in the colours of its own design. */

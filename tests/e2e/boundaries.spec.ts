@@ -603,6 +603,12 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
       expect(boxes, `names of ${name}`).not.toContain(false);
     }
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'glass');
+    // The diagnostics offers to put the joker back (US-GB-01 AK-6).
+    await visit(page, '/diagnose');
+    const app = page.getByRole('region', { name: 'App und Update' });
+    await app.getByRole('button', { expanded: false }).click();
+    await expect(app.getByRole('button', { name: 'Joker zurücklegen' })).toBeVisible();
+    await expectNoProblems(page, 'diagnostics with the joker');
     for (const hash of [
       '/',
       '/partie/neu',

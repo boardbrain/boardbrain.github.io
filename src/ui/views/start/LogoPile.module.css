@@ -18,31 +18,21 @@
   fill: var(--color-accent-text);
 }
 
-.gem {
-  fill: none;
-  stroke-width: 1.7;
-  stroke-linejoin: round;
-}
-
-/* The crystal and its sparkle have the colours of "Glas" in every design. */
+/* The sparkle around the crystal has the colours of "Glas" in every design. */
 .violet {
   fill: var(--color-crystal-violet);
-  stop-color: var(--color-crystal-violet);
 }
 
 .ice {
   fill: var(--color-crystal-ice);
-  stop-color: var(--color-crystal-ice);
 }
 
 .rose {
   fill: var(--color-crystal-rose);
-  stop-color: var(--color-crystal-rose);
 }
 
 .blue {
   fill: var(--color-crystal-blue);
-  stop-color: var(--color-crystal-blue);
 }
 
 .light {

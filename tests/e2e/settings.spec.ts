@@ -546,6 +546,31 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
       await expect(root(page)).toHaveAttribute('data-theme', 'wood');
     });
 
+    test('AK-6: the diagnostics puts the joker back, and it can be found again', async ({
+      page,
+    }) => {
+      const find = async (): Promise<void> => {
+        await openStart(page);
+        for (let tap = 0; tap < 5; tap += 1) {
+          await logo(page).click();
+        }
+        await expect(found(page)).toBeVisible();
+        await expect(root(page)).toHaveAttribute('data-theme', 'glass');
+      };
+      await find();
+      await page.goto('/#/diagnose');
+      const app = page.getByRole('region', { name: 'App und Update' });
+      await app.getByRole('button', { expanded: false }).click();
+      await app.getByRole('button', { name: 'Joker zurücklegen' }).click();
+      await expect(root(page)).toHaveAttribute('data-theme', 'wood');
+      await expect(page.getByText('Joker zurückgelegt')).toBeVisible();
+      await expect(app.getByRole('button', { name: 'Joker zurücklegen' })).toHaveCount(0);
+      await openDesign(page);
+      await expect(page.getByRole('radio', { name: 'Samt' })).toBeVisible();
+      await expect(page.getByRole('radio', { name: 'Glas', exact: true })).toHaveCount(0);
+      await find();
+    });
+
     test('after a pause the logo is as before, and counting starts anew', async ({ page }) => {
       await openStart(page);
       const before = await logo(page).innerHTML();

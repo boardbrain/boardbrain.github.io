@@ -9,11 +9,13 @@ import styles from './Logo.module.css';
 export function LogoCard({
   filter,
   edge,
+  hasPips = true,
 }: {
   /** The shadow of the logo; a moving card has a plain one instead. */
   readonly filter?: string;
   /** Another paint for the edge, e.g. a gradient. */
   readonly edge?: string | undefined;
+  readonly hasPips?: boolean;
 }): React.JSX.Element {
   const face = `${useId()}-face`;
   return (
@@ -33,9 +35,8 @@ export function LogoCard({
         filter={filter}
         style={{ stroke: edge }}
       />
-      {PIPS.map((points) => (
-        <polygon key={points} className={styles.pip} points={points} />
-      ))}
+      {hasPips &&
+        PIPS.map((points) => <polygon key={points} className={styles.pip} points={points} />)}
     </>
   );
 }

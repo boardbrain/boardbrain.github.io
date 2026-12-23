@@ -9,8 +9,10 @@ import {
   type Theme,
 } from '@/core/settings';
 import { t } from '@/i18n/t';
+import { CrystalCard } from '@/ui/components/CrystalCard';
 import { CheckIcon } from '@/ui/components/Icons';
 import { cx } from '@/ui/components/classNames';
+import { CENTRE, FRONT } from '@/ui/components/logoShape';
 import { PressableButton } from '@/ui/components/Pressable';
 import { AccentDot } from './AccentDot';
 import { accentName, themeName } from './settingNames';
@@ -26,7 +28,7 @@ type DesignChoiceProps = {
 /**
  * Choosing the look of the app (US-GB-01, design I6-C A1, P1): the designs as small pictures of a
  * page and the accent colours of the chosen one below. "Glas" stands there only once it was found
- * (AK-5). A choice shows at once in the whole app.
+ * (AK-5), with the joker that found it in its corner. A choice shows at once in the whole app.
  */
 export function DesignChoice({ settings, onChange }: DesignChoiceProps): React.JSX.Element {
   const { theme, accent } = settings;
@@ -55,6 +57,7 @@ export function DesignChoice({ settings, onChange }: DesignChoiceProps): React.J
             >
               <PagePicture theme={option} />
               <span className={styles.tileName}>{themeName(option)}</span>
+              {option === 'glass' && <Joker />}
             </PressableButton>
           ))}
         </div>
@@ -74,6 +77,20 @@ function PagePicture({ theme }: { readonly theme: Theme }): React.JSX.Element {
       </span>
       <span className={styles.pictureButton} />
     </span>
+  );
+}
+
+// The card with room for its edge, turned as if somebody had put it down there (design I6-C J1).
+const JOKER_BOX = [FRONT.x - 1.5, FRONT.y - 1.5, FRONT.width + 3, FRONT.height + 3].join(' ');
+const JOKER_TURN = `rotate(11 ${String(CENTRE.x)} ${String(CENTRE.y)})`;
+
+function Joker(): React.JSX.Element {
+  return (
+    <svg className={styles.joker} viewBox={JOKER_BOX} aria-hidden="true" data-testid="joker">
+      <g transform={JOKER_TURN}>
+        <CrystalCard hasPips={false} />
+      </g>
+    </svg>
   );
 }
 

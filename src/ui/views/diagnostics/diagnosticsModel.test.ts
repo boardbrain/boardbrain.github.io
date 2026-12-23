@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DiceTestResult } from '@/core/random';
 import type { DataSummary } from '@/infra/db/readHooks';
+import type { AppSettings } from '@/core/settings';
 import type { Diagnostics } from '@/infra/platform/diagnostics';
 import {
   diagnosticsGroups,
@@ -110,7 +111,7 @@ describe('K-46 groups of the diagnostics', () => {
     expect(formats?.rows.map((row) => row.label)).toEqual(['Exportformat']);
   });
 
-  it('I6-B V3: names "Ich hasse Catan!" under the app, once the settings are loaded', () => {
+  it('I6-B V3, I6-C: names design, accent and "Ich hasse Catan!", once they are loaded', () => {
     const settings = {
       theme: 'wood',
       accent: null,
@@ -119,12 +120,22 @@ describe('K-46 groups of the diagnostics', () => {
       keepsScreenOn: false,
       friendlyStatistics: false,
     } as const;
-    const block = groupOf(inputWith({ settings }), 'app').blocks.find(
-      (candidate) => candidate.title === 'Einstellungen',
-    );
+    const linesOf = (changes: Partial<AppSettings>): readonly string[] =>
+      groupOf(inputWith({ settings: { ...settings, ...changes } }), 'app')
+        .blocks.find((candidate) => candidate.title === 'Einstellungen')
+        ?.rows.map((line) => `${line.label}: ${line.value}`) ?? [];
 
-    expect(block?.rows.map((line) => `${line.label}: ${line.value}`)).toEqual([
+    expect(linesOf({})).toEqual([
+      'Design: Holz',
+      'Akzentfarbe: Bernstein · Standard',
       'Ich hasse Catan!: an',
+    ]);
+    // US-GB-01 AK-6: "Glas" is named only once it was found.
+    expect(linesOf({ theme: 'felt', accent: 'sage-gold', hasGlass: true })).toEqual([
+      'Design: Filz',
+      'Akzentfarbe: Salbei und Gold',
+      'Ich hasse Catan!: an',
+      '„Glas“: gefunden',
     ]);
     expect(
       groupOf(inputWith(), 'app').blocks.some((candidate) => candidate.title === 'Einstellungen'),

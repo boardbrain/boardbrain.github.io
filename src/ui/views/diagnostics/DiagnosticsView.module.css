@@ -209,6 +209,18 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* A row whose value is a button, divided from the list above it. */
+.actionRow {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) 0;
+  margin-top: calc(-1 * var(--space-1));
+  color: var(--color-text-muted);
+  border-top: 1px solid var(--color-border);
+}
+
 /* Long names and values wrap, also inside a word, so that a larger system font does not push
    the page sideways. */
 .longRow dt,

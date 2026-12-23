@@ -44,7 +44,7 @@ export type AppSettings = {
   readonly theme: Theme;
   /** Chosen accent colour, or `null` for the default accent of the design (US-GB-01 AK-2). */
   readonly accent: AccentColor | null;
-  /** Whether the hidden design "Glas" was found; it never hides again (US-GB-01 AK-5). */
+  /** Whether the hidden design "Glas" was found (US-GB-01 AK-5); only putting it back hides it. */
   readonly hasGlass: boolean;
   /** "Ich hasse Catan!": Catan is hidden in the whole app (US-SP-05, FA-SP-06). */
   readonly hidesCatan: boolean;
@@ -137,6 +137,14 @@ export function accentChange(theme: Theme, accent: AccentColor): SettingsChanges
   return { accent: accent === defaultAccent(theme) ? null : accent };
 }
 
+/**
+ * Putting the joker back (US-GB-01 AK-6): "Glas" hides again and can be found anew. Whoever has it
+ * chosen goes back to the design of the start.
+ */
+export function glassPutBack({ theme }: Pick<AppSettings, 'theme'>): SettingsChanges {
+  return { ...(theme === 'glass' ? themeChange(DEFAULT_SETTINGS.theme) : {}), hasGlass: false };
+}
+
 function isTheme(value: unknown): value is Theme {
   return THEMES.some((theme) => theme === value);
 }
@@ -197,8 +205,7 @@ export function withSettingsChanges(
 }
 
 /**
- * What `incoming` would change in `current`, or `null` for nothing. A full backup asks about its
- * settings only then (FA-EI-10, US-EI-03 AK-8). A file never hides "Glas" again (US-GB-01 AK-5).
+ * What `incoming` would change in `current`, or `null` for nothing.
  */
 export function changedSettings(
   current: AppSettings,
@@ -206,14 +213,25 @@ export function changedSettings(
 ): SettingsChanges | null {
   // What the app would show afterwards: an accent the design does not offer changes nothing, one
   // that the new design does not offer goes.
-  const next = settingsOf({
-    ...current,
-    ...incoming,
-    hasGlass: current.hasGlass || incoming.hasGlass === true,
-  });
+  const next = settingsOf({ ...current, ...incoming });
   const changes = Object.fromEntries(
     SETTING_NAMES.flatMap((name) => (next[name] === current[name] ? [] : [[name, next[name]]])),
   );
   const known = knownSettings(changes);
   return Object.keys(known).length === 0 ? null : known;
+}
+
+/**
+ * What the settings of a file would change in `current`, or `null` for nothing. A full backup asks
+ * about its settings only then (FA-EI-10, US-EI-03 AK-8). A file can bring "Glas" along, but never
+ * hides it again (US-GB-01 AK-5).
+ */
+export function changedByFile(
+  current: AppSettings,
+  incoming: SettingsChanges,
+): SettingsChanges | null {
+  return changedSettings(current, {
+    ...incoming,
+    hasGlass: current.hasGlass || incoming.hasGlass === true,
+  });
 }

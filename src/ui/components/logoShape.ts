@@ -30,3 +30,12 @@ export const PIPS = [
 export function turn(degrees: number): string {
   return `rotate(${String(degrees)} ${String(PIVOT.x)} ${String(PIVOT.y)})`;
 }
+
+/** The middle of the front card, which a card turns and grows around. */
+export const CENTRE = { x: FRONT.x + FRONT.width / 2, y: FRONT.y + FRONT.height / 2 };
+
+const SIGN_SCALE = 0.92;
+const SIGN_OFFSET = (24 * SIGN_SCALE) / 2;
+
+/** Puts a sign drawn in a box of 24 × 24 in the middle of the front card. */
+export const SIGN_PLACE = `translate(${String(CENTRE.x - SIGN_OFFSET)} ${String(CENTRE.y - SIGN_OFFSET)}) scale(${String(SIGN_SCALE)})`;

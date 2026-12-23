@@ -1,14 +1,12 @@
 import { animate, useMotionValueEvent, useMotionValue } from 'motion/react';
 import { useEffect, useEffectEvent, useId, useRef } from 'react';
-import { CRYSTAL_PATH } from '@/ui/components/crystalPath';
+import { CrystalCard } from '@/ui/components/CrystalCard';
 import { LogoCard } from '@/ui/components/LogoCard';
-import { FRONT, turn } from '@/ui/components/logoShape';
+import { CENTRE, FRONT, SIGN_PLACE, turn } from '@/ui/components/logoShape';
 import { DEAL_SECONDS, dealtPose, type DealtSuit } from './logoDeal';
 import styles from './LogoPile.module.css';
 
-const CENTRE = { x: FRONT.x + FRONT.width / 2, y: FRONT.y + FRONT.height / 2 };
 // The sign in the middle of the card, drawn in a box of 24 × 24.
-const SIGN = { size: 22.08, scale: 0.92 };
 const SUIT_PATHS: Readonly<Record<Exclude<DealtSuit, 'crystal'>, string>> = {
   spade:
     'M12 2.5C9 7.5 3 10 3 14.7a4.2 4.2 0 0 0 7.7 2.4C10.6 19 9.8 20.6 8.5 21.5h7c-1.3-.9-2.1-2.5-2.2-4.4A4.2 4.2 0 0 0 21 14.7C21 10 15 7.5 12 2.5z',
@@ -60,7 +58,6 @@ export function DealtCard({
   readonly onLanded: () => void;
   readonly onGone: () => void;
 }): React.JSX.Element {
-  const id = useId();
   const group = useRef<SVGGElement>(null);
   const shadow = useRef<SVGRectElement>(null);
   const progress = useMotionValue(0);
@@ -107,7 +104,6 @@ export function DealtCard({
     };
   }, [isCovered, visible]);
 
-  const crystal = `${id}-crystal`;
   return (
     <g ref={group} transform={transformOf(0, angle)} opacity="0">
       <rect
@@ -120,23 +116,16 @@ export function DealtCard({
         height={FRONT.height}
         rx={FRONT.rx}
       />
-      {suit === 'crystal' && (
-        <linearGradient id={crystal} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" className={styles.violet} />
-          <stop offset="0.5" className={styles.ice} />
-          <stop offset="1" className={styles.rose} />
-        </linearGradient>
+      {suit === 'crystal' ? (
+        <CrystalCard />
+      ) : (
+        <>
+          <LogoCard />
+          <g transform={SIGN_PLACE}>
+            <path className={styles.sign} d={SUIT_PATHS[suit]} />
+          </g>
+        </>
       )}
-      <LogoCard edge={suit === 'crystal' ? `url(#${crystal})` : undefined} />
-      <g
-        transform={`translate(${String(CENTRE.x - SIGN.size / 2)} ${String(CENTRE.y - SIGN.size / 2)}) scale(${String(SIGN.scale)})`}
-      >
-        {suit === 'crystal' ? (
-          <path className={styles.gem} d={CRYSTAL_PATH} stroke={`url(#${crystal})`} />
-        ) : (
-          <path className={styles.sign} d={SUIT_PATHS[suit]} />
-        )}
-      </g>
       {suit === 'crystal' && <Shine isOn={hasLanded} />}
     </g>
   );

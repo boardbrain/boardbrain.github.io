@@ -243,7 +243,11 @@ describe('US-GB-01 designs and accent colour (design I6-C)', () => {
     expect(screen.queryByRole('radio', { name: 'Glas' })).not.toBeInTheDocument();
 
     await db.meta.put({ key: 'settings', value: { hasGlass: true } });
-    await user.click(await screen.findByRole('radio', { name: 'Glas' }));
+    const glass = await screen.findByRole('radio', { name: 'Glas' });
+    // J1: the joker lies in the corner of this tile only.
+    expect(within(glass).getByTestId('joker')).toBeInTheDocument();
+    expect(screen.getAllByTestId('joker')).toHaveLength(1);
+    await user.click(glass);
     await waitFor(() => {
       expect(accentNames()).toEqual(['Violett, Standard', 'Beere', 'Bernstein']);
     });

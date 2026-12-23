@@ -3,10 +3,12 @@ import {
   ACCENT_COLORS,
   accentChange,
   accentsOf,
+  changedByFile,
   changedSettings,
   DEFAULT_SETTINGS,
   defaultAccent,
   glassFound,
+  glassPutBack,
   hasTwoColors,
   knownSettings,
   offeredThemes,
@@ -160,8 +162,23 @@ describe('US-GB-01 AK-5: the hidden design "Glas"', () => {
   });
 
   it('comes along with a backup, but no backup takes it away', () => {
-    expect(changedSettings(DEFAULT_SETTINGS, { hasGlass: true })).toEqual({ hasGlass: true });
-    expect(changedSettings({ ...DEFAULT_SETTINGS, hasGlass: true }, DEFAULT_SETTINGS)).toBeNull();
+    const found = { ...DEFAULT_SETTINGS, hasGlass: true };
+    expect(changedByFile(DEFAULT_SETTINGS, { hasGlass: true })).toEqual({ hasGlass: true });
+    expect(changedByFile(found, DEFAULT_SETTINGS)).toBeNull();
+    expect(changedByFile(found, { theme: 'felt' })).toEqual({ theme: 'felt' });
+    expect(changedByFile(DEFAULT_SETTINGS, { hidesCatan: true })).toEqual({ hidesCatan: true });
+  });
+
+  it('AK-6: putting the joker back hides it, and whoever shows it goes back to "Holz"', () => {
+    const shown = { ...DEFAULT_SETTINGS, theme: 'glass', accent: 'berry', hasGlass: true } as const;
+    expect(changedSettings(shown, glassPutBack(shown))).toEqual({
+      theme: 'wood',
+      accent: null,
+      hasGlass: false,
+    });
+    const other = { ...shown, theme: 'felt', accent: 'sage-gold' } as const;
+    expect(changedSettings(other, glassPutBack(other))).toEqual({ hasGlass: false });
+    expect(changedSettings(DEFAULT_SETTINGS, glassPutBack(DEFAULT_SETTINGS))).toBeNull();
   });
 });
 
@@ -186,23 +203,23 @@ describe('withSettingsChanges: storing changes (ADR-035)', () => {
   });
 });
 
-describe('changedSettings: what a full backup would change (FA-EI-10, US-EI-03 AK-8)', () => {
+describe('changedByFile: what a full backup would change (FA-EI-10, US-EI-03 AK-8)', () => {
   it('is null if the file has no settings or the same ones', () => {
-    expect(changedSettings(DEFAULT_SETTINGS, {})).toBeNull();
-    expect(changedSettings(CHOSEN, CHOSEN)).toBeNull();
-    expect(changedSettings(DEFAULT_SETTINGS, { accent: null, hidesCatan: false })).toBeNull();
+    expect(changedByFile(DEFAULT_SETTINGS, {})).toBeNull();
+    expect(changedByFile(CHOSEN, CHOSEN)).toBeNull();
+    expect(changedByFile(DEFAULT_SETTINGS, { accent: null, hidesCatan: false })).toBeNull();
   });
 
   it('names only the settings that differ', () => {
-    expect(changedSettings(DEFAULT_SETTINGS, { ...DEFAULT_SETTINGS, hidesCatan: true })).toEqual({
+    expect(changedByFile(DEFAULT_SETTINGS, { ...DEFAULT_SETTINGS, hidesCatan: true })).toEqual({
       hidesCatan: true,
     });
-    expect(changedSettings(CHOSEN, { accent: null, theme: 'glass' })).toEqual({ accent: null });
+    expect(changedByFile(CHOSEN, { accent: null, theme: 'glass' })).toEqual({ accent: null });
   });
 
   it('changes every setting back to the default', () => {
     const { hasGlass, ...others } = DEFAULT_SETTINGS;
     expect(hasGlass).toBe(false);
-    expect(changedSettings(CHOSEN, DEFAULT_SETTINGS)).toEqual(others);
+    expect(changedByFile(CHOSEN, DEFAULT_SETTINGS)).toEqual(others);
   });
 });
