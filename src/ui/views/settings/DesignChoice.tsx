@@ -26,7 +26,7 @@ type DesignChoiceProps = {
 /**
  * Choosing the look of the app (US-GB-01, design I6-C A1, P1): the designs as small pictures of a
  * page and the accent colours of the chosen one below. "Glas" stands there only once it was found
- * (AK-6). A choice shows at once in the whole app.
+ * (AK-5). A choice shows at once in the whole app.
  */
 export function DesignChoice({ settings, onChange }: DesignChoiceProps): React.JSX.Element {
   const { theme, accent } = settings;

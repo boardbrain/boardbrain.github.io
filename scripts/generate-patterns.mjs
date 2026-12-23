@@ -1,4 +1,4 @@
-// Generates the facets of the design "Glas" in src/ui/styles/patterns (US-GB-01 AK-6, design I6-C).
+// Generates the facets of the design "Glas" in src/ui/styles/patterns (US-GB-01 AK-5, design I6-C).
 // Run with `npm run patterns` after a change; the files are committed. Two versions: one for the
 // background of the app, faint, fine and gone after the upper third (D4), and a stronger one for
 // the small tile of the choice. The lines are black with transparency: they only ever darken the

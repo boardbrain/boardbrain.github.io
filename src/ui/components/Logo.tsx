@@ -11,7 +11,7 @@ type LogoProps = {
   readonly size: number;
   /** The group around everything, so the pile can give way when a card lands on it. */
   readonly pileRef?: Ref<SVGGElement>;
-  /** Cards that lie on the logo for a moment (US-GB-01 AK-6), in the coordinates of its shape. */
+  /** Cards that lie on the logo for a moment (US-GB-01 AK-5), in the coordinates of its shape. */
   readonly children?: ReactNode;
 };
 

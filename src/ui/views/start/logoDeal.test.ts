@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dealtCard, dealtPose, isCovered, TAPS_TO_FIND } from './logoDeal';
 
-describe('US-GB-01 AK-6 Dealing cards onto the logo (design I6-C)', () => {
+describe('US-GB-01 AK-5 Dealing cards onto the logo (design I6-C)', () => {
   it('deals the four suits, then the crystal, and goes on without an end', () => {
     const suits = Array.from({ length: 11 }, (_, index) => dealtCard(index + 1).suit);
     expect(suits).toEqual([

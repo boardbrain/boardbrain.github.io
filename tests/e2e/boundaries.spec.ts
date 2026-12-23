@@ -569,7 +569,7 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
 
   test('I6-C: the design folded out with every accent, and pages in "Glas"', async ({ page }) => {
     await seedBoundary(page);
-    // "Glas" is hidden in the logo (US-GB-01 AK-6); by keyboard, as hints may lie over it.
+    // "Glas" is hidden in the logo (US-GB-01 AK-5); by keyboard, as hints may lie over it.
     await page.goto('/#/');
     await page.getByRole('button', { name: 'Logo von BoardBrain', exact: true }).focus();
     for (let tap = 0; tap < 5; tap += 1) {

@@ -1,7 +1,7 @@
 /**
  * Measures of the logo (design K-20 L2): the two fanned cards of the app icon
  * (scripts/generate-icons.mjs, icon D8) without its tile, in the 48 × 48 box of the icon. The cards
- * dealt onto the logo (US-GB-01 AK-6) have the same shape.
+ * dealt onto the logo (US-GB-01 AK-5) have the same shape.
  */
 
 /** The part of the box that shows, cut to the cards. */

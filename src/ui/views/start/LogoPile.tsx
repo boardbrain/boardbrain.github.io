@@ -43,7 +43,7 @@ type Card = {
 };
 
 /**
- * The logo of the start, and what is hidden in it (US-GB-01 AK-6, design I6-C "Karten ausspielen"):
+ * The logo of the start, and what is hidden in it (US-GB-01 AK-5, design I6-C "Karten ausspielen"):
  * every tap deals a card onto it, without an end. The fifth in a row is a crystal and finds the
  * design "Glas". After a pause the cards go back, and the logo is exactly as before. With reduced
  * motion the taps only count.

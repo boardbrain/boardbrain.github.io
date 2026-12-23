@@ -35,7 +35,7 @@ function shadowOf(progress: number, angle: number): string {
 }
 
 /**
- * One card dealt onto the logo (US-GB-01 AK-6). Motion moves a single number, and place, size and
+ * One card dealt onto the logo (US-GB-01 AK-5). Motion moves a single number, and place, size and
  * shadow follow from it in every frame, written as attributes: on an iPad an SVG with moving CSS
  * transforms gets blurred (K-24). A plain dark card below instead of a blur filter keeps it cheap.
  */

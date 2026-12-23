@@ -33,7 +33,7 @@ describe('FA-EI-10 The differing settings of a file (design I6-B I1)', () => {
     ).toEqual(['Akzentfarbe: Standard statt Beere', 'Bildschirm beim Notizblock: aus statt an']);
   });
 
-  it('US-GB-01 AK-6: names the found design "Glas" without a value of mine', () => {
+  it('US-GB-01 AK-5: names the found design "Glas" without a value of mine', () => {
     expect(settingsLines({ hasGlass: true }, DEFAULT_SETTINGS)).toEqual([
       'Design „Glas“ freigeschaltet',
     ]);

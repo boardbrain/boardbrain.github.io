@@ -27,7 +27,7 @@ const CHOSEN: AppSettings = {
   friendlyStatistics: true,
 };
 
-describe('Settings defaults (US-GB-01 AK-1, AK-2, AK-6; US-SP-05 AK-1; US-NB-06 AK-1; US-ST-07 AK-1)', () => {
+describe('Settings defaults (US-GB-01 AK-1, AK-2, AK-5; US-SP-05 AK-1; US-NB-06 AK-1; US-ST-07 AK-1)', () => {
   it('starts with "Holz", its own accent, "Glas" hidden and every switch off', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       theme: 'wood',
@@ -139,7 +139,7 @@ describe('US-GB-01 AK-2: an accent the design does not offer', () => {
   });
 });
 
-describe('US-GB-01 AK-6: the hidden design "Glas"', () => {
+describe('US-GB-01 AK-5: the hidden design "Glas"', () => {
   it('is offered only once it was found', () => {
     expect(offeredThemes(DEFAULT_SETTINGS)).toEqual(['wood', 'felt', 'slate', 'velvet']);
     expect(offeredThemes({ hasGlass: true })).toEqual(THEMES);

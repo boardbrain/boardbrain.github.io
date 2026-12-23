@@ -4,7 +4,7 @@ import styles from './Logo.module.css';
 
 /**
  * The empty front card of the logo (design K-20 L2): face, edge in the accent colour and the two
- * hexagons. The logo draws the brain on it, a dealt card its suit (US-GB-01 AK-6).
+ * hexagons. The logo draws the brain on it, a dealt card its suit (US-GB-01 AK-5).
  */
 export function LogoCard({
   filter,

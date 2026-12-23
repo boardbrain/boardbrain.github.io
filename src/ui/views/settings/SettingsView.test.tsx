@@ -236,7 +236,7 @@ describe('US-GB-01 designs and accent colour (design I6-C)', () => {
     ]);
   });
 
-  it('AK-6: "Glas" stands there once it was found, with its own colours', async () => {
+  it('AK-5: "Glas" stands there once it was found, with its own colours', async () => {
     const user = userEvent.setup();
     const { db } = renderWithApp(<SettingsView build={BUILD} />);
     await openDesign(user);

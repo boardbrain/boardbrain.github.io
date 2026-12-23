@@ -18,7 +18,7 @@ function star(radius: number): string {
   return `M0 -${r}Q0 0 ${r} 0Q0 0 0 ${r}Q0 0 -${r} 0Q0 0 0 -${r}Z`;
 }
 
-/** Five stars that shine up around the crystal once it has landed (US-GB-01 AK-6). */
+/** Five stars that shine up around the crystal once it has landed (US-GB-01 AK-5). */
 export function Sparkle(): React.JSX.Element {
   return (
     <>

@@ -8,7 +8,7 @@ import { createLookFlow, type LookFlow } from './lookFlow';
 /**
  * Shows the design and the accent colour of the settings in the whole app (US-GB-01 AK-1, AK-2),
  * also after a change in another window or by an import. A change flows over calmly; only when
- * "Glas" is found it spreads as a circle from the finger (AK-6). Draws nothing itself.
+ * "Glas" is found it spreads as a circle from the finger (AK-5). Draws nothing itself.
  */
 export function LookHost(): null {
   const { db, look: painter } = useAppDependencies();

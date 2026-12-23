@@ -26,7 +26,7 @@ export function settingsLines(changes: SettingsChanges, mine: AppSettings): read
     accent === undefined
       ? null
       : line('einstellungen.namen.accent', accentName(accent), accentName(mine.accent)),
-    // US-GB-01 AK-6: a file can only bring "Glas" along, never take it away.
+    // US-GB-01 AK-5: a file can only bring "Glas" along, never take it away.
     changes.hasGlass === true ? t('einstellungen.glasDabei') : null,
     ...SWITCHES.map((name) => {
       const isOn = changes[name];

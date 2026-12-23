@@ -526,7 +526,7 @@
   /* The facets over the background, only in "Glas", see below. */
   --pattern: none;
 
-  /* The crystal card of the logo (US-GB-01 AK-6): the colours of light in "Glas" in every design. */
+  /* The crystal card of the logo (US-GB-01 AK-5): the colours of light in "Glas" in every design. */
   --color-crystal-violet: #c9aef2;
   --color-crystal-ice: #7fd4ea;
   --color-crystal-rose: #ea98cc;
@@ -653,7 +653,7 @@
   --pattern-tile: none;
 }
 
-/* Hidden until it is found (US-GB-01 AK-6). */
+/* Hidden until it is found (US-GB-01 AK-5). */
 [data-theme='glass'] {
   --color-surface: #161a2e;
   --color-surface-raised-solid: #232845;

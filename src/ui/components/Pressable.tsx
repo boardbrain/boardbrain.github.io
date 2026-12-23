@@ -4,7 +4,7 @@ import styles from './Pressable.module.css';
 
 /**
  * How a control answers a touch (K-4): cards rise, everything else shimmers; `plain` stays as it is,
- * for the logo, which answers with a card of its own (US-GB-01 AK-6).
+ * for the logo, which answers with a card of its own (US-GB-01 AK-5).
  */
 export type PressLook = 'card' | 'control' | 'plain';
 

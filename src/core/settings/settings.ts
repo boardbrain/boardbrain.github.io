@@ -44,7 +44,7 @@ export type AppSettings = {
   readonly theme: Theme;
   /** Chosen accent colour, or `null` for the default accent of the design (US-GB-01 AK-2). */
   readonly accent: AccentColor | null;
-  /** Whether the hidden design "Glas" was found; it never hides again (US-GB-01 AK-6). */
+  /** Whether the hidden design "Glas" was found; it never hides again (US-GB-01 AK-5). */
   readonly hasGlass: boolean;
   /** "Ich hasse Catan!": Catan is hidden in the whole app (US-SP-05, FA-SP-06). */
   readonly hidesCatan: boolean;
@@ -72,7 +72,7 @@ export const SETTING_NAMES = [
 ] as const satisfies readonly (keyof AppSettings)[];
 
 /**
- * The settings before the user changes any (US-GB-01 AK-1, AK-2, AK-6; US-SP-05 AK-1;
+ * The settings before the user changes any (US-GB-01 AK-1, AK-2, AK-5; US-SP-05 AK-1;
  * US-NB-06 AK-1; US-ST-07 AK-1): "Holz" with its own accent, "Glas" hidden, every switch off.
  */
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -109,14 +109,14 @@ export function hasTwoColors(accent: AccentColor): boolean {
 }
 
 /**
- * The designs the choice offers (US-GB-01 AK-1, AK-6): "Glas" only once it was found.
+ * The designs the choice offers (US-GB-01 AK-1, AK-5): "Glas" only once it was found.
  */
 export function offeredThemes({ hasGlass }: Pick<AppSettings, 'hasGlass'>): readonly Theme[] {
   return hasGlass ? THEMES : THEMES.filter((theme) => theme !== 'glass');
 }
 
 /**
- * Finding the hidden design (US-GB-01 AK-6): "Glas" shows at once and stays in the choice.
+ * Finding the hidden design (US-GB-01 AK-5): "Glas" shows at once and stays in the choice.
  */
 export function glassFound(): SettingsChanges {
   return { ...themeChange('glass'), hasGlass: true };
@@ -173,7 +173,7 @@ export function knownSettings(raw: unknown): SettingsChanges {
  * The complete settings from stored data: every setting `raw` holds validly, the default for the
  * others (a database of a version before I6 has none). An accent the design does not offer, e.g. of
  * a newer version, gives way to the default of the design (US-GB-01 AK-2). Whoever uses "Glas" has
- * found it (AK-6).
+ * found it (AK-5).
  */
 export function settingsOf(raw: unknown): AppSettings {
   const settings = { ...DEFAULT_SETTINGS, ...knownSettings(raw) };
@@ -198,7 +198,7 @@ export function withSettingsChanges(
 
 /**
  * What `incoming` would change in `current`, or `null` for nothing. A full backup asks about its
- * settings only then (FA-EI-10, US-EI-03 AK-8). A file never hides "Glas" again (US-GB-01 AK-6).
+ * settings only then (FA-EI-10, US-EI-03 AK-8). A file never hides "Glas" again (US-GB-01 AK-5).
  */
 export function changedSettings(
   current: AppSettings,

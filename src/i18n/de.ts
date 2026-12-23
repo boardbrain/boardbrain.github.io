@@ -1677,7 +1677,7 @@ export const de = {
     an: 'an',
     aus: 'aus',
     statt: '{name}: {neu} statt {alt}',
-    // US-GB-01 AK-6: the hidden design in the question of an import and once it is found.
+    // US-GB-01 AK-5: the hidden design in the question of an import and once it is found.
     glasDabei: 'Design „Glas“ freigeschaltet',
     glasTitel: 'Joker gezogen!',
     glasText: 'Neues Design: „Glas“',

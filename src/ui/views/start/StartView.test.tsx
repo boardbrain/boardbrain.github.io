@@ -59,7 +59,7 @@ describe('Architecture 13.1 start view (design D-3)', () => {
   });
 });
 
-describe('US-GB-01 AK-6 the design hidden in the logo', () => {
+describe('US-GB-01 AK-5 the design hidden in the logo', () => {
   const logo = (): HTMLElement => screen.getByRole('button', { name: 'Logo von BoardBrain' });
   const stored = async (db: BoardBrainDb): Promise<unknown> =>
     (await db.meta.get('settings'))?.value;

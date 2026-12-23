@@ -1,5 +1,5 @@
 /**
- * Dealing cards onto the logo of the start (US-GB-01 AK-6, design I6-C "Karten ausspielen, von
+ * Dealing cards onto the logo of the start (US-GB-01 AK-5, design I6-C "Karten ausspielen, von
  * oben"): the four suits, then the crystal, then the suits again, without an end.
  */
 

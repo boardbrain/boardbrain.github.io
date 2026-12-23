@@ -155,7 +155,7 @@ describe('US-GB-01 designs and accents of the settings', () => {
     }
   });
 
-  it('AK-6: only "Glas" has facets, in the app and in its tile', () => {
+  it('AK-5: only "Glas" has facets, in the app and in its tile', () => {
     for (const theme of THEMES) {
       const isGlass = theme === 'glass';
       const design = designOf(theme);

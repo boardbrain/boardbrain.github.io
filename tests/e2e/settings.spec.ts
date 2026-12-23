@@ -502,7 +502,7 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
     await expect(root(page)).toHaveAttribute('data-theme', 'slate');
   });
 
-  test.describe('AK-6: the design hidden in the logo', () => {
+  test.describe('AK-5: the design hidden in the logo', () => {
     const logo = (page: Page): Locator =>
       page.getByRole('button', { name: 'Logo von BoardBrain', exact: true });
     const found = (page: Page): Locator => page.getByText('Joker gezogen!');
