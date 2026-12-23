@@ -1631,6 +1631,9 @@ export const de = {
     freundlichHinweis: 'Ohne Durststrecken und „Letzter“',
     // US-GB-01 AK-2: the default accent of the design.
     akzentStandard: '{name}, Standard',
+    // Design I6-C E1: the design and the colour the app recommends, on the sign and as a name.
+    empfohlen: 'Empfohlen',
+    empfohlenName: '{name}, empfohlen',
     akzentWert: '{name} · Standard',
     // The chosen design, followed by a dot in the accent colour.
     designWert: '{design} ·',
@@ -1802,9 +1805,6 @@ export const de = {
     nein: 'nein',
     unbekannt: 'unbekannt',
     einstellungen: 'Einstellungen',
-    design: 'Design',
-    akzent: 'Akzentfarbe',
-    catan: 'Ich hasse Catan!',
     // US-GB-01 AK-6: only once the hidden design is found.
     glas: '„Glas“',
     glasGefunden: 'gefunden',

@@ -23,6 +23,8 @@ export type Tone = 'ok' | 'error' | 'info' | 'plain';
 
 /** One line of a group, e.g. "Browser: Brave 142". */
 export type DiagnosticsRow = {
+  /** Names the line below which the page offers to put the joker back (US-GB-01 AK-6). */
+  readonly id?: 'design';
   readonly label: string;
   readonly value: string;
   readonly tone: Tone;
@@ -34,8 +36,6 @@ export type DiagnosticsRow = {
 
 /** Lines of a group under an optional subheading, e.g. "Inhalt" in "Daten" (K-46). */
 export type DiagnosticsBlock = {
-  /** Names the block the page adds something to: putting the joker back (US-GB-01 AK-6). */
-  readonly id?: 'settings';
   readonly title?: string;
   readonly rows: readonly DiagnosticsRow[];
 };
@@ -140,22 +140,23 @@ function accentText({ theme, accent }: AppSettings): string {
     : accentName(accent);
 }
 
-// Design I6-B V3: the settings that change what the app shows, e.g. where Catan went. "Glas" is
-// named only once it was found; the page shows it with the button that puts it back.
+// Design I6-B V3: every setting in the order of the settings page, the look first (PO 23.12.2026).
+// "Glas" is named only once it was found; the page shows it with the button that puts it back.
 function settingsBlocks(settings: AppSettings | undefined): readonly DiagnosticsBlock[] {
   return settings === undefined
     ? []
     : [
         {
-          id: 'settings',
           title: t('diagnose.einstellungen'),
           rows: [
-            row('diagnose.design', themeName(settings.theme)),
-            row('diagnose.akzent', accentText(settings)),
-            row('diagnose.catan', onOff(settings.hidesCatan)),
+            { ...row('einstellungen.namen.theme', themeName(settings.theme)), id: 'design' },
             ...(settings.hasGlass
               ? [{ ...row('diagnose.glas', t('diagnose.glasGefunden')), isReportOnly: true }]
               : []),
+            row('einstellungen.namen.accent', accentText(settings)),
+            row('einstellungen.namen.hidesCatan', onOff(settings.hidesCatan)),
+            row('einstellungen.namen.keepsScreenOn', onOff(settings.keepsScreenOn)),
+            row('einstellungen.namen.friendlyStatistics', onOff(settings.friendlyStatistics)),
           ],
         },
       ];

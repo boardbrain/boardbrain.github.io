@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DiceTestResult } from '@/core/random';
 import type { DataSummary } from '@/infra/db/readHooks';
-import type { AppSettings } from '@/core/settings';
+import { SETTING_NAMES, type AppSettings } from '@/core/settings';
 import type { Diagnostics } from '@/infra/platform/diagnostics';
 import {
   diagnosticsGroups,
@@ -111,7 +111,7 @@ describe('K-46 groups of the diagnostics', () => {
     expect(formats?.rows.map((row) => row.label)).toEqual(['Exportformat']);
   });
 
-  it('I6-B V3, I6-C: names design, accent and "Ich hasse Catan!", once they are loaded', () => {
+  it('I6-B V3, I6-C: names every setting in the order of the page, once they are loaded', () => {
     const settings = {
       theme: 'wood',
       accent: null,
@@ -129,14 +129,27 @@ describe('K-46 groups of the diagnostics', () => {
       'Design: Holz',
       'Akzentfarbe: Bernstein · Standard',
       'Ich hasse Catan!: an',
+      'Bildschirm beim Notizblock: aus',
+      'Freundliche Statistik: aus',
     ]);
     // US-GB-01 AK-6: "Glas" is named only once it was found.
-    expect(linesOf({ theme: 'felt', accent: 'sage-gold', hasGlass: true })).toEqual([
+    const all = linesOf({
+      theme: 'felt',
+      accent: 'sage-gold',
+      hasGlass: true,
+      keepsScreenOn: true,
+      friendlyStatistics: true,
+    });
+    expect(all).toEqual([
       'Design: Filz',
+      '„Glas“: gefunden',
       'Akzentfarbe: Salbei und Gold',
       'Ich hasse Catan!: an',
-      '„Glas“: gefunden',
+      'Bildschirm beim Notizblock: an',
+      'Freundliche Statistik: an',
     ]);
+    // A new setting needs its line here too.
+    expect(all).toHaveLength(SETTING_NAMES.length);
     expect(
       groupOf(inputWith(), 'app').blocks.some((candidate) => candidate.title === 'Einstellungen'),
     ).toBe(false);

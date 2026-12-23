@@ -356,6 +356,8 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
     page,
   }) => {
     await openDesign(page);
+    // E1: the app recommends "Holz" with its amber, and nothing else.
+    await expect(page.getByRole('radio', { name: /empfohlen/u })).toHaveCount(2);
     const wood = await painted(page);
     const woodBar = await statusBar(page).getAttribute('content');
     await accents(page).getByRole('radio', { name: 'Moos und Sand' }).click();
@@ -365,7 +367,9 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
     await page.getByRole('radio', { name: 'Schiefer' }).click();
     await expect(root(page)).toHaveAttribute('data-theme', 'slate');
     await expect(root(page)).not.toHaveAttribute('data-accent');
-    await expect(accents(page).getByRole('radio', { name: 'Bernstein, Standard' })).toBeChecked();
+    await expect(
+      accents(page).getByRole('radio', { name: 'Bernstein, Standard', exact: true }),
+    ).toBeChecked();
     const slate = await painted(page);
     expect(slate[0]).not.toBe(wood[0]);
     expect(slate[1]).toBe(slate[0]);

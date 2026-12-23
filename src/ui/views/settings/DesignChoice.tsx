@@ -1,9 +1,11 @@
 import {
   accentChange,
   accentsOf,
+  DEFAULT_SETTINGS,
   defaultAccent,
   offeredThemes,
   themeChange,
+  type AccentColor,
   type AppSettings,
   type SettingsChanges,
   type Theme,
@@ -20,6 +22,9 @@ import styles from './DesignChoice.module.css';
 
 const CHECK_SIZE = 18;
 
+// The design of the start is the one the app recommends, with the accent it brings along (E1).
+const RECOMMENDED = DEFAULT_SETTINGS.theme;
+
 type DesignChoiceProps = {
   readonly settings: AppSettings;
   readonly onChange: (changes: SettingsChanges) => void;
@@ -28,7 +33,8 @@ type DesignChoiceProps = {
 /**
  * Choosing the look of the app (US-GB-01, design I6-C A1, P1): the designs as small pictures of a
  * page and the accent colours of the chosen one below. "Glas" stands there only once it was found
- * (AK-5), with the joker that found it in its corner. A choice shows at once in the whole app.
+ * (AK-5), with the joker that found it in its corner. "Holz" and its amber carry the sign
+ * "Empfohlen" (E1). A choice shows at once in the whole app.
  */
 export function DesignChoice({ settings, onChange }: DesignChoiceProps): React.JSX.Element {
   const { theme, accent } = settings;
@@ -47,6 +53,7 @@ export function DesignChoice({ settings, onChange }: DesignChoiceProps): React.J
               type="button"
               role="radio"
               aria-checked={option === theme}
+              aria-label={option === RECOMMENDED ? recommendedName(themeName(option)) : undefined}
               className={styles.tile}
               onClick={() => {
                 // Tapping the chosen design changes nothing, not even the accent.
@@ -57,6 +64,7 @@ export function DesignChoice({ settings, onChange }: DesignChoiceProps): React.J
             >
               <PagePicture theme={option} />
               <span className={styles.tileName}>{themeName(option)}</span>
+              {option === RECOMMENDED && <Sign />}
               {option === 'glass' && <Joker />}
             </PressableButton>
           ))}
@@ -64,6 +72,19 @@ export function DesignChoice({ settings, onChange }: DesignChoiceProps): React.J
       </div>
       <AccentChoice theme={theme} accent={accent} onChange={onChange} />
     </div>
+  );
+}
+
+function recommendedName(name: string): string {
+  return t('einstellungen.empfohlenName', { name });
+}
+
+// A small sign on the tile and below the colour (E1); the label of the control says the same.
+function Sign(): React.JSX.Element {
+  return (
+    <span className={styles.sign} aria-hidden="true">
+      {t('einstellungen.empfohlen')}
+    </span>
   );
 }
 
@@ -92,6 +113,19 @@ function Joker(): React.JSX.Element {
       </g>
     </svg>
   );
+}
+
+function isRecommended(theme: Theme, color: AccentColor): boolean {
+  return theme === RECOMMENDED && color === defaultAccent(theme);
+}
+
+function accentLabel(theme: Theme, color: AccentColor): string {
+  const name = accentName(color);
+  if (color !== defaultAccent(theme)) {
+    return name;
+  }
+  const standard = t('einstellungen.akzentStandard', { name });
+  return isRecommended(theme, color) ? recommendedName(standard) : standard;
 }
 
 // Every design offers its own colours (E-112), with their names below, the default marked by a dot.
@@ -126,11 +160,7 @@ function AccentChoice({
               type="button"
               role="radio"
               aria-checked={color === chosen}
-              aria-label={
-                color === standard
-                  ? t('einstellungen.akzentStandard', { name: accentName(color) })
-                  : accentName(color)
-              }
+              aria-label={accentLabel(theme, color)}
               className={styles.accent}
               onClick={() => {
                 onChange(accentChange(theme, color));
@@ -142,6 +172,7 @@ function AccentChoice({
               <span className={cx(styles.accentLabel, color === standard && styles.standard)}>
                 {accentName(color)}
               </span>
+              {isRecommended(theme, color) && <Sign />}
             </PressableButton>
           ))}
         </div>

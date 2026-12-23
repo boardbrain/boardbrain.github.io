@@ -581,7 +581,7 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     const accents = page.getByRole('radiogroup', { name: 'Akzentfarbe' }).getByRole('radio');
     // "Schiefer" has the longest names, "Glas" stays for the pages below.
     for (const [name, count] of [
-      ['Holz', 3],
+      ['Holz, empfohlen', 3],
       ['Filz', 3],
       ['Samt', 3],
       ['Schiefer', 4],

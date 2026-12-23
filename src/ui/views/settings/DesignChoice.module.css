@@ -52,6 +52,29 @@
   color: var(--color-accent-text);
 }
 
+/* "Empfohlen" (E1), amber in every design: it stands below the name of the colour ... */
+.sign {
+  width: max-content;
+  padding: 1px 8px 2px;
+  margin: 3px auto 0;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-on-accent);
+  background: var(--color-accent-amber);
+  border-radius: 999px;
+}
+
+/* ... and on the upper edge of the tile. */
+.tile .sign {
+  position: absolute;
+  top: -9px;
+  right: 0;
+  left: 0;
+  margin-top: 0;
+  box-shadow: 0 0 0 2px var(--color-surface-raised-solid);
+}
+
 /* The joker that found "Glas", over the corner of its tile (J1). */
 .joker {
   position: absolute;
@@ -129,9 +152,11 @@
   color: var(--color-text-muted);
 }
 
-/* The colours of a design side by side: three or four. */
+/* The colours of a design side by side: three or four. The height has room for the sign and for
+   names of two lines, so nothing below moves when the design changes. */
 .colors {
   display: grid;
+  min-height: 5.8rem;
 }
 
 .accent {

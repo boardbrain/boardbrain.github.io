@@ -183,17 +183,23 @@ describe('US-GB-01 designs and accent colour (design I6-C)', () => {
       within(screen.getByRole('radiogroup', { name: 'Design' }))
         .getAllByRole('radio')
         .map((radio) => radio.textContent),
-    ).toEqual(['Holz', 'Filz', 'Schiefer', 'Samt']);
-    expect(screen.getByRole('radio', { name: 'Holz' })).toBeChecked();
+    ).toEqual(['HolzEmpfohlen', 'Filz', 'Schiefer', 'Samt']);
+    expect(screen.getByRole('radio', { name: 'Holz, empfohlen' })).toBeChecked();
   });
 
   it('AK-2: offers the colours of the design with their names, the standard marked', async () => {
     const user = userEvent.setup();
     const { db } = renderWithApp(<SettingsView build={BUILD} />);
     await openDesign(user);
-    expect(accentNames()).toEqual(['Bernstein, Standard', 'Moos und Sand', 'Pflaume und Gold']);
+    expect(accentNames()).toEqual([
+      'Bernstein, Standard, empfohlen',
+      'Moos und Sand',
+      'Pflaume und Gold',
+    ]);
     expect(within(accents()).getByText('Moos und Sand')).toBeInTheDocument();
-    expect(within(accents()).getByRole('radio', { name: 'Bernstein, Standard' })).toBeChecked();
+    expect(
+      within(accents()).getByRole('radio', { name: 'Bernstein, Standard, empfohlen' }),
+    ).toBeChecked();
 
     await user.click(within(accents()).getByRole('radio', { name: 'Pflaume und Gold' }));
     await waitFor(() => {
@@ -202,7 +208,9 @@ describe('US-GB-01 designs and accent colour (design I6-C)', () => {
     expect(await storedLook(db)).toMatchObject({ accent: 'plum-gold' });
 
     // The standard is stored as "none chosen".
-    await user.click(within(accents()).getByRole('radio', { name: 'Bernstein, Standard' }));
+    await user.click(
+      within(accents()).getByRole('radio', { name: 'Bernstein, Standard, empfohlen' }),
+    );
     await waitFor(async () => {
       expect(await storedLook(db)).toMatchObject({ accent: null });
     });
@@ -219,7 +227,7 @@ describe('US-GB-01 designs and accent colour (design I6-C)', () => {
     });
 
     // Tapping the chosen design again changes nothing.
-    await user.click(screen.getByRole('radio', { name: 'Holz' }));
+    await user.click(screen.getByRole('radio', { name: 'Holz, empfohlen' }));
     expect(await storedLook(db)).toEqual({ theme: 'wood', accent: 'moss-sand' });
 
     await user.click(screen.getByRole('radio', { name: 'Schiefer' }));

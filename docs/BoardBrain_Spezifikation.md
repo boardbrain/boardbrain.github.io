@@ -1198,12 +1198,12 @@ Bezug: FA-IS-03 → 3.13
 Als Nutzer möchte ich Design und Akzentfarbe ändern, damit die App meinem Geschmack entspricht.
 Bezug: NFA-GB-03
 
-- **AK-1:** Gegeben die Einstellungen, dann kann ich eines der Designs „Holz“, „Filz“, „Schiefer“ und „Samt“ wählen; Standard ist „Holz“. *(geändert in 0.53)*
+- **AK-1:** Gegeben die Einstellungen, dann kann ich eines der Designs „Holz“, „Filz“, „Schiefer“ und „Samt“ wählen; Standard ist „Holz“. „Holz“ und seine Akzentfarbe Bernstein tragen das Schild „Empfohlen“. *(geändert in 0.53)*
 - **AK-2:** Gegeben die Einstellungen, dann kann ich aus den Akzentfarben wählen, die das gewählte Design anbietet (drei, bei „Schiefer“ vier, E-112), jede mit ihrem Namen, zweifarbige mit beiden Farben; ohne Auswahl und nach jedem Wechsel des Designs gilt die Standard-Akzentfarbe des Designs (Bernstein, bei „Glas“ Violett), die ein Punkt markiert. *(geändert in 0.53)*
 - **AK-3:** Gegeben ich wähle ein Design oder eine Akzentfarbe, dann wirkt die Wahl sofort und bleibt gespeichert; auch beim nächsten Start erscheint die App von Anfang an im gewählten Design. *(ergänzt in 0.53)*
 - **AK-4:** Gegeben ein beliebiges Design, dann sind Catan- und Gruppenfarben, das Brett, die Karten einer Partie und die Farben der Plätze unverändert und gut erkennbar. *(ergänzt in 0.53)*
 - **AK-5:** Gegeben „Glas“ ist noch nicht gefunden, dann steht es nicht in den Einstellungen; wenn ich auf dem Start fünfmal schnell nacheinander auf das Logo tippe, dann spielt jeder Tipp eine Karte aus, die App wechselt zu „Glas“ und meldet „Joker gezogen!“, und „Glas“ steht ab dann mit einer kleinen Joker-Karte in der Auswahl, auch nach einem Neustart. Weitere Tipps spielen nur Karten aus, ohne Ende; nach einer Pause sieht das Logo aus wie vorher. Das Einspielen eines Backups nimmt „Glas“ nie weg. *(neu in 0.53)*
-- **AK-6:** Gegeben „Glas“ ist gefunden, dann zeigt die Diagnose bei den Einstellungen „Joker zurücklegen“; wenn ich es antippe, dann steht „Glas“ nicht mehr in der Auswahl, die App meldet „Joker zurückgelegt“, und ich kann „Glas“ wie in AK-5 neu finden. War „Glas“ gewählt, gilt wieder „Holz“ mit seiner Standard-Akzentfarbe, sonst bleiben Design und Akzentfarbe. Ist „Glas“ nicht gefunden, verrät die Diagnose nichts davon. *(neu in 0.53)*
+- **AK-6:** Gegeben „Glas“ ist gefunden, dann zeigt die Diagnose bei den Einstellungen direkt unter dem Design „Joker zurücklegen“; wenn ich es antippe, dann steht „Glas“ nicht mehr in der Auswahl, die App meldet „Joker zurückgelegt“, und ich kann „Glas“ wie in AK-5 neu finden. War „Glas“ gewählt, gilt wieder „Holz“ mit seiner Standard-Akzentfarbe, sonst bleiben Design und Akzentfarbe. Ist „Glas“ nicht gefunden, verrät die Diagnose nichts davon. *(neu in 0.53)*
 
 ### 4.16 Notizblock (NB) *(neu in 0.23)*
 
