@@ -2,8 +2,8 @@ import {
   accentChange,
   accentsOf,
   defaultAccent,
+  offeredThemes,
   themeChange,
-  THEMES,
   type AppSettings,
   type SettingsChanges,
   type Theme,
@@ -12,7 +12,7 @@ import { t } from '@/i18n/t';
 import { CheckIcon } from '@/ui/components/Icons';
 import { cx } from '@/ui/components/classNames';
 import { PressableButton } from '@/ui/components/Pressable';
-import { SwitchRow } from '@/ui/components/SwitchRow';
+import { AccentDot } from './AccentDot';
 import { accentName, themeName } from './settingNames';
 import styles from './DesignChoice.module.css';
 
@@ -24,16 +24,22 @@ type DesignChoiceProps = {
 };
 
 /**
- * Choosing the look of the app (US-GB-01, design I6-C A1, T1, C): the designs as small pictures of a
- * page, the pattern below them and the accent colours. A choice shows at once in the whole app.
+ * Choosing the look of the app (US-GB-01, design I6-C A1, P1): the designs as small pictures of a
+ * page and the accent colours of the chosen one below. "Glas" stands there only once it was found
+ * (AK-6). A choice shows at once in the whole app.
  */
 export function DesignChoice({ settings, onChange }: DesignChoiceProps): React.JSX.Element {
-  const { theme, accent, showsPattern: hasPattern } = settings;
+  const { theme, accent } = settings;
+  const themes = offeredThemes(settings);
   return (
     <div className={styles.body}>
       <div className={styles.box}>
-        <div className={styles.tiles} role="radiogroup" aria-label={t('einstellungen.namen.theme')}>
-          {THEMES.map((option) => (
+        <div
+          className={cx(styles.tiles, themes.includes('glass') && styles.withGlass)}
+          role="radiogroup"
+          aria-label={t('einstellungen.namen.theme')}
+        >
+          {themes.map((option) => (
             <PressableButton
               key={option}
               type="button"
@@ -47,22 +53,11 @@ export function DesignChoice({ settings, onChange }: DesignChoiceProps): React.J
                 }
               }}
             >
-              <PagePicture theme={option} hasPattern={hasPattern} />
+              <PagePicture theme={option} />
               <span className={styles.tileName}>{themeName(option)}</span>
             </PressableButton>
           ))}
         </div>
-      </div>
-      <div className={styles.pattern}>
-        <SwitchRow
-          title={t('einstellungen.namen.showsPattern')}
-          note={t('einstellungen.musterHinweis')}
-          isOn={hasPattern}
-          isInGroup
-          onToggle={() => {
-            onChange({ showsPattern: !hasPattern });
-          }}
-        />
       </div>
       <AccentChoice theme={theme} accent={accent} onChange={onChange} />
     </div>
@@ -70,19 +65,9 @@ export function DesignChoice({ settings, onChange }: DesignChoiceProps): React.J
 }
 
 // A page of the app in small: `data-theme` gives it the tokens of its own design.
-function PagePicture({
-  theme,
-  hasPattern,
-}: {
-  readonly theme: Theme;
-  readonly hasPattern: boolean;
-}): React.JSX.Element {
+function PagePicture({ theme }: { readonly theme: Theme }): React.JSX.Element {
   return (
-    <span
-      className={cx(styles.picture, hasPattern && styles.withPattern)}
-      data-theme={theme}
-      aria-hidden="true"
-    >
+    <span className={styles.picture} data-theme={theme} aria-hidden="true">
       <span className={styles.pictureTitle} />
       <span className={styles.pictureBox}>
         <span className={styles.pictureLine} />
@@ -114,6 +99,7 @@ function AccentChoice({
       <div className={styles.box}>
         <div
           className={styles.colors}
+          style={{ gridTemplateColumns: `repeat(${String(accents.length)}, 1fr)` }}
           role="radiogroup"
           aria-label={t('einstellungen.namen.accent')}
         >
@@ -133,9 +119,9 @@ function AccentChoice({
                 onChange(accentChange(theme, color));
               }}
             >
-              <span className={styles.dot} style={{ background: `var(--color-accent-${color})` }}>
+              <AccentDot accent={color}>
                 {color === chosen && <CheckIcon size={CHECK_SIZE} />}
-              </span>
+              </AccentDot>
               <span className={cx(styles.accentLabel, color === standard && styles.standard)}>
                 {accentName(color)}
               </span>

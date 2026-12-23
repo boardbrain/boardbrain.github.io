@@ -2,18 +2,18 @@ import { animateView } from 'motion/react';
 
 type Point = { readonly x: number; readonly y: number };
 
-/** Design I6-C, round 8: another design spreads as a circle from the finger. */
+/** Design I6-C: the hidden design spreads as a circle from the finger once it is found. */
 const SPREAD = { duration: 0.55, ease: 'easeInOut', interrupt: 'immediate' } as const;
-/** Accent colour and pattern flow over evenly. */
+/** Every other change of design or accent colour flows over evenly. */
 const FADE = { duration: 0.4, ease: 'easeInOut', interrupt: 'immediate' } as const;
 /** Frames the browser may take to hand the page back after a transition was cut short. */
 const HAND_BACK_FRAMES = 10;
 
 /** Plays the changes of the look and keeps the page usable meanwhile (US-GB-01, NFA-GB-04). */
 export type LookFlow = {
-  /** Another design: the circle starts where the user tapped last, otherwise in the middle. */
+  /** "Glas" is found: the circle starts where the user tapped last, otherwise in the middle. */
   spread(update: () => void): Promise<void>;
-  /** Another accent colour or pattern. */
+  /** Another design or accent colour. */
   fade(update: () => void): Promise<void>;
   /** Stops listening for taps. */
   stop(): void;

@@ -60,13 +60,6 @@
   white-space: nowrap;
 }
 
-.accentDot {
-  width: 12px;
-  height: 12px;
-  background: var(--color-accent);
-  border-radius: 50%;
-}
-
 /* Notes wrap like the notes of the switches, so that "Was ist neu?" stays visible at 320 px. */
 .wrap {
   white-space: normal;

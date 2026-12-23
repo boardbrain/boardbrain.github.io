@@ -9,7 +9,7 @@ import {
   useTransition,
 } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import type { SettingsChanges } from '@/core/settings';
+import { defaultAccent, type SettingsChanges } from '@/core/settings';
 import { formatDateTime } from '@/i18n/format';
 import { t } from '@/i18n/t';
 import { useCurrentSession, useGroups, useSettings } from '@/infra/db/readHooks';
@@ -26,6 +26,7 @@ import { EndMatchDialog } from '@/ui/views/match/EndMatchDialog';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import { NewsSheet } from '@/ui/views/news/NewsSheet';
 import { newsOf } from '@/ui/views/news/releaseNews';
+import { AccentDot } from './AccentDot';
 import { DesignChoice } from './DesignChoice';
 import { themeName } from './settingNames';
 import { highlightedSetting } from './settingsLink';
@@ -208,7 +209,7 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
               </span>
               <span className={styles.value}>
                 {t('einstellungen.designWert', { design: themeName(current.theme) })}
-                <span className={styles.accentDot} />
+                <AccentDot accent={current.accent ?? defaultAccent(current.theme)} isSmall />
               </span>
               <span className={cx(overview.chevron, isDesignOpen && styles.up)}>
                 <ChevronDownIcon size={CHEVRON_SIZE} />

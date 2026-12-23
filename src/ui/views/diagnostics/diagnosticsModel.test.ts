@@ -114,7 +114,7 @@ describe('K-46 groups of the diagnostics', () => {
     const settings = {
       theme: 'wood',
       accent: null,
-      showsPattern: false,
+      hasGlass: false,
       hidesCatan: true,
       keepsScreenOn: false,
       friendlyStatistics: false,

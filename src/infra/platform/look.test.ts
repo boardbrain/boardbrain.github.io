@@ -2,11 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createLookPainter, LOOK_KEY, type Look } from './look';
 
-const GLASS: Look = { theme: 'glass', accent: 'sky', showsPattern: true };
-const WOOD: Look = { theme: 'wood', accent: null, showsPattern: false };
+const GLASS: Look = { theme: 'glass', accent: 'berry' };
+const WOOD: Look = { theme: 'wood', accent: null };
 
 const root = document.documentElement;
-const ATTRIBUTES = ['data-theme', 'data-accent', 'data-pattern'];
+const ATTRIBUTES = ['data-theme', 'data-accent'];
 const shown = (): readonly (string | null)[] => ATTRIBUTES.map((name) => root.getAttribute(name));
 const statusBar = (): string | null | undefined =>
   document.querySelector('meta[name="theme-color"]')?.getAttribute('content');
@@ -37,17 +37,17 @@ afterEach(() => {
 });
 
 describe('US-GB-01 showing the look', () => {
-  it('AK-1, AK-2, AK-5: sets design, accent, pattern and the colour of the status bar', () => {
+  it('AK-1, AK-2: sets design, accent and the colour of the status bar', () => {
     const painter = createLookPainter();
     expect(painter.isShown(GLASS)).toBe(false);
     painter.show(GLASS);
-    expect(shown()).toEqual(['glass', 'sky', '']);
+    expect(shown()).toEqual(['glass', 'berry']);
     expect(statusBar()).toBe('surface');
     expect(painter.isShown(GLASS)).toBe(true);
     painter.show(WOOD);
-    expect(shown()).toEqual(['wood', null, null]);
+    expect(shown()).toEqual(['wood', null]);
     expect(painter.isShown(WOOD)).toBe(true);
-    expect(painter.isShown({ ...WOOD, showsPattern: true })).toBe(false);
+    expect(painter.isShown({ ...WOOD, accent: 'plum-gold' })).toBe(false);
   });
 
   it('AK-3: the next start shows it before the first frame', async () => {
@@ -57,7 +57,7 @@ describe('US-GB-01 showing the look', () => {
     }
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', 'default');
     await firstFrame();
-    expect(shown()).toEqual(['glass', 'sky', '']);
+    expect(shown()).toEqual(['glass', 'berry']);
     expect(statusBar()).toBe('surface');
   });
 
@@ -68,7 +68,7 @@ describe('US-GB-01 showing the look', () => {
     localStorage.setItem(LOOK_KEY, '{');
     await firstFrame();
     expect(warn).toHaveBeenCalledOnce();
-    expect(shown()).toEqual([null, null, null]);
+    expect(shown()).toEqual([null, null]);
     expect(statusBar()).toBe('default');
   });
 

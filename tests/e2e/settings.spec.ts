@@ -331,7 +331,7 @@ test.describe('US-NB-06 "Bildschirm beim Notizblock an" (design I6-B2)', () => {
   });
 });
 
-test.describe('US-GB-01 designs, accent colour and pattern (design I6-C)', () => {
+test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
   const root = (page: Page): Locator => page.locator('html');
   const accents = (page: Page): Locator => page.getByRole('radiogroup', { name: 'Akzentfarbe' });
   const statusBar = (page: Page): Locator => page.locator('meta[name="theme-color"]');
@@ -358,38 +358,40 @@ test.describe('US-GB-01 designs, accent colour and pattern (design I6-C)', () =>
     await openDesign(page);
     const wood = await painted(page);
     const woodBar = await statusBar(page).getAttribute('content');
-    await accents(page).getByRole('radio', { name: 'Moos' }).click();
-    await expect(root(page)).toHaveAttribute('data-accent', 'moss');
+    await accents(page).getByRole('radio', { name: 'Moos und Sand' }).click();
+    await expect(root(page)).toHaveAttribute('data-accent', 'moss-sand');
 
     // S2: another design brings its own accent back.
-    await page.getByRole('radio', { name: 'Wald' }).click();
-    await expect(root(page)).toHaveAttribute('data-theme', 'forest');
+    await page.getByRole('radio', { name: 'Schiefer' }).click();
+    await expect(root(page)).toHaveAttribute('data-theme', 'slate');
     await expect(root(page)).not.toHaveAttribute('data-accent');
-    await expect(accents(page).getByRole('radio', { name: 'Grün, Standard' })).toBeChecked();
-    const forest = await painted(page);
-    expect(forest[0]).not.toBe(wood[0]);
-    expect(forest[1]).toBe(forest[0]);
+    await expect(accents(page).getByRole('radio', { name: 'Bernstein, Standard' })).toBeChecked();
+    const slate = await painted(page);
+    expect(slate[0]).not.toBe(wood[0]);
+    expect(slate[1]).toBe(slate[0]);
     await expect(statusBar(page)).not.toHaveAttribute('content', woodBar ?? '');
 
-    // E-112: "Wald" has colours of its own, and the choice is still there after a reload.
-    await accents(page).getByRole('radio', { name: 'Bach' }).click();
-    await expect(root(page)).toHaveAttribute('data-accent', 'brook');
+    // E-112: "Schiefer" has colours of its own, and the choice is still there after a reload.
+    await accents(page).getByRole('radio', { name: 'Pflaume und Kreideblau' }).click();
+    await expect(root(page)).toHaveAttribute('data-accent', 'plum-ice');
     await page.reload();
-    await expect(root(page)).toHaveAttribute('data-theme', 'forest');
-    await expect(root(page)).toHaveAttribute('data-accent', 'brook');
-    await page.getByRole('button', { name: /^Design Wald/u }).click();
-    await expect(accents(page).getByRole('radio', { name: 'Bach' })).toBeChecked();
+    await expect(root(page)).toHaveAttribute('data-theme', 'slate');
+    await expect(root(page)).toHaveAttribute('data-accent', 'plum-ice');
+    await page.getByRole('button', { name: /^Design Schiefer/u }).click();
+    await expect(
+      accents(page).getByRole('radio', { name: 'Pflaume und Kreideblau' }),
+    ).toBeChecked();
     await page.goto('/#/statistik');
-    expect(await painted(page)).toEqual(forest);
+    expect(await painted(page)).toEqual(slate);
   });
 
   test('AK-3: the next start shows the design before the app has loaded', async ({ page }) => {
     await openDesign(page);
-    await page.getByRole('radio', { name: 'Glas' }).click();
-    await expect(root(page)).toHaveAttribute('data-theme', 'glass');
-    await page.getByRole('switch', { name: /Muster im Hintergrund/u }).click();
-    await expect(root(page)).toHaveAttribute('data-pattern');
-    const glass = await painted(page);
+    await page.getByRole('radio', { name: 'Samt' }).click();
+    await accents(page).getByRole('radio', { name: 'Taubenblau und Silber' }).click();
+    await expect(root(page)).toHaveAttribute('data-theme', 'velvet');
+    await expect(root(page)).toHaveAttribute('data-accent', 'dove-silver');
+    const velvet = await painted(page);
     const bar = await statusBar(page).getAttribute('content');
 
     let letAppLoad = (): void => undefined;
@@ -401,30 +403,15 @@ test.describe('US-GB-01 designs, accent colour and pattern (design I6-C)', () =>
       await route.continue();
     });
     await page.reload({ waitUntil: 'commit' });
-    await expect(root(page)).toHaveAttribute('data-theme', 'glass');
-    await expect(root(page)).toHaveAttribute('data-pattern');
+    await expect(root(page)).toHaveAttribute('data-theme', 'velvet');
+    await expect(root(page)).toHaveAttribute('data-accent', 'dove-silver');
     await expect(statusBar(page)).toHaveAttribute('content', bar ?? '');
-    await expect.poll(() => painted(page)).toEqual(glass);
+    await expect.poll(() => painted(page)).toEqual(velvet);
     await expect(page.locator('#root')).toBeEmpty();
 
     letAppLoad();
     await expect(page.getByRole('heading', { level: 1, name: 'Einstellungen' })).toBeVisible();
-    await expect(root(page)).toHaveAttribute('data-theme', 'glass');
-  });
-
-  test('AK-5: the pattern lies over the background, off by default', async ({ page }) => {
-    const layers = (): Promise<number> =>
-      root(page).evaluate(
-        (element) => getComputedStyle(element).backgroundImage.split('url(').length - 1,
-      );
-    await openDesign(page);
-    expect(await layers()).toBe(0);
-    const pattern = page.getByRole('switch', { name: /Muster im Hintergrund/u });
-    await pattern.click();
-    await expect(pattern).toHaveAttribute('aria-checked', 'true');
-    await expect.poll(layers).toBe(1);
-    await page.reload();
-    await expect.poll(layers).toBe(1);
+    await expect(root(page)).toHaveAttribute('data-theme', 'velvet');
   });
 
   // Counts the transitions of the whole page and names what moves in the latest one.
@@ -463,22 +450,20 @@ test.describe('US-GB-01 designs, accent colour and pattern (design I6-C)', () =>
     return async () => (await root(page).getAttribute('data-flow')) ?? '';
   }
 
-  test('the design spreads as a circle, accent and pattern fade', async ({ page }) => {
+  test('design and accent fade', async ({ page }) => {
     const flow = await watchFlows(page);
     await openDesign(page);
-    await page.getByRole('radio', { name: 'Tiefsee' }).click();
-    await expect.poll(flow).toBe('1 circle');
-    await accents(page).getByRole('radio', { name: 'Himmel' }).click();
+    await page.getByRole('radio', { name: 'Filz' }).click();
+    await expect.poll(flow).toBe('1 fade');
+    await accents(page).getByRole('radio', { name: 'Rot und Elfenbein' }).click();
     await expect.poll(flow).toBe('2 fade');
-    await page.getByRole('switch', { name: /Muster im Hintergrund/u }).click();
-    await expect.poll(flow).toBe('3 fade');
   });
 
   test('a tap during the transition is not lost', async ({ page }) => {
     const flow = await watchFlows(page);
     await openDesign(page);
     // The page glides to the unfolded design; taps by position need it at rest for 20 frames.
-    const [wood, ocean, forest, glass] = await page
+    const [wood, felt, slate, velvet] = await page
       .getByRole('radiogroup', { name: 'Design' })
       .getByRole('radio')
       .evaluateAll(async (tiles) => {
@@ -497,23 +482,97 @@ test.describe('US-GB-01 designs, accent colour and pattern (design I6-C)', () =>
         return last;
       });
     // Real taps at once after the start of the transition before; a locator would wait for its end.
-    for (const [index, tile] of [ocean, glass, forest, wood, glass].entries()) {
+    for (const [index, tile] of [felt, velvet, slate, wood, velvet].entries()) {
       await page.mouse.click(tile?.x ?? 0, tile?.y ?? 0);
-      await expect.poll(flow, { intervals: [20] }).toBe(`${String(index + 1)} circle`);
+      await expect.poll(flow, { intervals: [20] }).toBe(`${String(index + 1)} fade`);
     }
-    await expect(page.getByRole('radio', { name: 'Glas', exact: true })).toBeChecked();
-    await expect(root(page)).toHaveAttribute('data-theme', 'glass');
+    await expect(page.getByRole('radio', { name: 'Samt' })).toBeChecked();
+    await expect(root(page)).toHaveAttribute('data-theme', 'velvet');
   });
 
   test('quick changes end with the last design, and the app stays usable', async ({ page }) => {
     await openDesign(page);
-    for (const name of ['Tiefsee', 'Glas', 'Wald']) {
+    for (const name of ['Filz', 'Samt', 'Schiefer']) {
       await page.getByRole('radio', { name }).click();
     }
-    await expect(page.getByRole('radio', { name: 'Wald' })).toBeChecked();
-    await expect(root(page)).toHaveAttribute('data-theme', 'forest');
+    await expect(page.getByRole('radio', { name: 'Schiefer' })).toBeChecked();
+    await expect(root(page)).toHaveAttribute('data-theme', 'slate');
     await page.getByRole('link', { name: 'Verwaltung' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Verwaltung' })).toBeVisible();
-    await expect(root(page)).toHaveAttribute('data-theme', 'forest');
+    await expect(root(page)).toHaveAttribute('data-theme', 'slate');
+  });
+
+  test.describe('AK-6: the design hidden in the logo', () => {
+    const logo = (page: Page): Locator =>
+      page.getByRole('button', { name: 'Logo von BoardBrain', exact: true });
+    const found = (page: Page): Locator => page.getByText('Joker gezogen!');
+    const dealt = (page: Page): Locator => logo(page).locator('g[opacity]');
+
+    async function openStart(page: Page): Promise<void> {
+      await page.goto('/');
+      await expect(logo(page)).toBeVisible();
+    }
+
+    test('five taps in a row find "Glas", which spreads as a circle and stays', async ({
+      page,
+    }) => {
+      const flow = await watchFlows(page);
+      await openStart(page);
+      for (let tap = 0; tap < 5; tap += 1) {
+        await logo(page).click();
+      }
+      await expect(found(page)).toBeVisible();
+      await expect(page.getByText('Neues Design: „Glas“')).toBeVisible();
+      await expect(root(page)).toHaveAttribute('data-theme', 'glass');
+      await expect.poll(flow).toBe('1 circle');
+
+      // It stands in the settings from now on, also under another design.
+      await openDesign(page);
+      await expect(page.getByRole('radio', { name: 'Glas', exact: true })).toBeChecked();
+      await page.getByRole('radio', { name: 'Holz' }).click();
+      await expect(root(page)).toHaveAttribute('data-theme', 'wood');
+      await page.reload();
+      await page.getByRole('button', { name: /^Design Holz/u }).click();
+      await expect(page.getByRole('radio', { name: 'Glas', exact: true })).toBeVisible();
+
+      // Found once, further taps only deal cards.
+      await openStart(page);
+      for (let tap = 0; tap < 7; tap += 1) {
+        await logo(page).click();
+      }
+      await expect(dealt(page)).not.toHaveCount(0);
+      await expect(dealt(page)).toHaveCount(0);
+      await expect(found(page)).toHaveCount(0);
+      await expect(root(page)).toHaveAttribute('data-theme', 'wood');
+    });
+
+    test('after a pause the logo is as before, and counting starts anew', async ({ page }) => {
+      await openStart(page);
+      const before = await logo(page).innerHTML();
+      const picture = await logo(page).screenshot();
+      for (let round = 0; round < 2; round += 1) {
+        for (let tap = 0; tap < 3; tap += 1) {
+          await logo(page).click();
+        }
+        await expect(dealt(page)).not.toHaveCount(0);
+        await expect(dealt(page)).toHaveCount(0);
+      }
+      await expect.poll(() => logo(page).innerHTML()).toBe(before);
+      await page.mouse.move(0, 0);
+      await expect.poll(async () => (await logo(page).screenshot()).equals(picture)).toBe(true);
+      await expect(root(page)).toHaveAttribute('data-theme', 'wood');
+    });
+
+    test('works by keyboard and without movement', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await openStart(page);
+      await logo(page).focus();
+      for (let tap = 0; tap < 5; tap += 1) {
+        await page.keyboard.press('Enter');
+        await expect(dealt(page)).toHaveCount(0);
+      }
+      await expect(found(page)).toBeVisible();
+      await expect(root(page)).toHaveAttribute('data-theme', 'glass');
+    });
   });
 });

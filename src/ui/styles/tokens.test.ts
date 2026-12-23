@@ -143,7 +143,7 @@ describe('US-GB-01 designs and accents of the settings', () => {
     for (const theme of THEMES) {
       expect(propertiesOf(`[data-theme='${theme}']`).has('--color-surface')).toBe(true);
     }
-    const accents = [...CSS.matchAll(/data-accent='([a-z]+)'/gu)].map((match) => match[1]);
+    const accents = [...CSS.matchAll(/data-accent='([a-z-]+)'/gu)].map((match) => match[1]);
     expect([...accents].sort()).toEqual([...ACCENT_COLORS].sort());
   });
 
@@ -155,12 +155,15 @@ describe('US-GB-01 designs and accents of the settings', () => {
     }
   });
 
-  it('AK-5: every design has a pattern for the app and one for its tile', () => {
+  it('AK-6: only "Glas" has facets, in the app and in its tile', () => {
     for (const theme of THEMES) {
-      expect(designOf(theme).get('--pattern-art')).toBe(`url('./patterns/${theme}.svg')`);
-      expect(designOf(theme).get('--pattern-tile-art')).toBe(`url('./patterns/${theme}-tile.svg')`);
+      const isGlass = theme === 'glass';
+      const design = designOf(theme);
+      expect(design.get('--pattern')).toBe(isGlass ? "url('./patterns/glass.svg')" : 'none');
+      expect(design.get('--pattern-tile')).toBe(
+        isGlass ? "url('./patterns/glass-tile.svg')" : 'none',
+      );
     }
-    expect(ROOT.get('--pattern')).toBe('none');
   });
 });
 

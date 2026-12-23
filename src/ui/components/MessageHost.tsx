@@ -22,6 +22,8 @@ export const SHORT_MESSAGE_MS = 3000;
 
 /** A floating message of the whole app (Architecture 13.6, design I4-C U1, I5-B). */
 export type AppMessage = {
+  /** A line above the text. */
+  readonly title?: string | undefined;
   readonly text: string;
   readonly symbol: SymbolKind;
   readonly tone?: 'ok' | 'warning' | undefined;
@@ -91,6 +93,7 @@ export function MessageHost({
             key={message.key}
             tone={message.tone}
             symbol={message.symbol}
+            title={message.title}
             text={message.text}
             action={
               message.action === undefined

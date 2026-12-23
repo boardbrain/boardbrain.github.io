@@ -6,7 +6,10 @@ import {
   changedSettings,
   DEFAULT_SETTINGS,
   defaultAccent,
+  glassFound,
+  hasTwoColors,
   knownSettings,
+  offeredThemes,
   SETTING_NAMES,
   settingsOf,
   themeChange,
@@ -18,18 +21,18 @@ import {
 const CHOSEN: AppSettings = {
   theme: 'glass',
   accent: 'berry',
-  showsPattern: true,
+  hasGlass: true,
   hidesCatan: true,
   keepsScreenOn: true,
   friendlyStatistics: true,
 };
 
-describe('Settings defaults (US-GB-01 AK-1, AK-2, AK-5; US-SP-05 AK-1; US-NB-06 AK-1; US-ST-07 AK-1)', () => {
-  it('starts with "Holz", its own accent and every switch off', () => {
+describe('Settings defaults (US-GB-01 AK-1, AK-2, AK-6; US-SP-05 AK-1; US-NB-06 AK-1; US-ST-07 AK-1)', () => {
+  it('starts with "Holz", its own accent, "Glas" hidden and every switch off', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       theme: 'wood',
       accent: null,
-      showsPattern: false,
+      hasGlass: false,
       hidesCatan: false,
       keepsScreenOn: false,
       friendlyStatistics: false,
@@ -43,44 +46,43 @@ describe('Settings defaults (US-GB-01 AK-1, AK-2, AK-5; US-SP-05 AK-1; US-NB-06 
 
 describe('Accent colours of the designs (US-GB-01 AK-2)', () => {
   it('names the default accent of every design', () => {
-    expect(THEMES.map(defaultAccent)).toEqual(['amber', 'blue', 'green', 'violet']);
+    expect(THEMES.map(defaultAccent)).toEqual(['amber', 'amber', 'amber', 'amber', 'violet']);
   });
 
   it('offers each design its own colours, the default first (E-112)', () => {
-    expect(accentsOf('wood')).toEqual(['amber', 'moss', 'sage', 'patina', 'dove', 'plum', 'rose']);
-    expect(accentsOf('forest')).toEqual([
-      'green',
-      'moss',
-      'amber',
-      'teal',
-      'brook',
-      'heather',
-      'raspberry',
-    ]);
-    // "Tiefsee" and "Glas" share the same eight colours.
-    expect([...accentsOf('ocean')].sort()).toEqual([...accentsOf('glass')].sort());
+    expect(accentsOf('wood')).toEqual(['amber', 'moss-sand', 'plum-gold']);
+    expect(accentsOf('felt')).toEqual(['amber', 'sage-gold', 'red-ivory']);
+    expect(accentsOf('slate')).toEqual(['amber', 'dove-chalk', 'sage-yellow', 'plum-ice']);
+    expect(accentsOf('velvet')).toEqual(['amber', 'dove-silver', 'plum-gold']);
+    expect(accentsOf('glass')).toEqual(['violet', 'berry', 'amber']);
     for (const theme of THEMES) {
       const accents = accentsOf(theme);
       expect(accents[0]).toBe(defaultAccent(theme));
       expect(new Set(accents).size).toBe(accents.length);
-      // NFA-GB-03: 6 to 8 colours
-      expect(accents.length).toBeGreaterThanOrEqual(6);
-      expect(accents.length).toBeLessThanOrEqual(8);
+      // NFA-GB-03: 3 to 4 colours
+      expect(accents.length).toBeGreaterThanOrEqual(3);
+      expect(accents.length).toBeLessThanOrEqual(4);
     }
   });
 
-  it('knows every accent once', () => {
-    expect(ACCENT_COLORS.length).toBe(16);
+  it('knows every accent once, and which of them have two colours', () => {
+    expect(ACCENT_COLORS.length).toBe(11);
     expect(new Set(THEMES.flatMap(accentsOf))).toEqual(new Set(ACCENT_COLORS));
+    expect(ACCENT_COLORS.filter((accent) => !hasTwoColors(accent))).toEqual([
+      'amber',
+      'violet',
+      'berry',
+    ]);
   });
 
   it('brings the default accent back with another design', () => {
-    expect(themeChange('ocean')).toEqual({ theme: 'ocean', accent: null });
+    expect(themeChange('felt')).toEqual({ theme: 'felt', accent: null });
   });
 
   it('stores the default accent as "none chosen"', () => {
     expect(accentChange('wood', 'amber')).toEqual({ accent: null });
-    expect(accentChange('ocean', 'amber')).toEqual({ accent: 'amber' });
+    expect(accentChange('felt', 'amber')).toEqual({ accent: null });
+    expect(accentChange('glass', 'amber')).toEqual({ accent: 'amber' });
   });
 });
 
@@ -95,7 +97,7 @@ describe('knownSettings: reading stored or imported settings tolerantly (Archite
       knownSettings({
         theme: 'neon',
         accent: 'indigo',
-        showsPattern: 'dots',
+        hasGlass: 'maybe',
         hidesCatan: 'yes',
         keepsScreenOn: 1,
         friendlyStatistics: null,
@@ -124,8 +126,8 @@ describe('settingsOf: complete settings from stored data', () => {
 describe('US-GB-01 AK-2: an accent the design does not offer', () => {
   it('gives way to the default of the design', () => {
     expect(settingsOf({ theme: 'wood', accent: 'berry' })).toEqual(DEFAULT_SETTINGS);
-    expect(settingsOf({ theme: 'forest', accent: 'plum' }).accent).toBeNull();
-    expect(settingsOf({ theme: 'forest', accent: 'raspberry' }).accent).toBe('raspberry');
+    expect(settingsOf({ theme: 'slate', accent: 'plum-gold' }).accent).toBeNull();
+    expect(settingsOf({ theme: 'slate', accent: 'plum-ice' }).accent).toBe('plum-ice');
   });
 
   it('is nothing a full backup would change', () => {
@@ -137,24 +139,50 @@ describe('US-GB-01 AK-2: an accent the design does not offer', () => {
   });
 });
 
+describe('US-GB-01 AK-6: the hidden design "Glas"', () => {
+  it('is offered only once it was found', () => {
+    expect(offeredThemes(DEFAULT_SETTINGS)).toEqual(['wood', 'felt', 'slate', 'velvet']);
+    expect(offeredThemes({ hasGlass: true })).toEqual(THEMES);
+  });
+
+  it('shows at once when it is found and stays in the choice afterwards', () => {
+    const found = settingsOf(withSettingsChanges({ accent: 'plum-gold' }, glassFound()));
+    expect(found).toEqual({ ...DEFAULT_SETTINGS, theme: 'glass', hasGlass: true });
+    expect(settingsOf({ ...found, ...themeChange('felt') }).hasGlass).toBe(true);
+  });
+
+  it('is found by whoever uses it', () => {
+    expect(settingsOf({ theme: 'glass' }).hasGlass).toBe(true);
+    expect(changedSettings(DEFAULT_SETTINGS, { theme: 'glass' })).toEqual({
+      theme: 'glass',
+      hasGlass: true,
+    });
+  });
+
+  it('comes along with a backup, but no backup takes it away', () => {
+    expect(changedSettings(DEFAULT_SETTINGS, { hasGlass: true })).toEqual({ hasGlass: true });
+    expect(changedSettings({ ...DEFAULT_SETTINGS, hasGlass: true }, DEFAULT_SETTINGS)).toBeNull();
+  });
+});
+
 describe('withSettingsChanges: storing changes (ADR-035)', () => {
   it('keeps fields a newer version stored', () => {
-    expect(withSettingsChanges({ theme: 'ocean', sound: false }, { hidesCatan: true })).toEqual({
-      theme: 'ocean',
+    expect(withSettingsChanges({ theme: 'felt', sound: false }, { hidesCatan: true })).toEqual({
+      theme: 'felt',
       sound: false,
       hidesCatan: true,
     });
   });
 
   it('replaces an unknown value of a known setting', () => {
-    expect(settingsOf(withSettingsChanges({ accent: 'indigo' }, { accent: 'patina' }))).toEqual({
+    expect(settingsOf(withSettingsChanges({ accent: 'indigo' }, { accent: 'moss-sand' }))).toEqual({
       ...DEFAULT_SETTINGS,
-      accent: 'patina',
+      accent: 'moss-sand',
     });
   });
 
   it('starts from nothing without stored settings', () => {
-    expect(withSettingsChanges(undefined, { theme: 'forest' })).toEqual({ theme: 'forest' });
+    expect(withSettingsChanges(undefined, { theme: 'slate' })).toEqual({ theme: 'slate' });
   });
 });
 
@@ -173,6 +201,8 @@ describe('changedSettings: what a full backup would change (FA-EI-10, US-EI-03 A
   });
 
   it('changes every setting back to the default', () => {
-    expect(changedSettings(CHOSEN, DEFAULT_SETTINGS)).toEqual(DEFAULT_SETTINGS);
+    const { hasGlass, ...others } = DEFAULT_SETTINGS;
+    expect(hasGlass).toBe(false);
+    expect(changedSettings(CHOSEN, DEFAULT_SETTINGS)).toEqual(others);
   });
 });

@@ -426,42 +426,33 @@
   --color-art-gray-24: #24262a;
   --color-art-gray-25: #000;
 
-  /* Accent palette (NFA-GB-03, design I6-C): fill carries --color-on-accent text, text variant sits
-     on surfaces. Berry keeps its distance from the red of deleting (B1). */
+  /* Accent palette (NFA-GB-03, E-112, design I6-C): the fill carries --color-on-accent text, the
+     variant -text sits on surfaces, in symbols and links. Most accents mix two colours: buttons in
+     the one, symbols in the other. */
   --color-accent-amber: #b45309;
   --color-accent-amber-text: #f5be5b;
-  --color-accent-moss: #5b6e1e;
-  --color-accent-moss-text: #c0d173;
-  --color-accent-green: #2f7d38;
-  --color-accent-green-text: #85d68c;
-  --color-accent-teal: #0f766e;
-  --color-accent-teal-text: #5fd4c4;
-  --color-accent-sky: #0b6a96;
-  --color-accent-sky-text: #7fcdf0;
-  --color-accent-blue: #2f5fc9;
-  --color-accent-blue-text: #8fb6fb;
+  --color-accent-moss-sand: #5b6e1e;
+  --color-accent-moss-sand-text: #e3cba0;
+  --color-accent-plum-gold: #784181;
+  --color-accent-plum-gold-text: #ecc873;
+  --color-accent-sage-gold: #43734c;
+  --color-accent-sage-gold-text: #ecc873;
+  --color-accent-red-ivory: #7f2f42;
+  --color-accent-red-ivory-text: #ece3cd;
+  --color-accent-dove-chalk: #3a6b88;
+  --color-accent-dove-chalk-text: #e4e8ec;
+  --color-accent-sage-yellow: #43734c;
+  --color-accent-sage-yellow-text: #ebe39a;
+  --color-accent-plum-ice: #784181;
+  --color-accent-plum-ice-text: #b4d9ea;
+  --color-accent-dove-silver: #3a6b88;
+  --color-accent-dove-silver-text: #cfd3e0;
+
+  /* Only in "Glas"; berry keeps its distance from the red of deleting. */
   --color-accent-violet: #7440b0;
   --color-accent-violet-text: #c9aef2;
   --color-accent-berry: #a02d78;
   --color-accent-berry-text: #ea98cc;
-
-  /* Tones of their own for "Holz" and "Wald" (E-112): on warm and green grounds the ones above glare. */
-  --color-accent-sage: #43734c;
-  --color-accent-sage-text: #9ccfa0;
-  --color-accent-patina: #1f736c;
-  --color-accent-patina-text: #78d0c2;
-  --color-accent-dove: #3a6b88;
-  --color-accent-dove-text: #96c4dc;
-  --color-accent-plum: #784181;
-  --color-accent-plum-text: #d9abdc;
-  --color-accent-rose: #8d5868;
-  --color-accent-rose-text: #e6b9c5;
-  --color-accent-brook: #2c6c8c;
-  --color-accent-brook-text: #8fc9e4;
-  --color-accent-heather: #7a4a8c;
-  --color-accent-heather-text: #d8b0e4;
-  --color-accent-raspberry: #983569;
-  --color-accent-raspberry-text: #efa0c0;
   --color-on-accent: #fff;
   --color-backdrop: #000000b3;
   --color-shadow: #0000008c;
@@ -532,8 +523,15 @@
   --page-padding-side: 16px;
   --page-head-height: 52px;
 
-  /* The pattern over the background, only when switched on (US-GB-01 AK-5), see below. */
+  /* The facets over the background, only in "Glas", see below. */
   --pattern: none;
+
+  /* The crystal card of the logo (US-GB-01 AK-6): the colours of light in "Glas" in every design. */
+  --color-crystal-violet: #c9aef2;
+  --color-crystal-ice: #7fd4ea;
+  --color-crystal-rose: #ea98cc;
+  --color-crystal-blue: #9fb4ff;
+  --color-crystal-shine: #fff;
 
   /* Pressed state (K-4, NFA-GB-04): cards rise and darken, controls shimmer in their text colour */
   --press-lift: -3px;
@@ -542,8 +540,9 @@
 }
 
 /*
- * Designs (US-GB-01, NFA-GB-02, NFA-GB-03; design I6-C): surfaces, text, background, default accent
- * and pattern. `data-theme` on the root chooses the design of the app; on an element inside it shows
+ * Designs (US-GB-01, NFA-GB-02, NFA-GB-03; design I6-C): the materials of a game table, surfaces,
+ * text, background and default accent. All of them keep the lightness of "Holz", only the hue
+ * changes, so they stay calm and text reads the same. `data-theme` on the root chooses the design of the app; on an element inside it shows
  * that part in another design, e.g. the tiles of the choice, and keeps the cards of a match in wood
  * (K1).
  *
@@ -566,16 +565,16 @@
   --background-image: radial-gradient(ellipse at 50% -10%, #4a3420 0%, transparent 60%);
   --color-accent: var(--color-accent-amber);
   --color-accent-text: var(--color-accent-amber-text);
-  --pattern-art: url('./patterns/wood.svg');
-  --pattern-tile-art: url('./patterns/wood-tile.svg');
+  --pattern-tile: none;
   --shadow-box: none;
   --shadow-stats-box: inset 0 1px 0 var(--color-stats-edge);
 }
 
 /* The score pad, the letter of a custom game and the development card in a list take the colours of
    the other designs (design I6-C, M2, C1). */
-[data-theme='ocean'],
-[data-theme='forest'],
+[data-theme='felt'],
+[data-theme='slate'],
+[data-theme='velvet'],
 [data-theme='glass'] {
   --color-pad-paper: color-mix(in srgb, var(--color-surface) 82%, #000);
   --color-pad-edge: var(--color-surface-overlay-solid);
@@ -603,42 +602,58 @@
   --color-game-letter-low: var(--color-surface-raised-solid);
 }
 
-[data-theme='ocean'] {
-  --color-surface: #0f1b2e;
-  --color-surface-raised-solid: #16263d;
-  --color-surface-overlay-solid: #1f334f;
+[data-theme='felt'] {
+  --color-surface: #16211a;
+  --color-surface-raised-solid: #1e2b23;
+  --color-surface-overlay-solid: #26362c;
   --color-surface-raised-box: var(--color-surface-raised-solid);
   --color-surface-overlay-box: var(--color-surface-overlay-solid);
   --color-surface-raised: var(--color-surface-raised-box);
   --color-surface-overlay: var(--color-surface-overlay-box);
-  --color-border: #304a6e;
-  --color-text: #e8f0fb;
-  --color-text-muted: #9db2cf;
-  --background-image: radial-gradient(ellipse at 50% -12%, #1f4f868c 0%, transparent 62%);
-  --color-accent: var(--color-accent-blue);
-  --color-accent-text: var(--color-accent-blue-text);
-  --pattern-art: url('./patterns/ocean.svg');
-  --pattern-tile-art: url('./patterns/ocean-tile.svg');
+  --color-border: #34483b;
+  --color-text: #e7f0ea;
+  --color-text-muted: #a4b3a9;
+  --background-image: radial-gradient(ellipse at 50% -10%, #264231 0%, transparent 60%);
+  --color-accent: var(--color-accent-amber);
+  --color-accent-text: var(--color-accent-amber-text);
+  --pattern-tile: none;
 }
 
-[data-theme='forest'] {
-  --color-surface: #17241a;
-  --color-surface-raised-solid: #1f3022;
-  --color-surface-overlay-solid: #293d2c;
+[data-theme='slate'] {
+  --color-surface: #1c1f21;
+  --color-surface-raised-solid: #24282b;
+  --color-surface-overlay-solid: #2e3236;
   --color-surface-raised-box: var(--color-surface-raised-solid);
   --color-surface-overlay-box: var(--color-surface-overlay-solid);
   --color-surface-raised: var(--color-surface-raised-box);
   --color-surface-overlay: var(--color-surface-overlay-box);
-  --color-border: #3b5540;
-  --color-text: #e9f3e6;
-  --color-text-muted: #a3b89f;
-  --background-image: radial-gradient(ellipse at 50% -12%, #3f703880 0%, transparent 62%);
-  --color-accent: var(--color-accent-green);
-  --color-accent-text: var(--color-accent-green-text);
-  --pattern-art: url('./patterns/forest.svg');
-  --pattern-tile-art: url('./patterns/forest-tile.svg');
+  --color-border: #3e4348;
+  --color-text: #ebedf0;
+  --color-text-muted: #abafb3;
+  --background-image: radial-gradient(ellipse at 50% -10%, #323c44 0%, transparent 60%);
+  --color-accent: var(--color-accent-amber);
+  --color-accent-text: var(--color-accent-amber-text);
+  --pattern-tile: none;
 }
 
+[data-theme='velvet'] {
+  --color-surface: #221b28;
+  --color-surface-raised-solid: #2b2433;
+  --color-surface-overlay-solid: #362d3f;
+  --color-surface-raised-box: var(--color-surface-raised-solid);
+  --color-surface-overlay-box: var(--color-surface-overlay-solid);
+  --color-surface-raised: var(--color-surface-raised-box);
+  --color-surface-overlay: var(--color-surface-overlay-box);
+  --color-border: #483c54;
+  --color-text: #efebf4;
+  --color-text-muted: #b3aabc;
+  --background-image: radial-gradient(ellipse at 50% -10%, #4c2e64 0%, transparent 60%);
+  --color-accent: var(--color-accent-amber);
+  --color-accent-text: var(--color-accent-amber-text);
+  --pattern-tile: none;
+}
+
+/* Hidden until it is found (US-GB-01 AK-6). */
 [data-theme='glass'] {
   --color-surface: #161a2e;
   --color-surface-raised-solid: #232845;
@@ -656,15 +671,10 @@
     radial-gradient(circle at 40% 100%, #9d174d6b 0%, transparent 45%);
   --color-accent: var(--color-accent-violet);
   --color-accent-text: var(--color-accent-violet-text);
-  --pattern-art: url('./patterns/glass.svg');
-  --pattern-tile-art: url('./patterns/glass-tile.svg');
+  --pattern: url('./patterns/glass.svg');
+  --pattern-tile: url('./patterns/glass-tile.svg');
   --shadow-box: inset 0 1px 0 #ffffff24, 0 8px 24px -14px #000a;
   --shadow-stats-box: var(--shadow-box);
-}
-
-/* "Muster im Hintergrund" (US-GB-01 AK-5) switched on. */
-:root[data-pattern] {
-  --pattern: var(--pattern-art);
 }
 
 /* Chosen accent overrides the default accent of the design (US-GB-01 AK-2). */
@@ -673,54 +683,44 @@
   --color-accent-text: var(--color-accent-amber-text);
 }
 
-:root[data-accent='moss'] {
-  --color-accent: var(--color-accent-moss);
-  --color-accent-text: var(--color-accent-moss-text);
+:root[data-accent='moss-sand'] {
+  --color-accent: var(--color-accent-moss-sand);
+  --color-accent-text: var(--color-accent-moss-sand-text);
 }
 
-:root[data-accent='sage'] {
-  --color-accent: var(--color-accent-sage);
-  --color-accent-text: var(--color-accent-sage-text);
+:root[data-accent='plum-gold'] {
+  --color-accent: var(--color-accent-plum-gold);
+  --color-accent-text: var(--color-accent-plum-gold-text);
 }
 
-:root[data-accent='patina'] {
-  --color-accent: var(--color-accent-patina);
-  --color-accent-text: var(--color-accent-patina-text);
+:root[data-accent='sage-gold'] {
+  --color-accent: var(--color-accent-sage-gold);
+  --color-accent-text: var(--color-accent-sage-gold-text);
 }
 
-:root[data-accent='dove'] {
-  --color-accent: var(--color-accent-dove);
-  --color-accent-text: var(--color-accent-dove-text);
+:root[data-accent='red-ivory'] {
+  --color-accent: var(--color-accent-red-ivory);
+  --color-accent-text: var(--color-accent-red-ivory-text);
 }
 
-:root[data-accent='plum'] {
-  --color-accent: var(--color-accent-plum);
-  --color-accent-text: var(--color-accent-plum-text);
+:root[data-accent='dove-chalk'] {
+  --color-accent: var(--color-accent-dove-chalk);
+  --color-accent-text: var(--color-accent-dove-chalk-text);
 }
 
-:root[data-accent='rose'] {
-  --color-accent: var(--color-accent-rose);
-  --color-accent-text: var(--color-accent-rose-text);
+:root[data-accent='sage-yellow'] {
+  --color-accent: var(--color-accent-sage-yellow);
+  --color-accent-text: var(--color-accent-sage-yellow-text);
 }
 
-:root[data-accent='blue'] {
-  --color-accent: var(--color-accent-blue);
-  --color-accent-text: var(--color-accent-blue-text);
+:root[data-accent='plum-ice'] {
+  --color-accent: var(--color-accent-plum-ice);
+  --color-accent-text: var(--color-accent-plum-ice-text);
 }
 
-:root[data-accent='green'] {
-  --color-accent: var(--color-accent-green);
-  --color-accent-text: var(--color-accent-green-text);
-}
-
-:root[data-accent='teal'] {
-  --color-accent: var(--color-accent-teal);
-  --color-accent-text: var(--color-accent-teal-text);
-}
-
-:root[data-accent='sky'] {
-  --color-accent: var(--color-accent-sky);
-  --color-accent-text: var(--color-accent-sky-text);
+:root[data-accent='dove-silver'] {
+  --color-accent: var(--color-accent-dove-silver);
+  --color-accent-text: var(--color-accent-dove-silver-text);
 }
 
 :root[data-accent='violet'] {
@@ -731,19 +731,4 @@
 :root[data-accent='berry'] {
   --color-accent: var(--color-accent-berry);
   --color-accent-text: var(--color-accent-berry-text);
-}
-
-:root[data-accent='brook'] {
-  --color-accent: var(--color-accent-brook);
-  --color-accent-text: var(--color-accent-brook-text);
-}
-
-:root[data-accent='heather'] {
-  --color-accent: var(--color-accent-heather);
-  --color-accent-text: var(--color-accent-heather-text);
-}
-
-:root[data-accent='raspberry'] {
-  --color-accent: var(--color-accent-raspberry);
-  --color-accent-text: var(--color-accent-raspberry-text);
 }

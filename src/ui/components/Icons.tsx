@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { CRYSTAL_PATH } from './crystalPath';
 
 type IconProps = {
   readonly size?: number | undefined;
@@ -684,7 +685,8 @@ export function CardsFanIcon({ size }: IconProps): React.JSX.Element {
 /** Symbols of a floating message, drawn for its circle (design I4-D K1, W2). */
 const SYMBOL_SIZE = 18;
 
-export type SymbolKind = 'check' | 'alert' | 'lock' | 'reload' | 'back' | 'archive' | 'trash';
+export type SymbolKind =
+  'check' | 'alert' | 'lock' | 'reload' | 'back' | 'archive' | 'trash' | 'crystal';
 
 // Measured for the circle on 05.12.2026 (previews/tools/i4d/warn-r3.mjs): the centre of the ink
 // lies within 0.6 px of the middle. The lock is smaller than LockIcon and raised, the warning is
@@ -698,6 +700,8 @@ const SYMBOLS: Readonly<Record<SymbolKind, { readonly path: string; readonly wid
   // Design I5-B: archived, deleted.
   archive: { path: 'M6.5 4.5h11v15h-11zM6.5 12h11M10.5 8.2h3M10.5 15.8h3', width: 2.2 },
   trash: { path: 'M5.5 7.5h13M9.5 7.5V5.5h5v2M7.5 7.5l.8 11h7.4l.8-11', width: 2.2 },
+  // Design I6-C: the hidden design "Glas" was found.
+  crystal: { path: CRYSTAL_PATH, width: 1.8 },
 };
 
 /**

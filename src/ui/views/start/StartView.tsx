@@ -6,7 +6,6 @@ import { t } from '@/i18n/t';
 import { ChevronIcon, PlayIcon, TrophyIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
-import { Logo } from '@/ui/components/Logo';
 import { PlayingCard, PlayingCardSpace } from '@/ui/components/PlayingCard';
 import { PressableLink } from '@/ui/components/Pressable';
 import { useNow } from '@/ui/components/useNow';
@@ -18,6 +17,7 @@ import { DataLossNotice, DataLossNoticePage } from './DataLossNotice';
 import { ExportReminderBanner, ExportReminderSheet } from './ExportReminder';
 import { HintStack, type Hint } from './HintStack';
 import { InstallHintBanner, InstallHintSheet } from './InstallHint';
+import { LogoPile } from './LogoPile';
 import { useStartData } from './StartDataProvider';
 import { UpdateBanner, UpdateDialogs } from './UpdateBanner';
 import styles from './StartView.module.css';
@@ -239,7 +239,7 @@ export function StartView(): React.JSX.Element {
           logo nor hint, so the logo never shows bare for a moment before a hint lies over it. */}
       <div className={styles.place}>
         <p className={cx(styles.brand, isLoading && styles.waiting)}>
-          <Logo size={LOGO_SIZE} />
+          <LogoPile size={LOGO_SIZE} />
           {t('app.name')}
         </p>
         <HintStack hints={hints} isLoading={isLoading} />

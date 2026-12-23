@@ -6,8 +6,9 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import { createLookFlow, type LookFlow } from './lookFlow';
 
 /**
- * Shows the design, the accent colour and the pattern of the settings in the whole app (US-GB-01
- * AK-1, AK-2, AK-5), also after a change in another window or by an import. Draws nothing itself.
+ * Shows the design and the accent colour of the settings in the whole app (US-GB-01 AK-1, AK-2),
+ * also after a change in another window or by an import. A change flows over calmly; only when
+ * "Glas" is found it spreads as a circle from the finger (AK-6). Draws nothing itself.
  */
 export function LookHost(): null {
   const { db, look: painter } = useAppDependencies();
@@ -18,7 +19,8 @@ export function LookHost(): null {
   const wantedRef = useRef<Look>(null);
   const theme = settings?.theme;
   const accent = settings?.accent;
-  const hasPattern = settings?.showsPattern;
+  const hasGlass = settings?.hasGlass;
+  const hadGlassRef = useRef<boolean | undefined>(undefined);
 
   // Document (external system): taps during a transition.
   useEffect(() => {
@@ -32,25 +34,27 @@ export function LookHost(): null {
 
   // Document and Motion (external systems): the look belongs to the root element.
   useEffect(() => {
-    if (theme === undefined || accent === undefined || hasPattern === undefined) {
+    if (theme === undefined || accent === undefined || hasGlass === undefined) {
       return;
     }
-    const look = { theme, accent, showsPattern: hasPattern };
+    const isFound = theme === 'glass' && hasGlass && hadGlassRef.current === false;
+    hadGlassRef.current = hasGlass;
+    const look = { theme, accent };
     wantedRef.current = look;
-    const shownTheme = document.documentElement.getAttribute('data-theme');
     const flow = flowRef.current;
-    if (shownTheme === null || isReduced || flow === null || painter.isShown(look)) {
+    const isFirst = !document.documentElement.hasAttribute('data-theme');
+    if (isFirst || isReduced || flow === null || painter.isShown(look)) {
       painter.show(look);
       return;
     }
     const show = (): void => {
       painter.show(wantedRef.current ?? look);
     };
-    (shownTheme === theme ? flow.fade(show) : flow.spread(show)).catch(() => {
+    (isFound ? flow.spread(show) : flow.fade(show)).catch(() => {
       // Shown even so, e.g. if the page was hidden meanwhile.
       console.warn('The change of the design was not animated');
     });
-  }, [theme, accent, hasPattern, isReduced, painter]);
+  }, [theme, accent, hasGlass, isReduced, painter]);
 
   return null;
 }

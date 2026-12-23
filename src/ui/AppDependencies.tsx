@@ -52,7 +52,7 @@ export type AppDependencies = {
   readonly installPrompt: InstallPrompt;
   /** Keeping the screen on during a score pad (US-NB-06, Architecture 12.5). */
   readonly screenKeeper: ScreenKeeper;
-  /** Showing design, accent and pattern in the document (US-GB-01, Architecture 13.4). */
+  /** Showing design and accent in the document (US-GB-01, Architecture 13.4). */
   readonly look: LookPainter;
   /** Controlled updates (Architecture 11.3, ADR-035). */
   readonly updates: UpdateService;

@@ -3,28 +3,24 @@ import { t, type TextKey } from '@/i18n/t';
 
 const THEME_NAMES: Readonly<Record<Theme, TextKey>> = {
   wood: 'einstellungen.designs.wood',
-  ocean: 'einstellungen.designs.ocean',
-  forest: 'einstellungen.designs.forest',
+  felt: 'einstellungen.designs.felt',
+  slate: 'einstellungen.designs.slate',
+  velvet: 'einstellungen.designs.velvet',
   glass: 'einstellungen.designs.glass',
 };
 
 const ACCENT_NAMES: Readonly<Record<AccentColor, TextKey>> = {
   amber: 'einstellungen.akzente.amber',
-  moss: 'einstellungen.akzente.moss',
-  green: 'einstellungen.akzente.green',
-  teal: 'einstellungen.akzente.teal',
-  sky: 'einstellungen.akzente.sky',
-  blue: 'einstellungen.akzente.blue',
+  'moss-sand': 'einstellungen.akzente.mossSand',
+  'plum-gold': 'einstellungen.akzente.plumGold',
+  'sage-gold': 'einstellungen.akzente.sageGold',
+  'red-ivory': 'einstellungen.akzente.redIvory',
+  'dove-chalk': 'einstellungen.akzente.doveChalk',
+  'sage-yellow': 'einstellungen.akzente.sageYellow',
+  'plum-ice': 'einstellungen.akzente.plumIce',
+  'dove-silver': 'einstellungen.akzente.doveSilver',
   violet: 'einstellungen.akzente.violet',
   berry: 'einstellungen.akzente.berry',
-  sage: 'einstellungen.akzente.sage',
-  patina: 'einstellungen.akzente.patina',
-  dove: 'einstellungen.akzente.dove',
-  plum: 'einstellungen.akzente.plum',
-  rose: 'einstellungen.akzente.rose',
-  brook: 'einstellungen.akzente.brook',
-  heather: 'einstellungen.akzente.heather',
-  raspberry: 'einstellungen.akzente.raspberry',
 };
 
 /** The name of a design, e.g. "Holz" (US-GB-01). */

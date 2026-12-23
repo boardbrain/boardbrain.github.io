@@ -3,7 +3,7 @@ import { t, type TextKey } from '@/i18n/t';
 import { accentName, themeName } from '@/ui/views/settings/settingNames';
 
 // The settings that are switched on or off, in the order of `SETTING_NAMES`.
-const SWITCHES = ['showsPattern', 'hidesCatan', 'keepsScreenOn', 'friendlyStatistics'] as const;
+const SWITCHES = ['hidesCatan', 'keepsScreenOn', 'friendlyStatistics'] as const;
 
 function onOff(isOn: boolean): string {
   return t(isOn ? 'einstellungen.an' : 'einstellungen.aus');
@@ -26,6 +26,8 @@ export function settingsLines(changes: SettingsChanges, mine: AppSettings): read
     accent === undefined
       ? null
       : line('einstellungen.namen.accent', accentName(accent), accentName(mine.accent)),
+    // US-GB-01 AK-6: a file can only bring "Glas" along, never take it away.
+    changes.hasGlass === true ? t('einstellungen.glasDabei') : null,
     ...SWITCHES.map((name) => {
       const isOn = changes[name];
       return isOn === undefined

@@ -12,9 +12,6 @@
     if (typeof look.accent === 'string') {
       root.setAttribute('data-accent', look.accent);
     }
-    if (look.showsPattern === true) {
-      root.setAttribute('data-pattern', '');
-    }
     if (typeof look.surface === 'string') {
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', look.surface);
     }

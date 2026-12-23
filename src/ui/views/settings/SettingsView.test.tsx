@@ -183,7 +183,7 @@ describe('US-GB-01 designs and accent colour (design I6-C)', () => {
       within(screen.getByRole('radiogroup', { name: 'Design' }))
         .getAllByRole('radio')
         .map((radio) => radio.textContent),
-    ).toEqual(['Holz', 'Tiefsee', 'Wald', 'Glas']);
+    ).toEqual(['Holz', 'Filz', 'Schiefer', 'Samt']);
     expect(screen.getByRole('radio', { name: 'Holz' })).toBeChecked();
   });
 
@@ -191,23 +191,15 @@ describe('US-GB-01 designs and accent colour (design I6-C)', () => {
     const user = userEvent.setup();
     const { db } = renderWithApp(<SettingsView build={BUILD} />);
     await openDesign(user);
-    expect(accentNames()).toEqual([
-      'Bernstein, Standard',
-      'Moos',
-      'Salbei',
-      'Patina',
-      'Taubenblau',
-      'Pflaume',
-      'Altrosa',
-    ]);
-    expect(within(accents()).getByText('Taubenblau')).toBeInTheDocument();
+    expect(accentNames()).toEqual(['Bernstein, Standard', 'Moos und Sand', 'Pflaume und Gold']);
+    expect(within(accents()).getByText('Moos und Sand')).toBeInTheDocument();
     expect(within(accents()).getByRole('radio', { name: 'Bernstein, Standard' })).toBeChecked();
 
-    await user.click(within(accents()).getByRole('radio', { name: 'Pflaume' }));
+    await user.click(within(accents()).getByRole('radio', { name: 'Pflaume und Gold' }));
     await waitFor(() => {
-      expect(within(accents()).getByRole('radio', { name: 'Pflaume' })).toBeChecked();
+      expect(within(accents()).getByRole('radio', { name: 'Pflaume und Gold' })).toBeChecked();
     });
-    expect(await storedLook(db)).toMatchObject({ accent: 'plum' });
+    expect(await storedLook(db)).toMatchObject({ accent: 'plum-gold' });
 
     // The standard is stored as "none chosen".
     await user.click(within(accents()).getByRole('radio', { name: 'Bernstein, Standard' }));
@@ -220,45 +212,45 @@ describe('US-GB-01 designs and accent colour (design I6-C)', () => {
   it('AK-1, AK-2, AK-3: another design is stored and brings its own accent back', async () => {
     const user = userEvent.setup();
     const { db } = renderWithApp(<SettingsView build={BUILD} />);
-    await db.meta.put({ key: 'settings', value: { theme: 'wood', accent: 'moss' } });
+    await db.meta.put({ key: 'settings', value: { theme: 'wood', accent: 'moss-sand' } });
     await openDesign(user);
     await waitFor(() => {
-      expect(within(accents()).getByRole('radio', { name: 'Moos' })).toBeChecked();
+      expect(within(accents()).getByRole('radio', { name: 'Moos und Sand' })).toBeChecked();
     });
 
     // Tapping the chosen design again changes nothing.
     await user.click(screen.getByRole('radio', { name: 'Holz' }));
-    expect(await storedLook(db)).toEqual({ theme: 'wood', accent: 'moss' });
+    expect(await storedLook(db)).toEqual({ theme: 'wood', accent: 'moss-sand' });
 
-    await user.click(screen.getByRole('radio', { name: 'Tiefsee' }));
+    await user.click(screen.getByRole('radio', { name: 'Schiefer' }));
     await waitFor(() => {
-      expect(screen.getByRole('radio', { name: 'Tiefsee' })).toBeChecked();
+      expect(screen.getByRole('radio', { name: 'Schiefer' })).toBeChecked();
     });
-    expect(await storedLook(db)).toEqual({ theme: 'ocean', accent: null });
-    expect(screen.getByRole('button', { name: /^Design/u })).toHaveTextContent('Tiefsee ·');
+    expect(await storedLook(db)).toEqual({ theme: 'slate', accent: null });
+    expect(screen.getByRole('button', { name: /^Design/u })).toHaveTextContent('Schiefer ·');
     expect(accentNames()).toEqual([
-      'Blau, Standard',
-      'Bernstein',
-      'Moos',
-      'Grün',
-      'Petrol',
-      'Himmel',
-      'Violett',
-      'Beere',
+      'Bernstein, Standard',
+      'Taubenblau und Kreide',
+      'Salbei und Kreidegelb',
+      'Pflaume und Kreideblau',
     ]);
   });
 
-  it('AK-5: the pattern is off by default, switches at once and stays stored', async () => {
+  it('AK-6: "Glas" stands there once it was found, with its own colours', async () => {
     const user = userEvent.setup();
     const { db } = renderWithApp(<SettingsView build={BUILD} />);
     await openDesign(user);
-    const pattern = screen.getByRole('switch', { name: /Muster im Hintergrund/u });
-    expect(pattern).toHaveAttribute('aria-checked', 'false');
-    expect(pattern).toHaveTextContent('Passend zum Design');
-    await user.click(pattern);
+    expect(screen.queryByRole('radio', { name: 'Glas' })).not.toBeInTheDocument();
+
+    await db.meta.put({ key: 'settings', value: { hasGlass: true } });
+    await user.click(await screen.findByRole('radio', { name: 'Glas' }));
     await waitFor(() => {
-      expect(pattern).toHaveAttribute('aria-checked', 'true');
+      expect(accentNames()).toEqual(['Violett, Standard', 'Beere', 'Bernstein']);
     });
-    expect(await storedLook(db)).toMatchObject({ showsPattern: true });
+    await user.click(screen.getByRole('radio', { name: 'Filz' }));
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: 'Filz' })).toBeChecked();
+    });
+    expect(screen.getByRole('radio', { name: 'Glas' })).toBeInTheDocument();
   });
 });

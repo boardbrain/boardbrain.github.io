@@ -1,8 +1,8 @@
 /**
- * Keys of the designs (US-GB-01 AK-1, NFA-GB-03): "Holz", "Tiefsee", "Wald" and "Glas". Only keys
- * are stored; the colour values live in the design tokens (NFA-GB-05).
+ * Keys of the designs (US-GB-01 AK-1, NFA-GB-03): "Holz", "Filz", "Schiefer", "Samt" and the hidden
+ * "Glas". Only keys are stored; the colour values live in the design tokens (NFA-GB-05).
  */
-export const THEMES = ['wood', 'ocean', 'forest', 'glass'] as const;
+export const THEMES = ['wood', 'felt', 'slate', 'velvet', 'glass'] as const;
 
 /**
  * Key of a design (US-GB-01).
@@ -11,14 +11,16 @@ export type Theme = (typeof THEMES)[number];
 
 /**
  * The accent colours of each design (US-GB-01 AK-2, NFA-GB-03, E-112): every design offers its own
- * choice, in this order. The first one is the default of the design, as in the design tokens. A tone
- * made for one design has a key of its own, so a key always means one colour and one name.
+ * choice, in this order. The first one is the default of the design, as in the design tokens. Most
+ * have two colours, one for buttons and one for symbols and links; a key always means one such pair
+ * and one name.
  */
 const THEME_ACCENTS = {
-  wood: ['amber', 'moss', 'sage', 'patina', 'dove', 'plum', 'rose'],
-  ocean: ['blue', 'amber', 'moss', 'green', 'teal', 'sky', 'violet', 'berry'],
-  forest: ['green', 'moss', 'amber', 'teal', 'brook', 'heather', 'raspberry'],
-  glass: ['violet', 'amber', 'moss', 'green', 'teal', 'sky', 'blue', 'berry'],
+  wood: ['amber', 'moss-sand', 'plum-gold'],
+  felt: ['amber', 'sage-gold', 'red-ivory'],
+  slate: ['amber', 'dove-chalk', 'sage-yellow', 'plum-ice'],
+  velvet: ['amber', 'dove-silver', 'plum-gold'],
+  glass: ['violet', 'berry', 'amber'],
 } as const satisfies Readonly<Record<Theme, readonly [string, ...string[]]>>;
 
 /**
@@ -42,8 +44,8 @@ export type AppSettings = {
   readonly theme: Theme;
   /** Chosen accent colour, or `null` for the default accent of the design (US-GB-01 AK-2). */
   readonly accent: AccentColor | null;
-  /** "Muster im Hintergrund": a fine pattern that suits the design (US-GB-01 AK-5). */
-  readonly showsPattern: boolean;
+  /** Whether the hidden design "Glas" was found; it never hides again (US-GB-01 AK-6). */
+  readonly hasGlass: boolean;
   /** "Ich hasse Catan!": Catan is hidden in the whole app (US-SP-05, FA-SP-06). */
   readonly hidesCatan: boolean;
   /** "Bildschirm anlassen" while a score pad runs (US-NB-06, FA-NB-10). */
@@ -63,20 +65,20 @@ export type SettingsChanges = Partial<AppSettings>;
 export const SETTING_NAMES = [
   'theme',
   'accent',
-  'showsPattern',
+  'hasGlass',
   'hidesCatan',
   'keepsScreenOn',
   'friendlyStatistics',
 ] as const satisfies readonly (keyof AppSettings)[];
 
 /**
- * The settings before the user changes any (US-GB-01 AK-1, AK-2, AK-5; US-SP-05 AK-1;
- * US-NB-06 AK-1; US-ST-07 AK-1): "Holz" with its own accent, every switch off.
+ * The settings before the user changes any (US-GB-01 AK-1, AK-2, AK-6; US-SP-05 AK-1;
+ * US-NB-06 AK-1; US-ST-07 AK-1): "Holz" with its own accent, "Glas" hidden, every switch off.
  */
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'wood',
   accent: null,
-  showsPattern: false,
+  hasGlass: false,
   hidesCatan: false,
   keepsScreenOn: false,
   friendlyStatistics: false,
@@ -94,6 +96,30 @@ export function defaultAccent(theme: Theme): AccentColor {
  */
 export function accentsOf(theme: Theme): readonly AccentColor[] {
   return THEME_ACCENTS[theme];
+}
+
+/** The accents of a single colour; its light tone draws the symbols. */
+const SINGLE_COLORS: readonly AccentColor[] = ['amber', 'violet', 'berry'];
+
+/**
+ * Whether buttons and symbols have two different colours (E-112), so the choice shows both.
+ */
+export function hasTwoColors(accent: AccentColor): boolean {
+  return !SINGLE_COLORS.includes(accent);
+}
+
+/**
+ * The designs the choice offers (US-GB-01 AK-1, AK-6): "Glas" only once it was found.
+ */
+export function offeredThemes({ hasGlass }: Pick<AppSettings, 'hasGlass'>): readonly Theme[] {
+  return hasGlass ? THEMES : THEMES.filter((theme) => theme !== 'glass');
+}
+
+/**
+ * Finding the hidden design (US-GB-01 AK-6): "Glas" shows at once and stays in the choice.
+ */
+export function glassFound(): SettingsChanges {
+  return { ...themeChange('glass'), hasGlass: true };
 }
 
 /**
@@ -132,11 +158,11 @@ export function knownSettings(raw: unknown): SettingsChanges {
   if (!isRecord(raw)) {
     return {};
   }
-  const { theme, accent, showsPattern, hidesCatan, keepsScreenOn, friendlyStatistics } = raw;
+  const { theme, accent, hasGlass, hidesCatan, keepsScreenOn, friendlyStatistics } = raw;
   return {
     ...(isTheme(theme) ? { theme } : {}),
     ...(isAccent(accent) ? { accent } : {}),
-    ...(typeof showsPattern === 'boolean' ? { showsPattern } : {}),
+    ...(typeof hasGlass === 'boolean' ? { hasGlass } : {}),
     ...(typeof hidesCatan === 'boolean' ? { hidesCatan } : {}),
     ...(typeof keepsScreenOn === 'boolean' ? { keepsScreenOn } : {}),
     ...(typeof friendlyStatistics === 'boolean' ? { friendlyStatistics } : {}),
@@ -146,14 +172,17 @@ export function knownSettings(raw: unknown): SettingsChanges {
 /**
  * The complete settings from stored data: every setting `raw` holds validly, the default for the
  * others (a database of a version before I6 has none). An accent the design does not offer, e.g. of
- * a newer version, gives way to the default of the design (US-GB-01 AK-2).
+ * a newer version, gives way to the default of the design (US-GB-01 AK-2). Whoever uses "Glas" has
+ * found it (AK-6).
  */
 export function settingsOf(raw: unknown): AppSettings {
   const settings = { ...DEFAULT_SETTINGS, ...knownSettings(raw) };
   const { theme, accent } = settings;
-  return accent === null || accentsOf(theme).includes(accent)
-    ? settings
-    : { ...settings, accent: null };
+  return {
+    ...settings,
+    accent: accent === null || accentsOf(theme).includes(accent) ? accent : null,
+    hasGlass: settings.hasGlass || theme === 'glass',
+  };
 }
 
 /**
@@ -168,19 +197,22 @@ export function withSettingsChanges(
 }
 
 /**
- * The part of `incoming` that differs from `current`, or `null` if nothing would change. A full
- * backup asks about its settings only then (FA-EI-10, US-EI-03 AK-8).
+ * What `incoming` would change in `current`, or `null` for nothing. A full backup asks about its
+ * settings only then (FA-EI-10, US-EI-03 AK-8). A file never hides "Glas" again (US-GB-01 AK-6).
  */
 export function changedSettings(
   current: AppSettings,
   incoming: SettingsChanges,
 ): SettingsChanges | null {
-  // What the app would show afterwards: an accent the design does not offer changes nothing.
-  const next = settingsOf({ ...current, ...incoming });
+  // What the app would show afterwards: an accent the design does not offer changes nothing, one
+  // that the new design does not offer goes.
+  const next = settingsOf({
+    ...current,
+    ...incoming,
+    hasGlass: current.hasGlass || incoming.hasGlass === true,
+  });
   const changes = Object.fromEntries(
-    SETTING_NAMES.flatMap((name) =>
-      incoming[name] === undefined || next[name] === current[name] ? [] : [[name, next[name]]],
-    ),
+    SETTING_NAMES.flatMap((name) => (next[name] === current[name] ? [] : [[name, next[name]]])),
   );
   const known = knownSettings(changes);
   return Object.keys(known).length === 0 ? null : known;

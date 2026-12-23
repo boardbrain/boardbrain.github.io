@@ -1,0 +1,50 @@
+/* US-GB-01 AK-6: the logo is a button without looking like one; at rest it is the plain logo. */
+.pile {
+  display: grid;
+  flex: none;
+  padding: 0;
+  touch-action: manipulation;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-2);
+}
+
+.shadow {
+  fill: var(--color-shadow);
+  opacity: 0.55;
+}
+
+.sign {
+  fill: var(--color-accent-text);
+}
+
+.gem {
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+/* The crystal and its sparkle have the colours of "Glas" in every design. */
+.violet {
+  fill: var(--color-crystal-violet);
+  stop-color: var(--color-crystal-violet);
+}
+
+.ice {
+  fill: var(--color-crystal-ice);
+  stop-color: var(--color-crystal-ice);
+}
+
+.rose {
+  fill: var(--color-crystal-rose);
+  stop-color: var(--color-crystal-rose);
+}
+
+.blue {
+  fill: var(--color-crystal-blue);
+  stop-color: var(--color-crystal-blue);
+}
+
+.light {
+  stop-color: var(--color-crystal-shine);
+}

@@ -83,7 +83,7 @@ describe('US-SP-05, US-GB-01, US-NB-06, US-ST-07 settings on the database', () =
     const changed: AppSettings = {
       theme: 'glass',
       accent: 'berry',
-      showsPattern: true,
+      hasGlass: true,
       hidesCatan: true,
       keepsScreenOn: true,
       friendlyStatistics: true,
@@ -100,7 +100,7 @@ describe('US-SP-05, US-GB-01, US-NB-06, US-ST-07 settings on the database', () =
     await db.meta.put({ key: 'state', value: { lastFullBackupAt: TEST_NOW } });
     clock.current = LATER;
 
-    await settingsService().change({ theme: 'ocean' });
+    await settingsService().change({ theme: 'felt' });
 
     expect(await rawMeta('state')).toEqual({
       lastFullBackupAt: TEST_NOW,
@@ -116,16 +116,16 @@ describe('US-SP-05, US-GB-01, US-NB-06, US-ST-07 settings on the database', () =
   });
 
   it('ADR-035: keeps the fields of a newer version when it changes a setting', async () => {
-    await db.meta.put({ key: 'settings', value: { theme: 'ocean', laterSwitch: true } });
+    await db.meta.put({ key: 'settings', value: { theme: 'felt', laterSwitch: true } });
 
     await settingsService().change({ hidesCatan: true });
 
     expect(await rawMeta('settings')).toEqual({
-      theme: 'ocean',
+      theme: 'felt',
       laterSwitch: true,
       hidesCatan: true,
     });
-    expect(await stored()).toEqual({ ...DEFAULT_SETTINGS, theme: 'ocean', hidesCatan: true });
+    expect(await stored()).toEqual({ ...DEFAULT_SETTINGS, theme: 'felt', hidesCatan: true });
   });
 
   it('AK-8: "Ich hasse Catan!" stays off while a match runs, other settings change', async () => {
@@ -136,8 +136,8 @@ describe('US-SP-05, US-GB-01, US-NB-06, US-ST-07 settings on the database', () =
       error: 'session-active',
     });
     expect(await stored()).toEqual(DEFAULT_SETTINGS);
-    expect(await settingsService().change({ theme: 'forest' })).toMatchObject({ ok: true });
-    expect(await stored()).toEqual({ ...DEFAULT_SETTINGS, theme: 'forest' });
+    expect(await settingsService().change({ theme: 'slate' })).toMatchObject({ ok: true });
+    expect(await stored()).toEqual({ ...DEFAULT_SETTINGS, theme: 'slate' });
   });
 });
 
@@ -210,9 +210,9 @@ describe('US-SP-05 the services hide Catan on the database', () => {
 
 describe('FA-EI-09, FA-EI-10, FA-DS-07 settings in backups on the database', () => {
   const OTHER: AppSettings = {
-    theme: 'ocean',
-    accent: 'teal',
-    showsPattern: true,
+    theme: 'felt',
+    accent: 'sage-gold',
+    hasGlass: true,
     hidesCatan: true,
     keepsScreenOn: true,
     friendlyStatistics: true,

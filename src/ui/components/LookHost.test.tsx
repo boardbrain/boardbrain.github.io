@@ -5,7 +5,7 @@ import { renderWithApp } from '@tests/support/renderWithApp';
 import { LookHost } from './LookHost';
 
 const root = document.documentElement;
-const ATTRIBUTES = ['data-theme', 'data-accent', 'data-pattern'];
+const ATTRIBUTES = ['data-theme', 'data-accent'];
 const shown = (): readonly (string | null)[] => ATTRIBUTES.map((name) => root.getAttribute(name));
 
 afterEach(() => {
@@ -16,26 +16,25 @@ afterEach(() => {
 });
 
 describe('US-GB-01 the look of the whole app', () => {
-  it('AK-1, AK-2, AK-3, AK-5: follows the stored settings and keeps the copy for the start', async () => {
+  it('AK-1, AK-2, AK-3: follows the stored settings and keeps the copy for the start', async () => {
     const { db } = renderWithApp(<LookHost />);
     await waitFor(() => {
-      expect(shown()).toEqual(['wood', null, null]);
+      expect(shown()).toEqual(['wood', null]);
     });
 
     // Also a change from elsewhere, e.g. another window or an import.
     await act(async () => {
       await db.meta.put({
         key: 'settings',
-        value: { theme: 'forest', accent: 'teal', showsPattern: true },
+        value: { theme: 'slate', accent: 'plum-ice' },
       });
     });
     await waitFor(() => {
-      expect(shown()).toEqual(['forest', 'teal', '']);
+      expect(shown()).toEqual(['slate', 'plum-ice']);
     });
     expect(JSON.parse(localStorage.getItem(LOOK_KEY) ?? '')).toMatchObject({
-      theme: 'forest',
-      accent: 'teal',
-      showsPattern: true,
+      theme: 'slate',
+      accent: 'plum-ice',
     });
   });
 
@@ -44,13 +43,13 @@ describe('US-GB-01 the look of the whole app', () => {
     await waitFor(() => {
       expect(shown()[0]).toBe('wood');
     });
-    for (const theme of ['ocean', 'glass', 'ocean', 'forest']) {
+    for (const theme of ['felt', 'glass', 'velvet', 'slate']) {
       await act(async () => {
         await db.meta.put({ key: 'settings', value: { theme } });
       });
     }
     await waitFor(() => {
-      expect(shown()[0]).toBe('forest');
+      expect(shown()[0]).toBe('slate');
     });
   });
 });
