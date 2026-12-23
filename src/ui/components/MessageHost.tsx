@@ -20,6 +20,12 @@ export const MESSAGE_MS = 10_000;
 /** How long a message without a button stays, e.g. "Rückgängig gemacht" (design I4-C U1, I5-C). */
 export const SHORT_MESSAGE_MS = 3000;
 
+/**
+ * How long the time of a message waits when the design changes with it (US-GB-01 AK-5, AK-6): the
+ * browser stops the page for moments then, and a running line would jump.
+ */
+export const LOOK_HOLD_MS = 800;
+
 /** A floating message of the whole app (Architecture 13.6, design I4-C U1, I5-B). */
 export type AppMessage = {
   /** A line above the text. */
@@ -34,6 +40,8 @@ export type AppMessage = {
   readonly action?:
     { readonly label: string; readonly onClick: () => void | Promise<void> } | undefined;
   readonly durationMs: number;
+  /** How long its time waits before it starts, `LOOK_HOLD_MS` or nothing. */
+  readonly holdMs?: number | undefined;
 };
 
 /** Draws a sheet over the page; `close` takes it away again. */
@@ -112,6 +120,7 @@ export function MessageHost({
                   }
             }
             durationMs={message.durationMs}
+            holdMs={message.holdMs}
             isOverStart={isOverStart}
             onClose={() => {
               setMessage((shown) => (shown?.key === message.key ? null : shown));

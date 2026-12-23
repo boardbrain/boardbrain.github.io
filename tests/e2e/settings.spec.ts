@@ -565,6 +565,13 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
       await expect(page.getByText('Neues Design: „Glas“')).toBeVisible();
       await expect(root(page)).toHaveAttribute('data-theme', 'glass');
       await expect.poll(flow).toBe('1 circle');
+      // K-52: the browser itself moves the time line, and only once the design has changed.
+      const line = page.getByRole('status').filter({ hasText: 'Joker gezogen!' });
+      const delays = (): Promise<unknown[]> =>
+        line.evaluate((bar) =>
+          bar.getAnimations({ subtree: true }).map(({ effect }) => effect?.getTiming().delay),
+        );
+      expect(await delays()).toEqual([800]);
 
       // It stands in the settings from now on, also under another design.
       await openDesign(page);

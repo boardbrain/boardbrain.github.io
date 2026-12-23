@@ -15,7 +15,7 @@ import {
   ShareIcon,
   WarningIcon,
 } from '@/ui/components/Icons';
-import { SHORT_MESSAGE_MS, useMessages } from '@/ui/components/MessageHost';
+import { LOOK_HOLD_MS, SHORT_MESSAGE_MS, useMessages } from '@/ui/components/MessageHost';
 import { Page } from '@/ui/components/Page';
 import { PillButton } from '@/ui/components/PillButton';
 import { PressableButton } from '@/ui/components/Pressable';
@@ -95,6 +95,7 @@ function GlassRow({ settings }: { readonly settings: AppSettings | undefined }):
         symbol: 'crystal',
         text: t('diagnose.jokerZurueckgelegt'),
         durationMs: SHORT_MESSAGE_MS,
+        holdMs: LOOK_HOLD_MS,
       });
     });
   }
