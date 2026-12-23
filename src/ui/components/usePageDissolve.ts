@@ -8,10 +8,11 @@ import styles from './PageDissolve.module.css';
 const FADE = { duration: 0.14, ease: [0.215, 0.61, 0.355, 1] } as const;
 const FADE_FROM = 0.8;
 // Most pages show their head first and their content from the database a moment later. The old page
-// stays as it was until nothing has been added for this long, otherwise a gap would show …
-const QUIET_MS = 30;
-// … but at most so long, for a page that keeps changing or still loads.
-const WAIT_MS = 400;
+// stays as it was until the new one has its data, and one frame more: in the first one the browser
+// lays out the new page, which takes a while with a long list, and it scrolls to its place.
+const FRAMES_FILLED = 2;
+// At most so long, should a page never get its data.
+const WAIT_MS = 1000;
 
 function isPage(node: Node): boolean {
   return node instanceof HTMLElement && node.localName === 'main';
@@ -27,8 +28,12 @@ function isPage(node: Node): boolean {
  * of a match, which change within their page, stay without it, and so does the first page after the
  * start. Like every fade it also runs with reduced motion (Architecture 13.6).
  * @param ref The view area, whose children are the page.
+ * @param isWaiting Whether the new page still waits for its data.
  */
-export function usePageDissolve(ref: RefObject<HTMLElement | null>): void {
+export function usePageDissolve(
+  ref: RefObject<HTMLElement | null>,
+  isWaiting: () => boolean,
+): void {
   // The DOM (external system). The observer hears of a change before the browser paints it, and
   // hands over the old page that React has just taken out.
   useEffect(() => {
@@ -39,7 +44,8 @@ export function usePageDissolve(ref: RefObject<HTMLElement | null>): void {
     }
     let leaving: HTMLElement | null = null;
     let leftAt = 0;
-    let timer: number | undefined;
+    let filledFrames = 0;
+    let nextFrame = 0;
 
     // How the area looked before the change: the new page is already scrolled to its own place, and
     // the hand may have folded with it, which would shift the old page.
@@ -77,9 +83,17 @@ export function usePageDissolve(ref: RefObject<HTMLElement | null>): void {
         element.scrollTop = top;
       }
       inner.clear();
-      leftAt = performance.now();
       // Translucent cards of the old page would let the new one through. Opacity keeps it usable.
       area.style.opacity = '0';
+      leftAt = performance.now();
+      filledFrames = 0;
+      nextFrame = requestAnimationFrame(fadeOnceFilled);
+    };
+
+    const fadeOnceFilled = (): void => {
+      filledFrames = area.childElementCount > 0 && !isWaiting() ? filledFrames + 1 : 0;
+      if (filledFrames >= FRAMES_FILLED || performance.now() - leftAt >= WAIT_MS) fade();
+      else nextFrame = requestAnimationFrame(fadeOnceFilled);
     };
 
     const fade = (): void => {
@@ -100,32 +114,20 @@ export function usePageDissolve(ref: RefObject<HTMLElement | null>): void {
     };
 
     const observer = new MutationObserver((records) => {
-      const changes = records.filter((record) => record.target === area);
-      const removed = changes.flatMap((record) => Array.from(record.removedNodes));
+      const removed = records.flatMap((record) => Array.from(record.removedNodes));
       if (removed.some(isPage)) leave(removed);
-      if (changes.length > 0) remember();
-      // Text alone is no content that still comes, but a number of the statistics counting up.
-      const isFilling = records.some((record) =>
-        Array.from(record.addedNodes).some((node) => node instanceof Element),
-      );
-      if (leaving === null || (changes.length === 0 && !isFilling)) return;
-      const rest = Math.max(0, leftAt + WAIT_MS - performance.now());
-      window.clearTimeout(timer);
-      timer = window.setTimeout(
-        fade,
-        area.childElementCount === 0 ? rest : Math.min(QUIET_MS, rest),
-      );
+      remember();
     });
     remember();
-    observer.observe(area, { childList: true, subtree: true });
+    observer.observe(area, { childList: true });
     // Capturing: scrolling does not bubble.
     area.addEventListener('scroll', onScroll, { passive: true, capture: true });
     return () => {
       observer.disconnect();
       area.removeEventListener('scroll', onScroll, { capture: true });
-      window.clearTimeout(timer);
+      cancelAnimationFrame(nextFrame);
       leaving?.remove();
       area.style.opacity = '';
     };
-  }, [ref]);
+  }, [ref, isWaiting]);
 }

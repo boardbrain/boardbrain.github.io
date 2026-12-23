@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import type { ErrorLogEntry, StoredSession } from '@/app/ports';
 import {
   CURRENT_SESSION_ID,
@@ -41,27 +40,28 @@ import {
   readPlayedGames,
   readScoredMatchCount,
 } from './matchQueries';
+import { useRead } from './useRead';
 
 /**
  * All persons sorted by name; `undefined` while loading. The view updates itself on every
  * change (Architecture 13.2).
  */
 export function usePersons(db: BoardBrainDb): readonly Person[] | undefined {
-  return useLiveQuery(async () => sortByName(await db.persons.toArray()), [db]);
+  return useRead(async () => sortByName(await db.persons.toArray()), [db]);
 }
 
 /**
  * All custom games sorted by name; `undefined` while loading (Architecture 13.2).
  */
 export function useCustomGames(db: BoardBrainDb): readonly CustomGame[] | undefined {
-  return useLiveQuery(async () => sortByName(await db.games.toArray()), [db]);
+  return useRead(async () => sortByName(await db.games.toArray()), [db]);
 }
 
 /**
  * All groups sorted by name; `undefined` while loading (Architecture 13.2).
  */
 export function useGroups(db: BoardBrainDb): readonly Group[] | undefined {
-  return useLiveQuery(async () => sortByName(await db.groups.toArray()), [db]);
+  return useRead(async () => sortByName(await db.groups.toArray()), [db]);
 }
 
 /**
@@ -69,10 +69,7 @@ export function useGroups(db: BoardBrainDb): readonly Group[] | undefined {
  * no valid id.
  */
 export function usePerson(db: BoardBrainDb, id: PersonId | null): Person | null | undefined {
-  return useLiveQuery(
-    async () => (id === null ? null : ((await db.persons.get(id)) ?? null)),
-    [db, id],
-  );
+  return useRead(async () => (id === null ? null : ((await db.persons.get(id)) ?? null)), [db, id]);
 }
 
 /**
@@ -80,10 +77,7 @@ export function usePerson(db: BoardBrainDb, id: PersonId | null): Person | null 
  * no valid id.
  */
 export function useGroup(db: BoardBrainDb, id: GroupId | null): Group | null | undefined {
-  return useLiveQuery(
-    async () => (id === null ? null : ((await db.groups.get(id)) ?? null)),
-    [db, id],
-  );
+  return useRead(async () => (id === null ? null : ((await db.groups.get(id)) ?? null)), [db, id]);
 }
 
 /**
@@ -91,10 +85,7 @@ export function useGroup(db: BoardBrainDb, id: GroupId | null): Group | null | u
  * or no valid id. Supported games such as Catan are not custom games and give `null`.
  */
 export function useCustomGame(db: BoardBrainDb, id: GameId | null): CustomGame | null | undefined {
-  return useLiveQuery(
-    async () => (id === null ? null : ((await db.games.get(id)) ?? null)),
-    [db, id],
-  );
+  return useRead(async () => (id === null ? null : ((await db.games.get(id)) ?? null)), [db, id]);
 }
 
 /**
@@ -126,7 +117,7 @@ function groupIdOf(record: object): GroupId | null {
  * service (ADR-029).
  */
 export function useCurrentSession(db: BoardBrainDb): CurrentSession | undefined {
-  return useLiveQuery(async (): Promise<CurrentSession> => {
+  return useRead(async (): Promise<CurrentSession> => {
     const session = await db.session.get(CURRENT_SESSION_ID);
     if (session === undefined) {
       return { status: 'none' };
@@ -151,7 +142,7 @@ export type CurrentScorePad =
  * themselves on every stored round; they change it only through the score pad service.
  */
 export function useCurrentScorePad(db: BoardBrainDb): CurrentScorePad | undefined {
-  return useLiveQuery(async (): Promise<CurrentScorePad> => {
+  return useRead(async (): Promise<CurrentScorePad> => {
     const pad = await db.scorePad.get(SCORE_PAD_ID);
     if (pad === undefined) {
       return { status: 'none' };
@@ -222,7 +213,7 @@ function countOf(records: readonly { readonly archived: boolean }[]): RecordCoun
  * Summary of the stored data for the diagnostics (K-9); `undefined` while loading.
  */
 export function useDataSummary(db: BoardBrainDb): DataSummary | undefined {
-  return useLiveQuery(async (): Promise<DataSummary> => {
+  return useRead(async (): Promise<DataSummary> => {
     const [persons, groups, customGames, matches, session, pad, meta, snapshots] =
       await Promise.all([
         db.persons.toArray(),
@@ -274,7 +265,7 @@ export function useDataSummary(db: BoardBrainDb): DataSummary | undefined {
  * AK-1, Architecture 9.5); `undefined` while loading.
  */
 export function useSnapshotKeys(db: BoardBrainDb): readonly SnapshotKey[] | undefined {
-  return useLiveQuery(
+  return useRead(
     async () =>
       (await snapshotRepository(db).keys()).toSorted(
         (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id.localeCompare(a.id),
@@ -288,7 +279,7 @@ export function useSnapshotKeys(db: BoardBrainDb): readonly SnapshotKey[] | unde
  * `undefined` while loading. Reads one small entry, not the snapshots (Architecture 8.4).
  */
 export function useImportHistory(db: BoardBrainDb): ImportHistory | undefined {
-  return useLiveQuery(() => db.meta.get('imports').then(importHistoryOf), [db]);
+  return useRead(() => db.meta.get('imports').then(importHistoryOf), [db]);
 }
 
 /**
@@ -297,7 +288,7 @@ export function useImportHistory(db: BoardBrainDb): ImportHistory | undefined {
  * took over the settings of a full backup (FA-EI-10).
  */
 export function useSettings(db: BoardBrainDb): AppSettings | undefined {
-  return useLiveQuery(() => settingsRepository(db).get(), [db]);
+  return useRead(() => settingsRepository(db).get(), [db]);
 }
 
 /**
@@ -305,7 +296,7 @@ export function useSettings(db: BoardBrainDb): AppSettings | undefined {
  * hint was never closed; `undefined` while loading.
  */
 export function useDataLossNoticeDue(db: BoardBrainDb): boolean | undefined {
-  return useLiveQuery(async () => {
+  return useRead(async () => {
     const [meta, persons, games] = await Promise.all([
       db.meta.get('state'),
       db.persons.count(),
@@ -321,7 +312,7 @@ export function useDataLossNoticeDue(db: BoardBrainDb): boolean | undefined {
  * loading. Tables and results need persons, so persons and custom games cover all of them.
  */
 export function useHasUserData(db: BoardBrainDb): boolean | undefined {
-  return useLiveQuery(async () => (await db.persons.count()) + (await db.games.count()) > 0, [db]);
+  return useRead(async () => (await db.persons.count()) + (await db.games.count()) > 0, [db]);
 }
 
 /** The state data and when each result was recorded (Architecture 7.4). */
@@ -336,7 +327,7 @@ export type HintState = {
  * each result was recorded; `undefined` while loading.
  */
 export function useHintState(db: BoardBrainDb): HintState | undefined {
-  return useLiveQuery(async () => {
+  return useRead(async () => {
     const [meta, matches] = await Promise.all([db.meta.get('state'), db.matches.toArray()]);
     return {
       state: meta?.key === 'state' ? meta.value : {},
@@ -350,7 +341,7 @@ export function useHintState(db: BoardBrainDb): HintState | undefined {
  * AK-2); `undefined` while loading.
  */
 export function useSinceFullBackup(db: BoardBrainDb): SinceFullBackup | undefined {
-  return useLiveQuery(async () => {
+  return useRead(async () => {
     const [meta, matches] = await Promise.all([db.meta.get('state'), db.matches.toArray()]);
     return sinceFullBackup(
       meta?.key === 'state' ? meta.value : {},
@@ -363,7 +354,7 @@ export function useSinceFullBackup(db: BoardBrainDb): SinceFullBackup | undefine
  * The recent unexpected errors, newest first (K-9); `undefined` while loading.
  */
 export function useErrorLog(db: BoardBrainDb): readonly ErrorLogEntry[] | undefined {
-  return useLiveQuery(() => readErrorLog(db), [db]);
+  return useRead(() => readErrorLog(db), [db]);
 }
 
 /**
@@ -374,7 +365,7 @@ export function useMatchesOfGroup(
   db: BoardBrainDb,
   groupId: GroupId,
 ): readonly Match[] | undefined {
-  return useLiveQuery(() => readMatchesOfGroup(db, groupId), [db, groupId]);
+  return useRead(() => readMatchesOfGroup(db, groupId), [db, groupId]);
 }
 
 /**
@@ -382,7 +373,7 @@ export function useMatchesOfGroup(
  * "Letzte Partien" and its card update themselves on every change of a result (US-VW-08 AK-5).
  */
 export function useAllMatches(db: BoardBrainDb): readonly Match[] | undefined {
-  return useLiveQuery(() => readAllMatches(db), [db]);
+  return useRead(() => readAllMatches(db), [db]);
 }
 
 /**
@@ -392,7 +383,7 @@ export function useAllMatches(db: BoardBrainDb): readonly Match[] | undefined {
 export function useMatchesByGroup(
   db: BoardBrainDb,
 ): ReadonlyMap<GroupId, readonly Match[]> | undefined {
-  return useLiveQuery(() => readMatchesByGroup(db), [db]);
+  return useRead(() => readMatchesByGroup(db), [db]);
 }
 
 /**
@@ -400,7 +391,7 @@ export function useMatchesByGroup(
  * valid id.
  */
 export function useMatch(db: BoardBrainDb, id: MatchId | null): Match | null | undefined {
-  return useLiveQuery(async () => (id === null ? null : readMatch(db, id)), [db, id]);
+  return useRead(async () => (id === null ? null : readMatch(db, id)), [db, id]);
 }
 
 /**
@@ -408,7 +399,7 @@ export function useMatch(db: BoardBrainDb, id: MatchId | null): Match | null | u
  * loading. Updates itself when a result is stored, changed or deleted.
  */
 export function usePlayedGames(db: BoardBrainDb): ReadonlyMap<GameId, PlayedGame> | undefined {
-  return useLiveQuery(() => readPlayedGames(db), [db]);
+  return useRead(() => readPlayedGames(db), [db]);
 }
 
 /**
@@ -416,7 +407,7 @@ export function usePlayedGames(db: BoardBrainDb): ReadonlyMap<GameId, PlayedGame
  * without a game.
  */
 export function useScoredMatchCount(db: BoardBrainDb, gameId: GameId | null): number | undefined {
-  return useLiveQuery(
+  return useRead(
     async () => (gameId === null ? 0 : readScoredMatchCount(db, gameId)),
     [db, gameId],
   );

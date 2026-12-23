@@ -2,6 +2,7 @@ import { AnimatePresence, domAnimation, LazyMotion, MotionConfig } from 'motion/
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { t } from '@/i18n/t';
+import { isWaitingForData } from '@/infra/db/useRead';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { NewsSheet } from '@/ui/views/news/NewsSheet';
 import { newsAfterReload } from '@/ui/views/news/releaseNews';
@@ -60,7 +61,7 @@ export function AppLayout(): React.JSX.Element {
   const isCompactCards = isCompactHand(AREAS.length, useIsNarrowScreen());
   const contentRef = useRef<HTMLDivElement>(null);
   usePageScroll(contentRef, pageOf(pathname, search), key, useNavigationType());
-  usePageDissolve(contentRef);
+  usePageDissolve(contentRef, isWaitingForData);
   // External system: the browser's context menu on the whole document (K-4).
   useEffect(() => suppressTouchContextMenu(document), []);
   const { updateNote: noteAtStart } = useAppDependencies();

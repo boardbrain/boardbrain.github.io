@@ -5,9 +5,15 @@ import { usePageDissolve } from './usePageDissolve';
 
 type FrameProps = { children: React.ReactNode };
 
+// Whether the new page still waits for its data.
+let isWaiting = false;
+function isPageWaiting(): boolean {
+  return isWaiting;
+}
+
 function Frame({ children }: FrameProps): React.JSX.Element {
   const area = useRef<HTMLDivElement>(null);
-  usePageDissolve(area);
+  usePageDissolve(area, isPageWaiting);
   return (
     <div data-testid="frame">
       <div ref={area} className="area" data-testid="area">
@@ -44,9 +50,16 @@ async function settle(): Promise<void> {
   });
 }
 
+function frames(count: number): void {
+  for (let frame = 0; frame < count; frame += 1) vi.advanceTimersToNextFrame();
+}
+
 describe('design I6-D S1: one page dissolves into the next', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    isWaiting = false;
+    vi.useFakeTimers({
+      toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
+    });
   });
 
   afterEach(() => {
@@ -78,7 +91,9 @@ describe('design I6-D S1: one page dissolves into the next', () => {
     rerender(page('second'));
     await settle();
 
-    vi.advanceTimersByTime(30);
+    frames(1);
+    expect(screen.getByTestId('area')).toHaveStyle({ opacity: '0' });
+    frames(1);
     expect(screen.getByTestId('area').style.opacity).toBe('');
     vi.useRealTimers();
 
@@ -88,57 +103,35 @@ describe('design I6-D S1: one page dissolves into the next', () => {
     expect(screen.getByTestId('area')).toHaveTextContent('second');
   });
 
-  it('waits for content that comes a moment after the head of the page', async () => {
+  it('waits for data that come after the head of the page, however long they take', async () => {
     const { rerender } = render(page('first'));
+    isWaiting = true;
     rerender(page('second'));
     await settle();
-    vi.advanceTimersByTime(20);
-
-    rerender(page('second', <p>from the database</p>));
-    await settle();
-    vi.advanceTimersByTime(20);
+    frames(20);
+    expect(leavingPages()).toHaveLength(1);
     expect(screen.getByTestId('area')).toHaveStyle({ opacity: '0' });
 
-    vi.advanceTimersByTime(10);
+    isWaiting = false;
+    rerender(page('second', <p>from the database</p>));
+    await settle();
+    frames(1);
+    // One frame to lay out the content and to scroll to its place.
+    expect(screen.getByTestId('area')).toHaveStyle({ opacity: '0' });
+    frames(1);
     expect(screen.getByTestId('area').style.opacity).toBe('');
   });
 
-  it('waits longer for a page that shows nothing yet, but not for ever', async () => {
+  it('waits for a page that shows nothing yet, but not for ever', async () => {
     const { rerender } = render(page('first'));
     rerender(<Frame>{null}</Frame>);
     await settle();
 
-    vi.advanceTimersByTime(399);
+    vi.advanceTimersByTime(900);
     expect(leavingPages()).toHaveLength(1);
     expect(screen.getByTestId('area')).toHaveStyle({ opacity: '0' });
 
-    vi.advanceTimersByTime(1);
-    expect(screen.getByTestId('area').style.opacity).toBe('');
-  });
-
-  it('does not wait for ever for a page that keeps changing', async () => {
-    const { rerender } = render(page('first'));
-    rerender(page('second'));
-    await settle();
-    for (let step = 0; step < 20; step += 1) {
-      vi.advanceTimersByTime(20);
-      rerender(page('second', <p key={step}>{step}</p>));
-      await settle();
-    }
-    vi.advanceTimersByTime(0);
-
-    expect(screen.getByTestId('area').style.opacity).toBe('');
-  });
-
-  it('does not wait for numbers that count up', async () => {
-    const { rerender } = render(page('first'));
-    rerender(page('second', <p>0</p>));
-    await settle();
-    vi.advanceTimersByTime(20);
-    screen.getByText('0').textContent = '1';
-    await settle();
-    vi.advanceTimersByTime(10);
-
+    vi.advanceTimersByTime(150);
     expect(screen.getByTestId('area').style.opacity).toBe('');
   });
 
