@@ -49,9 +49,7 @@ type Dialog = 'warning' | 'lock' | 'end' | 'news';
 /**
  * The area "Einstellungen" `#/einstellungen` (Architecture 13.1, design I6-B A3): the switches
  * first, then the look and the app with version, build and the way to the diagnostics (G1), in
- * boxes without headings (PO 19.12.2026). The
- * page shows all of I6 from the start; what a later bundle brings (I6-C) is greyed and not
- * tappable, without a note that could shift the page (PO 18.12.). "Bildschirm beim Notizblock an"
+ * boxes without headings (PO 19.12.2026). "Bildschirm beim Notizblock an"
  * is greyed with the reason where the device cannot do it (US-NB-06 AK-4, design I6-B2 H1); the
  * version opens "Was ist neu?" (US-UP-03 AK-3). "Ich hasse Catan!"
  * asks before it hides Catan (US-SP-05 AK-1, AK-2, W1) and cannot be switched on during a Catan
