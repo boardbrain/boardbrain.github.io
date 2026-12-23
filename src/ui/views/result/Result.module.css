@@ -90,7 +90,6 @@
 
 .dayArrow:disabled {
   color: var(--color-text-muted);
-  cursor: default;
   opacity: 0.35;
 }
 
@@ -105,7 +104,6 @@
 .pickWrap {
   position: relative;
   display: inline-grid;
-  cursor: pointer;
 }
 
 .valPill {
@@ -260,7 +258,6 @@
 }
 
 .crown:disabled {
-  cursor: default;
   opacity: 1;
 }
 
@@ -390,7 +387,6 @@
 
 .pn:disabled {
   color: var(--color-text-muted);
-  cursor: default;
   background: transparent;
   border-color: transparent;
   opacity: 1;

@@ -14,6 +14,7 @@ import { isCompactHand, isHandFolded } from './cardHand';
 import { BoxIcon, ChartIcon, CogIcon, FolderIcon, HomeIcon, RotateIcon } from './Icons';
 import { useIsNarrowScreen, useIsPhone } from './mediaQueries';
 import { suppressTouchContextMenu } from './touchMenu';
+import { fadePageOf, usePageFade } from './usePageFade';
 import { pageOf, usePageScroll } from './usePageScroll';
 import styles from './AppLayout.module.css';
 
@@ -47,7 +48,7 @@ const AREAS: readonly HandArea[] = [
  * the logo (I2-G). The diagnostics view belongs to the card "Einstellungen" (design I6-B G1). Phones in landscape only see a hint to turn the phone (NFA-PL-04, E-29). Animations
  * follow the system setting to reduce motion. A long press with a finger opens no browser menu
  * anywhere in the app (K-4). Every page starts at its top, back returns to the place it was left
- * (PO 27.11.2026). After an update to a new version "Was ist neu?" opens once (US-UP-03, design
+ * (PO 27.11.2026), and a new page fades in briefly (design I6-D S1). After an update to a new version "Was ist neu?" opens once (US-UP-03, design
  * I6-B2 N1); after the way back, another build of the same version or without texts for the
  * version, a note floats at the top once (design I4-D N1, S1).
  * During a score pad the screen stays on if the settings say so (US-NB-06). Messages that outlive a page, e.g. after deleting, float from the `MessageHost`
@@ -59,6 +60,7 @@ export function AppLayout(): React.JSX.Element {
   const isCompactCards = isCompactHand(AREAS.length, useIsNarrowScreen());
   const contentRef = useRef<HTMLDivElement>(null);
   usePageScroll(contentRef, pageOf(pathname, search), key, useNavigationType());
+  usePageFade(contentRef, fadePageOf(pathname, search));
   // External system: the browser's context menu on the whole document (K-4).
   useEffect(() => suppressTouchContextMenu(document), []);
   const { updateNote: noteAtStart } = useAppDependencies();

@@ -128,6 +128,80 @@ test.describe('Architecture 13.1 app frame and navigation (design D-3)', () => {
     );
   });
 
+  // Clicks a control of the main navigation or a tab and returns the opacity of the view area in
+  // every frame since the heading `heading` is there, for 0.6 s.
+  function opacitiesAfterClick(page: Page, name: string, heading: string): Promise<number[]> {
+    return page.evaluate(
+      async ([wanted, title]) => {
+        const control = Array.from(
+          document.querySelectorAll<HTMLElement>('nav a, [role="tab"]'),
+        ).find((element) => element.textContent.trim() === wanted);
+        const seen: number[] = [];
+        const start = performance.now();
+        control?.click();
+        while (performance.now() - start < 600) {
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+          const main = document.querySelector('main');
+          if (main?.parentElement && main.querySelector('h1')?.textContent === title) {
+            seen.push(Number(getComputedStyle(main.parentElement).opacity));
+          }
+        }
+        return seen;
+      },
+      [name, heading],
+    );
+  }
+
+  test('design I6-D S1: a new page fades in, another tab does not', async ({ page }) => {
+    await page.goto('/#/verwaltung');
+    await expect(page.getByRole('heading', { level: 1, name: 'Verwaltung' })).toBeVisible();
+
+    const newPage = await opacitiesAfterClick(page, 'Daten', 'Daten');
+    expect(newPage[0]).toBeLessThan(1);
+    expect(newPage.at(-1)).toBe(1);
+    // It only gets more visible: no flash of the full page before.
+    expect(newPage).toEqual([...newPage].sort((a, b) => a - b));
+
+    const newTab = await opacitiesAfterClick(page, 'Sicherung', 'Daten');
+    await expect(page.getByRole('tab', { name: 'Sicherung' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(Math.min(...newTab)).toBe(1);
+  });
+
+  test('design I6-D S1: a new page can be used at once, while it still fades in', async ({
+    page,
+  }) => {
+    await page.goto('/#/verwaltung');
+    await page.getByRole('link', { name: /^Spiele: / }).click();
+    await page.getByRole('button', { name: 'Zurück' }).click();
+    await page.getByRole('link', { name: /^Personen: / }).click();
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Personen' })).toBeVisible();
+  });
+
+  test('NFA-GB-04: a pressed card of the fanned hand rises (I6-D)', async ({ page }) => {
+    await page.goto('/');
+    const hand = page.getByRole('navigation', { name: 'Hauptnavigation' });
+    await expect(hand).toHaveAttribute('data-state', 'fanned');
+    const card = hand.getByRole('link', { name: 'Statistik' });
+    const top = async (): Promise<number> => (await card.boundingBox())?.y ?? 0;
+    await expect.poll(async () => (await top()) > 0).toBe(true);
+    const rest = await top();
+    const box = await card.boundingBox();
+
+    await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, rest + 40);
+    await expect.poll(async () => Math.round(rest - (await top()))).toBe(6);
+    await page.mouse.down();
+    await expect.poll(async () => Math.round(rest - (await top()))).toBe(8);
+    // Moved away before release: the card goes back and the page stays.
+    await page.mouse.move(5, 5);
+    await page.mouse.up();
+    await expect.poll(async () => Math.round(rest - (await top()))).toBe(0);
+    await expect(hand).toHaveAttribute('data-state', 'fanned');
+  });
+
   for (const [path, heading] of [
     ['/#/verwaltung', 'Verwaltung'],
     ['/#/verwaltung/personen', 'Personen'],

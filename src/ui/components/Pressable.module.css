@@ -1,24 +1,44 @@
 /* K-4 (NFA-GB-04): pressed state instead of the browser's tap highlight. Motion animates --press
    from 0 to 1 while the element is pressed (Pressable.tsx); the look follows from it here. The
    properties are chosen so that they do not collide with the components' own transform and
-   shadow. */
+   shadow.
 
-/* Cards and seats rise a little, grow a shadow and get darker (variant K1). */
-.card {
+   Design I6-D H1: --hover goes from 0 to 1 while the mouse pointer rests on the element. Pressing
+   takes over from it, so the two never add up (--rest-hover). */
+.card,
+.control {
   --press: 0;
+  --hover: 0;
+  --can-hover: 1;
+  --rest-hover: calc(var(--hover) * var(--can-hover) * (1 - var(--press)));
+}
 
-  translate: 0 calc(var(--press) * var(--press-lift));
-  filter: brightness(calc(1 - var(--press) * var(--press-darken)))
-    drop-shadow(0 calc(var(--press) * 4px) calc(var(--press) * 6px) var(--color-shadow));
+/* What cannot be used, and what is greyed out because something is missing, stays calm. */
+:is(.card, .control):is(:disabled, [aria-disabled='true']) {
+  --can-hover: 0;
+}
+
+/* Cards and seats rise a little, grow a shadow and get darker (variant K1); under the pointer they
+   rise less and get lighter. */
+.card {
+  --card-light: calc(
+    1 - var(--press) * var(--press-darken) + var(--rest-hover) * var(--hover-light)
+  );
+
+  translate: 0 calc(var(--press) * var(--press-lift) + var(--rest-hover) * var(--hover-lift));
+  filter: brightness(var(--card-light))
+    drop-shadow(
+      0 calc(var(--press) * 4px + var(--rest-hover) * 3px)
+        calc(var(--press) * 6px + var(--rest-hover) * 4.5px) var(--color-shadow)
+    );
 }
 
 /* Buttons, pills and rows shimmer in their own text colour (variant K): accent on pills, white
    on filled buttons. */
 .control {
-  --press: 0;
+  --shimmer: calc(var(--press) * var(--press-shimmer) + var(--rest-hover) * var(--hover-shimmer));
 
-  box-shadow: inset 0 0 0 999px
-    color-mix(in srgb, currentcolor calc(var(--press) * var(--press-shimmer)), transparent);
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, currentcolor var(--shimmer), transparent);
 }
 
 /* K-29: a tap always lands on the control itself, not on its content. A label that crossfades
@@ -28,7 +48,7 @@
   pointer-events: none;
 }
 
-/* Reduce motion: cards only get darker, they do not move. */
+/* Reduce motion: cards only get darker or lighter, they do not move. */
 @media (prefers-reduced-motion: reduce) {
   .card {
     translate: none;

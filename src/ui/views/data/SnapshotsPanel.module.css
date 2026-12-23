@@ -224,6 +224,5 @@
 }
 
 .restore:disabled {
-  cursor: default;
   opacity: 0.45;
 }

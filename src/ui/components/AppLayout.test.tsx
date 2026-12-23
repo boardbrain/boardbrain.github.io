@@ -296,6 +296,43 @@ describe('Design K-3 folded card hand', () => {
     }
   });
 
+  // How far down a card stands in the hand; it gets smaller while the card rises.
+  function sinksBy(name: string): number {
+    const card = within(navigation())
+      .getAllByRole('listitem')
+      .find((item) => item.textContent === name);
+    return Number(/translateY\(([-\d.]+)px\)/.exec(card?.style.transform ?? '')?.[1]);
+  }
+
+  it('NFA-GB-04: a pressed card rises, also in the fanned hand (I6-D)', async () => {
+    renderAt('/');
+    const rest = sinksBy('Verwaltung');
+
+    fireEvent.pointerDown(link('Verwaltung'));
+    await waitFor(() => {
+      expect(sinksBy('Verwaltung')).toBeCloseTo(rest - 8, 0);
+    });
+    fireEvent.pointerUp(link('Verwaltung'));
+    await waitFor(() => {
+      expect(sinksBy('Verwaltung')).toBeCloseTo(rest, 0);
+    });
+  });
+
+  it('design I6-D H1: a card rises a little under the mouse pointer', async () => {
+    const user = userEvent.setup();
+    renderAt('/');
+    const rest = sinksBy('Daten');
+
+    await user.hover(link('Daten'));
+    await waitFor(() => {
+      expect(sinksBy('Daten')).toBeCloseTo(rest - 6, 0);
+    });
+    await user.unhover(link('Daten'));
+    await waitFor(() => {
+      expect(sinksBy('Daten')).toBeCloseTo(rest, 0);
+    });
+  });
+
   // K-4: the frame suppresses the menu of a long press with a finger in the whole app, also on
   // the fanned hand of the start view; a right click with the mouse keeps it.
   it('K-4: suppresses the browser menu of a long press with a finger everywhere', () => {

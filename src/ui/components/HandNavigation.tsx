@@ -29,8 +29,11 @@ import { useIsNarrowScreen } from './mediaQueries';
 import styles from './HandNavigation.module.css';
 import floor from './PageFloor.module.css';
 
-// A pressed card of the folded hand rises a little (NFA-GB-04).
+// NFA-GB-04: a pressed card of the hand rises a little, folded and since I6-D also fanned out;
+// under the mouse pointer it rises less (design I6-D H1). Part of the way, 1 is pressed.
 const PRESS_LIFT = 8;
+const HOVERED = 0.75;
+const HOVER = { duration: 0.16, ease: 'easeOut' } as const;
 // Design K-20 F2: a soft spring without overshoot (about 0.4 s); cards and symbols glide instead
 // of snapping (before 420/32).
 const CARD_SPRING = { type: 'spring', stiffness: 200, damping: 26 } as const;
@@ -105,8 +108,9 @@ function HandCard({
   const isReduced = useReducedMotion() === true;
   const fold = useMotionValue(isFolded ? 1 : 0);
   const active = useMotionValue(isActive ? 1 : 0);
-  // A pressed card of the folded hand rises a little (NFA-GB-04).
+  // How far the card has risen, from 0 to 1 (PRESS_LIFT).
   const lift = useMotionValue(0);
+  const isHovered = useRef(false);
   useGlide(fold, isFolded ? 1 : 0, isReduced);
   useGlide(active, isActive ? 1 : 0, isReduced);
   const height = cardHeight(isCompact);
@@ -122,8 +126,15 @@ function HandCard({
   );
 
   function press(isDown: boolean): void {
-    if (isReduced || (isDown && !isFolded)) return;
-    void animate(lift, isDown ? 1 : 0, CARD_SPRING);
+    if (isReduced) return;
+    void animate(lift, isDown ? 1 : isHovered.current ? HOVERED : 0, CARD_SPRING);
+  }
+
+  // Motion reports only a mouse or a pen here, never a finger.
+  function hover(isOver: boolean): void {
+    isHovered.current = isOver;
+    if (isReduced) return;
+    void animate(lift, isOver ? HOVERED : 0, HOVER);
   }
 
   return (
@@ -131,6 +142,12 @@ function HandCard({
       className={isActive ? styles.activeItem : styles.item}
       style={{ transformOrigin: `50% ${String(cardPivot(height))}px`, rotate, y }}
       transformTemplate={cardTransform}
+      onHoverStart={() => {
+        hover(true);
+      }}
+      onHoverEnd={() => {
+        hover(false);
+      }}
     >
       <NavLink
         to={area.to}
