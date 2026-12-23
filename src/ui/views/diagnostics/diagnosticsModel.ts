@@ -2,11 +2,12 @@ import type { ErrorLogEntry, StoredBuild, UpdateStatus } from '@/app/ports';
 import type { SnapshotReason } from '@/core/backup';
 import { CURRENT_FORMAT_VERSION } from '@/core/exchange';
 import { DICE_TEST_CRITICAL_VALUE, type DiceTestResult } from '@/core/random';
-import type { AppSettings } from '@/core/settings';
+import { defaultAccent, type AppSettings } from '@/core/settings';
 import { formatBytes, formatDateTime, formatNumber } from '@/i18n/format';
 import { t, type TextKey } from '@/i18n/t';
 import type { DataSummary, RecordCount } from '@/infra/db/readHooks';
 import type { Diagnostics } from '@/infra/platform/diagnostics';
+import { accentName, themeName } from '@/ui/views/settings/settingNames';
 
 /** What the build tells about itself (K-9). */
 export type BuildInfo = {
@@ -33,6 +34,8 @@ export type DiagnosticsRow = {
 
 /** Lines of a group under an optional subheading, e.g. "Inhalt" in "Daten" (K-46). */
 export type DiagnosticsBlock = {
+  /** Names the block the page adds something to: putting the joker back (US-GB-01 AK-6). */
+  readonly id?: 'settings';
   readonly title?: string;
   readonly rows: readonly DiagnosticsRow[];
 };
@@ -129,14 +132,33 @@ function onOff(isOn: boolean): string {
   return t(isOn ? 'diagnose.an' : 'diagnose.aus');
 }
 
-// Design I6-B V3: the settings that change what the app shows, e.g. where Catan went.
+// "Bernstein · Standard" like in the settings, so a report names the colour that was seen.
+function accentText({ theme, accent }: AppSettings): string {
+  const standard = defaultAccent(theme);
+  return accent === null || accent === standard
+    ? t('einstellungen.akzentWert', { name: accentName(standard) })
+    : accentName(accent);
+}
+
+// Design I6-B V3: every setting in the order of the settings page (PO 23.12.2026).
+// "Glas" is named only once it was found; the page shows it with the button that puts it back.
 function settingsBlocks(settings: AppSettings | undefined): readonly DiagnosticsBlock[] {
   return settings === undefined
     ? []
     : [
         {
+          id: 'settings',
           title: t('diagnose.einstellungen'),
-          rows: [row('diagnose.catan', onOff(settings.hidesCatan))],
+          rows: [
+            row('einstellungen.namen.hidesCatan', onOff(settings.hidesCatan)),
+            row('einstellungen.namen.keepsScreenOn', onOff(settings.keepsScreenOn)),
+            row('einstellungen.namen.friendlyStatistics', onOff(settings.friendlyStatistics)),
+            row('einstellungen.namen.theme', themeName(settings.theme)),
+            row('einstellungen.namen.accent', accentText(settings)),
+            ...(settings.hasGlass
+              ? [{ ...row('diagnose.glas', t('diagnose.glasGefunden')), isReportOnly: true }]
+              : []),
+          ],
         },
       ];
 }

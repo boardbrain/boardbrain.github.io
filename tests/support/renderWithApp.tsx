@@ -29,6 +29,7 @@ import { createDexieSessionStore } from '@/infra/db/sessionStore';
 import { createDexieSettingsStore } from '@/infra/db/settingsRepositories';
 import { isStorageFullError } from '@/infra/db/storageFull';
 import type { InstallPrompt } from '@/infra/platform/installPrompt';
+import { createLookPainter } from '@/infra/platform/look';
 import type { PlatformInfo } from '@/infra/platform/platform';
 import { createStorageProtection, type StorageManagerLike } from '@/infra/platform/storage';
 import { AppDependenciesProvider } from '@/ui/AppDependencies';
@@ -209,6 +210,7 @@ export function renderWithApp(
         platform,
         installPrompt,
         screenKeeper,
+        look: createLookPainter(),
         updates: createUpdateService({
           channel: updateChannel,
           notes: new FakeNotes(),

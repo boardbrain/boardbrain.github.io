@@ -276,6 +276,40 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
     ).toEqual(['Einstellungen', 'Builds', 'Datenformate']);
   });
 
+  it('US-GB-01 AK-6: puts the joker back, offered only once "Glas" was found', async () => {
+    const { db } = await renderView();
+    const app = openGroup('App und Update');
+    await waitFor(() => {
+      expect(valueOf(app, 'Design')).toHaveTextContent('Holz');
+    });
+    expect(within(app).queryByText(/Glas|Joker/u)).not.toBeInTheDocument();
+
+    await act(async () => {
+      await db.meta.put({
+        key: 'settings',
+        value: { theme: 'glass', accent: 'berry', hasGlass: true },
+      });
+    });
+    const putBack = await within(app).findByRole('button', { name: 'Joker zurücklegen' });
+    expect(valueOf(app, 'Akzentfarbe')).toHaveTextContent('Beere');
+    // It stands last, below design and accent (PO 23.12.2026).
+    expect(app).toHaveTextContent(/DesignGlasAkzentfarbeBeere„Glas“Joker zurücklegenBuilds/u);
+
+    fireEvent.click(putBack);
+    await waitFor(() => {
+      expect(valueOf(app, 'Design')).toHaveTextContent('Holz');
+    });
+    await waitFor(() => {
+      expect(within(app).queryByRole('button', { name: 'Joker zurücklegen' })).toBeNull();
+    });
+    expect((await db.meta.get('settings'))?.value).toEqual({
+      theme: 'wood',
+      accent: null,
+      hasGlass: false,
+    });
+    expect(await screen.findByText('Joker zurückgelegt')).toBeInTheDocument();
+  });
+
   it('I4-D: names the builds the service worker keeps', async () => {
     await renderView(
       ALL_FINE,

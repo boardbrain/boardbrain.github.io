@@ -299,8 +299,8 @@
 }
 
 .place.first {
-  color: var(--color-accent-text);
-  border-color: var(--color-accent-text);
+  color: var(--color-gold);
+  border-color: var(--color-gold);
 }
 
 .place.second {

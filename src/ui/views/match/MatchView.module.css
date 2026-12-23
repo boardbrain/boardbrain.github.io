@@ -65,7 +65,7 @@
   padding: 4px 4px 4px 12px;
   font-size: 0.85rem;
   color: var(--color-accent-text);
-  background: var(--color-surface-overlay);
+  background: var(--color-surface-overlay-solid);
   border: 1px solid var(--color-accent-text);
   border-radius: 999px;
 }
@@ -149,7 +149,11 @@
   padding: 30px 4px 14px;
   overflow: hidden;
   text-align: center;
-  background: linear-gradient(160deg, var(--color-surface-overlay), var(--color-surface-raised));
+  background: linear-gradient(
+    160deg,
+    var(--color-surface-overlay-solid),
+    var(--color-surface-raised-solid)
+  );
   border: 1px solid var(--color-border);
   border-radius: 10px;
   box-shadow: 0 4px 12px var(--color-shadow);

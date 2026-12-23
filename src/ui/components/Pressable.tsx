@@ -2,8 +2,11 @@ import { m, type HTMLMotionProps } from 'motion/react';
 import { Link } from 'react-router';
 import styles from './Pressable.module.css';
 
-/** How a control answers a touch (K-4): cards rise, everything else shimmers. */
-export type PressLook = 'card' | 'control';
+/**
+ * How a control answers a touch (K-4): cards rise, everything else shimmers; `plain` stays as it is,
+ * for the logo, which answers with a card of its own (US-GB-01 AK-5).
+ */
+export type PressLook = 'card' | 'control' | 'plain';
 
 // K-4: the pressed state replaces the browser's tap highlight (NFA-GB-04, Architecture 13.6).
 // Motion animates only the CSS variable --press; the look comes from Pressable.module.css.
@@ -18,6 +21,7 @@ const PRESS = {
     whileTap: { '--press': 1, transition: { duration: 0.18, ease: 'easeOut' } },
     transition: { duration: 0.3, ease: 'easeInOut' },
   },
+  plain: {},
 } as const;
 
 // In an object, because a component in a plain variable would need a capital letter.

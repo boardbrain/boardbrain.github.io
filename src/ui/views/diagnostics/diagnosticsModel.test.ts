@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DiceTestResult } from '@/core/random';
 import type { DataSummary } from '@/infra/db/readHooks';
+import { SETTING_NAMES, type AppSettings } from '@/core/settings';
 import type { Diagnostics } from '@/infra/platform/diagnostics';
 import {
   diagnosticsGroups,
@@ -110,21 +111,45 @@ describe('K-46 groups of the diagnostics', () => {
     expect(formats?.rows.map((row) => row.label)).toEqual(['Exportformat']);
   });
 
-  it('I6-B V3: names "Ich hasse Catan!" under the app, once the settings are loaded', () => {
+  it('I6-B V3, I6-C: names every setting in the order of the page, once they are loaded', () => {
     const settings = {
       theme: 'wood',
       accent: null,
+      hasGlass: false,
       hidesCatan: true,
       keepsScreenOn: false,
       friendlyStatistics: false,
     } as const;
-    const block = groupOf(inputWith({ settings }), 'app').blocks.find(
-      (candidate) => candidate.title === 'Einstellungen',
-    );
+    const linesOf = (changes: Partial<AppSettings>): readonly string[] =>
+      groupOf(inputWith({ settings: { ...settings, ...changes } }), 'app')
+        .blocks.find((candidate) => candidate.title === 'Einstellungen')
+        ?.rows.map((line) => `${line.label}: ${line.value}`) ?? [];
 
-    expect(block?.rows.map((line) => `${line.label}: ${line.value}`)).toEqual([
+    expect(linesOf({})).toEqual([
       'Ich hasse Catan!: an',
+      'Bildschirm beim Notizblock: aus',
+      'Freundliche Statistik: aus',
+      'Design: Holz',
+      'Akzentfarbe: Bernstein · Standard',
     ]);
+    // US-GB-01 AK-6: "Glas" is named only once it was found.
+    const all = linesOf({
+      theme: 'felt',
+      accent: 'sage-gold',
+      hasGlass: true,
+      keepsScreenOn: true,
+      friendlyStatistics: true,
+    });
+    expect(all).toEqual([
+      'Ich hasse Catan!: an',
+      'Bildschirm beim Notizblock: an',
+      'Freundliche Statistik: an',
+      'Design: Filz',
+      'Akzentfarbe: Salbei und Gold',
+      '„Glas“: gefunden',
+    ]);
+    // A new setting needs its line here too.
+    expect(all).toHaveLength(SETTING_NAMES.length);
     expect(
       groupOf(inputWith(), 'app').blocks.some((candidate) => candidate.title === 'Einstellungen'),
     ).toBe(false);

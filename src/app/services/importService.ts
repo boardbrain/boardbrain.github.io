@@ -30,7 +30,7 @@ import {
   type Match,
   type MatchId,
 } from '@/core/model';
-import { changedSettings, type SettingsChanges } from '@/core/settings';
+import { changedByFile, type SettingsChanges } from '@/core/settings';
 import { assert, err, ok, type Result } from '@/core/shared';
 import { gameCapabilities, SUPPORTED_GAMES } from '@/games/registry';
 import type { SessionActiveError } from './sessionService';
@@ -245,7 +245,7 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
         if (!conflicts.ok) {
           return conflicts;
         }
-        const differingSettings = changedSettings(
+        const differingSettings = changedByFile(
           await repositories.settings.get(),
           settingsOfFile(parsed.value),
         );
@@ -296,7 +296,7 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
           const { records, summary, hasChanges: isChanging } = plan.value;
           // FA-EI-10: compared with my settings of this moment, not of `open`.
           const adoptedSettings = shouldAdoptSettings
-            ? changedSettings(await repositories.settings.get(), settingsOfFile(prepared.file))
+            ? changedByFile(await repositories.settings.get(), settingsOfFile(prepared.file))
             : null;
           if (!isChanging) {
             if (adoptedSettings !== null) {

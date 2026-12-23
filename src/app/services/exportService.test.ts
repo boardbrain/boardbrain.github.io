@@ -43,7 +43,7 @@ function deliveredNames(): string[] {
 
 describe('US-EI-01 full backup (service)', () => {
   it('AK-1: holds all user data, the settings, the state of reminders and the format version', async () => {
-    store.settings = { theme: 'ocean', hidesCatan: true, sound: false };
+    store.settings = { theme: 'felt', hidesCatan: true, sound: false };
     store.appState = {
       lastFullBackupAt: '2026-11-01T10:00:00.000Z',
       reminderSnoozedUntil: '2026-12-08T10:00:00.000Z',
@@ -65,8 +65,9 @@ describe('US-EI-01 full backup (service)', () => {
     });
     // FA-EI-09: every setting this app knows, also the default ones, nothing it does not know.
     expect(file.settings).toEqual({
-      theme: 'ocean',
+      theme: 'felt',
       accent: null,
+      hasGlass: false,
       hidesCatan: true,
       keepsScreenOn: false,
       friendlyStatistics: false,
@@ -162,7 +163,7 @@ describe('US-EI-02 partial export (service)', () => {
   });
 
   it('AK-4: has no settings and leaves the reminder as it is', async () => {
-    store.settings = { theme: 'ocean', hidesCatan: true };
+    store.settings = { theme: 'felt', hidesCatan: true };
     store.appState = { lastFullBackupAt: '2026-11-01T10:00:00.000Z' };
 
     const file = await launch().partialExport({ type: 'groups', ids: [DUO] });

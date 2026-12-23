@@ -133,7 +133,7 @@
   position: absolute;
   inset: -1px;
   pointer-events: none;
-  border: 2px solid var(--color-accent-text);
+  border: 2px solid var(--color-gold);
   border-radius: inherit;
 }
 
@@ -266,8 +266,8 @@
 
 .crownOn {
   color: var(--color-surface);
-  background: var(--color-accent-text);
-  border-color: var(--color-accent-text);
+  background: var(--color-gold);
+  border-color: var(--color-gold);
 }
 
 .placeNo {
@@ -332,7 +332,7 @@
   align-self: stretch;
   padding: 8px 6px 8px 14px;
   margin: -8px -6px -8px 0;
-  background: var(--color-surface-raised);
+  background: var(--color-surface-raised-solid);
 }
 
 .wipeScrolled .stick {
@@ -369,13 +369,19 @@
 
 .pnFirst {
   margin-right: 6px;
-  color: var(--color-accent-text);
+  color: var(--color-gold);
 }
 
 .pnOn {
   color: var(--color-surface);
   background: var(--color-accent-text);
   border-color: var(--color-accent-text);
+}
+
+/* Place 1 is a winner sign: gold in every design (I6-C, R1). */
+.pnFirst.pnOn {
+  background: var(--color-gold);
+  border-color: var(--color-gold);
 }
 
 .pnOptional {
@@ -411,13 +417,14 @@
 
 /* The button stays above the card hand while the form scrolls below it. */
 .footer {
+  --floor-fade: 18px;
+
   position: sticky;
   bottom: calc(-1 * var(--hand-height, 0px));
   z-index: 2;
   display: grid;
   padding: 14px var(--page-padding-side) calc(16px + var(--hand-height, 0px));
   margin: auto calc(-1 * var(--page-padding-side)) calc(-24px - var(--hand-height, 0px));
-  background: linear-gradient(180deg, transparent, var(--color-surface) 18px);
 }
 
 .footer > * {

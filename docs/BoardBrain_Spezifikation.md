@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.52 |
+| Version | 0.53 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 22.12.2026 |
+| Stand | 23.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -66,6 +66,7 @@
 | 0.50 | 18.12.2026 | Planung I6-A (Anforderungsdokumentation 0.50, E-102 bis E-105): „Ich hasse Catan!“ lässt sich während einer Catan-Partie nicht einschalten (3.5, neu US-SP-05 AK-8); Catan-Ergebnisse aus einem Import kommen auch bei eingeschalteter Einstellung mit (US-SP-05 AK-6); die Vollsicherung enthält alle Einstellungen (3.9); die Frage nach den Einstellungen beim Import nur bei abweichenden Einstellungen (3.9 Regel 10, US-EI-03 AK-8) |
 | 0.51 | 18.12.2026 | Umsetzung I6-B (Anforderungsdokumentation 0.51, E-106, E-107): Catan verschwindet nur aus Auswahlen, mit denen etwas Neues beginnt (US-SP-05 AK-3); die Frage nach den Einstellungen beim Import mit Vorauswahl, Rückgängig lässt die Einstellungen (3.9 Regel 10, US-EI-03 AK-8); der Schalter für den Bildschirm heißt „Bildschirm beim Notizblock an“, weil die Einstellungsseite keine Zwischenüberschriften hat (US-NB-06 AK-1) |
 | 0.52 | 22.12.2026 | Umsetzung I6-B2 (Anforderungsdokumentation 0.52, E-108 bis E-110): „Frühere Versionen“ in „Was ist neu?“ (neu US-UP-03 AK-5), das Blatt ersetzt die kurze Meldung nach dem Update, außer die Versionsnummer ist dieselbe (3.12, US-UP-03 AK-1, AK-2); Hinweis am Ende der freundlichen Statistik (3.8, neu US-ST-07 AK-6) |
+| 0.53 | 23.12.2026 | Umsetzung I6-C (Anforderungsdokumentation 0.53, E-111 bis E-114): Designs „Holz“, „Filz“, „Schiefer“ und „Samt“ (US-GB-01 AK-1); je Design eine eigene Auswahl an Akzentfarben, Standard nach dem Wechsel des Designs (AK-2); Design schon beim Start (AK-3); was in jedem Design gleich bleibt (AK-4); verstecktes Design „Glas“ finden und wieder verstecken (neu AK-5, AK-6, 3.9) |
 
 ## Inhaltsverzeichnis
 
@@ -397,7 +398,7 @@ Niederlagen und Unentschieden beenden eine Siegesserie. Mit einem Sieg endet die
 
 **Exportumfang:** Vollsicherung; eine oder mehrere Gruppen (mit allen ihren Partien); ein oder mehrere Spiele (mit allen Partien dieser Spiele über alle Gruppen); frei ausgewählte einzelne Partien einer Gruppe (z. B. fünf bestimmte Partien), über eine nach Spiel filterbare Liste der Partien dieser Gruppe. Benötigte Personen, Gruppen und Spiele werden automatisch mit exportiert.
 
-**Vollsicherung:** Enthält alle Personen, Gruppen, eigenen Spiele, Partien und Ergebnisse sowie alle Einstellungen (Design, Akzentfarbe, „Ich hasse Catan!“, Bildschirm anlassen im Notizblock, freundliche Statistik; Ton erst nach Version 1, E-38; *ergänzt in 0.50*, E-104) und den Stand von Hinweisen und Erinnerungen. Nicht enthalten sind Sicherungspunkte und eine laufende Partie. Teilexporte enthalten keine Einstellungen.
+**Vollsicherung:** Enthält alle Personen, Gruppen, eigenen Spiele, Partien und Ergebnisse sowie alle Einstellungen (Design, Akzentfarbe, ob „Glas“ gefunden ist, „Ich hasse Catan!“, Bildschirm anlassen im Notizblock, freundliche Statistik; Ton erst nach Version 1, E-38; *ergänzt in 0.50*, E-104) und den Stand von Hinweisen und Erinnerungen. Nicht enthalten sind Sicherungspunkte und eine laufende Partie. Teilexporte enthalten keine Einstellungen.
 
 **Austausch:** Das Format ist JSON. Exportdateien werden über das Teilen-Menü des Systems weitergegeben oder auf dem Gerät gespeichert; wo das Teilen-Menü fehlt und am PC wird nur gespeichert (E-65). Der Dateiname nennt Datum, Uhrzeit und Umfang und endet auf `.json.txt` (E-66). *(präzisiert in 0.31)* Importiert wird über die Dateiauswahl; sie nimmt Dateien mit `.json.txt`, `.txt` und `.json` an. Einen Austausch per QR-Code gibt es nicht.
 
@@ -1197,10 +1198,12 @@ Bezug: FA-IS-03 → 3.13
 Als Nutzer möchte ich Design und Akzentfarbe ändern, damit die App meinem Geschmack entspricht.
 Bezug: NFA-GB-03
 
-- **AK-1:** Gegeben die Einstellungen, dann kann ich eines der Designs „Holz“, „Tiefsee“, „Wald“ und „Glas“ wählen; Standard ist „Holz“.
-- **AK-2:** Gegeben die Einstellungen, dann kann ich aus 6 bis 8 vordefinierten Akzentfarben wählen; ohne Auswahl gilt die Standard-Akzentfarbe des Designs (bei „Holz“ Bernstein).
-- **AK-3:** Gegeben ich wähle ein Design oder eine Akzentfarbe, dann wirkt die Wahl sofort und bleibt gespeichert.
-- **AK-4:** Gegeben ein beliebiges Design, dann sind Catan- und Gruppenfarben unverändert und gut erkennbar.
+- **AK-1:** Gegeben die Einstellungen, dann kann ich eines der Designs „Holz“, „Filz“, „Schiefer“ und „Samt“ wählen; Standard ist „Holz“. „Holz“ und seine Akzentfarbe Bernstein tragen das Schild „Empfohlen“. *(geändert in 0.53)*
+- **AK-2:** Gegeben die Einstellungen, dann kann ich aus den Akzentfarben wählen, die das gewählte Design anbietet (drei, bei „Schiefer“ vier, E-112), jede mit ihrem Namen, zweifarbige mit beiden Farben; ohne Auswahl und nach jedem Wechsel des Designs gilt die Standard-Akzentfarbe des Designs (Bernstein, bei „Glas“ Violett), die ein Punkt markiert. *(geändert in 0.53)*
+- **AK-3:** Gegeben ich wähle ein Design oder eine Akzentfarbe, dann wirkt die Wahl sofort und bleibt gespeichert; auch beim nächsten Start erscheint die App von Anfang an im gewählten Design. *(ergänzt in 0.53)*
+- **AK-4:** Gegeben ein beliebiges Design, dann sind Catan- und Gruppenfarben, das Brett, die Karten einer Partie und die Farben der Plätze unverändert und gut erkennbar. *(ergänzt in 0.53)*
+- **AK-5:** Gegeben „Glas“ ist noch nicht gefunden, dann steht es nicht in den Einstellungen; wenn ich auf dem Start fünfmal schnell nacheinander auf das Logo tippe, dann spielt jeder Tipp eine Karte aus, die App wechselt zu „Glas“ und meldet „Joker gezogen!“, und „Glas“ steht ab dann mit einer kleinen Joker-Karte in der Auswahl, auch nach einem Neustart. Weitere Tipps spielen nur Karten aus, ohne Ende; nach einer Pause sieht das Logo aus wie vorher. Das Einspielen eines Backups nimmt „Glas“ nie weg. *(neu in 0.53)*
+- **AK-6:** Gegeben „Glas“ ist gefunden, dann zeigt die Diagnose bei den Einstellungen unter Design und Akzentfarbe „Joker zurücklegen“; wenn ich es antippe, dann steht „Glas“ nicht mehr in der Auswahl, die App meldet „Joker zurückgelegt“, und ich kann „Glas“ wie in AK-5 neu finden. War „Glas“ gewählt, gilt wieder „Holz“ mit seiner Standard-Akzentfarbe, sonst bleiben Design und Akzentfarbe. Ist „Glas“ nicht gefunden, verrät die Diagnose nichts davon. *(neu in 0.53)*
 
 ### 4.16 Notizblock (NB) *(neu in 0.23)*
 

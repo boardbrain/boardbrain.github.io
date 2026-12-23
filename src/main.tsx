@@ -30,6 +30,7 @@ import { createBrowserFileDelivery } from '@/infra/platform/fileDelivery';
 import { onReturnToForeground } from '@/infra/platform/foreground';
 import { markIosHomeScreenApp } from '@/infra/platform/iosHomeScreenApp';
 import { createInstallPrompt } from '@/infra/platform/installPrompt';
+import { createLookPainter } from '@/infra/platform/look';
 import { readPlatform } from '@/infra/platform/platform';
 import { createScreenKeeper } from '@/infra/platform/screenKeeper';
 import { createStorageProtection } from '@/infra/platform/storage';
@@ -43,6 +44,7 @@ import { registerServiceWorker } from '@/infra/update/serviceWorker';
 import { AppDependenciesProvider, type AppDependencies } from '@/ui/AppDependencies';
 import { AppLayout } from '@/ui/components/AppLayout';
 import { ErrorScreen } from '@/ui/components/ErrorScreen';
+import { LookHost } from '@/ui/components/LookHost';
 import { RouteErrorScreen } from '@/ui/components/RouteErrorScreen';
 import { UpdateRescueScreen } from '@/ui/components/UpdateRescueScreen';
 import { installGlobalErrorHandlers } from '@/ui/globalErrorHandlers';
@@ -181,6 +183,7 @@ const dependencies: AppDependencies = {
   // US-IS-02: created before the first render, because the browser offers its dialog early.
   installPrompt: createInstallPrompt(),
   screenKeeper: createScreenKeeper(),
+  look: createLookPainter(),
   updates,
   updateNote: null,
 };
@@ -418,6 +421,7 @@ async function start(): Promise<void> {
     root.render(
       <StrictMode>
         <AppDependenciesProvider dependencies={dependencies}>
+          <LookHost />
           <InstallGuideView
             gate={gate}
             address={`${window.location.origin}${window.location.pathname}`}
@@ -430,6 +434,7 @@ async function start(): Promise<void> {
   root.render(
     <StrictMode>
       <AppDependenciesProvider dependencies={{ ...dependencies, updateNote: updates.takeNote() }}>
+        <LookHost />
         {/* K-40: the data of the start stay loaded on every page. */}
         <StartDataProvider>
           <RouterProvider router={router} />

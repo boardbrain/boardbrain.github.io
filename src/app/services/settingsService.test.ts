@@ -19,15 +19,15 @@ function setup(now: string = TEST_NOW): {
 describe('SettingsService: storing the settings (Architecture 4.4, 7.3)', () => {
   it('US-GB-01 AK-3: keeps a chosen design and accent', async () => {
     const { store, service } = setup();
-    const changed = await service.change({ theme: 'forest', accent: 'berry' });
+    const changed = await service.change({ theme: 'slate', accent: 'plum-ice' });
     expect(changed).toEqual({
       ok: true,
-      value: { ...DEFAULT_SETTINGS, theme: 'forest', accent: 'berry' },
+      value: { ...DEFAULT_SETTINGS, theme: 'slate', accent: 'plum-ice' },
     });
-    expect(store.settings).toEqual({ theme: 'forest', accent: 'berry' });
+    expect(store.settings).toEqual({ theme: 'slate', accent: 'plum-ice' });
     const back = await service.change({ accent: null });
     expect(back.ok && back.value.accent).toBeNull();
-    expect(store.settings).toEqual({ theme: 'forest', accent: null });
+    expect(store.settings).toEqual({ theme: 'slate', accent: null });
   });
 
   it('US-NB-06 AK-1, US-ST-07 AK-1: keeps both switches, which start off', async () => {
@@ -59,8 +59,8 @@ describe('SettingsService: storing the settings (Architecture 4.4, 7.3)', () => 
     const changed = await service.change({ hidesCatan: true });
     expect(changed).toEqual({ ok: true, value: { ...DEFAULT_SETTINGS, hidesCatan: true } });
     expect(store.settings).toEqual({ theme: 'neon', sound: false, hidesCatan: true });
-    await service.change({ theme: 'ocean' });
-    expect(store.settings).toEqual({ theme: 'ocean', sound: false, hidesCatan: true });
+    await service.change({ theme: 'felt' });
+    expect(store.settings).toEqual({ theme: 'felt', sound: false, hidesCatan: true });
   });
 });
 
@@ -104,15 +104,15 @@ describe('US-SP-05 "Ich hasse Catan!" in the settings', () => {
     store.settings = { hidesCatan: true };
     store.session = aStoredSession();
     expect((await service.change({ hidesCatan: false })).ok).toBe(true);
-    expect((await service.change({ theme: 'ocean', keepsScreenOn: true })).ok).toBe(true);
-    expect(store.settings).toEqual({ hidesCatan: false, theme: 'ocean', keepsScreenOn: true });
+    expect((await service.change({ theme: 'felt', keepsScreenOn: true })).ok).toBe(true);
+    expect(store.settings).toEqual({ hidesCatan: false, theme: 'felt', keepsScreenOn: true });
   });
 
   it('AK-8: a setting that stays on is no new switching on', async () => {
     const { store, service } = setup();
     store.settings = { hidesCatan: true };
     store.session = aStoredSession();
-    expect((await service.change({ hidesCatan: true, accent: 'teal' })).ok).toBe(true);
-    expect(store.settings).toEqual({ hidesCatan: true, accent: 'teal' });
+    expect((await service.change({ hidesCatan: true, accent: 'moss-sand' })).ok).toBe(true);
+    expect(store.settings).toEqual({ hidesCatan: true, accent: 'moss-sand' });
   });
 });

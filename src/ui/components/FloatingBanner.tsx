@@ -18,6 +18,7 @@ import styles from './FloatingBanner.module.css';
 export function FloatingBanner({
   tone = 'ok',
   symbol,
+  title,
   text,
   action,
   durationMs,
@@ -27,6 +28,8 @@ export function FloatingBanner({
   /** The colour of the circle: done, or something did not work. */
   readonly tone?: 'ok' | 'warning' | undefined;
   readonly symbol: SymbolKind;
+  /** A line above the text, e.g. "Joker gezogen!" (design I6-C). */
+  readonly title?: string | undefined;
   readonly text: string;
   readonly action?: { readonly label: string; readonly onClick: () => void } | undefined;
   readonly durationMs: number;
@@ -65,7 +68,14 @@ export function FloatingBanner({
         <span className={styles.symbol}>
           <SymbolIcon kind={symbol} />
         </span>
-        <span className={styles.text}>{text}</span>
+        {title === undefined ? (
+          <span className={styles.text}>{text}</span>
+        ) : (
+          <span className={styles.text}>
+            <strong className={styles.title}>{title}</strong>
+            <small className={styles.note}>{text}</small>
+          </span>
+        )}
         {action !== undefined && (
           <PressableButton type="button" className={styles.action} onClick={action.onClick}>
             {action.label}

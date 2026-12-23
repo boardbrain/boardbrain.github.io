@@ -4,8 +4,8 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Reihenfolge, Zuschnitt der Story-Bündel und Ablauf der Sitzungen mit Claude Code |
-| Version | 0.106 |
-| Stand | 22.12.2026 |
+| Version | 0.107 |
+| Stand | 23.12.2026 |
 | Grundlage | BoardBrain_Spezifikation.md (2.2, 2.3, 2.5), Entwicklungsrichtlinien.md (2, 14), BoardBrain_Anforderungsdokumentation.md (13, E-32, E-38, E-39), BoardBrain_Architektur.md (13.6) |
 | Sprache | Deutsch |
 
@@ -119,6 +119,7 @@
 | 0.104 | 18.12.2026 | I6-A umgesetzt (#127): Einstellungen, Regeln von „Ich hasse Catan!“ in den Diensten, Einstellungen in Vollsicherung und Import (Entscheidungen des Product Owners, Anforderungsdokumentation 0.50, E-102 bis E-105; Spezifikation 0.50; Architektur 0.91); was I6-B daraus übernimmt (2, 12) |
 | 0.105 | 18.12.2026 | I6-B umgesetzt (#128): Einstellungsseite, „Ich hasse Catan!“ in allen Ansichten, Frage nach den Einstellungen beim Import (Entscheidungen des Product Owners aus der Designrunde, Anforderungsdokumentation 0.51, E-106, E-107; Spezifikation 0.51; Architektur 0.92); Fächer der Kartenhand mit fünf Karten am echten Code festgelegt (2, 12) |
 | 0.106 | 22.12.2026 | I6-B2 umgesetzt (#129): „Was ist neu?“ mit früheren Versionen, „Bildschirm beim Notizblock an“, „Freundliche Statistik“ (Entscheidungen des Product Owners aus zwei Designrunden, Anforderungsdokumentation 0.52, E-108 bis E-110; Spezifikation 0.52; Architektur 0.93); der Schalter leuchtet nach einem Hinweis wieder auf; Texte zum Testen für 0.5.0 und 0.4.0 bis zum Release 0.6.0 (2, 12) |
+| 0.107 | 23.12.2026 | I6-C umgesetzt (#130): Designs „Holz“, „Filz“, „Schiefer“ und „Samt“, Akzentfarben je Design und das versteckte „Glas“ (Entscheidungen des Product Owners aus den Designrunden, Anforderungsdokumentation 0.53, E-111 bis E-114; Spezifikation 0.53; Architektur 0.94, ADR-037) (2, 12) |
 
 ## 1. Zweck
 
@@ -171,7 +172,7 @@ Rangfolge bei Widerspruch bleibt: Anforderungen > Spezifikation > Architektur > 
 | 7g | Kleine Aufgabe K-14 „Fairness der Platzierung genau beschreiben“ (Kapitel 6) *(neu in 0.99)* | nach K-15 und K-16, vor Release 0.5.0; reiner Doku-PR (Wunsch des Product Owners) | umgesetzt (#120) |
 | 7h | Kleine Aufgabe K-50 „WebKit-Hänger im vollen Lauf“ (Kapitel 6) *(neu in 0.100)* | sofort, unabhängig vom Release (Auftrag des Product Owners) | umgesetzt (#121) |
 | 7a | Release 0.5.0 als Vorabversion nach Richtlinien 3.8 mit I5, K-45, K-46, K-47, K-49, K-14, K-15 und K-16 *(neu in 0.88, K-46 ergänzt in 0.94, K-47 in 0.95, K-49 in 0.97, K-15 und K-16 in 0.98, K-14 in 0.99)* | nach I5, K-46, K-47, K-49, K-14, K-15 und K-16 | veröffentlicht: vorbereitet (#123), Release-PR nach `main` (#124), Tag `v0.5.0` (17.12.2026) |
-| 8 | Inkrement I6 Einstellungen und Feinschliff: Klärung I6-0, Bündel I6-A, I6-B, I6-B2, I6-C, I6-D (Kapitel 12; I6-B2 *ergänzt in 0.103*) | nach I5, in dieser Reihenfolge | zugeschnitten (#125), I6-0 umgesetzt (#126), I6-A umgesetzt (#127), I6-B umgesetzt (#128), I6-B2 umgesetzt (#129) |
+| 8 | Inkrement I6 Einstellungen und Feinschliff: Klärung I6-0, Bündel I6-A, I6-B, I6-B2, I6-C, I6-D (Kapitel 12; I6-B2 *ergänzt in 0.103*) | nach I5, in dieser Reihenfolge | zugeschnitten (#125), I6-0 umgesetzt (#126), I6-A umgesetzt (#127), I6-B umgesetzt (#128), I6-B2 umgesetzt (#129), I6-C umgesetzt (#130) |
 | 8a | Release 0.6.0 als Vorabversion nach Richtlinien 3.8 *(neu in 0.102, Wunsch des Product Owners)* | nach I6 | offen |
 | 9 | Release 1.0 nach Richtlinien 3.8 mit manueller Abnahme (`docs/Abnahme-Checkliste.md`) auf allen Abnahmegeräten; übernimmt die Daten der Vorabversionen (Anforderungsdokumentation E-96); davor K-43 *(ergänzt in 0.83)* und K-44 *(ergänzt in 0.86)* | nach Release 0.6.0 *(bis 0.101 direkt nach I6)* | offen |
 
@@ -855,7 +856,7 @@ Ergebnis: Einstellungen und Feinschliff; danach die Vorabversion 0.6.0 (Zeile 8a
 | I6-A Einstellungen: Fachlogik und Dienst | US-SP-05, US-GB-01, US-UP-01 AK-5, US-NB-06, US-ST-07, FA-EI-09, FA-EI-10 (Regeln, Speicher, Dienst) | `feat/us-sp-05-settings-service` | umgesetzt (#127) |
 | I6-B Einstellungsseite und „Ich hasse Catan!“ in der Oberfläche | US-SP-05, US-UP-01 AK-5, FA-EI-10 | `feat/us-sp-05-settings-ui` | umgesetzt (#128) |
 | I6-B2 Bildschirm, freundliche Statistik und „Was ist neu?“ *(neu in 0.103)* | US-NB-06, US-ST-07, US-UP-03 (Oberfläche) | `feat/us-up-03-whats-new` | umgesetzt (#129) |
-| I6-C Designs und Akzentfarbe | US-GB-01 | `feat/us-gb-01-themes` | offen |
+| I6-C Designs und Akzentfarbe | US-GB-01 | `feat/us-gb-01-themes` | umgesetzt (#130) |
 | I6-D Feinschliff der Bedienung | NFA-GB-04, offene Punkte aus K-4 und I3-C (Kapitel 7) | `feat/polish-touch-and-header` | offen |
 
 **Warum diese Reihenfolge:** Zuerst die Beratung über weitere Einstellungen (I6-0, Wunsch des Product Owners): Sie bestimmt, was der Dienst speichert und was die Seite zeigt, und neue Einstellungen sind neue Anforderungen, die Anforderungsdokumentation und Spezifikation ändern (Haltepunkt). Dann wie in I3 bis I5 die Fachlogik vor der Oberfläche: „Ich hasse Catan!“ (Must) greift in Spielliste, Tische und Dienste ein; ein Fehler ließe neue Catan-Ergebnisse zu oder sperrte Tische zu Unrecht. Die drei Neuerungen aus I6-0 (B2) folgen der Einstellungsseite, weil ihre Schalter und „Was ist neu?“ dort liegen; I6-B ist ohne sie schon das größte Bündel. Die Designs (C) nach der Einstellungsseite, weil ihre Auswahl dort liegt. Der Feinschliff (D) zuletzt, wenn alle Seiten stehen.
@@ -905,6 +906,7 @@ Ergebnis: Einstellungen und Feinschliff; danach die Vorabversion 0.6.0 (Zeile 8a
 - **Inhalt:** Auswahl von „Holz“, „Tiefsee“, „Wald“ und „Glas“ und der sechs Akzentfarben in den Einstellungen; die Wahl wirkt sofort und bleibt gespeichert (US-GB-01 AK-1 bis AK-3), ohne dass beim Start kurz „Holz“ aufblitzt; Farbe der Statusleiste je Design. Alle festen Farbwerte in `tokens.css` durchgehen: Was zum Design gehört, wandert in dessen Block; Catan- und Gruppenfarben bleiben in allen Designs gleich (AK-4).
 - **Designrunde:** alle vier Designs mit Akzenten auf echten Seiten (Start, Tisch mit Statistik, Notizblock, Partie, Daten); die Werte aus D-1 dürfen sich dabei ändern.
 - **Tests:** automatischer Kontrasttest aller Designs und Akzente nach Architektur 13.4 (Text 4,5 : 1, Catan- und Gruppenfarben 3 : 1 zum Hintergrund und 2,3 : 1 auf Karten); Ende-zu-Ende-Test: Design wechseln, nach dem Neuladen noch da; „Glas“ auf dem iPad prüfen, weil die Unschärfe Leistung kostet.
+- **Ergebnis der Designrunden (22. und 23.12.2026, Anforderungsdokumentation E-111 bis E-114):** Zuerst gebaut waren „Holz“, „Tiefsee“, „Wald“ und „Glas“ mit sieben oder acht Akzentfarben und einem Schalter für Muster (Runden 1 bis 9). Vor dem Push entschied der Product Owner, dass das für die App zu viel ist. Umgesetzt sind deshalb ruhigere Designs nach Materialien des Spieltischs (Runden 10 bis 14, Weg A): „Holz“, „Filz“, „Schiefer“ und „Samt“ (S6), überall mit Bernstein als Standard und zwei oder drei zweifarbigen Akzentfarben, gezeigt als großer und kleiner Punkt (P1); ohne Muster. „Glas“ ist im Logo auf dem Start versteckt: Karten ausspielen „von oben“, der fünfte Tipp in Folge zieht den Joker (US-GB-01 AK-5). Gefunden liegt eine kleine Joker-Karte über der Ecke seiner Kachel (Runde 15, J1), und die Diagnose bietet „Joker zurücklegen“ an (AK-6); sie nennt jetzt alle Einstellungen. „Holz“ und sein Bernstein tragen das Schild „Empfohlen“ (Runde 16, E1). Design und Akzentfarbe blenden über, nur beim Finden von „Glas“ breitet es sich als Kreis aus. Aus den ersten Runden gilt weiter: Nach dem Wechsel des Designs gilt dessen Standard (S2); Auswahl als Kacheln (A1); Karten einer Partie bleiben Holz (K1), die Catan-Karte in Spiellisten (C1) und der Notizblock (M2) folgen dem Design; Platz 1 und alle Siegzeichen sind Gold (P1, R1); Eingabeseiten am Handy haben denselben Hintergrund wie alle Seiten (N1); eine Kopie der Wahl in `localStorage` verhindert, dass beim Start kurz „Holz“ aufblitzt (ADR-037). Dazu behoben: Auswahlring der ersten Farbe in „Tisch bearbeiten“ am Handy abgeschnitten, Zahl im gewählten Filter der Statistik zu blass. Hinweis für das Release 0.6.0: „Was ist neu?“ und `CHANGELOG.md` verraten „Glas“ nicht. Finale Referenz: `docs/design/i6c-designs-final-preview.html`.
 
 ### I6-D Feinschliff der Bedienung
 

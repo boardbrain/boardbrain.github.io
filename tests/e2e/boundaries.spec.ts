@@ -567,6 +567,59 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     }
   });
 
+  test('I6-C: the design folded out with every accent, and pages in "Glas"', async ({ page }) => {
+    await seedBoundary(page);
+    // "Glas" is hidden in the logo (US-GB-01 AK-5); by keyboard, as hints may lie over it.
+    await page.goto('/#/');
+    await page.getByRole('button', { name: 'Logo von BoardBrain', exact: true }).focus();
+    for (let tap = 0; tap < 5; tap += 1) {
+      await page.keyboard.press('Enter');
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'glass');
+    await visit(page, '/einstellungen');
+    await page.getByRole('button', { name: /^Design/u }).click();
+    const accents = page.getByRole('radiogroup', { name: 'Akzentfarbe' }).getByRole('radio');
+    // "Schiefer" has the longest names, "Glas" stays for the pages below.
+    for (const [name, count] of [
+      ['Holz, empfohlen', 3],
+      ['Filz', 3],
+      ['Samt', 3],
+      ['Schiefer', 4],
+      ['Glas', 3],
+    ] as const) {
+      await page.getByRole('radio', { name, exact: true }).click();
+      await expect(accents).toHaveCount(count);
+      await expectNoProblems(page, `design ${name}`);
+      // Each name keeps to its own colour.
+      const boxes = await accents.evaluateAll((radios) =>
+        radios.map((radio) => {
+          const label = document.createRange();
+          label.selectNodeContents(radio);
+          const { left, right } = label.getBoundingClientRect();
+          const { left: from, right: to } = radio.getBoundingClientRect();
+          return left >= from && right <= to;
+        }),
+      );
+      expect(boxes, `names of ${name}`).not.toContain(false);
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'glass');
+    // The diagnostics offers to put the joker back (US-GB-01 AK-6).
+    await visit(page, '/diagnose');
+    const app = page.getByRole('region', { name: 'App und Update' });
+    await app.getByRole('button', { expanded: false }).click();
+    await expect(app.getByRole('button', { name: 'Joker zurücklegen' })).toBeVisible();
+    await expectNoProblems(page, 'diagnostics with the joker');
+    for (const hash of [
+      '/',
+      '/partie/neu',
+      `/verwaltung/gruppen/${LARGE}`,
+      `/verwaltung/gruppen/${LARGE}/bearbeiten`,
+      `/statistik/${LARGE}`,
+    ]) {
+      await visit(page, hash);
+    }
+  });
+
   test('I6-B: the hint of a table "Nur Catan" keeps the margins of the page', async ({ page }) => {
     await seedDatabase(page, [{ ...BOUNDARY_CATAN_TABLE, onlyCatan: true }]);
     await visit(page, '/einstellungen');

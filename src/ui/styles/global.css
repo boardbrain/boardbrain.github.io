@@ -27,7 +27,7 @@ html {
   line-height: var(--line-height-base);
   color: var(--color-text);
   background-color: var(--color-surface);
-  background-image: var(--background-image);
+  background-image: var(--pattern), var(--background-image);
   background-repeat: no-repeat;
   text-size-adjust: 100%;
 
@@ -37,6 +37,11 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   user-select: none;
+}
+
+/* While a design flows over (LookHost), the app underneath can be used already. */
+::view-transition {
+  pointer-events: none;
 }
 
 /* No padding at the bottom: the card hand reaches into the safe area itself (AppLayout). */
@@ -84,6 +89,13 @@ html[data-ios-app] body {
   pointer-events: none;
   background-color: var(--color-surface);
   background-clip: text;
+}
+
+/* Sheets, windows and the card hand lie on top of the page: nothing shines through them, also in
+   "Glas" (design I6-C, G2). */
+:where(nav, [role='dialog']) {
+  --color-surface-raised: var(--color-surface-raised-solid);
+  --color-surface-overlay: var(--color-surface-overlay-solid);
 }
 
 h2 {

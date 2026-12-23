@@ -62,6 +62,7 @@ export function TableCard({
   return (
     <div
       data-solid=""
+      data-theme="wood"
       data-flip={flipKey}
       className={cx(styles.card, className)}
       style={{ left: box.x, top: box.y, width: box.w, height: box.h, zIndex: z }}

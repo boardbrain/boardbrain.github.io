@@ -1,4 +1,4 @@
-/* Design I2-C, K2 "Entwicklungskarte dunkel" and D2: the same in every design. */
+/* Design I2-C, K2 "Entwicklungskarte dunkel" and D2: in a match wood in every design (DevCard.tsx). */
 .card {
   position: relative;
   display: flex;
@@ -100,9 +100,15 @@
 
 /* Design I3-B F2: the card of 240 px scaled to its width. The card is its own size container, so
    its parts measure in `cqi` of the card; the card itself measures in % (its own `cqi` would refer
-   to the container around it) and draws the light inner ring on a pseudo element. */
+   to the container around it) and draws the light inner ring on a pseudo element. In the lists its
+   paper follows the design (I6-C, C1). */
 .scaled {
   padding: 0;
+  background: linear-gradient(
+    170deg,
+    var(--color-list-card-paper),
+    var(--color-list-card-paper-low)
+  );
   border-radius: 5.83% / 3.94%;
   box-shadow: 0 6px 18px var(--color-shadow);
 }
@@ -113,7 +119,7 @@
   pointer-events: none;
   content: '';
   border-radius: inherit;
-  box-shadow: inset 0 0 0 max(1px, 1.67cqi) var(--color-card-glow);
+  box-shadow: inset 0 0 0 max(1px, 1.67cqi) var(--color-list-card-glow);
 }
 
 .scaled .head {
@@ -134,6 +140,11 @@
   padding: 5cqi 2.5cqi 1.67cqi;
   margin: -5cqi 4.17cqi 3.75cqi;
   font-size: max(0.62rem, 5.33cqi);
+  background: linear-gradient(
+    180deg,
+    var(--color-list-card-paper),
+    var(--color-list-card-paper-low)
+  );
   border-top-width: max(1px, 0.83cqi);
   border-radius: 50% 50% 2.5cqi 2.5cqi / 6.67cqi 6.67cqi 2.5cqi 2.5cqi;
 }

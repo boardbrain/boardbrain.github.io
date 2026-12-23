@@ -732,8 +732,9 @@ function failPutAll(error: Error): void {
 
 describe('FA-EI-10, US-EI-03 AK-8 the settings of a full backup (service)', () => {
   const CHOSEN = {
-    theme: 'forest',
-    accent: 'berry',
+    theme: 'slate',
+    accent: 'plum-ice',
+    hasGlass: true,
     hidesCatan: true,
     keepsScreenOn: true,
     friendlyStatistics: true,
@@ -749,12 +750,13 @@ describe('FA-EI-10, US-EI-03 AK-8 the settings of a full backup (service)', () =
   }
 
   it('AK-8: asks only about the settings that differ from mine', async () => {
-    store.settings = { theme: 'forest', hidesCatan: true };
+    store.settings = { theme: 'slate', hidesCatan: true };
 
     const prepared = await opened(backupWith(sampleUserData()));
 
     expect(prepared.differingSettings).toEqual({
-      accent: 'berry',
+      accent: 'plum-ice',
+      hasGlass: true,
       keepsScreenOn: true,
       friendlyStatistics: true,
     });
@@ -780,14 +782,14 @@ describe('FA-EI-10, US-EI-03 AK-8 the settings of a full backup (service)', () =
   it('Architecture 8.2: ignores settings a newer version knows and this one does not', async () => {
     const newer = {
       ...backupWith(sampleUserData()),
-      settings: { theme: 'neon', accent: 'teal', sound: false },
+      settings: { theme: 'neon', accent: 'moss-sand', sound: false },
     };
 
-    expect((await opened(newer)).differingSettings).toEqual({ accent: 'teal' });
+    expect((await opened(newer)).differingSettings).toEqual({ accent: 'moss-sand' });
   });
 
   it('FA-EI-10: takes over the differing settings with the data in one go', async () => {
-    store.settings = { theme: 'ocean', sound: false };
+    store.settings = { theme: 'felt', sound: false };
 
     const result = await launch().commit(
       await opened(backupWith(sampleUserData())),
@@ -804,7 +806,7 @@ describe('FA-EI-10, US-EI-03 AK-8 the settings of a full backup (service)', () =
   });
 
   it('FA-EI-10: keeps my settings if I do not take them over', async () => {
-    store.settings = { theme: 'ocean' };
+    store.settings = { theme: 'felt' };
 
     const result = await launch().commit(
       await opened(backupWith(sampleUserData())),
@@ -814,7 +816,7 @@ describe('FA-EI-10, US-EI-03 AK-8 the settings of a full backup (service)', () =
     );
 
     expect(result.ok && result.value.adoptedSettings).toBeNull();
-    expect(store.settings).toEqual({ theme: 'ocean' });
+    expect(store.settings).toEqual({ theme: 'felt' });
     expect(store.appState.lastSettingsChangeAt).toBeUndefined();
   });
 

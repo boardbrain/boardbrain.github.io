@@ -193,9 +193,11 @@ describe('US-VW-01 Archive and delete a person (design I5-B)', () => {
     await seed(db);
     await db.groups.add(aGroup({ id: HOLIDAY, name: 'Urlaub', archived: true }));
 
-    const tables = await screen.findByRole('list', { name: 'Tische' });
+    // The archived table is written last, so the page may show the list before it knows of it.
+    const archived = await screen.findByRole('button', { name: 'Archiviert · 1' });
+    const tables = screen.getByRole('list', { name: 'Tische' });
     expect(within(tables).getAllByRole('link')).toHaveLength(1);
-    await user.click(screen.getByRole('button', { name: 'Archiviert · 1' }));
+    await user.click(archived);
     expect(
       within(screen.getByRole('list', { name: 'Archiviert' })).getByRole('link', {
         name: /Urlaub/,

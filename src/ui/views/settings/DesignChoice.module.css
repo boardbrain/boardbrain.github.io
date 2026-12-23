@@ -1,0 +1,203 @@
+/* The unfolded row "Design" (US-GB-01, design I6-C): tiles and accent colours. */
+.body {
+  display: grid;
+  gap: 14px;
+  padding: 12px 10px 14px;
+}
+
+.box {
+  container-type: inline-size;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.withGlass {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@container (width >= 30rem) {
+  .tiles {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .withGlass {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 6px 6px 8px;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: center;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.tile[aria-checked='true'] {
+  border-color: var(--color-accent-text);
+  box-shadow: inset 0 0 0 1px var(--color-accent-text);
+}
+
+.tile[aria-checked='true'] .tileName {
+  color: var(--color-accent-text);
+}
+
+/* "Empfohlen" on the upper edge of "Holz" and of its amber (E1): amber in every design, and it
+   takes no room of its own (PO 23.12.2026). */
+.sign {
+  position: absolute;
+  top: -9px;
+  right: 0;
+  left: 0;
+  width: max-content;
+  padding: 1px 8px 2px;
+  margin: 0 auto;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-on-accent);
+  background: var(--color-accent-amber);
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--color-surface-raised-solid);
+}
+
+/* Smaller and higher on a colour, so the ring and the tick stay in sight. */
+.accent .sign {
+  top: -11px;
+  padding: 1px 7px;
+  font-size: 0.6rem;
+}
+
+/* The joker that found "Glas", over the corner of its tile (J1). */
+.joker {
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  width: 23px;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px var(--color-shadow));
+}
+
+/* A page of the app in small, in the colours of its own design. */
+.picture {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  height: 92px;
+  padding: 10px 9px;
+  overflow: hidden;
+  background-color: var(--color-surface);
+  background-image: var(--pattern-tile), var(--background-image);
+  background-repeat: no-repeat;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+}
+
+.pictureTitle {
+  width: 46%;
+  height: 7px;
+  background: var(--color-text);
+  border-radius: 5px;
+}
+
+.pictureBox {
+  height: 24px;
+  padding: 6px 6px 0;
+  margin-top: 3px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+}
+
+.pictureLine {
+  display: block;
+  width: 55%;
+  height: 4px;
+  background: var(--color-text-muted);
+  border-radius: 5px;
+}
+
+.pictureButton {
+  justify-self: end;
+  width: 42%;
+  height: 14px;
+  margin-top: 3px;
+  background: var(--color-accent);
+  border-radius: 999px;
+}
+
+.accents {
+  display: grid;
+  gap: 14px;
+}
+
+.head {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 0 4px;
+  margin: 0;
+  font-size: var(--font-size-small);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* The colours of a design side by side: three or four. */
+.colors {
+  display: grid;
+}
+
+.accent {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  place-content: start center;
+  place-items: start center;
+  min-height: var(--touch-target-min);
+  padding: 4px 0;
+  font-size: var(--font-size-tiny);
+  color: var(--color-text-muted);
+  background: transparent;
+  border-radius: var(--radius-2);
+}
+
+.accent[aria-checked='true'] {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.accent[aria-checked='true'] > :first-child {
+  box-shadow:
+    0 0 0 2px var(--color-surface-raised-solid),
+    0 0 0 4px var(--color-text);
+}
+
+.accentLabel {
+  position: relative;
+}
+
+/* The small dot below the default accent of the design (S2). */
+.standard::after {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2px;
+  content: '';
+  background: var(--color-text-muted);
+  border-radius: 50%;
+}

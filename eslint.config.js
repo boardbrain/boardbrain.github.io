@@ -303,6 +303,12 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
 
+  // Runs in the page before the app (US-GB-01 AK-3)
+  {
+    files: ['public/look.js'],
+    languageOptions: { globals: globals.browser },
+  },
+
   // Configuration files require a default export
   {
     files: CONFIG_FILES,

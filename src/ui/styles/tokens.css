@@ -85,8 +85,19 @@
   --color-card-art-shadow: #00000070;
   --color-card-glow: #fff2;
 
-  /* Design I3-B: the light centre behind the first letter of a custom game. */
+  /* The development card in a list of games, small (design I6-C, C1): paper and text follow the
+     design, ribbon and frame stay gold. */
+  --color-list-card-paper: var(--color-card-paper);
+  --color-list-card-paper-low: var(--color-card-paper-low);
+  --color-list-card-glow: var(--color-card-glow);
+
+  /* Design I3-B: the light centre behind the first letter of a custom game and its rim. */
   --color-game-letter-glow: #5a4636;
+  --color-game-letter-low: var(--color-card-paper-low);
+
+  /* Winner signs: trophy, crown and place 1 are gold in every design, next to silver and bronze
+     (design I6-C, P1, R1). */
+  --color-gold: #f5be5b;
 
   /* Design I3-C MP2: places 2 and 3 in a circle, number and rim in muted silver and bronze. */
   --color-place-silver: #c4cad3;
@@ -114,33 +125,33 @@
   );
   --gradient-stats-glow: radial-gradient(
     circle,
-    color-mix(in srgb, var(--color-accent-text) 14%, transparent),
+    color-mix(in srgb, var(--color-gold) 14%, transparent),
     transparent 68%
   );
   --gradient-podium-1: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--color-accent-text) 24%, var(--color-surface-overlay)),
-    var(--color-surface-overlay)
+    color-mix(in srgb, var(--color-gold) 24%, var(--color-surface-overlay-solid)),
+    var(--color-surface-overlay-solid)
   );
   --gradient-podium-2: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--color-place-silver) 16%, var(--color-surface-overlay)),
-    var(--color-surface-overlay)
+    color-mix(in srgb, var(--color-place-silver) 16%, var(--color-surface-overlay-solid)),
+    var(--color-surface-overlay-solid)
   );
   --gradient-podium-3: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--color-place-bronze) 18%, var(--color-surface-overlay)),
-    var(--color-surface-overlay)
+    color-mix(in srgb, var(--color-place-bronze) 18%, var(--color-surface-overlay-solid)),
+    var(--color-surface-overlay-solid)
   );
   --shadow-stats-thumb: 0 2px 8px -2px #0009;
-  --shadow-stats-leader: 0 6px 18px -8px var(--color-accent-text);
+  --shadow-stats-leader: 0 6px 18px -8px var(--color-gold);
 
   /* Records: one colour each, the icon on a soft circle of it (design I3-D). */
   --color-record-streak: var(--color-group-orange);
   --color-record-drought: var(--color-group-green);
   --color-record-long: var(--color-group-yellow);
   --color-record-short: var(--color-group-teal);
-  --color-record-best: var(--color-accent-text);
+  --color-record-best: var(--color-gold);
   --color-record-streak-soft: color-mix(in srgb, var(--color-record-streak) 22%, transparent);
   --color-record-drought-soft: color-mix(in srgb, var(--color-record-drought) 22%, transparent);
   --color-record-long-soft: color-mix(in srgb, var(--color-record-long) 22%, transparent);
@@ -153,7 +164,8 @@
   );
 
   /* Score pad BD2 (design I3-C2, docs/design/i3c2-score-pad-final-preview.html): dark paper with
-     lines, the red margin right of the round numbers, handwritten numbers; the same in every design */
+     lines, the red margin right of the round numbers, handwritten numbers. These are the values of
+     "Holz"; paper, lines and ink follow the other designs (design I6-C, M2), see below. */
   --color-pad-paper: #241e19;
   --color-pad-edge: #3d332b;
   --color-pad-line: #3a3029;
@@ -190,7 +202,7 @@
   --color-danger-text: #f08a8f;
 
   /* Translucent tag in front of a picture, e.g. "nur Catan" on a table (design I2-C, L2) */
-  --color-tag-glass: color-mix(in srgb, var(--color-surface-raised) 45%, transparent);
+  --color-tag-glass: color-mix(in srgb, var(--color-surface-raised-solid) 45%, transparent);
 
   /* Backdrop of a bar that stays at the top while content scrolls beneath it, e.g. the filter
      of the statistics and the results (K-39) */
@@ -414,19 +426,33 @@
   --color-art-gray-24: #24262a;
   --color-art-gray-25: #000;
 
-  /* Accent palette (NFA-GB-03): fill carries --color-on-accent text, text variant sits on surfaces */
-  --color-accent-indigo: #4f46e5;
-  --color-accent-indigo-text: #a5a8ff;
-  --color-accent-blue: #2563eb;
-  --color-accent-blue-text: #86b4ff;
-  --color-accent-teal: #0f766e;
-  --color-accent-teal-text: #5fd4c4;
-  --color-accent-green: #15803d;
-  --color-accent-green-text: #6fd99a;
+  /* Accent palette (NFA-GB-03, E-112, design I6-C): the fill carries --color-on-accent text, the
+     variant -text sits on surfaces, in symbols and links. Most accents mix two colours: buttons in
+     the one, symbols in the other. */
   --color-accent-amber: #b45309;
   --color-accent-amber-text: #f5be5b;
-  --color-accent-berry: #a8336a;
-  --color-accent-berry-text: #e79ac0;
+  --color-accent-moss-sand: #5b6e1e;
+  --color-accent-moss-sand-text: #e3cba0;
+  --color-accent-plum-gold: #784181;
+  --color-accent-plum-gold-text: #ecc873;
+  --color-accent-sage-gold: #43734c;
+  --color-accent-sage-gold-text: #ecc873;
+  --color-accent-red-ivory: #7f2f42;
+  --color-accent-red-ivory-text: #ece3cd;
+  --color-accent-dove-chalk: #3a6b88;
+  --color-accent-dove-chalk-text: #e4e8ec;
+  --color-accent-sage-yellow: #43734c;
+  --color-accent-sage-yellow-text: #ebe39a;
+  --color-accent-plum-ice: #784181;
+  --color-accent-plum-ice-text: #b4d9ea;
+  --color-accent-dove-silver: #3a6b88;
+  --color-accent-dove-silver-text: #cfd3e0;
+
+  /* Only in "Glas"; berry keeps its distance from the red of deleting. */
+  --color-accent-violet: #7440b0;
+  --color-accent-violet-text: #c9aef2;
+  --color-accent-berry: #a02d78;
+  --color-accent-berry-text: #ea98cc;
   --color-on-accent: #fff;
   --color-backdrop: #000000b3;
   --color-shadow: #0000008c;
@@ -497,6 +523,16 @@
   --page-padding-side: 16px;
   --page-head-height: 52px;
 
+  /* The facets over the background, only in "Glas", see below. */
+  --pattern: none;
+
+  /* The crystal card of the logo (US-GB-01 AK-5): the colours of light in "Glas" in every design. */
+  --color-crystal-violet: #c9aef2;
+  --color-crystal-ice: #7fd4ea;
+  --color-crystal-rose: #ea98cc;
+  --color-crystal-blue: #9fb4ff;
+  --color-crystal-shine: #fff;
+
   /* Pressed state (K-4, NFA-GB-04): cards rise and darken, controls shimmer in their text colour */
   --press-lift: -3px;
   --press-darken: 0.15;
@@ -504,86 +540,192 @@
 }
 
 /*
- * Designs (NFA-GB-02, NFA-GB-03): surfaces, text, background and default accent.
- * "Holz" is the default; switching via data-theme follows with US-GB-01.
+ * Designs (US-GB-01, NFA-GB-02, NFA-GB-03; design I6-C): the materials of a game table, surfaces,
+ * text, background and default accent. All of them keep the lightness of "Holz", only the hue
+ * changes, so they stay calm and text reads the same. `data-theme` on the root chooses the design of the app; on an element inside it shows
+ * that part in another design, e.g. the tiles of the choice, and keeps the cards of a match in wood
+ * (K1).
+ *
+ * -box: the boxes of a page; in "Glas" they let the background shine through (G2, without blur, which
+ * would cost performance on older devices). -solid: the same colour closed, for everything that lies
+ * on top of something else: sheets, floating notices, cards (surfaces.module.css, global.css).
  */
 :root,
-:root[data-theme='wood'] {
+[data-theme='wood'] {
   --color-surface: #231d18;
-  --color-surface-raised: #2d2620;
-  --color-surface-overlay: #383028;
+  --color-surface-raised-solid: #2d2620;
+  --color-surface-overlay-solid: #383028;
+  --color-surface-raised-box: var(--color-surface-raised-solid);
+  --color-surface-overlay-box: var(--color-surface-overlay-solid);
+  --color-surface-raised: var(--color-surface-raised-box);
+  --color-surface-overlay: var(--color-surface-overlay-box);
   --color-border: #4b4036;
   --color-text: #f4ece1;
   --color-text-muted: #b8ab9b;
   --background-image: radial-gradient(ellipse at 50% -10%, #4a3420 0%, transparent 60%);
   --color-accent: var(--color-accent-amber);
   --color-accent-text: var(--color-accent-amber-text);
+  --pattern-tile: none;
+  --shadow-box: none;
+  --shadow-stats-box: inset 0 1px 0 var(--color-stats-edge);
 }
 
-:root[data-theme='ocean'] {
-  --color-surface: #10232c;
-  --color-surface-raised: #17303b;
-  --color-surface-overlay: #1f3c49;
-  --color-border: #2d5262;
-  --color-text: #e6f4f7;
-  --color-text-muted: #98b8c2;
-  --background-image: linear-gradient(180deg, #17404e 0%, #10232c 45%);
-  --color-accent: var(--color-accent-teal);
-  --color-accent-text: var(--color-accent-teal-text);
+/* The score pad, the letter of a custom game and the development card in a list take the colours of
+   the other designs (design I6-C, M2, C1). */
+[data-theme='felt'],
+[data-theme='slate'],
+[data-theme='velvet'],
+[data-theme='glass'] {
+  --color-pad-paper: color-mix(in srgb, var(--color-surface) 82%, #000);
+  --color-pad-edge: var(--color-surface-overlay-solid);
+  --color-pad-line: color-mix(
+    in srgb,
+    var(--color-surface-overlay-solid) 88%,
+    var(--color-surface)
+  );
+  --color-pad-ink: var(--color-text);
+  --color-pad-ink-muted: var(--color-text-muted);
+  --color-pad-field: color-mix(in srgb, var(--color-surface) 62%, #000);
+  --color-pad-field-edge: color-mix(
+    in srgb,
+    var(--color-surface-overlay-solid) 80%,
+    var(--color-text-muted)
+  );
+  --color-list-card-paper: var(--color-surface-overlay-solid);
+  --color-list-card-paper-low: var(--color-surface-raised-solid);
+  --color-list-card-glow: #ffffff1a;
+  --color-game-letter-glow: color-mix(
+    in srgb,
+    var(--color-surface-overlay-solid) 72%,
+    var(--color-text-muted)
+  );
+  --color-game-letter-low: var(--color-surface-raised-solid);
 }
 
-:root[data-theme='forest'] {
-  --color-surface: #1b221e;
-  --color-surface-raised: #232c27;
-  --color-surface-overlay: #2c3731;
-  --color-border: #3b4941;
-  --color-text: #e9f0ea;
-  --color-text-muted: #a5b4aa;
-  --background-image: none;
-  --color-accent: var(--color-accent-green);
-  --color-accent-text: var(--color-accent-green-text);
+[data-theme='felt'] {
+  --color-surface: #16211a;
+  --color-surface-raised-solid: #1e2b23;
+  --color-surface-overlay-solid: #26362c;
+  --color-surface-raised-box: var(--color-surface-raised-solid);
+  --color-surface-overlay-box: var(--color-surface-overlay-solid);
+  --color-surface-raised: var(--color-surface-raised-box);
+  --color-surface-overlay: var(--color-surface-overlay-box);
+  --color-border: #34483b;
+  --color-text: #e7f0ea;
+  --color-text-muted: #a4b3a9;
+  --background-image: radial-gradient(ellipse at 50% -10%, #264231 0%, transparent 60%);
+  --color-accent: var(--color-accent-amber);
+  --color-accent-text: var(--color-accent-amber-text);
+  --pattern-tile: none;
 }
 
-/* Glass: frosted surfaces over a colour gradient; the blur costs performance on older devices. */
-:root[data-theme='glass'] {
+[data-theme='slate'] {
+  --color-surface: #1c1f21;
+  --color-surface-raised-solid: #24282b;
+  --color-surface-overlay-solid: #2e3236;
+  --color-surface-raised-box: var(--color-surface-raised-solid);
+  --color-surface-overlay-box: var(--color-surface-overlay-solid);
+  --color-surface-raised: var(--color-surface-raised-box);
+  --color-surface-overlay: var(--color-surface-overlay-box);
+  --color-border: #3e4348;
+  --color-text: #ebedf0;
+  --color-text-muted: #abafb3;
+  --background-image: radial-gradient(ellipse at 50% -10%, #323c44 0%, transparent 60%);
+  --color-accent: var(--color-accent-amber);
+  --color-accent-text: var(--color-accent-amber-text);
+  --pattern-tile: none;
+}
+
+[data-theme='velvet'] {
+  --color-surface: #221b28;
+  --color-surface-raised-solid: #2b2433;
+  --color-surface-overlay-solid: #362d3f;
+  --color-surface-raised-box: var(--color-surface-raised-solid);
+  --color-surface-overlay-box: var(--color-surface-overlay-solid);
+  --color-surface-raised: var(--color-surface-raised-box);
+  --color-surface-overlay: var(--color-surface-overlay-box);
+  --color-border: #483c54;
+  --color-text: #efebf4;
+  --color-text-muted: #b3aabc;
+  --background-image: radial-gradient(ellipse at 50% -10%, #4c2e64 0%, transparent 60%);
+  --color-accent: var(--color-accent-amber);
+  --color-accent-text: var(--color-accent-amber-text);
+  --pattern-tile: none;
+}
+
+/* Hidden until it is found (US-GB-01 AK-5). */
+[data-theme='glass'] {
   --color-surface: #161a2e;
-  --color-surface-raised: #232845;
-  --color-surface-overlay: #2b3152;
+  --color-surface-raised-solid: #232845;
+  --color-surface-overlay-solid: #2b3152;
+  --color-surface-raised-box: #262c4c99;
+  --color-surface-overlay-box: #30375ca6;
+  --color-surface-raised: var(--color-surface-raised-box);
+  --color-surface-overlay: var(--color-surface-overlay-box);
   --color-border: #ffffff26;
   --color-text: #f1f2fa;
   --color-text-muted: #aeb3cf;
   --background-image:
     radial-gradient(circle at 15% 5%, #4338ca80 0%, transparent 40%),
-    radial-gradient(circle at 90% 35%, #0e749080 0%, transparent 40%),
-    radial-gradient(circle at 40% 100%, #9d174d66 0%, transparent 45%);
-  --color-accent: var(--color-accent-indigo);
-  --color-accent-text: var(--color-accent-indigo-text);
+    radial-gradient(circle at 90% 35%, #0e749057 0%, transparent 40%),
+    radial-gradient(circle at 40% 100%, #9d174d6b 0%, transparent 45%);
+  --color-accent: var(--color-accent-violet);
+  --color-accent-text: var(--color-accent-violet-text);
+  --pattern: url('./patterns/glass.svg');
+  --pattern-tile: url('./patterns/glass-tile.svg');
+  --shadow-box: inset 0 1px 0 #ffffff24, 0 8px 24px -14px #000a;
+  --shadow-stats-box: var(--shadow-box);
 }
 
-/* Chosen accent overrides the default accent of the design (US-GB-01). */
-:root[data-accent='indigo'] {
-  --color-accent: var(--color-accent-indigo);
-  --color-accent-text: var(--color-accent-indigo-text);
-}
-
-:root[data-accent='blue'] {
-  --color-accent: var(--color-accent-blue);
-  --color-accent-text: var(--color-accent-blue-text);
-}
-
-:root[data-accent='teal'] {
-  --color-accent: var(--color-accent-teal);
-  --color-accent-text: var(--color-accent-teal-text);
-}
-
-:root[data-accent='green'] {
-  --color-accent: var(--color-accent-green);
-  --color-accent-text: var(--color-accent-green-text);
-}
-
+/* Chosen accent overrides the default accent of the design (US-GB-01 AK-2). */
 :root[data-accent='amber'] {
   --color-accent: var(--color-accent-amber);
   --color-accent-text: var(--color-accent-amber-text);
+}
+
+:root[data-accent='moss-sand'] {
+  --color-accent: var(--color-accent-moss-sand);
+  --color-accent-text: var(--color-accent-moss-sand-text);
+}
+
+:root[data-accent='plum-gold'] {
+  --color-accent: var(--color-accent-plum-gold);
+  --color-accent-text: var(--color-accent-plum-gold-text);
+}
+
+:root[data-accent='sage-gold'] {
+  --color-accent: var(--color-accent-sage-gold);
+  --color-accent-text: var(--color-accent-sage-gold-text);
+}
+
+:root[data-accent='red-ivory'] {
+  --color-accent: var(--color-accent-red-ivory);
+  --color-accent-text: var(--color-accent-red-ivory-text);
+}
+
+:root[data-accent='dove-chalk'] {
+  --color-accent: var(--color-accent-dove-chalk);
+  --color-accent-text: var(--color-accent-dove-chalk-text);
+}
+
+:root[data-accent='sage-yellow'] {
+  --color-accent: var(--color-accent-sage-yellow);
+  --color-accent-text: var(--color-accent-sage-yellow-text);
+}
+
+:root[data-accent='plum-ice'] {
+  --color-accent: var(--color-accent-plum-ice);
+  --color-accent-text: var(--color-accent-plum-ice-text);
+}
+
+:root[data-accent='dove-silver'] {
+  --color-accent: var(--color-accent-dove-silver);
+  --color-accent-text: var(--color-accent-dove-silver-text);
+}
+
+:root[data-accent='violet'] {
+  --color-accent: var(--color-accent-violet);
+  --color-accent-text: var(--color-accent-violet-text);
 }
 
 :root[data-accent='berry'] {

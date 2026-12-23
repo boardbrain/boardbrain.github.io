@@ -205,6 +205,7 @@ describe('US-EI-03 AK-4, AK-10 reading an export file', () => {
     const settings = {
       theme: 'glass',
       accent: null,
+      hasGlass: true,
       hidesCatan: true,
       keepsScreenOn: false,
       friendlyStatistics: true,
@@ -219,7 +220,7 @@ describe('US-EI-03 AK-4, AK-10 reading an export file', () => {
   it('Architecture 8.2: leaves out settings with values of a newer version instead of rejecting the backup', () => {
     const file = {
       ...fullJson(),
-      settings: { theme: 'neon', accent: 'rose', hidesCatan: 'yes', keepsScreenOn: true },
+      settings: { theme: 'neon', accent: 'indigo', hidesCatan: 'yes', keepsScreenOn: true },
     };
 
     expect(readExportFile(file, READ)).toMatchObject({

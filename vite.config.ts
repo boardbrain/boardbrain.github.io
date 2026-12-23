@@ -44,7 +44,7 @@ function contentSecurityPolicy(): Plugin {
 // tokens (surface of the default design "Holz") instead of being written down a second time.
 function surfaceColor(): string {
   const tokens = readFileSync(path.join(import.meta.dirname, 'src/ui/styles/tokens.css'), 'utf8');
-  const match = /:root\[data-theme='wood'\]\s*\{[^}]*?--color-surface:\s*([^;]+);/.exec(tokens);
+  const match = /\[data-theme='wood'\]\s*\{[^}]*?--color-surface:\s*([^;]+);/.exec(tokens);
   if (match?.[1] === undefined) {
     throw new Error('--color-surface of the design wood is missing in tokens.css');
   }
@@ -104,6 +104,8 @@ function homeScreenTags(identity: AppIdentity): Plugin {
         injectTo: 'head',
       },
       { tag: 'meta', attrs: { name: 'theme-color', content: SURFACE_COLOR }, injectTo: 'head' },
+      // US-GB-01 AK-3: the chosen design before the first frame; changes the colour above as well.
+      { tag: 'script', attrs: { src: '/look.js' }, injectTo: 'head' },
       {
         tag: 'link',
         attrs: { rel: 'apple-touch-icon', href: `${identity.iconDir}/apple-touch-icon.png` },

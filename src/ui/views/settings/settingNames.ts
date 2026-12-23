@@ -3,17 +3,23 @@ import { t, type TextKey } from '@/i18n/t';
 
 const THEME_NAMES: Readonly<Record<Theme, TextKey>> = {
   wood: 'einstellungen.designs.wood',
-  ocean: 'einstellungen.designs.ocean',
-  forest: 'einstellungen.designs.forest',
+  felt: 'einstellungen.designs.felt',
+  slate: 'einstellungen.designs.slate',
+  velvet: 'einstellungen.designs.velvet',
   glass: 'einstellungen.designs.glass',
 };
 
 const ACCENT_NAMES: Readonly<Record<AccentColor, TextKey>> = {
-  indigo: 'einstellungen.akzente.indigo',
-  blue: 'einstellungen.akzente.blue',
-  teal: 'einstellungen.akzente.teal',
-  green: 'einstellungen.akzente.green',
   amber: 'einstellungen.akzente.amber',
+  'moss-sand': 'einstellungen.akzente.mossSand',
+  'plum-gold': 'einstellungen.akzente.plumGold',
+  'sage-gold': 'einstellungen.akzente.sageGold',
+  'red-ivory': 'einstellungen.akzente.redIvory',
+  'dove-chalk': 'einstellungen.akzente.doveChalk',
+  'sage-yellow': 'einstellungen.akzente.sageYellow',
+  'plum-ice': 'einstellungen.akzente.plumIce',
+  'dove-silver': 'einstellungen.akzente.doveSilver',
+  violet: 'einstellungen.akzente.violet',
   berry: 'einstellungen.akzente.berry',
 };
 

@@ -316,14 +316,14 @@ describe('Development Guidelines 8.2 no data lost by updates', () => {
         error: 'session-active',
       });
       await db.session.clear();
-      expect(await settings.change({ hidesCatan: true, theme: 'ocean' })).toMatchObject({
+      expect(await settings.change({ hidesCatan: true, theme: 'felt' })).toMatchObject({
         ok: true,
       });
 
       expect(await settingsRepository(db).get()).toEqual({
         ...DEFAULT_SETTINGS,
         hidesCatan: true,
-        theme: 'ocean',
+        theme: 'felt',
       });
       expect(await userDataOf(db)).toEqual(before);
       expect((await db.meta.get('state'))?.value).toEqual({

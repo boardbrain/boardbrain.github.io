@@ -2,28 +2,32 @@ import { useReducedMotion } from 'motion/react';
 import {
   useEffect,
   useEffectEvent,
+  useId,
   useRef,
   useState,
   useSyncExternalStore,
   useTransition,
 } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import type { AppSettings } from '@/core/settings';
+import { defaultAccent, type SettingsChanges } from '@/core/settings';
 import { formatDateTime } from '@/i18n/format';
 import { t } from '@/i18n/t';
 import { useCurrentSession, useGroups, useSettings } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
-import { ChevronIcon, InfoIcon, PulseIcon } from '@/ui/components/Icons';
+import { ChevronDownIcon, ChevronIcon, InfoIcon, PulseIcon } from '@/ui/components/Icons';
 import { cx } from '@/ui/components/classNames';
 import { lightUp } from '@/ui/components/lightUp';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { SwitchRow } from '@/ui/components/SwitchRow';
+import { Unfold } from '@/ui/components/Unfold';
 import { IconBox } from '@/ui/views/data/MarkRow';
 import overview from '@/ui/views/management/Overview.module.css';
 import { EndMatchDialog } from '@/ui/views/match/EndMatchDialog';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import { NewsSheet } from '@/ui/views/news/NewsSheet';
 import { newsOf } from '@/ui/views/news/releaseNews';
+import { AccentDot } from './AccentDot';
+import { DesignChoice } from './DesignChoice';
 import { themeName } from './settingNames';
 import { highlightedSetting } from './settingsLink';
 import styles from './SettingsView.module.css';
@@ -45,9 +49,7 @@ type Dialog = 'warning' | 'lock' | 'end' | 'news';
 /**
  * The area "Einstellungen" `#/einstellungen` (Architecture 13.1, design I6-B A3): the switches
  * first, then the look and the app with version, build and the way to the diagnostics (G1), in
- * boxes without headings (PO 19.12.2026). The
- * page shows all of I6 from the start; what a later bundle brings (I6-C) is greyed and not
- * tappable, without a note that could shift the page (PO 18.12.). "Bildschirm beim Notizblock an"
+ * boxes without headings (PO 19.12.2026). "Bildschirm beim Notizblock an"
  * is greyed with the reason where the device cannot do it (US-NB-06 AK-4, design I6-B2 H1); the
  * version opens "Was ist neu?" (US-UP-03 AK-3). "Ich hasse Catan!"
  * asks before it hides Catan (US-SP-05 AK-1, AK-2, W1) and cannot be switched on during a Catan
@@ -60,6 +62,8 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
   const running = useCurrentSession(db);
   const groups = useGroups(db);
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [isDesignOpen, setIsDesignOpen] = useState(false);
+  const designId = useId();
   const [, startTransition] = useTransition();
   const location = useLocation();
   const navigate = useNavigate();
@@ -88,7 +92,7 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
     return <main className={styles.page} />;
   }
 
-  function change(changes: Partial<AppSettings>): void {
+  function change(changes: SettingsChanges): void {
     startTransition(async () => {
       const result = await settings.change(changes);
       // US-SP-05 AK-8: a match started in another window in the meantime.
@@ -186,20 +190,33 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
       </div>
 
       <div className={styles.column}>
-        {/* I6-C: greyed until the designs can be chosen; the row will fold the choice out. */}
+        {/* US-GB-01, design I6-C A1: the row folds the choice out. */}
         <ul className={overview.rows}>
           <li>
-            <div className={cx(overview.row, styles.later)} aria-disabled="true">
+            <PressableButton
+              type="button"
+              className={cx(overview.row, styles.rowButton)}
+              aria-expanded={isDesignOpen}
+              aria-controls={designId}
+              onClick={() => {
+                setIsDesignOpen(!isDesignOpen);
+              }}
+            >
               <span className={overview.rowText}>
                 <strong className={overview.rowTitle}>{t('einstellungen.namen.theme')}</strong>
               </span>
               <span className={styles.value}>
                 {t('einstellungen.designWert', { design: themeName(current.theme) })}
-                <span className={styles.accentDot} />
+                <AccentDot accent={current.accent ?? defaultAccent(current.theme)} isSmall />
               </span>
-              <span className={overview.chevron}>
-                <ChevronIcon size={CHEVRON_SIZE} />
+              <span className={cx(overview.chevron, isDesignOpen && styles.up)}>
+                <ChevronDownIcon size={CHEVRON_SIZE} />
               </span>
+            </PressableButton>
+            <div id={designId}>
+              <Unfold isOpen={isDesignOpen}>
+                <DesignChoice settings={current} onChange={change} />
+              </Unfold>
             </div>
           </li>
         </ul>

@@ -1,7 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { ScreenKeeper } from '@/app/ports';
+import type { BoardBrainDb } from '@/infra/db/database';
 import { renderWithApp } from '@tests/support/renderWithApp';
 import { SettingsView } from './SettingsView';
 
@@ -151,16 +152,117 @@ describe('US-UP-03 AK-3 "Was ist neu?" at the version', () => {
   });
 });
 
-describe('Design I6-B A3: the whole page of I6 from the start', () => {
-  it('shows the design of I6-C greyed and not tappable, without a note', async () => {
-    renderWithApp(<SettingsView build={BUILD} />);
+describe('US-GB-01 designs and accent colour (design I6-C)', () => {
+  const storedLook = async (db: BoardBrainDb): Promise<unknown> =>
+    (await db.meta.get('settings'))?.value;
 
-    expect(await screen.findByText('Holz ·')).toBeInTheDocument();
+  async function openDesign(user: UserEvent): Promise<void> {
+    await user.click(await screen.findByRole('button', { name: /^Design/u }));
+  }
+  const accents = (): HTMLElement => screen.getByRole('radiogroup', { name: 'Akzentfarbe' });
+  const accentNames = (): readonly (string | null)[] =>
+    within(accents())
+      .getAllByRole('radio')
+      .map((radio) => radio.getAttribute('aria-label'));
+
+  it('names the chosen design in its row, folded in at first', async () => {
+    const user = userEvent.setup();
+    renderWithApp(<SettingsView build={BUILD} />);
+    const row = await screen.findByRole('button', { name: /^Design/u });
+    expect(row).toHaveTextContent('Holz ·');
+    expect(row).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     // PO 19.12.2026: no headings below the title
     expect(screen.getAllByRole('heading').map((heading) => heading.textContent)).toEqual([
       'Einstellungen',
     ]);
-    expect(screen.queryByRole('button', { name: /Design/u })).not.toBeInTheDocument();
-    expect(screen.queryByText(/später|bald|kommt/iu)).not.toBeInTheDocument();
+
+    await user.click(row);
+    expect(row).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      within(screen.getByRole('radiogroup', { name: 'Design' }))
+        .getAllByRole('radio')
+        .map((radio) => radio.textContent),
+    ).toEqual(['HolzEmpfohlen', 'Filz', 'Schiefer', 'Samt']);
+    expect(screen.getByRole('radio', { name: 'Holz, empfohlen' })).toBeChecked();
+  });
+
+  it('AK-2: offers the colours of the design with their names, the standard marked', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<SettingsView build={BUILD} />);
+    await openDesign(user);
+    expect(accentNames()).toEqual([
+      'Bernstein, Standard, empfohlen',
+      'Moos und Sand',
+      'Pflaume und Gold',
+    ]);
+    expect(within(accents()).getByText('Moos und Sand')).toBeInTheDocument();
+    expect(
+      within(accents()).getByRole('radio', { name: 'Bernstein, Standard, empfohlen' }),
+    ).toBeChecked();
+
+    await user.click(within(accents()).getByRole('radio', { name: 'Pflaume und Gold' }));
+    await waitFor(() => {
+      expect(within(accents()).getByRole('radio', { name: 'Pflaume und Gold' })).toBeChecked();
+    });
+    expect(await storedLook(db)).toMatchObject({ accent: 'plum-gold' });
+
+    // The standard is stored as "none chosen".
+    await user.click(
+      within(accents()).getByRole('radio', { name: 'Bernstein, Standard, empfohlen' }),
+    );
+    await waitFor(async () => {
+      expect(await storedLook(db)).toMatchObject({ accent: null });
+    });
+    expect(await screen.findByText('Bernstein · Standard')).toBeInTheDocument();
+  });
+
+  it('AK-1, AK-2, AK-3: another design is stored and brings its own accent back', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<SettingsView build={BUILD} />);
+    await db.meta.put({ key: 'settings', value: { theme: 'wood', accent: 'moss-sand' } });
+    await openDesign(user);
+    await waitFor(() => {
+      expect(within(accents()).getByRole('radio', { name: 'Moos und Sand' })).toBeChecked();
+    });
+
+    // Tapping the chosen design again changes nothing.
+    await user.click(screen.getByRole('radio', { name: 'Holz, empfohlen' }));
+    expect(await storedLook(db)).toEqual({ theme: 'wood', accent: 'moss-sand' });
+
+    await user.click(screen.getByRole('radio', { name: 'Schiefer' }));
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: 'Schiefer' })).toBeChecked();
+    });
+    expect(await storedLook(db)).toEqual({ theme: 'slate', accent: null });
+    expect(screen.getByRole('button', { name: /^Design/u })).toHaveTextContent('Schiefer ·');
+    expect(accentNames()).toEqual([
+      'Bernstein, Standard',
+      'Taubenblau und Kreide',
+      'Salbei und Kreidegelb',
+      'Pflaume und Kreideblau',
+    ]);
+  });
+
+  it('AK-5: "Glas" stands there once it was found, with its own colours', async () => {
+    const user = userEvent.setup();
+    const { db } = renderWithApp(<SettingsView build={BUILD} />);
+    await openDesign(user);
+    expect(screen.queryByRole('radio', { name: 'Glas' })).not.toBeInTheDocument();
+
+    await db.meta.put({ key: 'settings', value: { hasGlass: true } });
+    const glass = await screen.findByRole('radio', { name: 'Glas' });
+    // J1: the joker lies in the corner of this tile only.
+    expect(within(glass).getByTestId('joker')).toBeInTheDocument();
+    expect(screen.getAllByTestId('joker')).toHaveLength(1);
+    await user.click(glass);
+    await waitFor(() => {
+      expect(accentNames()).toEqual(['Violett, Standard', 'Beere', 'Bernstein']);
+    });
+    await user.click(screen.getByRole('radio', { name: 'Filz' }));
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: 'Filz' })).toBeChecked();
+    });
+    expect(screen.getByRole('radio', { name: 'Glas' })).toBeInTheDocument();
   });
 });

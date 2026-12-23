@@ -40,6 +40,7 @@ export const de = {
     titel: 'Start',
     partie: 'Partie',
     partieLaeuft: '{spiel} · {tisch}',
+    logo: 'Logo von BoardBrain',
     naechsterHinweis: 'Nächster Hinweis, {nummer} von {anzahl}',
     hinweisZaehler: '{nummer}/{anzahl}',
   },
@@ -1628,6 +1629,12 @@ export const de = {
     bildschirmNie: 'Geht auf diesem Gerät nicht',
     bildschirmAbgelehnt: 'Gerät lehnt es gerade ab',
     freundlichHinweis: 'Ohne Durststrecken und „Letzter“',
+    // US-GB-01 AK-2: the default accent of the design.
+    akzentStandard: '{name}, Standard',
+    // Design I6-C E1: the design and the colour the app recommends, on the sign and as a name.
+    empfohlen: 'Empfohlen',
+    empfohlenName: '{name}, empfohlen',
+    akzentWert: '{name} · Standard',
     // The chosen design, followed by a dot in the accent colour.
     designWert: '{design} ·',
     // US-UP-01 AK-5.
@@ -1649,22 +1656,34 @@ export const de = {
     },
     designs: {
       wood: 'Holz',
-      ocean: 'Tiefsee',
-      forest: 'Wald',
+      felt: 'Filz',
+      slate: 'Schiefer',
+      velvet: 'Samt',
       glass: 'Glas',
     },
     akzente: {
       standard: 'Standard',
-      indigo: 'Indigo',
-      blue: 'Blau',
-      teal: 'Türkis',
-      green: 'Grün',
       amber: 'Bernstein',
+      // E-112: button and symbols in two colours
+      mossSand: 'Moos und Sand',
+      plumGold: 'Pflaume und Gold',
+      sageGold: 'Salbei und Gold',
+      redIvory: 'Rot und Elfenbein',
+      doveChalk: 'Taubenblau und Kreide',
+      sageYellow: 'Salbei und Kreidegelb',
+      plumIce: 'Pflaume und Kreideblau',
+      doveSilver: 'Taubenblau und Silber',
+      // Only in "Glas"
+      violet: 'Violett',
       berry: 'Beere',
     },
     an: 'an',
     aus: 'aus',
     statt: '{name}: {neu} statt {alt}',
+    // US-GB-01 AK-5: the hidden design in the question of an import and once it is found.
+    glasDabei: 'Design „Glas“ freigeschaltet',
+    glasTitel: 'Joker gezogen!',
+    glasText: 'Neues Design: „Glas“',
   },
   diagnose: {
     titel: 'Diagnose',
@@ -1786,7 +1805,11 @@ export const de = {
     nein: 'nein',
     unbekannt: 'unbekannt',
     einstellungen: 'Einstellungen',
-    catan: 'Ich hasse Catan!',
+    // US-GB-01 AK-6: only once the hidden design is found.
+    glas: '„Glas“',
+    glasGefunden: 'gefunden',
+    jokerZuruecklegen: 'Joker zurücklegen',
+    jokerZurueckgelegt: 'Joker zurückgelegt',
     an: 'an',
     aus: 'aus',
   },
