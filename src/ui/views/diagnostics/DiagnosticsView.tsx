@@ -31,7 +31,6 @@ import {
   type BuildInfo,
   type DiagnosticsBlock,
   type DiagnosticsInput,
-  type DiagnosticsRow,
   type Tone,
 } from './diagnosticsModel';
 import styles from './DiagnosticsView.module.css';
@@ -58,39 +57,25 @@ const TONE_CLASS: Readonly<Record<Tone, string | undefined>> = {
 
 function Rows({
   block,
-  belowDesign,
+  children,
 }: {
   readonly block: DiagnosticsBlock;
-  readonly belowDesign: ReactNode;
+  readonly children?: ReactNode;
 }): React.JSX.Element {
   const rows = block.rows.filter((line) => line.isReportOnly !== true);
-  const cut = rows.findIndex((line) => line.id === 'design') + 1;
   return (
     <div className={styles.block}>
       {block.title !== undefined && <h3 className={styles.blockTitle}>{block.title}</h3>}
-      <div className={styles.lines}>
-        {cut > 0 && (
-          <>
-            <Lines rows={rows.slice(0, cut)} />
-            {belowDesign}
-          </>
-        )}
-        <Lines rows={rows.slice(cut)} />
-      </div>
+      <dl className={styles.list}>
+        {rows.map((line) => (
+          <div key={line.label} className={line.isLong === true ? styles.longRow : styles.row}>
+            <dt>{line.label}</dt>
+            <dd className={TONE_CLASS[line.tone]}>{line.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {children}
     </div>
-  );
-}
-
-function Lines({ rows }: { readonly rows: readonly DiagnosticsRow[] }): React.JSX.Element {
-  return (
-    <dl className={styles.list}>
-      {rows.map((line) => (
-        <div key={line.label} className={line.isLong === true ? styles.longRow : styles.row}>
-          <dt>{line.label}</dt>
-          <dd className={TONE_CLASS[line.tone]}>{line.value}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }
 
@@ -382,11 +367,9 @@ export function DiagnosticsView({
             >
               {/* At most one block of a group has no title. */}
               {group.blocks.map((block) => (
-                <Rows
-                  key={block.title ?? group.id}
-                  block={block}
-                  belowDesign={<GlassRow settings={settings} />}
-                />
+                <Rows key={block.title ?? group.id} block={block}>
+                  {block.id === 'settings' && <GlassRow settings={settings} />}
+                </Rows>
               ))}
             </Group>
           ))}

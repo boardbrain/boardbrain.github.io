@@ -292,8 +292,8 @@ describe('Architecture 13.1, K-9 diagnostics view', () => {
     });
     const putBack = await within(app).findByRole('button', { name: 'Joker zurücklegen' });
     expect(valueOf(app, 'Akzentfarbe')).toHaveTextContent('Beere');
-    // It stands right below the design (PO 23.12.2026).
-    expect(app).toHaveTextContent(/DesignGlas„Glas“Joker zurücklegenAkzentfarbeBeere/u);
+    // It stands last, below design and accent (PO 23.12.2026).
+    expect(app).toHaveTextContent(/DesignGlasAkzentfarbeBeere„Glas“Joker zurücklegenBuilds/u);
 
     fireEvent.click(putBack);
     await waitFor(() => {

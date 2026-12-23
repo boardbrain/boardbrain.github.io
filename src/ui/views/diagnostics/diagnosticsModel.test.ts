@@ -126,11 +126,11 @@ describe('K-46 groups of the diagnostics', () => {
         ?.rows.map((line) => `${line.label}: ${line.value}`) ?? [];
 
     expect(linesOf({})).toEqual([
-      'Design: Holz',
-      'Akzentfarbe: Bernstein · Standard',
       'Ich hasse Catan!: an',
       'Bildschirm beim Notizblock: aus',
       'Freundliche Statistik: aus',
+      'Design: Holz',
+      'Akzentfarbe: Bernstein · Standard',
     ]);
     // US-GB-01 AK-6: "Glas" is named only once it was found.
     const all = linesOf({
@@ -141,12 +141,12 @@ describe('K-46 groups of the diagnostics', () => {
       friendlyStatistics: true,
     });
     expect(all).toEqual([
-      'Design: Filz',
-      '„Glas“: gefunden',
-      'Akzentfarbe: Salbei und Gold',
       'Ich hasse Catan!: an',
       'Bildschirm beim Notizblock: an',
       'Freundliche Statistik: an',
+      'Design: Filz',
+      'Akzentfarbe: Salbei und Gold',
+      '„Glas“: gefunden',
     ]);
     // A new setting needs its line here too.
     expect(all).toHaveLength(SETTING_NAMES.length);

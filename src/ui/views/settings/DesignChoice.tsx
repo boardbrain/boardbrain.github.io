@@ -79,7 +79,7 @@ function recommendedName(name: string): string {
   return t('einstellungen.empfohlenName', { name });
 }
 
-// A small sign on the tile and below the colour (E1); the label of the control says the same.
+// A small sign on the upper edge (design I6-C E1); the label of the control says the same.
 function Sign(): React.JSX.Element {
   return (
     <span className={styles.sign} aria-hidden="true">

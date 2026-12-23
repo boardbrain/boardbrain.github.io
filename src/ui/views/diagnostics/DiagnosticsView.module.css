@@ -209,18 +209,14 @@
   border-top: 1px solid var(--color-border);
 }
 
-/* The lines after the joker, or after the design without it. */
-.lines > .list:not(:first-child) {
-  border-top: 1px solid var(--color-border);
-}
-
-/* A row whose value is a button, between two lists. */
+/* A row whose value is a button, divided from the list above it. */
 .actionRow {
   display: flex;
   gap: var(--space-4);
   align-items: center;
   justify-content: space-between;
   padding: var(--space-2) 0;
+  margin-top: calc(-1 * var(--space-1));
   color: var(--color-text-muted);
   border-top: 1px solid var(--color-border);
 }
