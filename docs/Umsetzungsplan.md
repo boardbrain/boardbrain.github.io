@@ -121,7 +121,7 @@
 | 0.106 | 22.12.2026 | I6-B2 umgesetzt (#129): „Was ist neu?“ mit früheren Versionen, „Bildschirm beim Notizblock an“, „Freundliche Statistik“ (Entscheidungen des Product Owners aus zwei Designrunden, Anforderungsdokumentation 0.52, E-108 bis E-110; Spezifikation 0.52; Architektur 0.93); der Schalter leuchtet nach einem Hinweis wieder auf; Texte zum Testen für 0.5.0 und 0.4.0 bis zum Release 0.6.0 (2, 12) |
 | 0.107 | 23.12.2026 | I6-C umgesetzt (#130): Designs „Holz“, „Filz“, „Schiefer“ und „Samt“, Akzentfarben je Design und das versteckte „Glas“ (Entscheidungen des Product Owners aus den Designrunden, Anforderungsdokumentation 0.53, E-111 bis E-114; Spezifikation 0.53; Architektur 0.94, ADR-037) (2, 12) |
 | 0.108 | 23.12.2026 | K-51 erledigt mit dem versteckten „Glas“ aus I6-C; neu und umgesetzt K-52 Linie der Meldungen ruckelt beim Wechsel des Designs (#131) (6, 12) |
-| 0.109 | 23.12.2026 | I6-D umgesetzt (#132): Hover am PC, Druck in der aufgefächerten Kartenhand, neue Seiten blenden kurz ein (Architektur 0.96, Abnahme-Checkliste 0.14); der Kopf beim Hochscrollen wird ein eigenes Bündel I6-D2 (Entscheidungen des Product Owners aus zwei Designrunden) (2, 12) |
+| 0.109 | 23.12.2026 | I6-D umgesetzt (#132): Hover am PC, Druck in der aufgefächerten Kartenhand, die alte Seite blendet in die neue über (Architektur 0.96, Abnahme-Checkliste 0.14); der Kopf beim Hochscrollen wird ein eigenes Bündel I6-D2 (Entscheidungen des Product Owners aus zwei Designrunden) (2, 12) |
 
 ## 1. Zweck
 
@@ -917,7 +917,7 @@ Ergebnis: Einstellungen und Feinschliff; danach die Vorabversion 0.6.0 (Zeile 8a
 - **Inhalt:** Hover am PC (NFA-GB-04) und ein weicherer Druckzustand (offener Punkt aus K-4: Fassungen K1 bis K4, Verzögerung 0 bis 120 ms aus `touch-preview.html`); fester Kopf auf langen Seiten (offener Punkt aus I3-C: nur die Reiter haften, kompakter Kopf beim Scrollen oder so lassen), auf allen betroffenen Seiten gleich.
 - **Designrunde:** Vorschau auf dem S26 mit einer langen Ergebnisliste; Hover am PC.
 - **Tests:** je nach Wahl; Hover am PC in `docs/Abnahme-Checkliste.md` (NFA-GB-04 wird von Hand geprüft).
-- **Ergebnis der Designrunden (23.12.2026):** Runde 1: Hover dezent (H1), Druck bleibt wie seit K-4 und ohne Verzögerung (D0), die Kartenhand hebt sich beim Drücken auch aufgefächert, neue Seiten blenden kurz ein (S1), der Kopf kommt beim Hochscrollen (K3). Runde 2 nur zum Kopf, siehe I6-D2. Aufgeteilt in zwei PRs, weil der Kopf fast alle Seiten betrifft.
+- **Ergebnis der Designrunden (23.12.2026):** Runde 1: Hover dezent (H1), Druck bleibt wie seit K-4 und ohne Verzögerung (D0), die Kartenhand hebt sich beim Drücken auch aufgefächert, neue Seiten blenden kurz ein (S1), der Kopf kommt beim Hochscrollen (K3). Runde 2 nur zum Kopf, siehe I6-D2. Aufgeteilt in zwei PRs, weil der Kopf fast alle Seiten betrifft. Rückmeldung aus der Abnahme (23.12.2026): Das kurze Einblenden wirkte teils wie Flackern, weil der Bildschirm bei jedem Wechsel kurz fast leer war; jetzt bleibt die alte Seite stehen, bis die neue gefüllt ist, und verblasst dann über ihr.
 
 ### I6-D2 Kopf beim Hochscrollen *(neu in 0.109)*
 

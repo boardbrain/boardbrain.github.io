@@ -1,0 +1,7 @@
+/* The page left, on top of the new one while it fades away (design I6-D S1), below the card hand. */
+.leaving {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}

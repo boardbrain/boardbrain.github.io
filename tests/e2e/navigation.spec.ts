@@ -128,59 +128,6 @@ test.describe('Architecture 13.1 app frame and navigation (design D-3)', () => {
     );
   });
 
-  // Clicks a control of the main navigation or a tab and returns the opacity of the view area in
-  // every frame since the heading `heading` is there, for 0.6 s.
-  function opacitiesAfterClick(page: Page, name: string, heading: string): Promise<number[]> {
-    return page.evaluate(
-      async ([wanted, title]) => {
-        const control = Array.from(
-          document.querySelectorAll<HTMLElement>('nav a, [role="tab"]'),
-        ).find((element) => element.textContent.trim() === wanted);
-        const seen: number[] = [];
-        const start = performance.now();
-        control?.click();
-        while (performance.now() - start < 600) {
-          await new Promise((resolve) => requestAnimationFrame(resolve));
-          const main = document.querySelector('main');
-          if (main?.parentElement && main.querySelector('h1')?.textContent === title) {
-            seen.push(Number(getComputedStyle(main.parentElement).opacity));
-          }
-        }
-        return seen;
-      },
-      [name, heading],
-    );
-  }
-
-  test('design I6-D S1: a new page fades in, another tab does not', async ({ page }) => {
-    await page.goto('/#/verwaltung');
-    await expect(page.getByRole('heading', { level: 1, name: 'Verwaltung' })).toBeVisible();
-
-    const newPage = await opacitiesAfterClick(page, 'Daten', 'Daten');
-    expect(newPage[0]).toBeLessThan(1);
-    expect(newPage.at(-1)).toBe(1);
-    // It only gets more visible: no flash of the full page before.
-    expect(newPage).toEqual([...newPage].sort((a, b) => a - b));
-
-    const newTab = await opacitiesAfterClick(page, 'Sicherung', 'Daten');
-    await expect(page.getByRole('tab', { name: 'Sicherung' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
-    expect(Math.min(...newTab)).toBe(1);
-  });
-
-  test('design I6-D S1: a new page can be used at once, while it still fades in', async ({
-    page,
-  }) => {
-    await page.goto('/#/verwaltung');
-    await page.getByRole('link', { name: /^Spiele: / }).click();
-    await page.getByRole('button', { name: 'Zurück' }).click();
-    await page.getByRole('link', { name: /^Personen: / }).click();
-
-    await expect(page.getByRole('heading', { level: 1, name: 'Personen' })).toBeVisible();
-  });
-
   test('NFA-GB-04: a pressed card of the fanned hand rises (I6-D)', async ({ page }) => {
     await page.goto('/');
     const hand = page.getByRole('navigation', { name: 'Hauptnavigation' });
@@ -214,6 +161,66 @@ test.describe('Architecture 13.1 app frame and navigation (design D-3)', () => {
       expect((await overflow(page)).horizontal).toBeLessThanOrEqual(0);
     });
   }
+});
+
+test.describe('design I6-D S1: the change of page', () => {
+  test.use({ isLeavingPageShown: true });
+
+  // Clicks a control of the main navigation or a tab and watches every frame for 0.6 s: how visible
+  // the more visible one of both pages is, and whether the page left is still there.
+  function framesAfterClick(
+    page: Page,
+    name: string,
+  ): Promise<{ visible: number; isLeaving: boolean }[]> {
+    return page.evaluate(async (wanted) => {
+      const control = Array.from(
+        document.querySelectorAll<HTMLElement>('nav a, [role="tab"]'),
+      ).find((element) => element.textContent.trim() === wanted);
+      const opacityOf = (main: Element | null): number =>
+        main?.parentElement ? Number(getComputedStyle(main.parentElement).opacity) : 0;
+      const seen: { visible: number; isLeaving: boolean }[] = [];
+      const start = performance.now();
+      control?.click();
+      while (performance.now() - start < 600) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const left = document.querySelector('[data-page="leaving"] > main');
+        const shown = document.querySelector('div:not([data-page]) > main');
+        seen.push({
+          visible: Math.max(opacityOf(left), opacityOf(shown)),
+          isLeaving: left !== null,
+        });
+      }
+      return seen;
+    }, name);
+  }
+
+  test('a page dissolves into the next, another tab does not', async ({ page }) => {
+    await page.goto('/#/verwaltung');
+    await expect(page.getByRole('heading', { level: 1, name: 'Verwaltung' })).toBeVisible();
+
+    const newPage = await framesAfterClick(page, 'Daten');
+    await expect(page.getByRole('heading', { level: 1, name: 'Daten' })).toBeVisible();
+    expect(newPage.some((frame) => frame.isLeaving)).toBe(true);
+    expect(newPage.at(-1)?.isLeaving).toBe(false);
+    // The screen is never empty, not even half: that would flicker.
+    expect(Math.min(...newPage.map((frame) => frame.visible))).toBe(1);
+
+    const newTab = await framesAfterClick(page, 'Sicherung');
+    await expect(page.getByRole('tab', { name: 'Sicherung' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(newTab.some((frame) => frame.isLeaving)).toBe(false);
+  });
+
+  test('a new page can be used at once, while the old one still fades away', async ({ page }) => {
+    await page.goto('/#/verwaltung');
+    await page.getByRole('link', { name: /^Spiele: / }).click();
+    await page.getByRole('button', { name: 'Zurück' }).click();
+    await page.getByRole('link', { name: /^Personen: / }).click();
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Personen' })).toBeVisible();
+  });
 });
 
 test.describe('NFA-PL-04 phones in landscape', () => {
