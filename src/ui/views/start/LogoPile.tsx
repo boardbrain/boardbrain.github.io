@@ -6,7 +6,7 @@ import { useSettings } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { Logo } from '@/ui/components/Logo';
 import { FRONT } from '@/ui/components/logoShape';
-import { useMessages } from '@/ui/components/MessageHost';
+import { LOOK_HOLD_MS, useMessages } from '@/ui/components/MessageHost';
 import { PressableButton } from '@/ui/components/Pressable';
 import { DealtCard } from './DealtCard';
 import {
@@ -92,6 +92,7 @@ export function LogoPile({ size }: { readonly size: number }): React.JSX.Element
         title: t('einstellungen.glasTitel'),
         text: t('einstellungen.glasText'),
         durationMs: FOUND_MESSAGE_MS,
+        holdMs: LOOK_HOLD_MS,
       });
     });
   }

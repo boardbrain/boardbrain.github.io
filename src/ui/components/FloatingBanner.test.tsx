@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FloatingBanner } from './FloatingBanner';
 
-function renderBanner(onAction = vi.fn()): { onClose: ReturnType<typeof vi.fn> } {
+function renderBanner(onAction = vi.fn(), holdMs?: number): { onClose: ReturnType<typeof vi.fn> } {
   const onClose = vi.fn();
   render(
     <FloatingBanner
@@ -10,6 +10,7 @@ function renderBanner(onAction = vi.fn()): { onClose: ReturnType<typeof vi.fn> }
       text="Stand von heute, 22:31 wiederhergestellt"
       action={{ label: 'Rückgängig', onClick: onAction }}
       durationMs={10_000}
+      holdMs={holdMs}
       onClose={onClose}
     />,
   );
@@ -29,6 +30,15 @@ describe('Architecture 13.6 a transient bar at the top (design I4-C U1, X1)', ()
     const { onClose } = renderBanner();
 
     await act(() => vi.advanceTimersByTimeAsync(9_900));
+    expect(onClose).not.toHaveBeenCalled();
+    await act(() => vi.advanceTimersByTimeAsync(200));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('its time starts later if it is to wait, e.g. for a change of the design', async () => {
+    const { onClose } = renderBanner(vi.fn(), 800);
+
+    await act(() => vi.advanceTimersByTimeAsync(10_700));
     expect(onClose).not.toHaveBeenCalled();
     await act(() => vi.advanceTimersByTimeAsync(200));
     expect(onClose).toHaveBeenCalledTimes(1);

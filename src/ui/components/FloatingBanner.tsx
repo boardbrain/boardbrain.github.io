@@ -11,7 +11,7 @@ import styles from './FloatingBanner.module.css';
  * X1, Architecture 13.6): it goes on its own after `durationMs`, a line below shows the time
  * left. Swiping it up or sideways or a tap on its text closes it at once; the button in it does
  * its own thing. Render it in `AnimatePresence` with a key per message, so a new message starts
- * its time anew. Its symbol sits on a circle, orange or yellow for a warning, like the trophy of
+ * its time anew. `holdMs` lets the time start later, with the line still full. Its symbol sits on a circle, orange or yellow for a warning, like the trophy of
  * the card after storing a result (design I4-D K1, one look for all floating messages). On the
  * start it lies exactly over the place of logo and hints, as wide as it (K-37 T2).
  */
@@ -22,6 +22,7 @@ export function FloatingBanner({
   text,
   action,
   durationMs,
+  holdMs = 0,
   isOverStart = false,
   onClose,
 }: {
@@ -33,6 +34,8 @@ export function FloatingBanner({
   readonly text: string;
   readonly action?: { readonly label: string; readonly onClick: () => void } | undefined;
   readonly durationMs: number;
+  /** How long the message waits before its time starts. */
+  readonly holdMs?: number | undefined;
   /** Whether the start is shown, so the message covers its hints and never "Notizblock". */
   readonly isOverStart?: boolean;
   readonly onClose: () => void;
@@ -45,11 +48,11 @@ export function FloatingBanner({
 
   // External system: the clock. The message goes once it could be read.
   useEffect(() => {
-    const timer = setTimeout(onTimeUp, durationMs);
+    const timer = setTimeout(onTimeUp, holdMs + durationMs);
     return () => {
       clearTimeout(timer);
     };
-  }, [durationMs]);
+  }, [durationMs, holdMs]);
 
   return (
     <m.div
@@ -81,13 +84,14 @@ export function FloatingBanner({
             {action.label}
           </PressableButton>
         )}
+        {/* As a whole `transform` the browser moves the line itself, even while the page is busy. */}
         {!isReduced && (
           <m.span
             className={styles.timeline}
             aria-hidden="true"
-            initial={{ scaleX: 1 }}
-            animate={{ scaleX: 0 }}
-            transition={{ duration: durationMs / 1000, ease: 'linear' }}
+            initial={{ transform: 'scaleX(1)' }}
+            animate={{ transform: 'scaleX(0)' }}
+            transition={{ delay: holdMs / 1000, duration: durationMs / 1000, ease: 'linear' }}
           />
         )}
       </m.div>
