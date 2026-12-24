@@ -166,8 +166,10 @@ test.describe('Architecture 13.1 app frame and navigation (design D-3)', () => {
 test.describe('design I6-D S1: the change of page', () => {
   test.use({ isLeavingPageShown: true });
 
-  // Clicks a control of the main navigation or a tab and watches every frame for 0.6 s: how visible
-  // the more visible one of both pages is, and whether the page left is still there.
+  // Clicks a control of the main navigation or a tab and watches every frame for 0.6 s, or longer
+  // until the page left is gone: how visible the more visible one of both pages is, and whether the
+  // page left is still there. WebKit on GitHub now and then draws only two frames in a second (K-30);
+  // a page that never goes ends the watch after 8 s and is still there in the last frame.
   function framesAfterClick(
     page: Page,
     name: string,
@@ -181,7 +183,11 @@ test.describe('design I6-D S1: the change of page', () => {
       const seen: { visible: number; isLeaving: boolean }[] = [];
       const start = performance.now();
       control?.click();
-      while (performance.now() - start < 600) {
+      const isWatching = (): boolean => {
+        const elapsed = performance.now() - start;
+        return elapsed < 600 || (seen.at(-1)?.isLeaving === true && elapsed < 8000);
+      };
+      while (isWatching()) {
         await new Promise((resolve) => requestAnimationFrame(resolve));
         const left = document.querySelector('[data-page="leaving"] > main');
         const shown = document.querySelector('div:not([data-page]) > main');

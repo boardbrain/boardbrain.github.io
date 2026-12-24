@@ -110,6 +110,8 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
   });
 
   test('management, tables and persons', async ({ page }) => {
+    // Many pages, each with its checks: on WebKit on GitHub close to the usual 30 s.
+    test.slow();
     await seedBoundary(page);
     for (const hash of [
       '/',
@@ -568,6 +570,9 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
   });
 
   test('I6-C: the design folded out with every accent, and pages in "Glas"', async ({ page }) => {
+    // Five designs and six pages, each with its checks: with a pause in drawing (K-30) WebKit on
+    // GitHub needs longer than the usual 30 s.
+    test.slow();
     await seedBoundary(page);
     // "Glas" is hidden in the logo (US-GB-01 AK-5); by keyboard, as hints may lie over it.
     await page.goto('/#/');
