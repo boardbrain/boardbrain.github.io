@@ -459,21 +459,25 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
     await page.addInitScript(() => {
       const start = document.startViewTransition.bind(document);
       let count = 0;
+      const movingNow = (): string[] =>
+        document
+          .getAnimations()
+          .flatMap(({ effect }) =>
+            effect instanceof KeyframeEffect &&
+            effect.pseudoElement === '::view-transition-new(root)'
+              ? Object.keys(effect.getKeyframes()[0] ?? {})
+              : [],
+          );
       document.startViewTransition = (update) => {
         const transition = start(update);
         transition.ready.then(
           () => {
-            // Motion sets its own animations up at the same moment.
+            // The fade of the browser stands from here on, Motion sets its own animations up at the
+            // same moment. Look at both: on a slow machine the fade can be over by the second look.
+            const atStart = movingNow();
             setTimeout(() => {
               count += 1;
-              const moving = document
-                .getAnimations()
-                .flatMap(({ effect }) =>
-                  effect instanceof KeyframeEffect &&
-                  effect.pseudoElement === '::view-transition-new(root)'
-                    ? Object.keys(effect.getKeyframes()[0] ?? {})
-                    : [],
-                );
+              const moving = [...atStart, ...movingNow()];
               const kind = moving.includes('clipPath')
                 ? 'circle'
                 : moving.includes('opacity')
@@ -553,14 +557,24 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
       await expect(logo(page)).toBeVisible();
     }
 
+    // Taps count as one row only if less than 1.5 s lie between them. A locator waits before each
+    // tap until the logo rests, which takes longer on a slow machine; so only the first one waits.
+    async function tapLogo(page: Page, times: number): Promise<void> {
+      await logo(page).click();
+      const box = await logo(page).boundingBox();
+      const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+      const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
+      for (let tap = 1; tap < times; tap += 1) {
+        await page.mouse.click(x, y);
+      }
+    }
+
     test('five taps in a row find "Glas", which spreads as a circle and stays', async ({
       page,
     }) => {
       const flow = await watchFlows(page);
       await openStart(page);
-      for (let tap = 0; tap < 5; tap += 1) {
-        await logo(page).click();
-      }
+      await tapLogo(page, 5);
       await expect(found(page)).toBeVisible();
       await expect(page.getByText('Neues Design: „Glas“')).toBeVisible();
       await expect(root(page)).toHaveAttribute('data-theme', 'glass');
@@ -584,9 +598,7 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
 
       // Found once, further taps only deal cards.
       await openStart(page);
-      for (let tap = 0; tap < 7; tap += 1) {
-        await logo(page).click();
-      }
+      await tapLogo(page, 7);
       await expect(dealt(page)).not.toHaveCount(0);
       await expect(dealt(page)).toHaveCount(0);
       await expect(found(page)).toHaveCount(0);
@@ -598,9 +610,7 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
     }) => {
       const find = async (): Promise<void> => {
         await openStart(page);
-        for (let tap = 0; tap < 5; tap += 1) {
-          await logo(page).click();
-        }
+        await tapLogo(page, 5);
         await expect(found(page)).toBeVisible();
         await expect(root(page)).toHaveAttribute('data-theme', 'glass');
       };
@@ -663,9 +673,7 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
       const before = await logo(page).innerHTML();
       const picture = await logo(page).screenshot();
       for (let round = 0; round < 2; round += 1) {
-        for (let tap = 0; tap < 3; tap += 1) {
-          await logo(page).click();
-        }
+        await tapLogo(page, 3);
         await expect(dealt(page)).not.toHaveCount(0);
         await expect(dealt(page)).toHaveCount(0);
       }

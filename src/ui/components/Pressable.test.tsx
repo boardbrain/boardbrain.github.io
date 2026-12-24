@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { domAnimation, LazyMotion } from 'motion/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -54,6 +54,29 @@ describe('K-4 Buttons and links with their own pressed state', () => {
     expect(button).toHaveAttribute('type', 'submit');
     expect(button).toHaveClass('own');
     expect(button).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('design I6-D H1: answers to the mouse pointer, not to a finger', async () => {
+    const user = userEvent.setup();
+    renderInRouter(<PressableButton type="button">save</PressableButton>);
+    const button = screen.getByRole('button', { name: 'save' });
+    const hovered = (): string => button.style.getPropertyValue('--hover');
+
+    await user.pointer([
+      { keys: '[TouchA>]', target: button },
+      { keys: '[/TouchA]', target: button },
+    ]);
+    expect(Number(hovered())).toBe(0);
+
+    await user.hover(button);
+    await waitFor(() => {
+      expect(hovered()).toBe('1');
+    });
+
+    await user.unhover(button);
+    await waitFor(() => {
+      expect(Number(hovered())).toBe(0);
+    });
   });
 
   it('a link as a card leads to its page', async () => {

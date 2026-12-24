@@ -31,7 +31,7 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 | Brett, App-Symbol | `i1d-board-final-preview.html`; Browser-Tab: `k20-start-polish-final-preview.html` |
 | Aufblinken und Spannung | `d2-staging-final-preview.html` |
 | Bewegungen der Karten | `i2e-card-moves-final-preview.html` |
-| Druckzustand | `k4-touch-final-preview.html` |
+| Hover am PC, Druckzustand, Druck und Hover der Kartenhand, Seitenwechsel | `i6d-hover-page-change-final-preview.html` (aus Schnappschüssen der fertigen App); kein Browsermenü und kein Markieren beim langen Drücken: `k4-touch-final-preview.html` |
 | Update (Hinweis „Neue Version“ auf dem Start, seit K-37 im Stapel über dem Logo: `k37-start-hints-final-preview.html`; Blatt vor dem Update, Ladekreis, Sperre, kurze Meldung danach bei gleicher Versionsnummer, nach dem Rückweg oder ohne Texte, „Update fehlgeschlagen“, „Daten neuer als App“, Builds in der Diagnose) | `i4d-updates-final-preview.html` |
 | Schwebende Meldungen (Symbol im Kreis, Zeitlinie) | `i4d-updates-final-preview.html`; nach Archivieren, Wiederbeleben („Rückgängig“) und Löschen („Wiederherstellen“): `i5b-archive-delete-final-preview.html`; auf dem Start über dem Platz der Hinweise: `k37-start-hints-final-preview.html`; in „Daten“, „Sicherung“: `i4c-backup-area-final-preview.html` (seit I4-D nachgezogen) |
 | Kopf jeder Seite mit langem Titel (höchstens zwei Zeilen in kleinerer Schrift, Kopf bleibt 52 px hoch) | `k42-long-titles-final-preview.html` (aus Schnappschüssen der fertigen App, K-42 ohne Vorschau) |

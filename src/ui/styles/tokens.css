@@ -537,6 +537,11 @@
   --press-lift: -3px;
   --press-darken: 0.15;
   --press-shimmer: 16%;
+
+  /* Under the mouse pointer the same, only gentler (design I6-D H1) */
+  --hover-lift: -2px;
+  --hover-light: 0.07;
+  --hover-shimmer: 7%;
 }
 
 /*

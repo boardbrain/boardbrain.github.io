@@ -280,7 +280,6 @@
 .pickWrap {
   position: relative;
   display: inline-grid;
-  cursor: pointer;
 }
 
 .tap {

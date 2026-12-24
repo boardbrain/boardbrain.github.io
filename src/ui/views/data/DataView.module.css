@@ -193,6 +193,5 @@
 /* Dimmed by the box around them, not twice. */
 .pill:disabled,
 .choose:disabled {
-  cursor: default;
   opacity: 1;
 }

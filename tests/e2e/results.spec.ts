@@ -487,6 +487,41 @@ test.describe('US-AB-06 AK-2 and US-AB-07 the result of the running match', () =
     await expect(sheet.getByText('Beginn', { exact: true })).not.toBeInViewport();
   });
 
+  // On a quick machine a tap on "Hinzufügen" was lost: the form that was still unfolding had been
+  // scrolled inside and jumped back between press and release (CI of #132).
+  test('AK-6: the form of a pause cannot be scrolled inside while it unfolds', async ({ page }) => {
+    await seedMatch(page, { table: TABLE });
+    await page.getByRole('button', { name: /^Spieldauer .* – Verlauf$/ }).click();
+    const sheet = page.getByRole('dialog', { name: 'Spieldauer' });
+    const inner = await sheet
+      .getByRole('button', { name: 'Pause in dieser Strecke nachtragen' })
+      .evaluate(async (open: HTMLElement) => {
+        // The observer answers before the browser draws, so the form is certainly still closed.
+        const added = new Promise<HTMLElement>((resolve) => {
+          new MutationObserver((_records, observer) => {
+            const button = [...document.querySelectorAll('button')].find(
+              ({ textContent }) => textContent === 'Hinzufügen',
+            );
+            if (button !== undefined) {
+              observer.disconnect();
+              resolve(button);
+            }
+          }).observe(document.body, { childList: true, subtree: true });
+        });
+        open.click();
+        const button = await added;
+        const panel = button.closest<HTMLElement>('[style*="height"]');
+        button.scrollIntoView();
+        return {
+          isCutOff: panel !== null && panel.clientHeight < button.offsetHeight,
+          scrolled: panel?.scrollTop,
+        };
+      });
+    expect(inner).toEqual({ isCutOff: true, scrolled: 0 });
+    await sheet.getByRole('button', { name: 'Hinzufügen' }).click();
+    await expect(sheet.getByText('Pause 1', { exact: true })).toBeVisible();
+  });
+
   test('AK-6, AK-7: the history of the timer; the form is filled in from the match and ends it', async ({
     page,
   }) => {

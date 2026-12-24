@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Manuelle Abnahme auf echten Geräten vor jedem Release |
-| Version | 0.13 |
+| Version | 0.14 |
 | Status | Angelegt mit Bündel I1-D; die Punkte späterer Inkremente gelten ab dem genannten Inkrement |
-| Stand | 22.12.2026 |
+| Stand | 23.12.2026 |
 | Grundlage | BoardBrain_Architektur.md (12.1, 13.1, 13.6, 14.6), BoardBrain_Spezifikation.md (2.5, Kapitel 5), Entwicklungsrichtlinien.md (3.8) |
 | Sprache | Deutsch |
 
@@ -27,6 +27,7 @@
 | 0.11 | 06.12.2026 | K-37: K-10 und K-17 mit dem Tipp auf den ganzen Hinweis („Neue Version ›“, „Warum ein Backup?“) statt „Aktualisieren“ und „Lesen“; laufende Partie am Stapel „Partie“ |
 | 0.12 | 10.12.2026 | I4-G: K-12 mit „Backup speichern“ statt „Daten sichern“ (Spezifikation 0.42); die Sperre zeigt nur die Abnahme-App oder die veröffentlichte App |
 | 0.13 | 22.12.2026 | I6-B2: K-18 „Bildschirm beim Notizblock an“ und K-19 „Was ist neu?“ neu; K-10 endet mit „Was ist neu?“ statt der kurzen Meldung |
+| 0.14 | 23.12.2026 | I6-D: K-20 „Hover am PC und Seitenwechsel“ neu (NFA-GB-04) |
 
 ## 1. Zweck
 
@@ -75,6 +76,7 @@ Ein Punkt gilt erst ab dem Inkrement in der Spalte „ab“. Ein Punkt, der sche
 | K-17 | I4 | Erste Daten anlegen und zum Start (US-DS-04) | Der Hinweis „Warum ein Backup?“ steht auf dem Start über dem Logo und verschiebt nichts, bis er gelesen ist; ein Tipp darauf öffnet ihn als eigene Seite; der Kasten oben passt zum Gerät (installiert oder Tab, Browser); erst nach 15 s lässt er sich schließen, danach kommen Banner und Hinweis nicht wieder | ☐ | ☐ | ☐ | ☐ |
 | K-18 | I6 | Bildschirmsperre des Geräts auf die kürzeste Zeit stellen; in den Einstellungen „Bildschirm beim Notizblock an“ einschalten, einen Notizblock starten und das Gerät länger als diese Zeit liegen lassen, auch auf einer anderen Seite der App; kurz zu einer anderen App wechseln und zurück, wieder warten; dann den Notizblock beenden und warten (US-NB-06) | Solange der Notizblock läuft, bleibt der Bildschirm an, auch nach der Rückkehr in die App; nach dem Ende geht er wieder aus. Kann es ein Gerät nicht, ist der Schalter ausgegraut und sagt das | ☐ | ☐ | ☐ | ☐ |
 | K-19 | I6 | Nach einem Update auf eine neue Versionsnummer (K-10; Builds zwischen zwei Releases tragen dieselbe) „Was ist neu?“ lesen, „Frühere Versionen“ auf- und zuklappen, „Verstanden“; App schließen und wieder öffnen; Einstellungen, Zeile „Version“ antippen (US-UP-03) | Das Blatt öffnet sich nach dem Update genau einmal von selbst und zeigt nur die neueste Version; nach einem Build mit derselben Nummer erscheint nur kurz „Aktualisiert auf …“; frühere klappen darunter auf; über „Version“ lässt es sich jederzeit wieder öffnen | ☐ | ☐ | ☐ | ☐ |
+| K-20 | I6 | Am PC mit der Maus über Karten, Knöpfe, Reiter, Zeilen und die Karten der Kartenhand fahren, auch über ein ausgegrautes „Speichern“; auf Handy und Tablet dieselben Stellen antippen; auf dem Start eine Karte der Kartenhand gedrückt halten; einige Seiten öffnen und zurückgehen (NFA-GB-04) | Am PC heben sich Karten leicht und werden etwas heller, Knöpfe, Reiter und Zeilen schimmern schwach, der Zeiger ist die Hand; Ausgegrautes bleibt ruhig mit Pfeil. Auf Handy und Tablet bleibt nach dem Antippen nichts angehoben. Die gedrückte Karte der Hand hebt sich, ohne dass unten eine Kante erscheint. Die alte Seite geht weich in die neue über, ohne dass der Bildschirm dazwischen leer wird oder flackert; die neue reagiert sofort | ☐ | ☐ | ☐ | ☐ |
 
 ## 5. Bekannte Grenzen der automatischen Tests
 

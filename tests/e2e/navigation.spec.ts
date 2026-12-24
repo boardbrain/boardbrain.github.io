@@ -128,6 +128,27 @@ test.describe('Architecture 13.1 app frame and navigation (design D-3)', () => {
     );
   });
 
+  test('NFA-GB-04: a pressed card of the fanned hand rises (I6-D)', async ({ page }) => {
+    await page.goto('/');
+    const hand = page.getByRole('navigation', { name: 'Hauptnavigation' });
+    await expect(hand).toHaveAttribute('data-state', 'fanned');
+    const card = hand.getByRole('link', { name: 'Statistik' });
+    const top = async (): Promise<number> => (await card.boundingBox())?.y ?? 0;
+    await expect.poll(async () => (await top()) > 0).toBe(true);
+    const rest = await top();
+    const box = await card.boundingBox();
+
+    await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, rest + 40);
+    await expect.poll(async () => Math.round(rest - (await top()))).toBe(6);
+    await page.mouse.down();
+    await expect.poll(async () => Math.round(rest - (await top()))).toBe(8);
+    // Moved away before release: the card goes back and the page stays.
+    await page.mouse.move(5, 5);
+    await page.mouse.up();
+    await expect.poll(async () => Math.round(rest - (await top()))).toBe(0);
+    await expect(hand).toHaveAttribute('data-state', 'fanned');
+  });
+
   for (const [path, heading] of [
     ['/#/verwaltung', 'Verwaltung'],
     ['/#/verwaltung/personen', 'Personen'],
@@ -140,6 +161,72 @@ test.describe('Architecture 13.1 app frame and navigation (design D-3)', () => {
       expect((await overflow(page)).horizontal).toBeLessThanOrEqual(0);
     });
   }
+});
+
+test.describe('design I6-D S1: the change of page', () => {
+  test.use({ isLeavingPageShown: true });
+
+  // Clicks a control of the main navigation or a tab and watches every frame for 0.6 s, or longer
+  // until the page left is gone: how visible the more visible one of both pages is, and whether the
+  // page left is still there. WebKit on GitHub now and then draws only two frames in a second (K-30);
+  // a page that never goes ends the watch after 8 s and is still there in the last frame.
+  function framesAfterClick(
+    page: Page,
+    name: string,
+  ): Promise<{ visible: number; isLeaving: boolean }[]> {
+    return page.evaluate(async (wanted) => {
+      const control = Array.from(
+        document.querySelectorAll<HTMLElement>('nav a, [role="tab"]'),
+      ).find((element) => element.textContent.trim() === wanted);
+      const opacityOf = (main: Element | null): number =>
+        main?.parentElement ? Number(getComputedStyle(main.parentElement).opacity) : 0;
+      const seen: { visible: number; isLeaving: boolean }[] = [];
+      const start = performance.now();
+      control?.click();
+      const isWatching = (): boolean => {
+        const elapsed = performance.now() - start;
+        return elapsed < 600 || (seen.at(-1)?.isLeaving === true && elapsed < 8000);
+      };
+      while (isWatching()) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const left = document.querySelector('[data-page="leaving"] > main');
+        const shown = document.querySelector('div:not([data-page]) > main');
+        seen.push({
+          visible: Math.max(opacityOf(left), opacityOf(shown)),
+          isLeaving: left !== null,
+        });
+      }
+      return seen;
+    }, name);
+  }
+
+  test('a page dissolves into the next, another tab does not', async ({ page }) => {
+    await page.goto('/#/verwaltung');
+    await expect(page.getByRole('heading', { level: 1, name: 'Verwaltung' })).toBeVisible();
+
+    const newPage = await framesAfterClick(page, 'Daten');
+    await expect(page.getByRole('heading', { level: 1, name: 'Daten' })).toBeVisible();
+    expect(newPage.some((frame) => frame.isLeaving)).toBe(true);
+    expect(newPage.at(-1)?.isLeaving).toBe(false);
+    // The screen is never empty, not even half: that would flicker.
+    expect(Math.min(...newPage.map((frame) => frame.visible))).toBe(1);
+
+    const newTab = await framesAfterClick(page, 'Sicherung');
+    await expect(page.getByRole('tab', { name: 'Sicherung' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(newTab.some((frame) => frame.isLeaving)).toBe(false);
+  });
+
+  test('a new page can be used at once, while the old one still fades away', async ({ page }) => {
+    await page.goto('/#/verwaltung');
+    await page.getByRole('link', { name: /^Spiele: / }).click();
+    await page.getByRole('button', { name: 'Zurück' }).click();
+    await page.getByRole('link', { name: /^Personen: / }).click();
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Personen' })).toBeVisible();
+  });
 });
 
 test.describe('NFA-PL-04 phones in landscape', () => {
