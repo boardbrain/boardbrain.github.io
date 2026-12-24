@@ -40,6 +40,39 @@ describe('Development Guidelines 7.2 global error handling', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
+  it('ignores the notice of a ResizeObserver, which only comes one frame later', () => {
+    const onError = vi.fn();
+    const uninstall = installGlobalErrorHandlers(window, onError);
+    const notices = [
+      'ResizeObserver loop completed with undelivered notifications.',
+      'ResizeObserver loop limit exceeded',
+    ].map(
+      (message) =>
+        new ErrorEvent('error', {
+          message,
+          filename: 'https://boardbrain.github.io/',
+          cancelable: true,
+        }),
+    );
+
+    for (const notice of notices) window.dispatchEvent(notice);
+    uninstall();
+
+    expect(onError).not.toHaveBeenCalled();
+    expect(notices.map((notice) => notice.defaultPrevented)).toEqual([true, true]);
+  });
+
+  it('reports a thrown error that only mentions a ResizeObserver', () => {
+    const onError = vi.fn();
+    const uninstall = installGlobalErrorHandlers(window, onError);
+    const error = new Error('ResizeObserver loop of our own');
+
+    window.dispatchEvent(new ErrorEvent('error', { error, message: error.message }));
+    uninstall();
+
+    expect(onError).toHaveBeenCalledWith(error);
+  });
+
   it('reports an unhandled rejection with its reason', () => {
     const onError = vi.fn();
     const uninstall = installGlobalErrorHandlers(window, onError);

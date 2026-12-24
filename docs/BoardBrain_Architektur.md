@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Architektur und Technologieentscheidungen |
-| Version | 0.96 |
+| Version | 0.97 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 23.12.2026 |
+| Stand | 24.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, BoardBrain_Spezifikation.md |
 | Sprache | Deutsch |
 
@@ -110,6 +110,7 @@
 | 0.94 | 23.12.2026 | I6-C umgesetzt (Anforderungsdokumentation 0.53, E-111 bis E-114): Designs und Akzentfarben je Design umschaltbar mit `LookHost`, `createLookFlow` und `createLookPainter`, Flächen als `-box` und `-solid`, Karten auf dem Logo mit `LogoPile`, Design und Akzentfarbe in der Diagnose samt „Joker zurücklegen“, `npm run patterns` (13.1, 13.4, 16.2); Einstellung `hasGlass` (4.4, 4.5, 7.3, 8); Design vor dem ersten Bild mit `public/look.js` und Kopie in `localStorage` (neu ADR-037; 12.4, 13.2) |
 | 0.95 | 23.12.2026 | K-52: Die Linie einer vorübergehenden Meldung bewegt der Browser selbst (`transform` statt `scaleX`), und beim Finden und Zurücklegen von „Glas“ beginnt ihre Zeit erst nach dem Wechsel des Designs (`holdMs`) (13.6) |
 | 0.96 | 23.12.2026 | I6-D umgesetzt: Hover am PC über die CSS-Variable `--hover` und eine Regel für den Mauszeiger, Druck auch in der aufgefächerten Kartenhand, die alte Seite blendet in die neue über (`usePageDissolve`), Lesehooks über `useRead` (13.2, 13.6) |
+| 0.97 | 24.12.2026 | Fund bei #132: Der Hinweis „ResizeObserver loop …“ des Browsers öffnet nicht mehr den Fehlerbildschirm (4.6) |
 
 ## Inhaltsverzeichnis
 
@@ -374,7 +375,7 @@ Code ist durchgehend englisch, auch Kommentare und Testnamen; Texte der Oberflä
 | Art | Beispiele | Behandlung |
 |---|---|---|
 | Erwartbare Fehler | Ungültige Eingabe, volle Gruppe, doppelter Name, kaputte Importdatei, gesperrte Aktion während einer Partie | Rückgabe als `Result<T, E>` mit typisiertem Fehlercode; die Oberfläche übersetzt den Code über die Sprachdatei in eine Meldung |
-| Unerwartete Fehler | Programmierfehler, verletzte Invariante, Datenbank antwortet nicht | Werfen (`Error`); Auffangen in den Anwendungsdiensten (Transaktion wird vollständig zurückgerollt), in der Fehleransicht der Routen (`RouteErrorScreen` als `errorElement` des Rahmens, seit K-5) und global (`error`, `unhandledrejection`; ein stummer „Script error.“ ohne Fehlerobjekt, Datei und Zeile stammt aus einem fremden Skript, etwa dem Teilen-Menü von Safari, und wird übergangen, seit K-24) |
+| Unerwartete Fehler | Programmierfehler, verletzte Invariante, Datenbank antwortet nicht | Werfen (`Error`); Auffangen in den Anwendungsdiensten (Transaktion wird vollständig zurückgerollt), in der Fehleransicht der Routen (`RouteErrorScreen` als `errorElement` des Rahmens, seit K-5) und global (`error`, `unhandledrejection`; ein stummer „Script error.“ ohne Fehlerobjekt, Datei und Zeile stammt aus einem fremden Skript, etwa dem Teilen-Menü von Safari, und wird übergangen, seit K-24; ebenso der Hinweis „ResizeObserver loop …“, mit dem der Browser nur sagt, dass er eine Größenänderung ein Bild später meldet, seit 0.97) |
 
 ```ts
 // core/shared/result.ts (Skizze)
