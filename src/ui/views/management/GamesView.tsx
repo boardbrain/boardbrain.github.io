@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { findByName, sortByName, type CustomGame } from '@/core/model';
 import { CATAN_GAME_ID } from '@/games/catan';
 import { SUPPORTED_GAMES } from '@/games/registry';
@@ -10,6 +9,7 @@ import { PlusIcon } from '@/ui/components/Icons';
 import { Page } from '@/ui/components/Page';
 import { PressableLink } from '@/ui/components/Pressable';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
+import { useSearch } from '@/ui/components/useSearch';
 import { useGoBack } from '@/ui/components/useGoBack';
 import { GameEditor } from '@/ui/views/games/GameEditor';
 import { CatanGameCard, CustomGameCard, GameGrid, NewGameCard } from '@/ui/views/games/GameCards';
@@ -55,8 +55,8 @@ export function GamesView({
   const active = sorted.filter((game) => !game.archived);
   // Design I5-B C: archived games folded at the end; a search finds them too.
   const archived = sorted.filter((game) => game.archived);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [search, searchRef] = useSearch();
+  const { query } = search;
   const trimmedQuery = query.trim();
   const isCatanHidden = useHidesCatan();
   // US-SP-05 AK-3: with "Ich hasse Catan!" no Catan in the management of the games.
@@ -64,22 +64,13 @@ export function GamesView({
     isCatanHidden === false && findByName([{ name: t('spiele.namen.catan') }], query).length > 0;
   const found = findByName(active, query);
   const foundArchived = findByName(archived, query);
-  const toggleSearch = (): void => {
-    setIsSearchOpen(!isSearchOpen);
-    setQuery('');
-  };
   return (
     <Page
       title={t('spiele.titel')}
       backFallback="/verwaltung"
       actions={
         <div className={persons.actions}>
-          <SearchButton
-            labels={SEARCH_LABELS}
-            isOpen={isSearchOpen}
-            className={persons.iconButton}
-            onToggle={toggleSearch}
-          />
+          <SearchButton labels={SEARCH_LABELS} search={search} className={persons.iconButton} />
           {/* As on "Personen": a new game without scrolling to the dashed card. */}
           <PressableLink
             to="/verwaltung/spiele/neu"
@@ -92,12 +83,10 @@ export function GamesView({
       }
     >
       <SearchRow
-        isOpen={isSearchOpen}
         labels={SEARCH_LABELS}
-        query={query}
+        search={search}
+        fieldRef={searchRef}
         closeClassName={persons.iconButton}
-        onQuery={setQuery}
-        onClose={toggleSearch}
       />
       {trimmedQuery !== '' && found.length === 0 && foundArchived.length === 0 && !isCatanFound && (
         <p className={persons.hint}>{t('spiele.keinTreffer', { suche: trimmedQuery })}</p>

@@ -1,5 +1,5 @@
 import { useReducedMotion } from 'motion/react';
-import { useId, useRef, type ReactNode, type SubmitEvent } from 'react';
+import { useId, useRef, type ReactNode, type RefObject, type SubmitEvent } from 'react';
 import { isBlankName } from '@/core/model';
 import { t } from '@/i18n/t';
 import { cx } from './classNames';
@@ -7,6 +7,7 @@ import { Notice } from './Notice';
 import { nudgeMissing } from './nudge';
 import styles from './NameForm.module.css';
 import { PressableButton } from './Pressable';
+import { useFocusAtTop } from './useTopOfPage';
 
 type NameFormProps = {
   readonly title: string;
@@ -14,6 +15,7 @@ type NameFormProps = {
   readonly isPending: boolean;
   /** Puts the cursor into the field when the form appears, e.g. after "new person". */
   readonly isFocused?: boolean;
+  readonly inputRef: RefObject<HTMLInputElement | null>;
   readonly onValueChange: (value: string) => void;
   readonly onSubmit: () => void;
   /** Found while typing, e.g. a name that is taken; it blocks saving (E-31). */
@@ -32,6 +34,7 @@ export function NameForm({
   value,
   isPending,
   isFocused = false,
+  inputRef,
   onValueChange,
   onSubmit,
   error = null,
@@ -43,6 +46,7 @@ export function NameForm({
   const isReduced = useReducedMotion() === true;
   const isNameMissing = isBlankName(value) || error !== null;
   const canSave = !isNameMissing && !isPending;
+  useFocusAtTop(inputRef, isFocused);
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -62,11 +66,11 @@ export function NameForm({
       <label htmlFor={inputId}>{t('allgemein.name')}</label>
       <div className={styles.row}>
         <input
+          ref={inputRef}
           id={inputId}
           className={styles.input}
           type="text"
           autoComplete="off"
-          autoFocus={isFocused}
           data-need={isNameMissing ? '' : undefined}
           value={value}
           onChange={(event) => {

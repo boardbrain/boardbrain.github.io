@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Manuelle Abnahme auf echten Geräten vor jedem Release |
-| Version | 0.14 |
+| Version | 0.15 |
 | Status | Angelegt mit Bündel I1-D; die Punkte späterer Inkremente gelten ab dem genannten Inkrement |
-| Stand | 23.12.2026 |
+| Stand | 25.12.2026 |
 | Grundlage | BoardBrain_Architektur.md (12.1, 13.1, 13.6, 14.6), BoardBrain_Spezifikation.md (2.5, Kapitel 5), Entwicklungsrichtlinien.md (3.8) |
 | Sprache | Deutsch |
 
@@ -28,6 +28,7 @@
 | 0.12 | 10.12.2026 | I4-G: K-12 mit „Backup speichern“ statt „Daten sichern“ (Spezifikation 0.42); die Sperre zeigt nur die Abnahme-App oder die veröffentlichte App |
 | 0.13 | 22.12.2026 | I6-B2: K-18 „Bildschirm beim Notizblock an“ und K-19 „Was ist neu?“ neu; K-10 endet mit „Was ist neu?“ statt der kurzen Meldung |
 | 0.14 | 23.12.2026 | I6-D: K-20 „Hover am PC und Seitenwechsel“ neu (NFA-GB-04) |
+| 0.15 | 25.12.2026 | I6-D2: K-21 „Kopf beim Hochscrollen“ neu (E-115) |
 
 ## 1. Zweck
 
@@ -77,6 +78,7 @@ Ein Punkt gilt erst ab dem Inkrement in der Spalte „ab“. Ein Punkt, der sche
 | K-18 | I6 | Bildschirmsperre des Geräts auf die kürzeste Zeit stellen; in den Einstellungen „Bildschirm beim Notizblock an“ einschalten, einen Notizblock starten und das Gerät länger als diese Zeit liegen lassen, auch auf einer anderen Seite der App; kurz zu einer anderen App wechseln und zurück, wieder warten; dann den Notizblock beenden und warten (US-NB-06) | Solange der Notizblock läuft, bleibt der Bildschirm an, auch nach der Rückkehr in die App; nach dem Ende geht er wieder aus. Kann es ein Gerät nicht, ist der Schalter ausgegraut und sagt das | ☐ | ☐ | ☐ | ☐ |
 | K-19 | I6 | Nach einem Update auf eine neue Versionsnummer (K-10; Builds zwischen zwei Releases tragen dieselbe) „Was ist neu?“ lesen, „Frühere Versionen“ auf- und zuklappen, „Verstanden“; App schließen und wieder öffnen; Einstellungen, Zeile „Version“ antippen (US-UP-03) | Das Blatt öffnet sich nach dem Update genau einmal von selbst und zeigt nur die neueste Version; nach einem Build mit derselben Nummer erscheint nur kurz „Aktualisiert auf …“; frühere klappen darunter auf; über „Version“ lässt es sich jederzeit wieder öffnen | ☐ | ☐ | ☐ | ☐ |
 | K-20 | I6 | Am PC mit der Maus über Karten, Knöpfe, Reiter, Zeilen und die Karten der Kartenhand fahren, auch über ein ausgegrautes „Speichern“; auf Handy und Tablet dieselben Stellen antippen; auf dem Start eine Karte der Kartenhand gedrückt halten; einige Seiten öffnen und zurückgehen (NFA-GB-04) | Am PC heben sich Karten leicht und werden etwas heller, Knöpfe, Reiter und Zeilen schimmern schwach, der Zeiger ist die Hand; Ausgegrautes bleibt ruhig mit Pfeil. Auf Handy und Tablet bleibt nach dem Antippen nichts angehoben. Die gedrückte Karte der Hand hebt sich, ohne dass unten eine Kante erscheint. Die alte Seite geht weich in die neue über, ohne dass der Bildschirm dazwischen leer wird oder flackert; die neue reagiert sofort | ☐ | ☐ | ☐ | ☐ |
+| K-21 | I6 | Einen Tisch mit vielen Ergebnissen öffnen, Reiter „Ergebnisse“: langsam und schnell nach unten und wieder hoch wischen, mit dem Finger auf halbem Weg anhalten und loslassen, unten und oben über den Rand hinaus ziehen; Tablet quer und PC: weit unten den Reiter wechseln. Danach weit unten auf „Personen“ Suche und Plus antippen, in der Spielliste umsortieren, bei den Ergebnissen filtern (E-115) | Der Kopf mit Filter verschwindet beim Lesen und folgt beim Hochscrollen dem Finger ohne Zittern; erst nach dem Loslassen rastet er ein. Das Nachfedern am Rand holt ihn nicht hervor. Der Inhalt darunter schimmert nur verschwommen durch, die Uhrzeit bleibt lesbar. Tablet quer und PC: Name, Reiter und Plus in einer Zeile, der neue Reiter beginnt direkt darunter. Suche, Plus und Sortieren: Die Seite gleitet nach oben, ohne Sprung oder Flackern, die Bildschirmtastatur erscheint. Filter: Die neue Liste beginnt direkt darunter | ☐ | ☐ | ☐ | ☐ |
 
 ## 5. Bekannte Grenzen der automatischen Tests
 

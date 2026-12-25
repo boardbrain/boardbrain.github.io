@@ -14,14 +14,6 @@
   height: 100%;
 }
 
-.pageHead {
-  display: flex;
-  flex: none;
-  min-height: var(--page-head-height);
-  gap: 12px;
-  align-items: center;
-}
-
 .titles {
   flex: 1;
   min-width: 0;

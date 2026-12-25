@@ -1,6 +1,9 @@
+import type { RefObject } from 'react';
 import { CloseIcon, SearchIcon } from './Icons';
 import { PressableButton } from './Pressable';
 import { Unfold } from './Unfold';
+import type { Search } from './useSearch';
+import { useFocusAtTop } from './useTopOfPage';
 import styles from './SearchControls.module.css';
 
 /**
@@ -17,72 +20,71 @@ export type SearchLabels = {
  */
 export function SearchButton({
   labels,
-  isOpen,
+  search,
   className,
-  onToggle,
 }: {
   readonly labels: SearchLabels;
-  readonly isOpen: boolean;
+  readonly search: Search;
   readonly className: string | undefined;
-  readonly onToggle: () => void;
 }): React.JSX.Element {
   return (
     <PressableButton
       type="button"
       className={className}
       aria-label={labels.open}
-      aria-expanded={isOpen}
-      onClick={onToggle}
+      aria-expanded={search.isOpen}
+      onClick={search.toggle}
     >
       <SearchIcon />
     </PressableButton>
   );
 }
 
+type SearchRowProps = {
+  readonly labels: SearchLabels;
+  readonly search: Search;
+  /** From `useSearch`. */
+  readonly fieldRef: RefObject<HTMLInputElement | null>;
+  readonly closeClassName: string | undefined;
+};
+
 /**
  * The search row below the head: a field that filters while typing and a cross that empties and
- * closes it. It opens and closes smoothly.
+ * closes it. It opens and closes smoothly; opened from far down the page, the page glides up to it.
  */
-export function SearchRow({
-  isOpen,
-  labels,
-  query,
-  closeClassName,
-  onQuery,
-  onClose,
-}: {
-  readonly isOpen: boolean;
-  readonly labels: SearchLabels;
-  readonly query: string;
-  readonly closeClassName: string | undefined;
-  readonly onQuery: (query: string) => void;
-  readonly onClose: () => void;
-}): React.JSX.Element {
+export function SearchRow(props: SearchRowProps): React.JSX.Element {
   return (
-    <Unfold isOpen={isOpen}>
-      <div className={styles.searchRow}>
-        <input
-          className={styles.searchInput}
-          type="search"
-          autoComplete="off"
-          autoFocus
-          enterKeyHint="search"
-          aria-label={labels.field}
-          placeholder={labels.field}
-          value={query}
-          onChange={(event) => {
-            onQuery(event.target.value);
-          }}
-        />
-        <PressableButton
-          type="button"
-          className={closeClassName}
-          aria-label={labels.close}
-          onClick={onClose}
-        >
-          <CloseIcon />
-        </PressableButton>
-      </div>
+    <Unfold isOpen={props.search.isOpen}>
+      <OpenRow {...props} />
     </Unfold>
+  );
+}
+
+function OpenRow({ labels, search, fieldRef, closeClassName }: SearchRowProps): React.JSX.Element {
+  useFocusAtTop(fieldRef);
+  return (
+    <div className={styles.searchRow}>
+      <input
+        ref={fieldRef}
+        className={styles.searchInput}
+        type="search"
+        autoComplete="off"
+        enterKeyHint="search"
+        aria-label={labels.field}
+        placeholder={labels.field}
+        value={search.query}
+        onChange={(event) => {
+          search.setQuery(event.target.value);
+        }}
+      />
+      <PressableButton
+        type="button"
+        className={closeClassName}
+        aria-label={labels.close}
+        onClick={search.close}
+      >
+        <CloseIcon />
+      </PressableButton>
+    </div>
   );
 }

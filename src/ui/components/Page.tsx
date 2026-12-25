@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { BackButton } from './BackButton';
+import { cx } from './classNames';
+import { HeadPartsProvider } from './HeadPartsProvider';
 import styles from './Page.module.css';
-import { PageTitle } from './PageTitle';
+import { PageHead } from './PageHead';
 
 type PageProps = {
   readonly title: string;
@@ -12,8 +14,6 @@ type PageProps = {
   readonly intro?: string;
   /** Controls to the right of the heading, e.g. a search button. */
   readonly actions?: ReactNode;
-  /** Fills the visible height instead of scrolling; the content gets the remaining space. */
-  readonly isFullHeight?: boolean;
   /**
    * The last child is a footer with buttons that stands at the bottom, above the card hand, also
    * below a short list (design I4-B).
@@ -35,29 +35,23 @@ export function Page({
   picture,
   intro,
   actions,
-  isFullHeight,
   hasFooter,
   backFallback,
   children,
 }: PageProps): React.JSX.Element {
   return (
-    <main
-      className={[
-        styles.page,
-        isFullHeight === true && styles.fill,
-        hasFooter === true && styles.withFooter,
-      ]
-        .filter((name) => typeof name === 'string')
-        .join(' ')}
-    >
-      <div className={styles.header}>
-        {backFallback !== undefined && <BackButton fallback={backFallback} />}
-        {picture}
-        <PageTitle title={title} subtitle={subtitle} />
-        {actions}
-      </div>
-      {intro !== undefined && <p className={styles.intro}>{intro}</p>}
-      {children}
+    <main className={cx(styles.page, hasFooter === true && styles.withFooter)}>
+      <HeadPartsProvider>
+        <PageHead
+          title={title}
+          subtitle={subtitle}
+          back={backFallback !== undefined && <BackButton fallback={backFallback} />}
+          picture={picture}
+          actions={actions}
+        />
+        {intro !== undefined && <p className={styles.intro}>{intro}</p>}
+        {children}
+      </HeadPartsProvider>
     </main>
   );
 }

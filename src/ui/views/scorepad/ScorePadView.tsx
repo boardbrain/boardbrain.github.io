@@ -28,7 +28,7 @@ import { BackButton } from '@/ui/components/BackButton';
 import { ExitDoorIcon, SlidersIcon, TargetIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { PageHead } from '@/ui/components/PageHead';
 import { useGoBack } from '@/ui/components/useGoBack';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import { EndScorePadDialog } from './EndScorePadDialog';
@@ -287,55 +287,60 @@ function PadPage({ pad, game, group, persons, isNew }: PadPageProps): React.JSX.
 
   return (
     <main className={cx(shared.main, styles.main)}>
-      <div className={shared.pageHead}>
-        {isNew ? <BackButton fallback="/" /> : <BackButton fallback="/" onBack={backToStart} />}
-        {/* The target first, so a long name of the table cannot push it out (PO 24.11.2026). */}
-        <PageTitle
-          title={game.name}
-          subtitle={
-            <>
-              {target !== null && (
-                <>
-                  <PressableButton
-                    type="button"
-                    className={cx(styles.targetBtn, isReached && styles.reached)}
-                    aria-label={t('notizblock.zielLabel', { ziel: targetText(target) })}
-                    onClick={() => {
-                      setIsSettingsOpen(true);
-                    }}
-                  >
-                    <TargetIcon size={TARGET_SIZE} />
-                    {targetText(target)}
-                  </PressableButton>
-                  {t('notizblock.trenner')}
-                </>
-              )}
-              {group.name}
-            </>
-          }
-        />
-        <PressableButton
-          type="button"
-          className={shared.iconBtn}
-          aria-label={t('notizblock.einstellungen')}
-          onClick={() => {
-            setIsSettingsOpen(true);
-          }}
-        >
-          <SlidersIcon size={HEAD_ICON_SIZE} />
-        </PressableButton>
-        <PressableButton
-          type="button"
-          className={cx(shared.iconBtn, shared.dangerText)}
-          aria-label={t('notizblock.beendenOhne')}
-          title={t('notizblock.beendenOhne')}
-          onClick={() => {
-            setAsking({ kind: 'quit' });
-          }}
-        >
-          <ExitDoorIcon size={DOOR_SIZE} />
-        </PressableButton>
-      </div>
+      <PageHead
+        isStill
+        back={
+          isNew ? <BackButton fallback="/" /> : <BackButton fallback="/" onBack={backToStart} />
+        }
+        // The target first, so a long name of the table cannot push it out (PO 24.11.2026).
+        title={game.name}
+        subtitle={
+          <>
+            {target !== null && (
+              <>
+                <PressableButton
+                  type="button"
+                  className={cx(styles.targetBtn, isReached && styles.reached)}
+                  aria-label={t('notizblock.zielLabel', { ziel: targetText(target) })}
+                  onClick={() => {
+                    setIsSettingsOpen(true);
+                  }}
+                >
+                  <TargetIcon size={TARGET_SIZE} />
+                  {targetText(target)}
+                </PressableButton>
+                {t('notizblock.trenner')}
+              </>
+            )}
+            {group.name}
+          </>
+        }
+        actions={
+          <>
+            <PressableButton
+              type="button"
+              className={shared.iconBtn}
+              aria-label={t('notizblock.einstellungen')}
+              onClick={() => {
+                setIsSettingsOpen(true);
+              }}
+            >
+              <SlidersIcon size={HEAD_ICON_SIZE} />
+            </PressableButton>
+            <PressableButton
+              type="button"
+              className={cx(shared.iconBtn, shared.dangerText)}
+              aria-label={t('notizblock.beendenOhne')}
+              title={t('notizblock.beendenOhne')}
+              onClick={() => {
+                setAsking({ kind: 'quit' });
+              }}
+            >
+              <ExitDoorIcon size={DOOR_SIZE} />
+            </PressableButton>
+          </>
+        }
+      />
 
       <ScoreBlock
         persons={people}
@@ -550,10 +555,11 @@ export function ScorePadView(): React.JSX.Element | null {
   if (current.status === 'unsupported' || pad === null) {
     return (
       <main className={shared.main}>
-        <div className={shared.pageHead}>
-          <BackButton fallback="/" />
-          <PageTitle title={t('notizblock.titel')} subtitle={t('notizblock.unbekannt')} />
-        </div>
+        <PageHead
+          back={<BackButton fallback="/" />}
+          title={t('notizblock.titel')}
+          subtitle={t('notizblock.unbekannt')}
+        />
         <p className={shared.hint}>{t('notizblock.unbekanntText')}</p>
         <PressableButton
           type="button"

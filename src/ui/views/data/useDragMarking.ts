@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, type RefObject } from 'react';
+import { scrollerOf } from '@/ui/components/scrollerOf';
 import { edgeScrollSpeed, marksAfterDrag } from './dragMarking';
 
 // Design I4-B Z1: how long a finger rests on a row before dragging marks; moving further than
@@ -20,16 +21,6 @@ type Drag = {
   isActive: boolean;
   hasMoved: boolean;
 };
-
-function scrollerOf(element: HTMLElement): HTMLElement | null {
-  for (let up = element.parentElement; up !== null; up = up.parentElement) {
-    const { overflowY } = getComputedStyle(up);
-    if (overflowY === 'auto' || overflowY === 'scroll') {
-      return up;
-    }
-  }
-  return null;
-}
 
 /**
  * Marking many rows at once (design I4-B Z1): hold a row for a moment, then drag over others
@@ -115,9 +106,11 @@ export function useDragMarking({
       if (scroller !== null && drag.hasMoved) {
         const box = scroller.getBoundingClientRect();
         const footerTop = footerRef.current?.getBoundingClientRect().top ?? box.bottom;
+        // Where the head of the page is in view, the list begins below it (`useReturningHead`).
+        const headRoom = Number.parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0;
         const speed = edgeScrollSpeed(
           drag.y,
-          { top: box.top, bottom: Math.min(box.bottom, footerTop) },
+          { top: box.top + headRoom, bottom: Math.min(box.bottom, footerTop) },
           EDGE_PX,
         );
         if (speed !== 0) {

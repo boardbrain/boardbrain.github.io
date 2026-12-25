@@ -1,0 +1,59 @@
+.head {
+  display: flex;
+  flex: none;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: var(--page-head-height);
+}
+
+.lead {
+  display: flex;
+  flex: 1;
+  gap: var(--space-3);
+  align-items: center;
+  min-width: 0;
+}
+
+/* Design I6-D2: useReturningHead.ts sets the place (`top`), so that the head comes back on
+   scrolling up; until then it scrolls away like the rest of the page. Above the content of the
+   page, below dialogs and sheets (z-index 10 and up). */
+.returning {
+  position: sticky;
+  top: -100vh;
+  z-index: 6;
+}
+
+/* While the head is in view, the page keeps its height free for whatever is scrolled into view
+   (`scroll-padding-top`), but not from the head itself: it always stands there, and the browser
+   would scroll the page away under it at every step of the tab key. */
+.returning :is(a, button) {
+  scroll-margin-top: var(--head-scroll-margin);
+}
+
+/* One surface behind the head, the filter and the tabs, so there is no seam between them:
+   translucent and blurred, with a soft shadow instead of a line (design I6-D2 L1). As wide as the
+   view area (cqw: the app is the container), also where the page is narrower. It begins at the top
+   edge of the view, a little above the head. */
+.surface {
+  position: absolute;
+  top: -4px;
+  right: calc(50% - 50cqw);
+  left: calc(50% - 50cqw);
+  z-index: -1;
+  height: 0;
+  pointer-events: none;
+  background: var(--color-sticky-glass);
+  box-shadow: var(--shadow-sticky-bar);
+  opacity: 0;
+  backdrop-filter: blur(14px);
+}
+
+/* Design I6-D2 P1: the tabs stand in the row of the head, above their column (TabbedPage.module.css),
+   so the title has only the left column. */
+.head[data-row] {
+  justify-content: space-between;
+}
+
+.head[data-row] .lead {
+  flex: 0 0 var(--page-side-width);
+}

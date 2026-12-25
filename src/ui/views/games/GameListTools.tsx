@@ -6,6 +6,7 @@ import { t } from '@/i18n/t';
 import { SortAzIcon, SortRecentIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { Swap } from '@/ui/components/Swap';
+import { useGlideUpAfter } from '@/ui/components/useTopOfPage';
 import styles from './GameCards.module.css';
 
 const SORT_ICON_SIZE = 22;
@@ -123,7 +124,10 @@ export function useSortGlide(
   }, [listRef, order, shownIds, isReduced]);
 }
 
-/** The button that changes the order of a game list; its symbol turns with it. */
+/**
+ * The button that changes the order of a game list; its symbol turns with it. Tapped from far down
+ * the list, the page glides up to where the new order begins.
+ */
 export function SortButton({
   order,
   orderWord,
@@ -137,12 +141,16 @@ export function SortButton({
   readonly className: string | undefined;
   readonly onToggle: () => void;
 }): React.JSX.Element {
+  const glideUpFrom = useGlideUpAfter(order);
   return (
     <PressableButton
       type="button"
       className={className}
       aria-label={t('spielliste.sortieren', { jetzt: orderWord, dann: otherWord })}
-      onClick={onToggle}
+      onClick={(event) => {
+        glideUpFrom(event.currentTarget);
+        onToggle();
+      }}
     >
       <Swap swapKey={order} from={ICON_FROM} className={styles.sortIcon}>
         {order === 'recent' ? (

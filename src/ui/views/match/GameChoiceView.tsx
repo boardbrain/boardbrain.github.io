@@ -10,8 +10,9 @@ import { LandscapePicture } from '@/ui/art/Pictures';
 import { BackButton } from '@/ui/components/BackButton';
 import { cx } from '@/ui/components/classNames';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
+import { useSearch } from '@/ui/components/useSearch';
 import { PlusIcon, TrophyIcon } from '@/ui/components/Icons';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { PageHead } from '@/ui/components/PageHead';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { CatanGameCard, CustomGameCard, GameGrid } from '@/ui/views/games/GameCards';
 import {
@@ -65,8 +66,8 @@ export function GameChoiceView(): React.JSX.Element | null {
   const navigate = useNavigate();
   const { order, orderWord, otherWord, toggle } = useGameOrder();
   const [isAsking, setIsAsking] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [search, searchRef] = useSearch();
+  const { query } = search;
   const today = useToday();
   const isCatanHidden = useHidesCatan();
   const active = (customGames ?? []).filter((game) => !game.archived);
@@ -90,10 +91,6 @@ export function GameChoiceView(): React.JSX.Element | null {
   const shownIds = games.map((listed) => listed.id).join(' ');
   useSortGlide(listRef, order, shownIds);
   const trimmedQuery = query.trim();
-  const toggleSearch = (): void => {
-    setIsSearchOpen(!isSearchOpen);
-    setQuery('');
-  };
   if (groupId !== undefined) {
     if (parsedGroup?.ok !== true || table === null || table?.archived === true) {
       return <Navigate to="/verwaltung/gruppen" replace />;
@@ -113,44 +110,43 @@ export function GameChoiceView(): React.JSX.Element | null {
   }
   return (
     <main className={shared.main}>
-      <div className={shared.pageHead}>
-        <BackButton
-          fallback={fixed === null ? '/' : `/verwaltung/gruppen/${fixed.id}?reiter=ergebnisse`}
-        />
-        <PageTitle
-          title={fixed === null ? t('spielliste.titel') : t('ergebnisse.eintragen')}
-          subtitle={
-            fixed === null
-              ? orderWord
-              : t('ergebnisse.spielwahl', { tisch: fixed.name, sortierung: orderWord })
-          }
-        />
-        <span className={gameStyles.headActions}>
-          {/* A table plays few games: no search there, so the title keeps one line (I3-C). */}
-          {fixed === null && (
-            <SearchButton
-              labels={GAME_SEARCH_LABELS}
-              isOpen={isSearchOpen}
-              className={shared.iconBtn}
-              onToggle={toggleSearch}
-            />
-          )}
-          <SortButton
-            order={order}
-            orderWord={orderWord}
-            otherWord={otherWord}
-            className={shared.iconBtn}
-            onToggle={toggle}
+      <PageHead
+        back={
+          <BackButton
+            fallback={fixed === null ? '/' : `/verwaltung/gruppen/${fixed.id}?reiter=ergebnisse`}
           />
-        </span>
-      </div>
+        }
+        title={fixed === null ? t('spielliste.titel') : t('ergebnisse.eintragen')}
+        subtitle={
+          fixed === null
+            ? orderWord
+            : t('ergebnisse.spielwahl', { tisch: fixed.name, sortierung: orderWord })
+        }
+        actions={
+          <span className={gameStyles.headActions}>
+            {/* A table plays few games: no search there, so the title keeps one line (I3-C). */}
+            {fixed === null && (
+              <SearchButton
+                labels={GAME_SEARCH_LABELS}
+                search={search}
+                className={shared.iconBtn}
+              />
+            )}
+            <SortButton
+              order={order}
+              orderWord={orderWord}
+              otherWord={otherWord}
+              className={shared.iconBtn}
+              onToggle={toggle}
+            />
+          </span>
+        }
+      />
       <SearchRow
-        isOpen={isSearchOpen}
         labels={GAME_SEARCH_LABELS}
-        query={query}
+        search={search}
+        fieldRef={searchRef}
         closeClassName={shared.iconBtn}
-        onQuery={setQuery}
-        onClose={toggleSearch}
       />
       {trimmedQuery !== '' && games.length === 0 && (
         <p className={cx(shared.muted, shared.small)}>
