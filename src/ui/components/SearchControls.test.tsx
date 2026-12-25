@@ -72,6 +72,21 @@ describe('E-115 a search opened from the head that has come back', () => {
     expect(view().scrollTop).toBe(0);
   });
 
+  it('keeps the browser from moving the page itself meanwhile', async () => {
+    openFarDown();
+    expect(view().style.getPropertyValue('overflow-anchor')).toBe('none');
+    await wait(500);
+    expect(view().style.getPropertyValue('overflow-anchor')).toBe('');
+
+    fireEvent.click(screen.getByRole('button', { name: LABELS.close }));
+    await wait(500);
+    view().scrollTop = FAR;
+    fireEvent.click(magnifier());
+    await wait(100);
+    fireEvent.pointerDown(view());
+    expect(view().style.getPropertyValue('overflow-anchor')).toBe('');
+  });
+
   it('leaves the page to whoever touches it meanwhile', async () => {
     openFarDown();
     await wait(150);

@@ -14,9 +14,11 @@ export function glideScroll(
   to: { readonly left: number; readonly top: number },
   isReduced: boolean,
   transition: typeof GLIDE | typeof TO_TOP = GLIDE,
+  onEnd?: () => void,
 ): AnimationPlaybackControls | null {
   if (isReduced) {
     scroller.scrollTo(to.left, to.top);
+    onEnd?.();
     return null;
   }
   const fromLeft = scroller.scrollLeft;
@@ -29,22 +31,38 @@ export function glideScroll(
         fromTop + (to.top - fromTop) * share,
       );
     },
+    ...(onEnd !== undefined && { onComplete: onEnd }),
   });
 }
 
 /**
  * Glides the page around `element` to its top. Whoever touches the page or turns the wheel
  * meanwhile takes over. Returns how to stop the glide.
+ *
+ * What opens above the content makes Chromium move the page itself, to keep the content in its
+ * place (scroll anchoring; Safari has none). On a slow device it did so between two steps of the
+ * glide, and the page jerked back for one frame. So it leaves the page alone meanwhile.
  */
 export function glideToTop(element: HTMLElement, isReduced: boolean): () => void {
   const scroller = scrollerOf(element);
-  if (scroller === null || scroller.scrollTop <= 0) return () => undefined;
-  const glide = glideScroll(scroller, { left: scroller.scrollLeft, top: 0 }, isReduced, TO_TOP);
-  const stop = (): void => {
-    glide?.stop();
+  if (scroller === null) return () => undefined;
+  // Before the place is read: that already lays out the page with what has opened.
+  scroller.style.setProperty('overflow-anchor', 'none');
+  const end = (): void => {
+    scroller.style.removeProperty('overflow-anchor');
     scroller.removeEventListener('pointerdown', stop);
     scroller.removeEventListener('wheel', stop);
   };
+  if (scroller.scrollTop <= 0) {
+    end();
+    return () => undefined;
+  }
+  const top = { left: scroller.scrollLeft, top: 0 };
+  const glide = glideScroll(scroller, top, isReduced, TO_TOP, end);
+  function stop(): void {
+    glide?.stop();
+    end();
+  }
   scroller.addEventListener('pointerdown', stop, { passive: true });
   scroller.addEventListener('wheel', stop, { passive: true });
   return stop;
