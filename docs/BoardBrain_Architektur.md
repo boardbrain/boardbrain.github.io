@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Architektur und Technologieentscheidungen |
-| Version | 0.97 |
+| Version | 0.98 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 24.12.2026 |
+| Stand | 25.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, BoardBrain_Spezifikation.md |
 | Sprache | Deutsch |
 
@@ -111,6 +111,7 @@
 | 0.95 | 23.12.2026 | K-52: Die Linie einer vorübergehenden Meldung bewegt der Browser selbst (`transform` statt `scaleX`), und beim Finden und Zurücklegen von „Glas“ beginnt ihre Zeit erst nach dem Wechsel des Designs (`holdMs`) (13.6) |
 | 0.96 | 23.12.2026 | I6-D umgesetzt: Hover am PC über die CSS-Variable `--hover` und eine Regel für den Mauszeiger, Druck auch in der aufgefächerten Kartenhand, die alte Seite blendet in die neue über (`usePageDissolve`), Lesehooks über `useRead` (13.2, 13.6) |
 | 0.97 | 24.12.2026 | Fund bei #132: Der Hinweis „ResizeObserver loop …“ des Browsers öffnet nicht mehr den Fehlerbildschirm (4.6). Aufklappende Bereiche lassen sich nicht mehr im Inneren verschieben (13.6). Ende-zu-Ende-Tests auf GitHub mit zwei statt vier Browsern je Rechner, Chromium und WebKit getrennt; WebKit zeichnet dort ohne OpenGL, Ursache seiner Zeichenpausen gefunden (14.5, 16.3) |
+| 0.98 | 25.12.2026 | K-53: `takeSnapshot` bekommt den Zeitpunkt vom Dienst, derselbe wie der seiner Änderung; „Täglich“ entsteht damit auch nach Import, Bearbeiten und Umkehren der Wertung. Test mit laufender Uhr für jeden Weg (9.5) |
 
 ## Inhaltsverzeichnis
 
@@ -1010,6 +1011,7 @@ Vorher zeigt die Oberfläche die Folgen (US-DS-02 AK-2, FA-DS-08): `compareUserD
 ### 9.5 Umsetzung (I4-A) *(neu in 0.63)*
 
 - **„Täglich“ mit „≥“:** Ein Sicherungspunkt „Vor …“ hält den Stand vor seiner Änderung und trägt denselben Zeitpunkt wie sie. Mit „>“ entstünde nach einer Löschung am nächsten Tag kein „Täglich“, und der Stand nach der Löschung wäre erst nach einer weiteren Änderung gesichert. Deshalb zählt eine Änderung im Moment des letzten Sicherungspunkts als noch nicht gesichert (Entscheidung des Product Owners 03.12.2026). `checkDaily` prüft und notiert den Tag in einer Transaktion; zwei Fenster legen deshalb nie zwei Sicherungspunkte an.
+- **Ein Zeitpunkt für beide (K-53):** Der Dienst liest die Uhr einmal und gibt den Zeitpunkt an `takeSnapshot` (`SnapshotOccasion.at`, Pflichtangabe) und an seine Änderung weiter; `takeSnapshot` liest die Uhr nicht selbst. Bis 0.5.0 tat es das: Bei Import, Bearbeiten und Umkehren der Wertung war der Sicherungspunkt dadurch meist Millisekunden jünger als die Änderung, sie galt als gesichert, und „Täglich“ fehlte. Eine stehende Uhr im Test zeigt das nicht; `tests/integration/dailySnapshot.dexie.test.ts` prüft deshalb jeden Weg mit eigenem Sicherungspunkt mit `TickingClock`, die bei jedem Lesen eine Millisekunde weiterläuft. Ein neuer Weg kommt dort dazu. *(neu in 0.98)*
 - **Anlegen:** `takeSnapshot` in `app/services/snapshots.ts` liest alle Nutzerdaten, baut den Inhalt mit `buildSnapshotContent`, speichert ihn, wendet die Aufbewahrung an und setzt `lastSnapshotAt`, alles in der Transaktion des aufrufenden Dienstes. Der Inhalt wird als reine JSON-Daten gespeichert, genau wie eine Exportdatei; `Snapshot.payload` ist deshalb `unknown` und wird beim Wiederherstellen mit `readExportFile` gelesen. `sizeBytes` ist die Größe als JSON in UTF-8.
 - **Aufbewahrung ohne Inhalte:** `SnapshotRepository.keys()` liest Zeitpunkt und Anlass über die Indizes `createdAt` und `reason`, ohne die Inhalte der Sicherungspunkte zu laden (7.6; bis I4-B höchstens 15, seit I4-C höchstens 29).
 - **Vor Löschen:** Der `ResultService` legt ihn beim Löschen eines Ergebnisses in derselben Transaktion an (US-ER-05 AK-2); deshalb umfasst die Ergebnis-Transaktion seit I4-A auch Personen und Sicherungspunkte. Seit I5-A legt ihn auch der `MasterDataService` beim Löschen einer Person, eines Tischs oder eines eigenen Spiels in derselben Transaktion an (4.4). *(ergänzt in 0.81)*
