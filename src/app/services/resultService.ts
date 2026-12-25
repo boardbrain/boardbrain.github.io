@@ -532,7 +532,7 @@ export function createResultService(deps: ResultServiceDependencies): ResultServ
         // FA-DS-04, E-71: a correction can lose points, places or rounds.
         const snapshot = isSameRecord({ ...previous, updatedAt: match.updatedAt }, match)
           ? null
-          : await takeSnapshot(repositories, 'before-edit', deps);
+          : await takeSnapshot(repositories, { reason: 'before-edit', at: match.updatedAt }, deps);
         await repositories.matches.update(match);
         return ok({ match, snapshot });
       });
@@ -543,8 +543,9 @@ export function createResultService(deps: ResultServiceDependencies): ResultServ
         if ((await repositories.matches.get(matchId)) === undefined) {
           return err('match-not-found');
         }
-        const snapshot = await takeSnapshot(repositories, 'before-delete', deps);
-        await repositories.matches.delete(matchId, clock.now());
+        const at = clock.now();
+        const snapshot = await takeSnapshot(repositories, { reason: 'before-delete', at }, deps);
+        await repositories.matches.delete(matchId, at);
         return ok(snapshot);
       });
     },

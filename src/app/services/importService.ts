@@ -306,9 +306,8 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
           }
           const snapshot = await takeSnapshot(
             repositories,
-            'before-import',
+            { reason: 'before-import', at: now, label: prepared.fileName },
             deps,
-            prepared.fileName,
           );
           await repositories.userData.putAll(records, now);
           // US-EI-06 AK-3, E-83, E-86: what it took over, kept on the device only.

@@ -551,7 +551,13 @@ export function createMasterDataService(deps: MasterDataServiceDependencies): Ma
         });
         // FA-DS-04, E-71: like a corrected result, a new winner can be undone.
         const snapshot =
-          redetermined.length > 0 ? await takeSnapshot(repositories, 'before-edit', deps) : null;
+          redetermined.length > 0
+            ? await takeSnapshot(
+                repositories,
+                { reason: 'before-edit', at: changed.updatedAt },
+                deps,
+              )
+            : null;
         await customGames.update(changed);
         for (const match of redetermined) {
           await matches.update(match);
@@ -573,8 +579,9 @@ export function createMasterDataService(deps: MasterDataServiceDependencies): Ma
         if (tablesOfPerson(await groups.listAll(), personId).length > 0) {
           return err('person-in-groups');
         }
-        const snapshot = await takeSnapshot(repositories, 'before-delete', deps);
-        await persons.delete(personId, clock.now());
+        const at = clock.now();
+        const snapshot = await takeSnapshot(repositories, { reason: 'before-delete', at }, deps);
+        await persons.delete(personId, at);
         return ok({ snapshot, deletedMatches: 0 });
       });
     },
@@ -604,8 +611,8 @@ export function createMasterDataService(deps: MasterDataServiceDependencies): Ma
           return err('group-in-session');
         }
         // US-VW-03 AK-4: snapshot, matches and table in one transaction, all or nothing.
-        const snapshot = await takeSnapshot(repositories, 'before-delete', deps);
         const at = clock.now();
+        const snapshot = await takeSnapshot(repositories, { reason: 'before-delete', at }, deps);
         const deletedMatches = await matches.deleteByGroup(groupId, at);
         await groups.delete(groupId, at);
         return ok({ snapshot, deletedMatches });
@@ -648,8 +655,9 @@ export function createMasterDataService(deps: MasterDataServiceDependencies): Ma
         if (tablesOfGame(await groups.listAll(), gameId).length > 0) {
           return err('game-bound');
         }
-        const snapshot = await takeSnapshot(repositories, 'before-delete', deps);
-        await customGames.delete(gameId, clock.now());
+        const at = clock.now();
+        const snapshot = await takeSnapshot(repositories, { reason: 'before-delete', at }, deps);
+        await customGames.delete(gameId, at);
         return ok({ snapshot, deletedMatches: 0 });
       });
     },
