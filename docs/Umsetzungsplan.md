@@ -928,6 +928,7 @@ Ergebnis: Einstellungen und Feinschliff; danach die Vorabversion 0.6.0 (Zeile 8a
 - **Inhalt (Wahl des Product Owners in Runde 2, 23.12.2026):** Beim Hochscrollen kommt der Kopf der Seite zurück, beim Lesen nach unten gehört der Bildschirm dem Inhalt. Auf Handy und Tablet hochkant nur der Kopf mit Zurück, Name und Plus, ohne Reiter (A3); auf Tablet quer und PC eine Zeile mit Name, Reitern und Plus (P1). Der Filter kommt und geht mit dem Kopf (F2; bis dahin blieb er stehen, K-39). Der Kopf folgt dem Finger und rastet am Ende ein (B2), die Fläche ist durchscheinend (L1).
 - **Doku:** neuer Eintrag E-115 in der Anforderungsdokumentation (Zustimmung des Product Owners 23.12.2026).
 - **Tests:** lange Listen, 320 px, lange Namen, „Bewegung reduzieren“; Federn am Listenende unter iOS zählt nicht als Hochscrollen; Reiterwechsel von weit unten; B2 auf dem iPad von Hand (Ersatz, falls es zittert: B1, fährt nach 30 px ein).
+- **Rückmeldung aus der Abnahme (Product Owner 25.12.2026):** Wer im zurückgekommenen Kopf etwas antippt, soll nicht nach oben springen. Suche, „Neue Person“ und Sortieren gleiten jetzt nach oben, eine gefilterte Liste beginnt direkt unter dem Filter, beim Seitenwechsel gleitet der Kopf an seinen Platz. Köpfe nur mit einem Namen kommen nicht zurück (bestätigt).
 
 ### Hinweise
 
