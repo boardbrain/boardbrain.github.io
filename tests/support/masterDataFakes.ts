@@ -72,6 +72,18 @@ export class SettableClock implements Clock {
 }
 
 /**
+ * Clock that runs on by a millisecond each time it is read, like the clock of a device; date and
+ * time of day in UTC. Use it where moments are compared: a clock that stands still hides that a
+ * service reads it twice for one change (K-53).
+ */
+export class TickingClock extends SettableClock {
+  override now(): IsoTimestamp {
+    this.current = new Date(Date.parse(this.current) + 1).toISOString();
+    return this.current;
+  }
+}
+
+/**
  * Deterministic UUID v4 values 00000000-0000-4000-8000-000000000001, …002, … for tests
  * (Development Guidelines 8.2: no real randomness in unit tests).
  */
