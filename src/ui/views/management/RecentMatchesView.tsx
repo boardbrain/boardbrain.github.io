@@ -1,9 +1,9 @@
-import { useState } from 'react';
 import { t } from '@/i18n/t';
 import { useAllMatches, useCustomGames, useGroups, usePersons } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { Page } from '@/ui/components/Page';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
+import { useSearch } from '@/ui/components/useSearch';
 import { ResultDays } from './GroupResults';
 import { findMatches } from './recentMatches';
 import persons from './PersonsView.module.css';
@@ -27,18 +27,14 @@ export function RecentMatchesView(): React.JSX.Element {
   const groups = useGroups(db);
   const people = usePersons(db);
   const customGames = useCustomGames(db);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [search, searchRef] = useSearch();
+  const { query } = search;
   const isLoaded =
     matches !== undefined &&
     groups !== undefined &&
     people !== undefined &&
     customGames !== undefined;
   const hasMatches = isLoaded && matches.length > 0;
-  const toggleSearch = (): void => {
-    setIsSearchOpen(!isSearchOpen);
-    setQuery('');
-  };
   const found = isLoaded
     ? findMatches(matches, query, { groups, persons: people, customGames })
     : [];
@@ -50,24 +46,17 @@ export function RecentMatchesView(): React.JSX.Element {
       actions={
         hasMatches && (
           <div className={persons.actions}>
-            <SearchButton
-              labels={SEARCH_LABELS}
-              isOpen={isSearchOpen}
-              className={persons.iconButton}
-              onToggle={toggleSearch}
-            />
+            <SearchButton labels={SEARCH_LABELS} search={search} className={persons.iconButton} />
           </div>
         )
       }
     >
       {hasMatches && (
         <SearchRow
-          isOpen={isSearchOpen}
           labels={SEARCH_LABELS}
-          query={query}
+          search={search}
+          fieldRef={searchRef}
           closeClassName={persons.iconButton}
-          onQuery={setQuery}
-          onClose={toggleSearch}
         />
       )}
       {isLoaded && !hasMatches && (

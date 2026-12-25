@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { GlideMarker } from './GlideMarker';
 import { PressableButton } from './Pressable';
 import { cx } from './classNames';
-import { useHeadPart, useHeadParts } from './headParts';
+import { useContentBelow, useHeadPart, useHeadParts } from './headParts';
 import styles from './Tabs.module.css';
 
 /**
@@ -63,15 +63,8 @@ export function Tabs<K extends string>({
 }: TabsProps<K>): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   const parts = useHeadParts();
-  const shown = useRef(selected);
   useHeadPart('tabs', ref);
-  // The place of the view (external system): chosen from far down, a tab begins at its top.
-  useLayoutEffect(() => {
-    if (shown.current !== selected) {
-      shown.current = selected;
-      parts?.tabChosen();
-    }
-  }, [parts, selected]);
+  useContentBelow('tabs', selected);
   return (
     <div
       ref={ref}

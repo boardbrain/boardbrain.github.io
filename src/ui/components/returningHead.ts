@@ -52,10 +52,13 @@ export function floatsFrom({ head }: HeadLayout): number {
 }
 
 /**
- * Where to scroll so that the content of a tab begins right below the row with the tabs.
+ * Where to scroll so that the content below a part begins right below it, with the head in view:
+ * below the row with the tabs, or below the filter. `null` without that part.
  */
-export function placeBelowRow(layout: HeadLayout): number {
-  return layout.tabs === null ? 0 : layout.tabs.top - tabsInRow(layout.head, layout.tabs);
+export function placeBelow(kind: 'bar' | 'tabs', layout: HeadLayout): number | null {
+  const { head, bar, tabs } = layout;
+  if (kind === 'tabs') return tabs === null ? null : tabs.top - tabsInRow(head, tabs);
+  return bar === null ? null : bar.top - AIR - head.height;
 }
 
 function tabsInRow(head: Span, tabs: Span): number {

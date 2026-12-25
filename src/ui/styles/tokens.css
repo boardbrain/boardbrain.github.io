@@ -527,6 +527,9 @@
   --page-side-width: 380px;
   --page-side-gap: 24px;
 
+  /* For the controls of the head: more than head and filter together are high, see PageHead */
+  --head-scroll-margin: -200px;
+
   /* The facets over the background, only in "Glas", see below. */
   --pattern: none;
 

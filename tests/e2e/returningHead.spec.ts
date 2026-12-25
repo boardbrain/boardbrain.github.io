@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { fingerOn } from './fingers';
 import { expect, test } from './fixtures';
 import { scrollByApp, scrollByHand, scrolledTo } from './scrolling';
-import { seedResults } from './seedDatabase';
+import { seedDatabase, seedResults } from './seedDatabase';
 
 // Design I6-D2 (E-115): the head leaves the view while reading down and comes back on scrolling
 // up, with the filter and, on a wide screen, with the tabs in its row.
@@ -54,6 +54,57 @@ async function gapBetween(left: Locator, right: Locator): Promise<number> {
   return ((await right.boundingBox())?.x ?? Number.NaN) - (await endOf(left));
 }
 
+/** Clicks and returns how far the last card moved with every frame drawn until the page rests. */
+async function wayOfLastCard(page: Page, button: Locator): Promise<number[]> {
+  const steps = page.evaluate(async () => {
+    const card = [...document.querySelectorAll('main li')].at(-1);
+    if (card === undefined) return [];
+    const topNow = (): number => card.getBoundingClientRect().top;
+    await new Promise((resolve) => {
+      addEventListener('click', resolve, { capture: true, once: true });
+    });
+    const way: number[] = [];
+    let last = topNow();
+    let still = 0;
+    while (still < 12) {
+      await new Promise((resolve) => {
+        requestAnimationFrame(() => setTimeout(resolve));
+      });
+      const top = topNow();
+      still = top === last ? still + 1 : 0;
+      if (top !== last) way.push(top - last);
+      last = top;
+    }
+    return way;
+  });
+  await tapInHead(page, button);
+  return steps;
+}
+
+/** Waits until the head has come back with a control and settled. */
+async function expectSettled(button: Locator): Promise<void> {
+  await expectAllThere(button);
+  let last = Number.NaN;
+  await expect
+    .poll(async () => {
+      const before = last;
+      last = await topOf(button);
+      return last === before;
+    })
+    .toBe(true);
+}
+
+/**
+ * Taps a control of the head by its place, as a finger does. The click of Playwright first tries
+ * to scroll it below the room kept free for the head, in WebKit by some hundred pixels.
+ */
+async function tapInHead(page: Page, button: Locator): Promise<void> {
+  await expectSettled(button);
+  const box = await button.boundingBox();
+  if (box === null) throw new Error('no button');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
+
 test.describe('E-115 the head comes back on scrolling up', () => {
   test('gone while reading, back with the filter on scrolling up, at its place at the top', async ({
     page,
@@ -103,6 +154,129 @@ test.describe('E-115 the head comes back on scrolling up', () => {
     await scrollByApp(page, -500);
     await page.waitForTimeout(300);
     await expectGone(back, filter);
+  });
+
+  test('the filter begins the new list right below it', async ({ page }) => {
+    const { back } = await openResults(page);
+    await scrollByHand(page, 1500);
+    await scrollByHand(page, -200);
+    const uno = page.getByRole('radio', { name: /^Uno/ });
+    await tapInHead(page, uno);
+    await expect(page.getByRole('link', { name: /Skyjo/ })).toHaveCount(0);
+    await expectAllThere(back, uno);
+    // The newest result, not one from the middle of the list.
+    const first = page.getByRole('link', { name: /Uno/ }).first();
+    await expect(first).toBeInViewport({ ratio: 0.99 });
+    expect(await topOf(first)).toBeGreaterThan((await topOf(uno)) + 40);
+  });
+
+  for (const [control, role, name] of [
+    ['Personen suchen', 'searchbox', 'Person suchen'],
+    ['Neue Person', 'textbox', 'Name'],
+  ] as const) {
+    test(`"${control}" glides up to its field, always in one direction`, async ({
+      page,
+      browserName,
+    }) => {
+      const members = Array.from({ length: 60 }, (_, index) => `Person ${String(index + 10)}`);
+      await seedDatabase(
+        page,
+        [0, 12, 24, 36, 48].map((from) => ({
+          name: `Tisch ${String(from)}`,
+          members: members.slice(from, from + 12),
+        })),
+      );
+      await page.goto('/#/verwaltung/personen');
+      await expect(page.getByRole('link', { name: /^Person/ })).toHaveCount(60);
+      // The one in the head: a second plus is the last card of the page.
+      const button = page.getByRole('button', { name: control }).first();
+      const field = page.getByRole(role, { name, exact: true });
+
+      await scrollByApp(page, 700);
+      await scrollByHand(page, -150);
+      const way = await wayOfLastCard(page, button);
+      await expect(field).toBeFocused();
+      await expect(field).toBeInViewport({ ratio: 0.99 });
+      expect(await scrolledTo(page)).toBe(0);
+      expect(
+        way.filter((step) => step < -1),
+        'never back',
+      ).toEqual([]);
+      // WebKit without a graphics card draws only one or two frames in this time.
+      if (browserName === 'chromium') expect(way.length, 'not at once').toBeGreaterThan(2);
+
+      // Open but far away, the same button leads back to it.
+      await scrollByApp(page, 700);
+      await scrollByHand(page, -150);
+      await tapInHead(page, button);
+      await expect.poll(() => scrolledTo(page)).toBe(0);
+      await expect(field).toBeFocused();
+    });
+  }
+
+  test('sorting glides up to where the new order begins, the head stays', async ({ page }) => {
+    const games = Array.from({ length: 40 }, (_, index) => ({
+      date: `2026-${String(4 + Math.floor(index / 28)).padStart(2, '0')}-${String((index % 28) + 1).padStart(2, '0')}`,
+      game: `Spiel ${String(index + 10)}`,
+      winners: ['Anna'],
+    }));
+    await seedResults(page, TABLE, games);
+    await page.goto('/#/partie/neu');
+    const cards = page.locator('main li').filter({ hasText: /Spiel \d/ });
+    await expect(cards).toHaveCount(40);
+    await scrollByApp(page, 700);
+    await scrollByHand(page, -150);
+    const sort = page.getByRole('button', { name: /^Sortiert nach/ });
+    await expectSettled(sort);
+
+    // WebKit goes to the top by itself when the cards change their places.
+    const start = await scrolledTo(page);
+    const seen = page.evaluate(async () => {
+      const head = document.querySelector('main h1');
+      const view = document.querySelector('main')?.parentElement;
+      const drawn: { place: number; head: number }[] = [];
+      await new Promise((resolve) => {
+        addEventListener('click', resolve, { capture: true, once: true });
+      });
+      while ((view?.scrollTop ?? 0) > 0) {
+        await new Promise((resolve) => {
+          requestAnimationFrame(() => setTimeout(resolve));
+        });
+        drawn.push({
+          place: view?.scrollTop ?? Number.NaN,
+          head: head?.getBoundingClientRect().top ?? Number.NaN,
+        });
+      }
+      return drawn;
+    });
+    await tapInHead(page, sort);
+    const drawn = await seen;
+    expect(
+      drawn.some(({ place }) => place > 0 && place < start),
+      'not at once',
+    ).toBe(true);
+    expect(Math.min(...drawn.map(({ head }) => head))).toBeGreaterThanOrEqual(0);
+    expect(await scrolledTo(page)).toBe(0);
+    await expectAllThere(sort);
+    await expect(cards.first()).toBeInViewport();
+  });
+
+  test('the tab key goes through the head without moving the page', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'the tab key of WebKit skips buttons and links');
+    const { plus, filter } = await openResults(page);
+    await scrollByHand(page, 1200);
+    await scrollByHand(page, -200);
+    await expectAllThere(plus, filter);
+    await page.waitForTimeout(300);
+    const place = await scrolledTo(page);
+    await filter.focus();
+    for (let step = 0; step < 3; step += 1) await page.keyboard.press('Tab');
+    await page.waitForTimeout(200);
+    expect(await scrolledTo(page)).toBe(place);
+    await expectAllThere(plus, filter);
   });
 
   test('comes into view for the focus of the keyboard', async ({ page, browserName }) => {

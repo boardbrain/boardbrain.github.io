@@ -12,6 +12,7 @@ import { CardGrid } from '@/ui/components/CardGrid';
 import { PlusIcon } from '@/ui/components/Icons';
 import { PressableLink } from '@/ui/components/Pressable';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
+import { useSearch } from '@/ui/components/useSearch';
 import { cx } from '@/ui/components/classNames';
 import { PageHead } from '@/ui/components/PageHead';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
@@ -71,8 +72,8 @@ export function ResultTableView({
   const isCatanHidden = useHidesCatan();
   const navigate = useNavigate();
   const [details, setDetails] = useState<Group | null>(null);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [search, searchRef] = useSearch();
+  const { query } = search;
   const start = isForPad ? '/notizblock/neu' : '/partie/neu';
   const hrefOf = (gameId: GameId, group: Group): string =>
     isForPad ? `/notizblock/neu/${gameId}/${group.id}` : `/ergebnis/neu/${gameId}/${group.id}`;
@@ -103,10 +104,6 @@ export function ResultTableView({
   const left = active.length - fitting.length;
   const shown = findGroups(fitting, persons, query).map((match) => match.group);
   const trimmedQuery = query.trim();
-  const toggleSearch = (): void => {
-    setIsSearchOpen(!isSearchOpen);
-    setQuery('');
-  };
   const choose = (group: Group): void => {
     setDetails(null);
     void navigate(hrefOf(game, group));
@@ -121,22 +118,15 @@ export function ResultTableView({
         })}
         actions={
           fitting.length > 0 && (
-            <SearchButton
-              labels={TABLE_SEARCH_LABELS}
-              isOpen={isSearchOpen}
-              className={shared.iconBtn}
-              onToggle={toggleSearch}
-            />
+            <SearchButton labels={TABLE_SEARCH_LABELS} search={search} className={shared.iconBtn} />
           )
         }
       />
       <SearchRow
-        isOpen={isSearchOpen}
         labels={TABLE_SEARCH_LABELS}
-        query={query}
+        search={search}
+        fieldRef={searchRef}
         closeClassName={shared.iconBtn}
-        onQuery={setQuery}
-        onClose={toggleSearch}
       />
       {trimmedQuery !== '' && shown.length === 0 && (
         <p className={cx(shared.small, shared.muted)}>

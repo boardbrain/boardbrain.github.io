@@ -5,3 +5,8 @@
   top: -100vh;
   z-index: 6;
 }
+
+/* See PageHead.module.css. */
+.bar :is(a, button) {
+  scroll-margin-top: var(--head-scroll-margin);
+}

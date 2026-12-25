@@ -1,4 +1,4 @@
-/* A search as on "Personen" and "Tische" (PersonsView.module.css). */
+/* The search row below the head of a page. */
 .searchRow {
   display: flex;
   gap: var(--space-2);

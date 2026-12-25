@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { cx } from './classNames';
-import { useHeadPart } from './headParts';
+import { useContentBelow, useHeadPart } from './headParts';
 import styles from './StickyBar.module.css';
 
 /**
@@ -10,14 +10,21 @@ import styles from './StickyBar.module.css';
  */
 export function StickyBar({
   className,
+  listOf = null,
   children,
 }: {
   /** Spacing and layout of the bar. */
   readonly className?: string | undefined;
+  /**
+   * The choice that the list below shows: with another one, a new list begins right below the bar.
+   * Without it the page stays where it is, e.g. at the same section of the statistics.
+   */
+  readonly listOf?: string | null;
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   useHeadPart('bar', ref);
+  useContentBelow('bar', listOf);
   return (
     <div ref={ref} className={cx(styles.bar, className)}>
       {children}

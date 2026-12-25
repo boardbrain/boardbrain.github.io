@@ -81,7 +81,7 @@ export function GroupResults({
   }
   return (
     <div className={styles.filtered}>
-      <MatchFilter matches={matches} customGames={customGames}>
+      <MatchFilter matches={matches} customGames={customGames} isList>
         {(selection) => (
           <ResultDays
             ref={listRef}

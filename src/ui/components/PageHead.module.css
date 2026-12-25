@@ -23,6 +23,13 @@
   z-index: 6;
 }
 
+/* While the head is in view, the page keeps its height free for whatever is scrolled into view
+   (`scroll-padding-top`), but not from the head itself: it always stands there, and the browser
+   would scroll the page away under it at every step of the tab key. */
+.returning :is(a, button) {
+  scroll-margin-top: var(--head-scroll-margin);
+}
+
 /* One surface behind the head, the filter and the tabs, so there is no seam between them:
    translucent and blurred, with a soft shadow instead of a line (design I6-D2 L1). As wide as the
    view area (cqw: the app is the container), also where the page is narrower. It begins at the top

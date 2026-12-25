@@ -1,4 +1,4 @@
-import { createContext, useContext, useLayoutEffect, type RefObject } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, type RefObject } from 'react';
 
 /** What comes and goes with the head of a page: the filter above a list, or the tabs. */
 export type HeadPartKind = 'bar' | 'tabs';
@@ -7,15 +7,15 @@ export type HeadPartKind = 'bar' | 'tabs';
 export type HeadPartsListener = {
   /** A part has come or gone. */
   readonly onChange: () => void;
-  /** Another tab was chosen; its content is already in the page. */
-  readonly onTab: () => void;
+  /** What follows below a part is new, and already in the page: another tab, another choice. */
+  readonly onContent: (kind: HeadPartKind) => void;
 };
 
 /** The parts of one page, known to its head. */
 export type HeadParts = {
   readonly get: (kind: HeadPartKind) => HTMLElement | null;
   readonly add: (kind: HeadPartKind, element: HTMLElement) => () => void;
-  readonly tabChosen: () => void;
+  readonly contentChanged: (kind: HeadPartKind) => void;
   readonly listen: (listener: HeadPartsListener) => () => void;
 };
 
@@ -34,12 +34,13 @@ export function createHeadParts(): HeadParts {
         // The next tab may have brought its own filter already.
         if (elements.get(kind) === element) {
           elements.delete(kind);
-          current?.onChange();
+          // Once React is done: a part also goes with its whole page, whose head then stays as it is.
+          queueMicrotask(() => current?.onChange());
         }
       };
     },
-    tabChosen: () => {
-      current?.onTab();
+    contentChanged: (kind) => {
+      current?.onContent(kind);
     },
     listen: (listener) => {
       current = listener;
@@ -70,4 +71,21 @@ export function useHeadPart(kind: HeadPartKind, ref: RefObject<HTMLElement | nul
     const element = ref.current;
     return parts === null || element === null ? undefined : parts.add(kind, element);
   }, [parts, kind, ref]);
+}
+
+/**
+ * For new content below a part, e.g. of another tab: chosen from far down, it begins right below
+ * the head instead of somewhere in its middle.
+ * @param shown What is chosen; another value means new content.
+ */
+export function useContentBelow(kind: HeadPartKind, shown: string | null): void {
+  const parts = useHeadParts();
+  const before = useRef(shown);
+  // The place of the view (external system).
+  useLayoutEffect(() => {
+    if (before.current !== shown) {
+      before.current = shown;
+      parts?.contentChanged(kind);
+    }
+  }, [parts, kind, shown]);
 }

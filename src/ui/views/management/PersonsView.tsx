@@ -1,4 +1,4 @@
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import type { NameDuplicateError } from '@/app/services/masterDataService';
 import {
   cleanName,
@@ -11,10 +11,13 @@ import { useGroups, usePersons } from '@/infra/db/readHooks';
 import { t } from '@/i18n/t';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { CardGrid, CardItem, cardParts } from '@/ui/components/CardGrid';
-import { CloseIcon, PlusIcon, SearchIcon } from '@/ui/components/Icons';
+import { PlusIcon } from '@/ui/components/Icons';
 import { NameForm } from '@/ui/components/NameForm';
 import { Notice } from '@/ui/components/Notice';
 import { Page } from '@/ui/components/Page';
+import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
+import { useSearch } from '@/ui/components/useSearch';
+import { useTopOfPage } from '@/ui/components/useTopOfPage';
 import { ArchivedNameText, ArchiveFold } from './ArchiveControls';
 import { archivedNamed } from './archiveModel';
 import { PersonCard } from './PersonCard';
@@ -23,6 +26,12 @@ import { PressableButton } from '@/ui/components/Pressable';
 import { Unfold } from '@/ui/components/Unfold';
 
 const PLUS_CARD_ICON_SIZE = 28;
+
+const SEARCH_LABELS = {
+  open: t('personen.suchen'),
+  field: t('personen.suchfeld'),
+  close: t('personen.suchfeldSchliessen'),
+};
 
 // `submitted` is the input the message belongs to; the message is hidden once the input changes.
 type Message = {
@@ -42,8 +51,10 @@ export function PersonsView(): React.JSX.Element {
   const [name, setName] = useState('');
   const [message, setMessage] = useState<Message | null>(null);
   const [isAdding, setIsAdding] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const nameRef = useRef<HTMLInputElement>(null);
+  const { leadTo } = useTopOfPage();
+  const [search, searchRef] = useSearch();
+  const { query } = search;
   const [isPending, startTransition] = useTransition();
 
   function save(): void {
@@ -88,14 +99,14 @@ export function PersonsView(): React.JSX.Element {
       />
     );
 
+  function toggleForm(): void {
+    if (isAdding && leadTo(nameRef.current)) return;
+    setIsAdding(!isAdding);
+  }
+
   function handleNameChange(value: string): void {
     setName(value);
     setMessage(null);
-  }
-
-  function toggleSearch(): void {
-    setIsSearchOpen(!isSearchOpen);
-    setQuery('');
   }
 
   return (
@@ -104,53 +115,25 @@ export function PersonsView(): React.JSX.Element {
       backFallback="/verwaltung"
       actions={
         <div className={styles.actions}>
-          <PressableButton
-            type="button"
-            className={styles.iconButton}
-            aria-label={t('personen.suchen')}
-            aria-expanded={isSearchOpen}
-            onClick={toggleSearch}
-          >
-            <SearchIcon />
-          </PressableButton>
+          <SearchButton labels={SEARCH_LABELS} search={search} className={styles.iconButton} />
           <PressableButton
             type="button"
             className={styles.addButton}
             aria-label={t('personen.neu')}
             aria-expanded={isFormOpen}
-            onClick={() => {
-              setIsAdding(!isAdding);
-            }}
+            onClick={toggleForm}
           >
             <PlusIcon />
           </PressableButton>
         </div>
       }
     >
-      <Unfold isOpen={isSearchOpen}>
-        <div className={styles.searchRow}>
-          <input
-            className={styles.searchInput}
-            type="search"
-            autoComplete="off"
-            autoFocus
-            aria-label={t('personen.suchfeld')}
-            placeholder={t('personen.suchfeld')}
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-            }}
-          />
-          <PressableButton
-            type="button"
-            className={styles.iconButton}
-            aria-label={t('personen.suchfeldSchliessen')}
-            onClick={toggleSearch}
-          >
-            <CloseIcon />
-          </PressableButton>
-        </div>
-      </Unfold>
+      <SearchRow
+        labels={SEARCH_LABELS}
+        search={search}
+        fieldRef={searchRef}
+        closeClassName={styles.iconButton}
+      />
       {/* Only once the persons are known: on an empty page the form is there from the start
           instead of opening while the page loads (a tap on "Speichern" could miss it). */}
       {persons !== undefined && (
@@ -160,6 +143,7 @@ export function PersonsView(): React.JSX.Element {
             value={name}
             isPending={isPending}
             isFocused={isAdding}
+            inputRef={nameRef}
             onValueChange={handleNameChange}
             onSubmit={save}
             error={isTaken ? takenError : null}
@@ -196,9 +180,7 @@ export function PersonsView(): React.JSX.Element {
                 look="card"
                 className={cardParts.newCard}
                 aria-expanded={isFormOpen}
-                onClick={() => {
-                  setIsAdding(!isAdding);
-                }}
+                onClick={toggleForm}
               >
                 <PlusIcon size={PLUS_CARD_ICON_SIZE} />
                 <span className={cardParts.newLabel}>{t('personen.neu')}</span>

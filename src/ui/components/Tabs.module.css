@@ -24,6 +24,11 @@
       transparent
     );
   }
+
+  /* See PageHead.module.css. */
+  .inPage > button {
+    scroll-margin-top: var(--head-scroll-margin);
+  }
 }
 
 /* The whole third is the target; pressed or under the pointer, only a capsule around the label

@@ -3,7 +3,7 @@ import {
   floatsFrom,
   headPlaces,
   headTravel,
-  placeBelowRow,
+  placeBelow,
   placeInPage,
   restingShare,
   shareAfter,
@@ -145,9 +145,17 @@ describe('E-115 the head comes back on scrolling up', () => {
   });
 
   it('P1: another tab begins right below the row', () => {
-    const target = placeBelowRow(WIDE);
+    const target = placeBelow('tabs', WIDE) ?? 0;
     expect((WIDE.tabs?.top ?? 0) - target).toBe(headPlaces(WIDE, 600, 1).tabs);
     expect(headPlaces(WIDE, target, 1).isInRow).toBe(true);
-    expect(placeBelowRow(PLAIN)).toBe(0);
+    expect(placeBelow('tabs', PLAIN)).toBeNull();
+  });
+
+  it('F2: a list filtered anew begins right below the filter', () => {
+    for (const layout of [WITH_FILTER, WIDE]) {
+      const target = placeBelow('bar', layout) ?? 0;
+      expect((layout.bar?.top ?? 0) - target).toBe(headPlaces(layout, 600, 1).bar);
+    }
+    expect(placeBelow('bar', PLAIN)).toBeNull();
   });
 });

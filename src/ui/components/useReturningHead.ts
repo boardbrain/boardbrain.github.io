@@ -1,10 +1,10 @@
 import { animate, useReducedMotion } from 'motion/react';
 import { useEffect, useEffectEvent, type RefObject } from 'react';
-import { useHeadParts, type HeadParts } from './headParts';
+import { useHeadParts, type HeadPartKind, type HeadParts } from './headParts';
 import {
   headPlaces,
   headTravel,
-  placeBelowRow,
+  placeBelow,
   placeInPage,
   restingShare,
   shareAfter,
@@ -96,6 +96,8 @@ function followScrolling({
   const view = scroller.ownerDocument.defaultView ?? window;
   const place = (): number =>
     placeInPage(scroller.scrollTop, scroller.scrollHeight, scroller.clientHeight);
+  // The parts measured last: when the page is left, they are gone from `parts` before it fades.
+  let measuredParts: { bar: HTMLElement | null; tabs: HTMLElement | null };
   let layout = measure();
   let scrolled = place();
   let share = 0;
@@ -118,6 +120,7 @@ function followScrolling({
   function measure(): HeadLayout {
     const bar = parts?.get('bar') ?? null;
     const tabs = rowTabs();
+    measuredParts = { bar, tabs };
     const elements = [head, bar, tabs].filter((element) => element !== null);
     const origin = scroller.getBoundingClientRect().top - scroller.scrollTop;
     for (const element of elements) element.style.position = 'static';
@@ -210,7 +213,13 @@ function followScrolling({
     return hasControls() || layout.tabs !== null;
   }
 
+  // The view area already belongs to the next page; this one fades away as it was.
+  function isLeft(): boolean {
+    return !scroller.contains(head);
+  }
+
   function onScroll(): void {
+    if (isLeft()) return;
     if (isAtRest) {
       layout = measure();
       isAtRest = false;
@@ -234,18 +243,44 @@ function followScrolling({
 
   // The page or a part has another size, or a part has come or gone.
   function onLayout(): void {
+    if (isLeft()) return;
     layout = measure();
     scrolled = place();
     show();
   }
 
-  // Another tab from far down the page: its content begins right below the row.
-  function onTab(): void {
-    if (!isInRow || layout.tabs === null) return;
-    const target = placeBelowRow(layout);
+  // Another tab or filter from far down the page: the new content begins right below it.
+  function onContent(kind: HeadPartKind): void {
+    const target = placeBelow(kind, layout);
+    if (target === null || share === 0) return;
     if (scroller.scrollTop > target) scroller.scrollTop = target;
     scrolled = place();
     show();
+  }
+
+  // The page is left and fades away on top of the next one (`usePageDissolve`), whose head lies at
+  // its place a little further down. This one goes there meanwhile, so that the back button does
+  // not stand there twice.
+  function land(): void {
+    if (share < 1 || isReduced()) return;
+    const { bar } = measuredParts;
+    const tabs = isInRow ? measuredParts.tabs : null;
+    const { floating, surfaceHeight, ...places } = headPlaces(layout, scrolled, share);
+    const from = Math.max(places.head, layout.head.top - scrolled);
+    const way = layout.head.top - from;
+    animate(0, 1, {
+      ...SETTLE,
+      onUpdate: (progress) => {
+        const down = way * progress;
+        head.style.top = `${String(from + down)}px`;
+        head.style.setProperty('--floating', String(floating * (1 - progress)));
+        // The surface still reaches up to the edge of the view.
+        surface.style.marginTop = `${String(-down)}px`;
+        surface.style.height = `${String(surfaceHeight + down)}px`;
+        bar?.style.setProperty('top', `${String(places.bar + down)}px`);
+        tabs?.style.setProperty('top', `${String(places.tabs + down)}px`);
+      },
+    });
   }
 
   function onHand(): void {
@@ -287,7 +322,7 @@ function followScrolling({
       watch();
       onLayout();
     },
-    onTab,
+    onContent,
   });
   const passive = { passive: true } as const;
   scroller.addEventListener('scroll', onScroll, passive);
@@ -299,6 +334,7 @@ function followScrolling({
   scroller.addEventListener('focusin', onFocus);
   view.addEventListener('keydown', onKey);
   return () => {
+    land();
     stopListening?.();
     sizes.disconnect();
     settling?.stop();

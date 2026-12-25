@@ -16,18 +16,27 @@ function view(): HTMLElement {
   return screen.getByRole('region', { name: 'Ansicht' });
 }
 
-function open(hasBack = true): void {
-  render(
+function page(listOf: string | null, hasBack = true): React.JSX.Element {
+  return (
     <section aria-label="Ansicht" style={{ overflowY: 'auto' }}>
-      <main>
-        <HeadPartsProvider>
-          <PageHead title="Freitagsrunde" back={hasBack && <button type="button">Zurück</button>} />
-          <StickyBar>Filter</StickyBar>
-          <button type="button">Zeile</button>
-        </HeadPartsProvider>
-      </main>
-    </section>,
+      {listOf !== 'left' && (
+        <main>
+          <HeadPartsProvider>
+            <PageHead
+              title="Freitagsrunde"
+              back={hasBack && <button type="button">Zurück</button>}
+            />
+            <StickyBar listOf={listOf}>Filter</StickyBar>
+            <button type="button">Zeile</button>
+          </HeadPartsProvider>
+        </main>
+      )}
+    </section>
   );
+}
+
+function open(hasBack = true): void {
+  render(page(null, hasBack));
 }
 
 function moveTo(top: number): void {
@@ -174,5 +183,46 @@ describe('E-115 the head of a page comes back on scrolling up', () => {
     byWheel(900);
     byWheel(500);
     expect(topOfHead()).toBe(4 - TRAVEL);
+  });
+
+  it('F2: a list filtered anew from far down begins right below the filter', () => {
+    const { rerender } = render(page('all'));
+    byWheel(900);
+    byWheel(500);
+    rerender(page('Uno'));
+    // The filter then lies right where it floats.
+    expect(view().scrollTop).toBe(FILTER.top - 56);
+    expect(topOfHead()).toBe(4);
+
+    // Near the top there is nothing to do.
+    moveTo(30);
+    rerender(page('all'));
+    expect(view().scrollTop).toBe(30);
+  });
+
+  it('F2: other content, such as the statistics, stays where it is', () => {
+    const { rerender } = render(page(null));
+    byWheel(900);
+    byWheel(500);
+    rerender(page(null));
+    expect(view().scrollTop).toBe(500);
+  });
+
+  it('on leaving the page head and filter go to their places, where the next page has its own', async () => {
+    const { rerender } = render(page(null));
+    byWheel(900);
+    byWheel(500);
+    await wait(500);
+    const filter = screen.getByText('Filter');
+    const [head] = [...measured].filter((part) => part.style.top !== '' && part !== filter);
+    expect(head?.style.top).toBe('4px');
+
+    // The next page begins at its top; that is no scrolling of this one any more.
+    rerender(page('left'));
+    moveTo(0);
+    await wait(500);
+    expect(head?.style.top).toBe(`${String(HEAD.top)}px`);
+    expect(head?.style.getPropertyValue('--floating')).toBe('0');
+    expect(filter.style.top).toBe('72px');
   });
 });

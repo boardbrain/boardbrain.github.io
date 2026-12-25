@@ -15,6 +15,7 @@ import {
   editionOrder,
   editionText,
   periodLabel,
+  periodParam,
   readStatsParams,
   writeStatsParams,
 } from './statsView';
@@ -24,6 +25,8 @@ type MatchFilterProps = {
   /** All matches of the table; the filter keeps those that fit. */
   readonly matches: readonly Match[];
   readonly customGames: readonly CustomGame[];
+  /** The children are a list: filtered anew, it begins right below the filter. */
+  readonly isList?: boolean;
   /** Called on every change of the filter, e.g. to close what was unfolded. */
   readonly onChange?: (() => void) | undefined;
   /** What the filter keeps; only called with at least one match. */
@@ -40,6 +43,7 @@ type MatchFilterProps = {
 export function MatchFilter({
   matches,
   customGames,
+  isList = false,
   onChange,
   children,
 }: MatchFilterProps): React.JSX.Element {
@@ -68,6 +72,11 @@ export function MatchFilter({
           update({ edition });
         }}
         onPeriod={openPeriod}
+        listOf={
+          isList
+            ? [selection.gameId, selection.edition, periodParam(request.period)].join(' ')
+            : null
+        }
       />
       {selection.matches.length === 0 ? (
         <div className={styles.empty}>
@@ -121,6 +130,7 @@ function FilterBar({
   onGame,
   onEdition,
   onPeriod,
+  listOf,
 }: {
   readonly selection: StatsSelection;
   readonly period: StatsPeriod;
@@ -128,11 +138,12 @@ function FilterBar({
   readonly onGame: (gameId: GameId | null) => void;
   readonly onEdition: (edition: string | null) => void;
   readonly onPeriod: () => void;
+  readonly listOf: string | null;
 }): React.JSX.Element {
   const total = selection.games.reduce((sum, game) => sum + game.matchCount, 0);
   const label = periodLabel(period);
   return (
-    <StickyBar className={styles.filterBar}>
+    <StickyBar className={styles.filterBar} listOf={listOf}>
       <div className={styles.filterRow}>
         {selection.canChooseGame ? (
           <SlidingSegments
