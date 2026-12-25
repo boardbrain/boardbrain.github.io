@@ -4,7 +4,7 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Reihenfolge, Zuschnitt der Story-Bündel und Ablauf der Sitzungen mit Claude Code |
-| Version | 0.110 |
+| Version | 0.111 |
 | Stand | 25.12.2026 |
 | Grundlage | BoardBrain_Spezifikation.md (2.2, 2.3, 2.5), Entwicklungsrichtlinien.md (2, 14), BoardBrain_Anforderungsdokumentation.md (13, E-32, E-38, E-39), BoardBrain_Architektur.md (13.6) |
 | Sprache | Deutsch |
@@ -123,6 +123,7 @@
 | 0.108 | 23.12.2026 | K-51 erledigt mit dem versteckten „Glas“ aus I6-C; neu und umgesetzt K-52 Linie der Meldungen ruckelt beim Wechsel des Designs (#131) (6, 12) |
 | 0.109 | 23.12.2026 | I6-D umgesetzt (#132): Hover am PC, Druck in der aufgefächerten Kartenhand, die alte Seite blendet in die neue über (Architektur 0.96, Abnahme-Checkliste 0.14); der Kopf beim Hochscrollen wird ein eigenes Bündel I6-D2 (Entscheidungen des Product Owners aus zwei Designrunden) (2, 12) |
 | 0.110 | 25.12.2026 | Neue kleine Aufgabe K-53 „„Täglich“ auch nach Import und Bearbeiten“ und umgesetzt (#133) (Meldung des Product Owners, Architektur 0.98); neue kleine Aufgabe K-54 „Dauerlauf der Ende-zu-Ende-Tests“ vor Release 1.0 (Entscheidung des Product Owners 25.12.2026) (2, 6, 12) |
+| 0.111 | 25.12.2026 | I6-D2 umgesetzt (#134): Der Kopf der Seite kommt beim Hochscrollen zurück (Anforderungsdokumentation 0.54, Architektur 0.99, Abnahme-Checkliste 0.15) (2, 12) |
 
 ## 1. Zweck
 
@@ -175,7 +176,7 @@ Rangfolge bei Widerspruch bleibt: Anforderungen > Spezifikation > Architektur > 
 | 7g | Kleine Aufgabe K-14 „Fairness der Platzierung genau beschreiben“ (Kapitel 6) *(neu in 0.99)* | nach K-15 und K-16, vor Release 0.5.0; reiner Doku-PR (Wunsch des Product Owners) | umgesetzt (#120) |
 | 7h | Kleine Aufgabe K-50 „WebKit-Hänger im vollen Lauf“ (Kapitel 6) *(neu in 0.100)* | sofort, unabhängig vom Release (Auftrag des Product Owners) | umgesetzt (#121) |
 | 7a | Release 0.5.0 als Vorabversion nach Richtlinien 3.8 mit I5, K-45, K-46, K-47, K-49, K-14, K-15 und K-16 *(neu in 0.88, K-46 ergänzt in 0.94, K-47 in 0.95, K-49 in 0.97, K-15 und K-16 in 0.98, K-14 in 0.99)* | nach I5, K-46, K-47, K-49, K-14, K-15 und K-16 | veröffentlicht: vorbereitet (#123), Release-PR nach `main` (#124), Tag `v0.5.0` (17.12.2026) |
-| 8 | Inkrement I6 Einstellungen und Feinschliff: Klärung I6-0, Bündel I6-A, I6-B, I6-B2, I6-C, I6-D, I6-D2 (Kapitel 12; I6-B2 *ergänzt in 0.103*, I6-D2 *in 0.109*) | nach I5, in dieser Reihenfolge | zugeschnitten (#125), I6-0 umgesetzt (#126), I6-A umgesetzt (#127), I6-B umgesetzt (#128), I6-B2 umgesetzt (#129), I6-C umgesetzt (#130), I6-D umgesetzt (#132) |
+| 8 | Inkrement I6 Einstellungen und Feinschliff: Klärung I6-0, Bündel I6-A, I6-B, I6-B2, I6-C, I6-D, I6-D2 (Kapitel 12; I6-B2 *ergänzt in 0.103*, I6-D2 *in 0.109*) | nach I5, in dieser Reihenfolge | zugeschnitten (#125), I6-0 umgesetzt (#126), I6-A umgesetzt (#127), I6-B umgesetzt (#128), I6-B2 umgesetzt (#129), I6-C umgesetzt (#130), I6-D umgesetzt (#132), I6-D2 umgesetzt (#134) |
 | 8a | Release 0.6.0 als Vorabversion nach Richtlinien 3.8 *(neu in 0.102, Wunsch des Product Owners)* | nach I6 | offen |
 | 9 | Release 1.0 nach Richtlinien 3.8 mit manueller Abnahme (`docs/Abnahme-Checkliste.md`) auf allen Abnahmegeräten; übernimmt die Daten der Vorabversionen (Anforderungsdokumentation E-96); davor K-43 *(ergänzt in 0.83)*, K-44 *(ergänzt in 0.86)* und K-54 *(ergänzt in 0.110)* | nach Release 0.6.0 *(bis 0.101 direkt nach I6)* | offen |
 
@@ -864,7 +865,7 @@ Ergebnis: Einstellungen und Feinschliff; danach die Vorabversion 0.6.0 (Zeile 8a
 | I6-B2 Bildschirm, freundliche Statistik und „Was ist neu?“ *(neu in 0.103)* | US-NB-06, US-ST-07, US-UP-03 (Oberfläche) | `feat/us-up-03-whats-new` | umgesetzt (#129) |
 | I6-C Designs und Akzentfarbe | US-GB-01 | `feat/us-gb-01-themes` | umgesetzt (#130) |
 | I6-D Feinschliff der Bedienung: Hover, Kartenhand, Seitenwechsel | NFA-GB-04, offener Punkt aus K-4 (Kapitel 7) | `feat/polish-touch-and-header` | umgesetzt (#132) |
-| I6-D2 Kopf beim Hochscrollen *(neu in 0.109)* | offener Punkt aus I3-C (Kapitel 7) | `feat/returning-page-head` | offen |
+| I6-D2 Kopf beim Hochscrollen *(neu in 0.109)* | offener Punkt aus I3-C (Kapitel 7) | `feat/returning-page-head` | umgesetzt (#134) |
 
 **Warum diese Reihenfolge:** Zuerst die Beratung über weitere Einstellungen (I6-0, Wunsch des Product Owners): Sie bestimmt, was der Dienst speichert und was die Seite zeigt, und neue Einstellungen sind neue Anforderungen, die Anforderungsdokumentation und Spezifikation ändern (Haltepunkt). Dann wie in I3 bis I5 die Fachlogik vor der Oberfläche: „Ich hasse Catan!“ (Must) greift in Spielliste, Tische und Dienste ein; ein Fehler ließe neue Catan-Ergebnisse zu oder sperrte Tische zu Unrecht. Die drei Neuerungen aus I6-0 (B2) folgen der Einstellungsseite, weil ihre Schalter und „Was ist neu?“ dort liegen; I6-B ist ohne sie schon das größte Bündel. Die Designs (C) nach der Einstellungsseite, weil ihre Auswahl dort liegt. Der Feinschliff (D) zuletzt, wenn alle Seiten stehen.
 
