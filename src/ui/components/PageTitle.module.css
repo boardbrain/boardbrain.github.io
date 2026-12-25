@@ -15,6 +15,11 @@
   overflow-wrap: anywhere;
   font-size: var(--font-size-title);
   line-height: 1.25;
+
+  /* Design I6-D2: a little smaller in a head that floats above the content; `--floating` of the
+     head runs from 0 to 1 with the scrolling. */
+  transform-origin: 0 50%;
+  scale: calc(1 - 0.18 * var(--floating, 0));
 }
 
 .subtitle {
@@ -35,6 +40,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+  scale: none;
 }
 
 .long.withSubtitle .title {

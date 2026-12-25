@@ -9,7 +9,7 @@ import { PlusIcon } from '@/ui/components/Icons';
 import { PressableLink } from '@/ui/components/Pressable';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
 import { cx } from '@/ui/components/classNames';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { PageHead } from '@/ui/components/PageHead';
 import { CustomGameCard, GameGrid } from '@/ui/views/games/GameCards';
 import gameStyles from '@/ui/views/games/GameCards.module.css';
 import {
@@ -60,27 +60,30 @@ export function PadGameChoiceView(): React.JSX.Element | null {
   };
   return (
     <main className={shared.main}>
-      <div className={shared.pageHead}>
-        <BackButton fallback="/" />
-        <PageTitle title={t('notizblock.titel')} subtitle={t('notizblock.spielwahl')} />
-        {withPoints.length > 0 && (
-          <span className={gameStyles.headActions}>
-            <SearchButton
-              labels={GAME_SEARCH_LABELS}
-              isOpen={isSearchOpen}
-              className={shared.iconBtn}
-              onToggle={toggleSearch}
-            />
-            <SortButton
-              order={order}
-              orderWord={orderWord}
-              otherWord={otherWord}
-              className={shared.iconBtn}
-              onToggle={toggle}
-            />
-          </span>
-        )}
-      </div>
+      <PageHead
+        back={<BackButton fallback="/" />}
+        title={t('notizblock.titel')}
+        subtitle={t('notizblock.spielwahl')}
+        actions={
+          withPoints.length > 0 && (
+            <span className={gameStyles.headActions}>
+              <SearchButton
+                labels={GAME_SEARCH_LABELS}
+                isOpen={isSearchOpen}
+                className={shared.iconBtn}
+                onToggle={toggleSearch}
+              />
+              <SortButton
+                order={order}
+                orderWord={orderWord}
+                otherWord={otherWord}
+                className={shared.iconBtn}
+                onToggle={toggle}
+              />
+            </span>
+          )
+        }
+      />
       <SearchRow
         isOpen={isSearchOpen}
         labels={GAME_SEARCH_LABELS}

@@ -27,7 +27,8 @@ import { UnsupportedSession } from './UnsupportedSession';
 import shared from './Match.module.css';
 import styles from './MatchOverviewView.module.css';
 import { cx } from '@/ui/components/classNames';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { HeadPartsProvider } from '@/ui/components/HeadPartsProvider';
+import { PageHead } from '@/ui/components/PageHead';
 
 type Tab = 'board' | 'list';
 
@@ -277,19 +278,23 @@ export function MatchOverviewView(): React.JSX.Element | null {
         tab === 'board' && styles.boardTab,
       )}
     >
-      <div className={shared.pageHead}>
-        <PressableButton
-          type="button"
-          className={shared.iconBtn}
-          aria-label={t('allgemein.zurueck')}
-          // US-AB-04 AK-3: always the last view in the look back, wherever the overview was
-          // opened from, also after a restart (PO 22.11.2026; before, from the start it led back
-          // there). The start is in the card hand.
-          onClick={() => void navigate(`/partie?schritt=${String(lastStep)}`, { replace: true })}
-        >
-          <BackIcon />
-        </PressableButton>
-        <PageTitle
+      <HeadPartsProvider>
+        <PageHead
+          back={
+            <PressableButton
+              type="button"
+              className={shared.iconBtn}
+              aria-label={t('allgemein.zurueck')}
+              // US-AB-04 AK-3: always the last view in the look back, wherever the overview was
+              // opened from, also after a restart (PO 22.11.2026; before, from the start it led back
+              // there). The start is in the card hand.
+              onClick={() =>
+                void navigate(`/partie?schritt=${String(lastStep)}`, { replace: true })
+              }
+            >
+              <BackIcon />
+            </PressableButton>
+          }
           title={t('partie.laufendePartie')}
           subtitle={t('partie.uebersichtUnterzeile', {
             tisch: group.name,
@@ -298,40 +303,40 @@ export function MatchOverviewView(): React.JSX.Element | null {
             modus: modeName(session.setup.options.mode),
           })}
         />
-      </div>
-      {/* UE1, C-G-10: the same tabs as on the table page (design I3-C). */}
-      <Tabs
-        label={t('partie.laufendePartie')}
-        idPrefix={tabsId}
-        tabs={OVERVIEW_TABS}
-        selected={tab}
-        onSelect={setTab}
-        className={styles.tabs}
-      />
-      <TabPanel idPrefix={tabsId} tabKey={tab} className={styles.panel}>
-        {tab === 'board' ? (
-          <>
-            {board}
-            {!summary.placementSkipped && (
-              <div className={styles.ovNames}>
-                {order.map((personId, place) => (
-                  <span key={personId} className={styles.ovName}>
-                    <b className={styles.place}>{place + 1}</b>
-                    <Coin
-                      name={nameOf(personId)}
-                      color={colorOf(session, personId)}
-                      className={styles.smallCoin}
-                    />
-                    <span className={styles.nm}>{nameOf(personId)}</span>
-                  </span>
-                ))}
-              </div>
-            )}
-          </>
-        ) : (
-          results
-        )}
-      </TabPanel>
+        {/* UE1, C-G-10: the same tabs as on the table page (design I3-C). */}
+        <Tabs
+          label={t('partie.laufendePartie')}
+          idPrefix={tabsId}
+          tabs={OVERVIEW_TABS}
+          selected={tab}
+          onSelect={setTab}
+          className={styles.tabs}
+        />
+        <TabPanel idPrefix={tabsId} tabKey={tab} className={styles.panel}>
+          {tab === 'board' ? (
+            <>
+              {board}
+              {!summary.placementSkipped && (
+                <div className={styles.ovNames}>
+                  {order.map((personId, place) => (
+                    <span key={personId} className={styles.ovName}>
+                      <b className={styles.place}>{place + 1}</b>
+                      <Coin
+                        name={nameOf(personId)}
+                        color={colorOf(session, personId)}
+                        className={styles.smallCoin}
+                      />
+                      <span className={styles.nm}>{nameOf(personId)}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            results
+          )}
+        </TabPanel>
+      </HeadPartsProvider>
       {/* Product Owner 20.11.2026: "Partie beenden ohne Ergebnis" with the timer beside it, then
           "Ergebnis eintragen" at the very bottom; the timer takes no room from the board. */}
       <div className={styles.ovEnd}>

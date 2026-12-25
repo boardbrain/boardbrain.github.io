@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { GlideMarker } from './GlideMarker';
 import { PressableButton } from './Pressable';
 import { cx } from './classNames';
+import { useHeadPart, useHeadParts } from './headParts';
 import styles from './Tabs.module.css';
 
 /**
@@ -49,7 +50,8 @@ export function panelId(idPrefix: string, key: string): string {
 /**
  * Tabs of the table page and of the running match (design I3-C RA1, UE1; C-G-10): text on a thin
  * line, the chosen tab golden with a bar below that glides to it (PO 27.11.2026). A screen reader hears a tab list; the arrow keys,
- * Home and End move between the tabs (WAI-ARIA tabs pattern, automatic activation).
+ * Home and End move between the tabs (WAI-ARIA tabs pattern, automatic activation). On a wide
+ * screen they come back in the row of the head on scrolling up (design I6-D2 P1).
  */
 export function Tabs<K extends string>({
   label,
@@ -59,9 +61,21 @@ export function Tabs<K extends string>({
   onSelect,
   className,
 }: TabsProps<K>): React.JSX.Element {
+  const ref = useRef<HTMLDivElement>(null);
+  const parts = useHeadParts();
+  const shown = useRef(selected);
+  useHeadPart('tabs', ref);
+  // The place of the view (external system): chosen from far down, a tab begins at its top.
+  useLayoutEffect(() => {
+    if (shown.current !== selected) {
+      shown.current = selected;
+      parts?.tabChosen();
+    }
+  }, [parts, selected]);
   return (
     <div
-      className={cx(styles.tabs, className)}
+      ref={ref}
+      className={cx(styles.tabs, parts !== null && styles.inPage, className)}
       role="tablist"
       aria-label={label}
       onKeyDown={(event) => {

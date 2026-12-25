@@ -18,7 +18,7 @@ import { WizardDots } from './WizardDots';
 import shared from './Match.module.css';
 import styles from './TableChoiceView.module.css';
 import { cx } from '@/ui/components/classNames';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { PageHead } from '@/ui/components/PageHead';
 
 const FULL_CIRCLE_DEGREES = 360;
 /**
@@ -87,21 +87,21 @@ export function TableChoiceView(): React.JSX.Element | null {
 
   return (
     <main className={shared.main}>
-      <div className={shared.pageHead}>
-        <BackButton fallback="/partie/neu" />
-        <PageTitle
-          title={t('partie.tischTitel')}
-          subtitle={t('partie.schritt', { spiel: t('spiele.namen.catan'), nummer: 1 })}
-        />
-        {playable.length > 0 && (
-          <SearchButton
-            labels={TABLE_SEARCH_LABELS}
-            isOpen={isSearchOpen}
-            className={shared.iconBtn}
-            onToggle={toggleSearch}
-          />
-        )}
-      </div>
+      <PageHead
+        back={<BackButton fallback="/partie/neu" />}
+        title={t('partie.tischTitel')}
+        subtitle={t('partie.schritt', { spiel: t('spiele.namen.catan'), nummer: 1 })}
+        actions={
+          playable.length > 0 && (
+            <SearchButton
+              labels={TABLE_SEARCH_LABELS}
+              isOpen={isSearchOpen}
+              className={shared.iconBtn}
+              onToggle={toggleSearch}
+            />
+          )
+        }
+      />
       <WizardDots done={1} />
       <SearchRow
         isOpen={isSearchOpen}

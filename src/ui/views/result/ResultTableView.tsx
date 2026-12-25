@@ -13,7 +13,7 @@ import { PlusIcon } from '@/ui/components/Icons';
 import { PressableLink } from '@/ui/components/Pressable';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
 import { cx } from '@/ui/components/classNames';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { PageHead } from '@/ui/components/PageHead';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import {
   namesOf,
@@ -113,23 +113,23 @@ export function ResultTableView({
   };
   return (
     <main className={shared.main}>
-      <div className={shared.pageHead}>
-        <BackButton fallback={start} />
-        <PageTitle
-          title={t('ergebnis.tischTitel')}
-          subtitle={t(isForPad ? 'notizblock.tischUnterzeile' : 'ergebnis.tischUnterzeile', {
-            spiel: name,
-          })}
-        />
-        {fitting.length > 0 && (
-          <SearchButton
-            labels={TABLE_SEARCH_LABELS}
-            isOpen={isSearchOpen}
-            className={shared.iconBtn}
-            onToggle={toggleSearch}
-          />
-        )}
-      </div>
+      <PageHead
+        back={<BackButton fallback={start} />}
+        title={t('ergebnis.tischTitel')}
+        subtitle={t(isForPad ? 'notizblock.tischUnterzeile' : 'ergebnis.tischUnterzeile', {
+          spiel: name,
+        })}
+        actions={
+          fitting.length > 0 && (
+            <SearchButton
+              labels={TABLE_SEARCH_LABELS}
+              isOpen={isSearchOpen}
+              className={shared.iconBtn}
+              onToggle={toggleSearch}
+            />
+          )
+        }
+      />
       <SearchRow
         isOpen={isSearchOpen}
         labels={TABLE_SEARCH_LABELS}

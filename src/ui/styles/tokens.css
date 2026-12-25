@@ -523,6 +523,10 @@
   --page-padding-side: 16px;
   --page-head-height: 52px;
 
+  /* The left column of a page with tabs on a wide screen, and the gap beside it (I1-E T7). */
+  --page-side-width: 380px;
+  --page-side-gap: 24px;
+
   /* The facets over the background, only in "Glas", see below. */
   --pattern: none;
 

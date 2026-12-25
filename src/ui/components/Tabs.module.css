@@ -5,6 +5,27 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+/* Design I6-D2 P1: on a wide screen the tabs belong to the head and stand in its row once they come
+   back (useReturningHead.ts). `--row` runs from 0, below the head, to 1, in its row: there they
+   leave the left column to the title and the end to the controls, and need no line of their own.
+   A page whose tabs begin at the second column anyway sets --row-start to 0. */
+@media (width >= 62.5rem) {
+  .inPage {
+    position: sticky;
+    top: -100vh;
+    z-index: 6;
+    margin-right: calc(var(--row, 0) * var(--row-end, 0px));
+    margin-left: calc(
+      var(--row, 0) * var(--row-start, calc(var(--page-side-width) + var(--page-side-gap)))
+    );
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--color-border) calc(100% - var(--row, 0) * 100%),
+      transparent
+    );
+  }
+}
+
 /* The whole third is the target; pressed or under the pointer, only a capsule around the label
    shimmers (K-4), never the invisible rectangle (Product Owner 22.11.2026). */
 .tabs > button {

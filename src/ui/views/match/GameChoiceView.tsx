@@ -11,7 +11,7 @@ import { BackButton } from '@/ui/components/BackButton';
 import { cx } from '@/ui/components/classNames';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
 import { PlusIcon, TrophyIcon } from '@/ui/components/Icons';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { PageHead } from '@/ui/components/PageHead';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { CatanGameCard, CustomGameCard, GameGrid } from '@/ui/views/games/GameCards';
 import {
@@ -113,37 +113,39 @@ export function GameChoiceView(): React.JSX.Element | null {
   }
   return (
     <main className={shared.main}>
-      <div className={shared.pageHead}>
-        <BackButton
-          fallback={fixed === null ? '/' : `/verwaltung/gruppen/${fixed.id}?reiter=ergebnisse`}
-        />
-        <PageTitle
-          title={fixed === null ? t('spielliste.titel') : t('ergebnisse.eintragen')}
-          subtitle={
-            fixed === null
-              ? orderWord
-              : t('ergebnisse.spielwahl', { tisch: fixed.name, sortierung: orderWord })
-          }
-        />
-        <span className={gameStyles.headActions}>
-          {/* A table plays few games: no search there, so the title keeps one line (I3-C). */}
-          {fixed === null && (
-            <SearchButton
-              labels={GAME_SEARCH_LABELS}
-              isOpen={isSearchOpen}
-              className={shared.iconBtn}
-              onToggle={toggleSearch}
-            />
-          )}
-          <SortButton
-            order={order}
-            orderWord={orderWord}
-            otherWord={otherWord}
-            className={shared.iconBtn}
-            onToggle={toggle}
+      <PageHead
+        back={
+          <BackButton
+            fallback={fixed === null ? '/' : `/verwaltung/gruppen/${fixed.id}?reiter=ergebnisse`}
           />
-        </span>
-      </div>
+        }
+        title={fixed === null ? t('spielliste.titel') : t('ergebnisse.eintragen')}
+        subtitle={
+          fixed === null
+            ? orderWord
+            : t('ergebnisse.spielwahl', { tisch: fixed.name, sortierung: orderWord })
+        }
+        actions={
+          <span className={gameStyles.headActions}>
+            {/* A table plays few games: no search there, so the title keeps one line (I3-C). */}
+            {fixed === null && (
+              <SearchButton
+                labels={GAME_SEARCH_LABELS}
+                isOpen={isSearchOpen}
+                className={shared.iconBtn}
+                onToggle={toggleSearch}
+              />
+            )}
+            <SortButton
+              order={order}
+              orderWord={orderWord}
+              otherWord={otherWord}
+              className={shared.iconBtn}
+              onToggle={toggle}
+            />
+          </span>
+        }
+      />
       <SearchRow
         isOpen={isSearchOpen}
         labels={GAME_SEARCH_LABELS}
