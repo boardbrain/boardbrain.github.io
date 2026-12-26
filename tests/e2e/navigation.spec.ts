@@ -140,36 +140,31 @@ test.describe('Architecture 13.1 app frame and navigation (design D-3)', () => {
     ['the start view', '/', 0],
     ['Personen', '/#/verwaltung/personen', 1],
   ] as const) {
-    test(`K-55: on tablets no outer card stands out above the middle one, every name is visible: ${name}`, async ({
+    test(`K-55: the fanned cards follow an arc, no outer card stands out: ${name}`, async ({
       page,
     }) => {
-      test.skip(isPhone(page), 'on phones the edge of the screen cuts off the outer cards');
+      test.skip(isPhone(page) && path !== '/', 'phones fold the hand off the start view');
       await page.goto(path);
       const tops = await cardTops(page);
       const middle = tops[2] ?? 0;
 
       // The boxes ignore the rounded corners, so the neighbours count about 1 px higher. The
-      // active card is lifted on purpose (next test).
+      // active card is lifted by 6 px compared to its counterpart on the other side.
       for (const [index, top] of tops.entries()) {
         if (index !== active) expect(top).toBeGreaterThan(middle - 2);
       }
       expect(tops[4]).toBeGreaterThan(middle + 2);
-      const hand = page.getByRole('navigation', { name: 'Hauptnavigation' });
-      for (const card of ['Start', 'Verwaltung', 'Statistik', 'Daten', 'Einstellungen']) {
-        await expect(hand.getByText(card, { exact: true })).toBeInViewport({ ratio: 1 });
+      expect(Math.round((tops[4 - active] ?? 0) - (tops[active] ?? 0))).toBe(6);
+
+      const cards = page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link');
+      for (const [index, card] of (await cards.all()).entries()) {
+        await expect(card.locator('svg')).toBeInViewport({ ratio: 1 });
+        // On a phone a part of the outer names may lie outside of the screen (PO 26.12.2026).
+        const isCutOff = isPhone(page) && (index === 0 || index === 4);
+        await expect(card.locator('span').last()).toBeInViewport({ ratio: isCutOff ? 0.5 : 1 });
       }
     });
   }
-
-  test('K-55: the active card of the fanned hand is lifted on tablets, not on phones', async ({
-    page,
-  }) => {
-    await page.goto('/');
-    // The first and the last card are the same but for the lift of 6 px.
-    const [start = 0, , , , settings = 0] = await cardTops(page);
-
-    expect(Math.round(settings - start)).toBe(isPhone(page) ? 0 : 6);
-  });
 
   test('NFA-GB-04: a pressed card of the fanned hand rises (I6-D)', async ({ page }) => {
     await page.goto('/');

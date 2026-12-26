@@ -10,7 +10,6 @@ import {
   ICON_SIZE,
   iconPoseAt,
   cardRotation,
-  fanForm,
   fannedIconTop,
   foldedIconTop,
   nameTop,
@@ -53,73 +52,66 @@ describe('Design D-3 card hand', () => {
     expect(cardPose(0, 5, true, 'folded', COMPACT_CARD_HEIGHT).rotate).toBe(-6);
   });
 
-  it('I6-B: does not pull the active card out of the fanned hand of a phone', () => {
-    expect(cardPose(2, 5, true, 'fanned')).toEqual(cardPose(2, 5, false, 'fanned'));
-    expect(cardPose(2, 5, true, 'open')).toEqual({ rotate: 0, y: 16 });
-  });
-
-  it('K-55: lifts the active card by 6 px on tablets and PCs', () => {
-    for (const index of [0, 1, 2, 3, 4]) {
-      const active = cardPose(index, 5, true, 'fanned', CARD_HEIGHT, 'arc');
-      const rest = cardPose(index, 5, false, 'fanned', CARD_HEIGHT, 'arc');
-      expect(active.rotate).toBe(rest.rotate);
-      expect(rest.y - active.y).toBeCloseTo(6);
-      // The card keeps its place inside the hand, so it never covers the view above.
-      expect(active.y).toBeGreaterThan(0);
+  it('K-55: lifts the active card by 6 px, a smaller card in proportion to its height', () => {
+    for (const height of [CARD_HEIGHT, COMPACT_CARD_HEIGHT]) {
+      for (const index of [0, 1, 2, 3, 4]) {
+        const active = cardPose(index, 5, true, 'fanned', height);
+        const rest = cardPose(index, 5, false, 'fanned', height);
+        expect(active.rotate).toBe(rest.rotate);
+        expect(rest.y - active.y).toBeCloseTo(6 * contentScale(height));
+        // The card keeps its place inside the hand, so it never covers the view above.
+        expect(active.y).toBeGreaterThan(0);
+      }
     }
-  });
-
-  it('K-55: lifts a smaller active card less, in proportion to its height', () => {
-    const active = cardPose(2, 5, true, 'fanned', COMPACT_CARD_HEIGHT, 'arc');
-    const rest = cardPose(2, 5, false, 'fanned', COMPACT_CARD_HEIGHT, 'arc');
-    expect(rest.y - active.y).toBeCloseTo(6 * contentScale(COMPACT_CARD_HEIGHT));
   });
 });
 
-describe('K-55 gentle arc of the fanned hand on tablets and PCs', () => {
+describe('K-55 gentle arc of the fanned hand', () => {
   const places = [0, 1, 2, 3, 4];
 
   // Highest point of a card with its rounded corners (10 px), above the bottom of the hand.
-  function highestPoint(index: number, form: 'level' | 'arc'): number {
-    const { rotate, y } = cardPose(index, 5, false, 'fanned', CARD_HEIGHT, form);
+  function highestPoint(index: number, isActive: boolean): number {
+    const { rotate, y } = cardPose(index, 5, isActive, 'fanned');
     const angle = (Math.abs(rotate) * Math.PI) / 180;
     const pivot = cardPivot(CARD_HEIGHT);
     const corner = (86 / 2 - 10) * Math.sin(angle) + (pivot - y - 10) * Math.cos(angle) + 10;
     return corner - (pivot - CARD_HEIGHT);
   }
 
-  it('uses the arc on tablets and PCs, phones keep the level cards (H0)', () => {
-    expect(fanForm(false)).toBe('arc');
-    expect(fanForm(true)).toBe('level');
-    expect(places.map((index) => cardPose(index, 5, false, 'fanned').y)).toEqual([
-      16, 16, 16, 16, 16,
-    ]);
-  });
-
-  it('sinks the cards by 450 px * (1 - cos) with the middle 6 px higher, turned as before', () => {
-    const poses = places.map((index) => cardPose(index, 5, false, 'fanned', CARD_HEIGHT, 'arc'));
+  it('sinks the cards by 450 px * (1 - cos), turned by 6° each', () => {
+    const poses = places.map((index) => cardPose(index, 5, false, 'fanned'));
 
     expect(poses.map(({ rotate }) => rotate)).toEqual([-12, -6, 0, 6, 12]);
     expect(poses.map(({ y }) => Number(y.toFixed(2)))).toEqual([19.83, 12.47, 10, 12.47, 19.83]);
   });
 
-  it('lets no outer card stand out above the middle card', () => {
-    const above = places.map((index) => highestPoint(index, 'arc') - highestPoint(2, 'arc'));
+  it('lets no outer card stand out above the middle card, not even as the active card', () => {
+    const above = (isActive: boolean): number[] =>
+      places.map((index) => highestPoint(index, isActive) - highestPoint(2, false));
 
-    expect(above.map((px) => Math.round(px * 10) / 10)).toEqual([-5.5, 0.3, 0, 0.3, -5.5]);
-    // before, as still on phones
-    expect(highestPoint(0, 'level') - highestPoint(2, 'level')).toBeCloseTo(4.2, 1);
+    expect(above(false).map((px) => Math.round(px * 10) / 10)).toEqual([-5.5, 0.3, 0, 0.3, -5.5]);
+    expect(above(true)[0]).toBeLessThan(0.5);
+    expect(above(true)[4]).toBeLessThan(0.5);
   });
 
-  it('keeps the form of the arc with smaller cards and does not touch the folded hand', () => {
-    const scale = contentScale(COMPACT_CARD_HEIGHT);
+  it('keeps the form of the arc with smaller cards', () => {
     for (const index of [0, 2, 5]) {
-      const small = cardPose(index, 6, false, 'fanned', COMPACT_CARD_HEIGHT, 'arc');
-      const normal = cardPose(index, 6, false, 'fanned', CARD_HEIGHT, 'arc');
-      expect(small.y).toBeCloseTo(normal.y * scale);
-      expect(cardPose(index, 6, true, 'folded', CARD_HEIGHT, 'arc')).toEqual(
-        cardPose(index, 6, true, 'folded', CARD_HEIGHT, 'level'),
-      );
+      const small = cardPose(index, 6, false, 'fanned', COMPACT_CARD_HEIGHT);
+      const normal = cardPose(index, 6, false, 'fanned');
+      expect(small.y).toBeCloseTo(normal.y * contentScale(COMPACT_CARD_HEIGHT));
+    }
+  });
+
+  it('leaves symbol and name at the same place of every fanned card, active or not', () => {
+    for (const height of [CARD_HEIGHT, COMPACT_CARD_HEIGHT]) {
+      for (const index of places) {
+        for (const active of [0, 1]) {
+          expect(iconPoseAt(index, 5, 0, active, height)).toEqual({
+            top: fannedIconTop(height),
+            scale: contentScale(height),
+          });
+        }
+      }
     }
   });
 });
@@ -148,8 +140,10 @@ describe('Design K-3 folded card hand', () => {
   });
 
   it('keeps the poses of design D-3 when fanned or opened', () => {
-    expect(cardPose(0, 2, false, 'fanned')).toEqual({ rotate: -3, y: 16 });
-    expect(cardPose(1, 2, true, 'open')).toEqual({ rotate: 3, y: 16 });
+    const [first, last] = [cardPose(0, 2, false, 'fanned'), cardPose(1, 2, true, 'open')];
+    expect([first.rotate, last.rotate]).toEqual([-3, 3]);
+    expect(first.y).toBeCloseTo(10.6, 1);
+    expect(last.y).toBeCloseTo(4.6, 1);
   });
 
   it('folds into a flat arc of 3° per card; the active card shows 30 px, the others 25 px', () => {

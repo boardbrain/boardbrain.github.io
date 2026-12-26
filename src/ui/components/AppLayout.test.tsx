@@ -275,7 +275,7 @@ describe('Design K-3 folded card hand', () => {
     expect(navigation()).toHaveAttribute('data-state', 'folded');
   });
 
-  function onTablet(check: () => void): void {
+  it('stays fanned out on tablets and PCs, also on sub-pages', () => {
     const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
@@ -286,20 +286,14 @@ describe('Design K-3 folded card hand', () => {
       }),
     });
     try {
-      check();
+      renderAt('/verwaltung/personen');
+
+      expect(navigation()).toHaveAttribute('data-state', 'fanned');
     } finally {
       if (originalMatchMedia !== undefined) {
         Object.defineProperty(window, 'matchMedia', originalMatchMedia);
       }
     }
-  }
-
-  it('stays fanned out on tablets and PCs, also on sub-pages', () => {
-    onTablet(() => {
-      renderAt('/verwaltung/personen');
-
-      expect(navigation()).toHaveAttribute('data-state', 'fanned');
-    });
   });
 
   // How far down a card stands in the hand; it gets smaller while the card rises.
@@ -310,24 +304,14 @@ describe('Design K-3 folded card hand', () => {
     return Number(/translateY\(([-\d.]+)px\)/.exec(card?.style.transform ?? '')?.[1]);
   }
 
-  function depths(): number[] {
-    return ['Start', 'Verwaltung', 'Statistik', 'Daten', 'Einstellungen'].map((name) =>
-      Math.round(sinksBy(name)),
-    );
-  }
-
-  it('K-55 F2: the fanned cards follow a gentle arc on tablets and PCs, the active one lifted', () => {
-    onTablet(() => {
-      renderAt('/verwaltung/personen');
-
-      expect(depths()).toEqual([20, 6, 10, 12, 20]);
-    });
-  });
-
-  it('K-55 H0: the fanned cards stay level on phones, the active one too', () => {
+  it('K-55 F2: the fanned cards follow a gentle arc on every device, the active one lifted', () => {
     renderAt('/');
 
-    expect(depths()).toEqual([16, 16, 16, 16, 16]);
+    expect(
+      ['Start', 'Verwaltung', 'Statistik', 'Daten', 'Einstellungen'].map((name) =>
+        Math.round(sinksBy(name)),
+      ),
+    ).toEqual([14, 12, 10, 12, 20]);
   });
 
   it('NFA-GB-04: a pressed card rises, also in the fanned hand (I6-D)', async () => {

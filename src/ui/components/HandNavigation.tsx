@@ -16,14 +16,12 @@ import {
   cardPivot,
   cardPoseAt,
   contentScale,
-  fanForm,
   handState,
   ICON_SIZE,
   iconPoseAt,
   isCompactHand,
   LONG_PRESS_MS,
   nameTop,
-  type FanForm,
   type HandState,
 } from './cardHand';
 import { cx } from './classNames';
@@ -90,7 +88,6 @@ function HandCard({
   count,
   isActive,
   isCompact,
-  form,
   state,
   onPressStart,
   onPressEnd,
@@ -102,7 +99,6 @@ function HandCard({
   readonly isActive: boolean;
   /** Smaller cards in the same proportions (see `isCompactHand`). */
   readonly isCompact: boolean;
-  readonly form: FanForm;
   readonly state: HandState;
   readonly onPressStart: () => void;
   readonly onPressEnd: () => void;
@@ -119,11 +115,10 @@ function HandCard({
   useGlide(active, isActive ? 1 : 0, isReduced);
   const height = cardHeight(isCompact);
   const rotate = useTransform(
-    () => cardPoseAt(index, count, fold.get(), active.get(), height, form).rotate,
+    () => cardPoseAt(index, count, fold.get(), active.get(), height).rotate,
   );
   const y = useTransform(
-    () =>
-      cardPoseAt(index, count, fold.get(), active.get(), height, form).y - PRESS_LIFT * lift.get(),
+    () => cardPoseAt(index, count, fold.get(), active.get(), height).y - PRESS_LIFT * lift.get(),
   );
   const iconY = useTransform(() => iconPoseAt(index, count, fold.get(), active.get(), height).top);
   const iconScale = useTransform(
@@ -295,7 +290,6 @@ export function HandNavigation({
                 count={count}
                 isActive={isActive}
                 isCompact={isCompact}
-                form={fanForm(isPhone)}
                 state={state}
                 onPressStart={startPress}
                 onPressEnd={cancelPress}
