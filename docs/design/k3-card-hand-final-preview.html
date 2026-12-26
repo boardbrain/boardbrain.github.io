@@ -511,7 +511,7 @@
       <h1>K-3 Kartenhand: finale Referenz</h1>
       <p>
         <b>Verbindliche Referenz für K-3</b> (gewählt in fünf Runden in <code>hand-stack-preview.html</code>, Variante E2 mit Stil D5, flachem Bogen aus D2 und 30 px). Gilt nur
-        auf dem Handy (unter 600 px Breite); auf Tablet und PC bleibt die Kartenhand überall aufgefächert. Seit I6-B (nachgezogen mit I6-B2) hat sie fünf Karten: aufgefächert 6° je Karte statt 9°, alle gleich tief, die aktive nur an Farbe und Lage obenauf zu erkennen; äußere Karten dürfen über den Rand ragen. Unter 360 px sind die Karten in gleichen Proportionen kleiner (70 × 85 px), siehe <code>i6b2-settings-final-preview.html</code>. Auf dem Handy ist sie nur auf dem Start aufgefächert. Auf allen anderen Seiten, auch in der Verwaltung, fährt sie in einen flachen Bogen ein (3° je Karte); die
+        auf dem Handy (unter 600 px Breite); auf Tablet und PC bleibt die Kartenhand überall aufgefächert. Seit I6-B (nachgezogen mit I6-B2) hat sie fünf Karten: aufgefächert 6° je Karte statt 9°; seit K-55 liegen die Karten dabei auf einem sanften Bogen (je Karte 450 · (1 − cos Winkel) px tiefer, die mittlere 10 px tief), die aktive steht 6 px höher; äußere Karten dürfen über den Rand ragen. Unter 360 px sind die Karten in gleichen Proportionen kleiner (70 × 85 px), siehe <code>i6b2-settings-final-preview.html</code>. Auf dem Handy ist sie nur auf dem Start aufgefächert. Auf allen anderen Seiten, auch in der Verwaltung, fährt sie in einen flachen Bogen ein (3° je Karte); die
         aktive Karte zeigt 30 px, die übrigen 25 px, jeweils mit einem Symbol von 16 px. Kurz tippen führt direkt in den Bereich; jede Karte hat eine Tippfläche von mindestens
         44 px Höhe und der Breite ihres Platzes (70 px). Langes Drücken (450 ms) fächert die Hand mit Namen über dem abgedunkelten Inhalt auf; ein Tipp daneben oder Escape
         schließt sie, ein Seitenwechsel ebenso. Die Seiten selbst sind hier vereinfacht; ihr Inhalt richtet sich nach ihren eigenen Referenzen.
@@ -768,7 +768,9 @@
 
       function fanned(i, n, active) {
         const c = i - (n - 1) / 2;
-        return { x: c * FAN_STEP, r: c * 6, y: 16, pt: 32, w: 86, face: 1, tab: 0, mini: 0 };
+        // K-55: a gentle arc like cardHand.ts, the active card lifted by 6 px.
+        const y = 10 + 450 * (1 - Math.cos((c * 6 * Math.PI) / 180)) - (active ? 6 : 0);
+        return { x: c * FAN_STEP, r: c * 6, y, pt: 32, w: 86, face: 1, tab: 0, mini: 0 };
       }
 
       function folded(variant, i, n, depth, active, width) {
