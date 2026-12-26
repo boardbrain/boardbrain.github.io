@@ -275,7 +275,7 @@ describe('Design K-3 folded card hand', () => {
     expect(navigation()).toHaveAttribute('data-state', 'folded');
   });
 
-  it('stays fanned out on tablets and PCs, also on sub-pages', () => {
+  function onTablet(check: () => void): void {
     const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
@@ -286,14 +286,20 @@ describe('Design K-3 folded card hand', () => {
       }),
     });
     try {
-      renderAt('/verwaltung/personen');
-
-      expect(navigation()).toHaveAttribute('data-state', 'fanned');
+      check();
     } finally {
       if (originalMatchMedia !== undefined) {
         Object.defineProperty(window, 'matchMedia', originalMatchMedia);
       }
     }
+  }
+
+  it('stays fanned out on tablets and PCs, also on sub-pages', () => {
+    onTablet(() => {
+      renderAt('/verwaltung/personen');
+
+      expect(navigation()).toHaveAttribute('data-state', 'fanned');
+    });
   });
 
   // How far down a card stands in the hand; it gets smaller while the card rises.
@@ -303,6 +309,26 @@ describe('Design K-3 folded card hand', () => {
       .find((item) => item.textContent === name);
     return Number(/translateY\(([-\d.]+)px\)/.exec(card?.style.transform ?? '')?.[1]);
   }
+
+  function depths(): number[] {
+    return ['Start', 'Verwaltung', 'Statistik', 'Daten', 'Einstellungen'].map((name) =>
+      Math.round(sinksBy(name)),
+    );
+  }
+
+  it('K-55 F2: the fanned cards follow a gentle arc on tablets and PCs', () => {
+    onTablet(() => {
+      renderAt('/verwaltung/personen');
+
+      expect(depths()).toEqual([20, 12, 10, 12, 20]);
+    });
+  });
+
+  it('K-55 H0: the fanned cards stay level on phones', () => {
+    renderAt('/');
+
+    expect(depths()).toEqual([16, 16, 16, 16, 16]);
+  });
 
   it('NFA-GB-04: a pressed card rises, also in the fanned hand (I6-D)', async () => {
     renderAt('/');

@@ -15,6 +15,13 @@ const FOLDED_VISIBLE = 25;
 // stands out by its colour and lies on top (design I6-B, PO 18.12.2026).
 const FANNED_Y = 16;
 
+// K-55 F2 (PO 25.12.2026): on tablets and PCs the edge of the screen does not cut off the outer
+// cards, so their inner corners stood out above the middle card. There the cards follow a gentle
+// arc: each one sinks by its turn on a circle of this radius, and the whole hand stands a little
+// higher, so that the outer names stay readable.
+const ARC_Y = 10;
+const ARC_RADIUS = 450;
+
 /** Height of a card in px without the bottom safe area. */
 export const CARD_HEIGHT = 104;
 
@@ -51,6 +58,12 @@ export const LONG_PRESS_MS = 450;
  */
 export type HandState = 'fanned' | 'folded' | 'open';
 
+/**
+ * Form of the fanned hand: all cards equally deep on phones, a gentle arc on tablets and PCs
+ * (K-55 F2).
+ */
+export type FanForm = 'level' | 'arc';
+
 /** Rotation in degrees and downward shift in px of one card. */
 export type CardPose = { readonly rotate: number; readonly y: number };
 
@@ -86,6 +99,17 @@ export function handState(pathname: string, isPhone: boolean, isOpen: boolean): 
   return isOpen ? 'open' : 'folded';
 }
 
+/** Form of the fanned hand on this device: phones keep the level cards (K-55 H0). */
+export function fanForm(isPhone: boolean): FanForm {
+  return isPhone ? 'level' : 'arc';
+}
+
+// How far a fanned card of normal size sinks into the frame.
+function fannedDepth(rotate: number, form: FanForm): number {
+  if (form === 'level') return FANNED_Y;
+  return ARC_Y + ARC_RADIUS * (1 - Math.cos((rotate * Math.PI) / 180));
+}
+
 function mix(from: number, to: number, progress: number): number {
   return from + (to - from) * progress;
 }
@@ -101,13 +125,15 @@ export function cardPoseAt(
   fold: number,
   active: number,
   height = CARD_HEIGHT,
+  form: FanForm = 'level',
 ): CardPose {
   const foldedY = height - mix(FOLDED_VISIBLE, FOLDED_ACTIVE_VISIBLE, active);
   const foldedRotate = (index - (count - 1) / 2) * FOLDED_STEP_DEGREES;
+  const fannedRotate = cardRotation(index, count);
   // A smaller card also sinks less into the frame, in proportion to its height.
-  const fannedY = (FANNED_Y * height) / CARD_HEIGHT;
+  const fannedY = fannedDepth(fannedRotate, form) * contentScale(height);
   return {
-    rotate: mix(cardRotation(index, count), foldedRotate, fold),
+    rotate: mix(fannedRotate, foldedRotate, fold),
     y: mix(fannedY, foldedY, fold),
   };
 }
@@ -122,8 +148,9 @@ export function cardPose(
   isActive: boolean,
   state: HandState,
   height = CARD_HEIGHT,
+  form: FanForm = 'level',
 ): CardPose {
-  return cardPoseAt(index, count, state === 'folded' ? 1 : 0, isActive ? 1 : 0, height);
+  return cardPoseAt(index, count, state === 'folded' ? 1 : 0, isActive ? 1 : 0, height, form);
 }
 
 /**

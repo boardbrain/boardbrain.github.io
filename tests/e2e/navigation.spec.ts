@@ -128,6 +128,29 @@ test.describe('Architecture 13.1 app frame and navigation (design D-3)', () => {
     );
   });
 
+  test('K-55: on tablets no outer card stands out above the middle one, every name is visible', async ({
+    page,
+  }) => {
+    test.skip(isPhone(page), 'on phones the edge of the screen cuts off the outer cards');
+    for (const path of ['/', '/#/verwaltung/personen']) {
+      await page.goto(path);
+      const cards = page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link');
+      await expect(cards).toHaveCount(5);
+      const tops = await cards.evaluateAll((all) =>
+        all.map((card) => card.getBoundingClientRect().top),
+      );
+      const middle = tops[2] ?? 0;
+
+      // The boxes ignore the rounded corners, so the neighbours count about 1 px higher.
+      for (const top of tops) expect(top).toBeGreaterThan(middle - 2);
+      expect(tops[0]).toBeGreaterThan(middle + 2);
+      expect(tops[4]).toBeGreaterThan(middle + 2);
+      for (const name of ['Start', 'Verwaltung', 'Statistik', 'Daten', 'Einstellungen']) {
+        await expect(cards.getByText(name, { exact: true })).toBeInViewport({ ratio: 1 });
+      }
+    }
+  });
+
   test('NFA-GB-04: a pressed card of the fanned hand rises (I6-D)', async ({ page }) => {
     await page.goto('/');
     const hand = page.getByRole('navigation', { name: 'Hauptnavigation' });

@@ -10,6 +10,7 @@ import {
   ICON_SIZE,
   iconPoseAt,
   cardRotation,
+  fanForm,
   fannedIconTop,
   foldedIconTop,
   nameTop,
@@ -55,6 +56,54 @@ describe('Design D-3 card hand', () => {
   it('I6-B: does not pull the active card out of the fanned hand', () => {
     expect(cardPose(2, 5, true, 'fanned')).toEqual(cardPose(2, 5, false, 'fanned'));
     expect(cardPose(2, 5, true, 'open')).toEqual({ rotate: 0, y: 16 });
+  });
+});
+
+describe('K-55 gentle arc of the fanned hand on tablets and PCs', () => {
+  const places = [0, 1, 2, 3, 4];
+
+  // Highest point of a card with its rounded corners (10 px), above the bottom of the hand.
+  function highestPoint(index: number, form: 'level' | 'arc'): number {
+    const { rotate, y } = cardPose(index, 5, false, 'fanned', CARD_HEIGHT, form);
+    const angle = (Math.abs(rotate) * Math.PI) / 180;
+    const pivot = cardPivot(CARD_HEIGHT);
+    const corner = (86 / 2 - 10) * Math.sin(angle) + (pivot - y - 10) * Math.cos(angle) + 10;
+    return corner - (pivot - CARD_HEIGHT);
+  }
+
+  it('uses the arc on tablets and PCs, phones keep the level cards (H0)', () => {
+    expect(fanForm(false)).toBe('arc');
+    expect(fanForm(true)).toBe('level');
+    expect(places.map((index) => cardPose(index, 5, false, 'fanned').y)).toEqual([
+      16, 16, 16, 16, 16,
+    ]);
+  });
+
+  it('sinks the cards by 450 px * (1 - cos) with the middle 6 px higher, turned as before', () => {
+    const poses = places.map((index) => cardPose(index, 5, false, 'fanned', CARD_HEIGHT, 'arc'));
+
+    expect(poses.map(({ rotate }) => rotate)).toEqual([-12, -6, 0, 6, 12]);
+    expect(poses.map(({ y }) => Number(y.toFixed(2)))).toEqual([19.83, 12.47, 10, 12.47, 19.83]);
+  });
+
+  it('lets no outer card stand out above the middle card', () => {
+    const above = places.map((index) => highestPoint(index, 'arc') - highestPoint(2, 'arc'));
+
+    expect(above.map((px) => Math.round(px * 10) / 10)).toEqual([-5.5, 0.3, 0, 0.3, -5.5]);
+    // before, as still on phones
+    expect(highestPoint(0, 'level') - highestPoint(2, 'level')).toBeCloseTo(4.2, 1);
+  });
+
+  it('keeps the form of the arc with smaller cards and does not touch the folded hand', () => {
+    const scale = contentScale(COMPACT_CARD_HEIGHT);
+    for (const index of [0, 2, 5]) {
+      const small = cardPose(index, 6, false, 'fanned', COMPACT_CARD_HEIGHT, 'arc');
+      const normal = cardPose(index, 6, false, 'fanned', CARD_HEIGHT, 'arc');
+      expect(small.y).toBeCloseTo(normal.y * scale);
+      expect(cardPose(index, 6, true, 'folded', CARD_HEIGHT, 'arc')).toEqual(
+        cardPose(index, 6, true, 'folded', CARD_HEIGHT, 'level'),
+      );
+    }
   });
 });
 
