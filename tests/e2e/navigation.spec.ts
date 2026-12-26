@@ -13,6 +13,13 @@ function isPhone(page: Page): boolean {
   return (page.viewportSize()?.width ?? 0) < 600;
 }
 
+/** Upper edge of the five cards of the main navigation. */
+async function cardTops(page: Page): Promise<number[]> {
+  const cards = page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link');
+  await expect(cards).toHaveCount(5);
+  return cards.evaluateAll((all) => all.map((card) => card.getBoundingClientRect().top));
+}
+
 test.describe('Architecture 13.1 app frame and navigation (design D-3)', () => {
   test('the start address shows the start view with the cards', async ({ page }) => {
     await page.goto('/');
@@ -132,23 +139,36 @@ test.describe('Architecture 13.1 app frame and navigation (design D-3)', () => {
     page,
   }) => {
     test.skip(isPhone(page), 'on phones the edge of the screen cuts off the outer cards');
-    for (const path of ['/', '/#/verwaltung/personen']) {
+    for (const [path, active] of [
+      ['/', 0],
+      ['/#/verwaltung/personen', 1],
+    ] as const) {
       await page.goto(path);
       const cards = page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link');
-      await expect(cards).toHaveCount(5);
-      const tops = await cards.evaluateAll((all) =>
-        all.map((card) => card.getBoundingClientRect().top),
-      );
+      const tops = await cardTops(page);
       const middle = tops[2] ?? 0;
 
-      // The boxes ignore the rounded corners, so the neighbours count about 1 px higher.
-      for (const top of tops) expect(top).toBeGreaterThan(middle - 2);
-      expect(tops[0]).toBeGreaterThan(middle + 2);
+      // The boxes ignore the rounded corners, so the neighbours count about 1 px higher. The
+      // active card is lifted on purpose (next test).
+      for (const [index, top] of tops.entries()) {
+        if (index !== active) expect(top).toBeGreaterThan(middle - 2);
+      }
       expect(tops[4]).toBeGreaterThan(middle + 2);
       for (const name of ['Start', 'Verwaltung', 'Statistik', 'Daten', 'Einstellungen']) {
         await expect(cards.getByText(name, { exact: true })).toBeInViewport({ ratio: 1 });
       }
     }
+  });
+
+  test('K-55: the active card of the fanned hand stands 6 px higher than its counterpart', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const [start = 0, , , , settings = 0] = await cardTops(page);
+
+    // 6 px along the turned card; a smaller card would be lifted a little less.
+    expect(settings - start).toBeGreaterThan(5);
+    expect(settings - start).toBeLessThan(7);
   });
 
   test('NFA-GB-04: a pressed card of the fanned hand rises (I6-D)', async ({ page }) => {

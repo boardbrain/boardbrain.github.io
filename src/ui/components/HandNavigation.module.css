@@ -91,7 +91,8 @@
   border-width: 0 1px;
 }
 
-/* The active card stands out by its colour; folded it also shows a little more (design K-3). */
+/* The active card stands out by its colour and a little higher than the others, fanned (K-55) and
+   folded (design K-3). */
 .activeCard {
   font-weight: 700;
   color: var(--color-accent-text);

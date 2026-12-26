@@ -11,9 +11,11 @@ const STEP_DEGREES = 6;
 const FOLDED_STEP_DEGREES = 3;
 const FOLDED_ACTIVE_VISIBLE = 30;
 const FOLDED_VISIBLE = 25;
-// In the fanned hand the cards sink into the frame, the active card as deep as the others: it
-// stands out by its colour and lies on top (design I6-B, PO 18.12.2026).
+// In the fanned hand the cards sink into the frame. The active card stands a little higher than
+// its place, as much as a card under the mouse pointer: half of the 12 px from before I6-B, which
+// had taken them away (K-55, PO 26.12.2026).
 const FANNED_Y = 16;
+const FANNED_ACTIVE_LIFT = 6;
 
 // K-55 F2 (PO 25.12.2026): on tablets and PCs the edge of the screen does not cut off the outer
 // cards, so their inner corners stood out above the middle card. There the cards follow a gentle
@@ -131,7 +133,8 @@ export function cardPoseAt(
   const foldedRotate = (index - (count - 1) / 2) * FOLDED_STEP_DEGREES;
   const fannedRotate = cardRotation(index, count);
   // A smaller card also sinks less into the frame, in proportion to its height.
-  const fannedY = fannedDepth(fannedRotate, form) * contentScale(height);
+  const fannedY =
+    (fannedDepth(fannedRotate, form) - FANNED_ACTIVE_LIFT * active) * contentScale(height);
   return {
     rotate: mix(fannedRotate, foldedRotate, fold),
     y: mix(fannedY, foldedY, fold),
