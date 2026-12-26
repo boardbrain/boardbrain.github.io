@@ -53,9 +53,12 @@ describe('Design D-3 card hand', () => {
     expect(cardPose(0, 5, true, 'folded', COMPACT_CARD_HEIGHT).rotate).toBe(-6);
   });
 
-  it('K-55: lifts the active card of the fanned hand by 6 px, on phones and on the arc', () => {
-    expect(cardPose(2, 5, true, 'fanned')).toEqual({ rotate: 0, y: 10 });
-    expect(cardPose(2, 5, true, 'open')).toEqual({ rotate: 0, y: 10 });
+  it('I6-B: does not pull the active card out of the fanned hand of a phone', () => {
+    expect(cardPose(2, 5, true, 'fanned')).toEqual(cardPose(2, 5, false, 'fanned'));
+    expect(cardPose(2, 5, true, 'open')).toEqual({ rotate: 0, y: 16 });
+  });
+
+  it('K-55: lifts the active card by 6 px on tablets and PCs', () => {
     for (const index of [0, 1, 2, 3, 4]) {
       const active = cardPose(index, 5, true, 'fanned', CARD_HEIGHT, 'arc');
       const rest = cardPose(index, 5, false, 'fanned', CARD_HEIGHT, 'arc');
@@ -67,8 +70,8 @@ describe('Design D-3 card hand', () => {
   });
 
   it('K-55: lifts a smaller active card less, in proportion to its height', () => {
-    const active = cardPose(2, 5, true, 'fanned', COMPACT_CARD_HEIGHT);
-    const rest = cardPose(2, 5, false, 'fanned', COMPACT_CARD_HEIGHT);
+    const active = cardPose(2, 5, true, 'fanned', COMPACT_CARD_HEIGHT, 'arc');
+    const rest = cardPose(2, 5, false, 'fanned', COMPACT_CARD_HEIGHT, 'arc');
     expect(rest.y - active.y).toBeCloseTo(6 * contentScale(COMPACT_CARD_HEIGHT));
   });
 });
@@ -146,7 +149,7 @@ describe('Design K-3 folded card hand', () => {
 
   it('keeps the poses of design D-3 when fanned or opened', () => {
     expect(cardPose(0, 2, false, 'fanned')).toEqual({ rotate: -3, y: 16 });
-    expect(cardPose(1, 2, true, 'open')).toEqual({ rotate: 3, y: 10 });
+    expect(cardPose(1, 2, true, 'open')).toEqual({ rotate: 3, y: 16 });
   });
 
   it('folds into a flat arc of 3° per card; the active card shows 30 px, the others 25 px', () => {

@@ -160,15 +160,14 @@ test.describe('Architecture 13.1 app frame and navigation (design D-3)', () => {
     }
   });
 
-  test('K-55: the active card of the fanned hand stands 6 px higher than its counterpart', async ({
+  test('K-55: the active card of the fanned hand is lifted on tablets, not on phones', async ({
     page,
   }) => {
     await page.goto('/');
+    // The first and the last card are the same but for the lift of 6 px.
     const [start = 0, , , , settings = 0] = await cardTops(page);
 
-    // 6 px along the turned card; a smaller card would be lifted a little less.
-    expect(settings - start).toBeGreaterThan(5);
-    expect(settings - start).toBeLessThan(7);
+    expect(Math.round(settings - start)).toBe(isPhone(page) ? 0 : 6);
   });
 
   test('NFA-GB-04: a pressed card of the fanned hand rises (I6-D)', async ({ page }) => {

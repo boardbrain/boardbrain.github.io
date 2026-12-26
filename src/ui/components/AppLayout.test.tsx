@@ -324,10 +324,10 @@ describe('Design K-3 folded card hand', () => {
     });
   });
 
-  it('K-55 H0: the fanned cards stay level on phones, the active one lifted', () => {
+  it('K-55 H0: the fanned cards stay level on phones, the active one too', () => {
     renderAt('/');
 
-    expect(depths()).toEqual([10, 16, 16, 16, 16]);
+    expect(depths()).toEqual([16, 16, 16, 16, 16]);
   });
 
   it('NFA-GB-04: a pressed card rises, also in the fanned hand (I6-D)', async () => {
