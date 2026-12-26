@@ -135,16 +135,16 @@ test.describe('Architecture 13.1 app frame and navigation (design D-3)', () => {
     );
   });
 
-  test('K-55: on tablets no outer card stands out above the middle one, every name is visible', async ({
-    page,
-  }) => {
-    test.skip(isPhone(page), 'on phones the edge of the screen cuts off the outer cards');
-    for (const [path, active] of [
-      ['/', 0],
-      ['/#/verwaltung/personen', 1],
-    ] as const) {
+  // Each page is opened afresh: after a change of page the cards still glide to their places.
+  for (const [name, path, active] of [
+    ['the start view', '/', 0],
+    ['Personen', '/#/verwaltung/personen', 1],
+  ] as const) {
+    test(`K-55: on tablets no outer card stands out above the middle one, every name is visible: ${name}`, async ({
+      page,
+    }) => {
+      test.skip(isPhone(page), 'on phones the edge of the screen cuts off the outer cards');
       await page.goto(path);
-      const cards = page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link');
       const tops = await cardTops(page);
       const middle = tops[2] ?? 0;
 
@@ -154,11 +154,12 @@ test.describe('Architecture 13.1 app frame and navigation (design D-3)', () => {
         if (index !== active) expect(top).toBeGreaterThan(middle - 2);
       }
       expect(tops[4]).toBeGreaterThan(middle + 2);
-      for (const name of ['Start', 'Verwaltung', 'Statistik', 'Daten', 'Einstellungen']) {
-        await expect(cards.getByText(name, { exact: true })).toBeInViewport({ ratio: 1 });
+      const hand = page.getByRole('navigation', { name: 'Hauptnavigation' });
+      for (const card of ['Start', 'Verwaltung', 'Statistik', 'Daten', 'Einstellungen']) {
+        await expect(hand.getByText(card, { exact: true })).toBeInViewport({ ratio: 1 });
       }
-    }
-  });
+    });
+  }
 
   test('K-55: the active card of the fanned hand is lifted on tablets, not on phones', async ({
     page,
