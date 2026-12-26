@@ -9,15 +9,6 @@
   margin: 0 auto;
 }
 
-.title {
-  display: flex;
-  align-items: center;
-  min-height: var(--page-head-height);
-  margin: 0;
-  font-size: var(--font-size-title);
-  line-height: 1.25;
-}
-
 /* Design D-3: two columns on phones, three on tablets in portrait, four in landscape and on PCs. */
 .grid {
   display: grid;

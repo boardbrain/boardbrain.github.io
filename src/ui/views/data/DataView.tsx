@@ -19,10 +19,12 @@ import {
   SortRecentIcon,
   TableIcon,
 } from '@/ui/components/Icons';
+import { PageHead } from '@/ui/components/PageHead';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { useNow } from '@/ui/components/useNow';
 import { TabPanel, Tabs } from '@/ui/components/Tabs';
 import { cx } from '@/ui/components/classNames';
+import { HeadPartsProvider } from '@/ui/components/HeadPartsProvider';
 import { localToday } from '@/ui/views/games/dates';
 import overview from '@/ui/views/management/Overview.module.css';
 import { backupWhen, countText, gameChoices, lastEnteredRow, sinceBackup } from './dataModel';
@@ -72,36 +74,38 @@ export function DataView(): React.JSX.Element {
   }
   return (
     <main className={styles.page}>
-      <h1 className={styles.title}>{t('daten.titel')}</h1>
-      <Tabs
-        label={t('daten.bereiche')}
-        idPrefix={tabsId}
-        tabs={[
-          { key: 'export', label: t('daten.export') },
-          { key: 'sicherung', label: t('daten.sicherung') },
-          { key: 'import', label: t('daten.import') },
-        ]}
-        selected={tab}
-        onSelect={setTab}
-      />
-      <TabPanel idPrefix={tabsId} tabKey={tab} className={styles.panel}>
-        {tab === 'export' && <ExportPanel />}
-        {tab === 'sicherung' && (
-          <SnapshotsPanel
-            onBackup={() => {
-              setTab('export');
-            }}
-          />
-        )}
-        {tab === 'import' && (
-          <ImportPanel
-            onOpened={(session, first) => {
-              setImporting(session);
-              setSearchParams({ reiter: 'import', schritt: first });
-            }}
-          />
-        )}
-      </TabPanel>
+      <HeadPartsProvider>
+        <PageHead title={t('daten.titel')} />
+        <Tabs
+          label={t('daten.bereiche')}
+          idPrefix={tabsId}
+          tabs={[
+            { key: 'export', label: t('daten.export') },
+            { key: 'sicherung', label: t('daten.sicherung') },
+            { key: 'import', label: t('daten.import') },
+          ]}
+          selected={tab}
+          onSelect={setTab}
+        />
+        <TabPanel idPrefix={tabsId} tabKey={tab} className={styles.panel}>
+          {tab === 'export' && <ExportPanel />}
+          {tab === 'sicherung' && (
+            <SnapshotsPanel
+              onBackup={() => {
+                setTab('export');
+              }}
+            />
+          )}
+          {tab === 'import' && (
+            <ImportPanel
+              onOpened={(session, first) => {
+                setImporting(session);
+                setSearchParams({ reiter: 'import', schritt: first });
+              }}
+            />
+          )}
+        </TabPanel>
+      </HeadPartsProvider>
     </main>
   );
 }

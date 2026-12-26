@@ -1,23 +1,13 @@
 /* Design I4-B (docs/design/i4b-data-export-final-preview.html): the area "Daten" like the
    management overview, A2 tabs, W1 one column over the whole width. */
 .page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 20px;
-  align-content: start;
   width: 100%;
   max-width: var(--page-max-width);
   padding: var(--page-padding-top) var(--page-padding-side) 28px;
   margin: 0 auto;
-}
-
-.title {
-  display: flex;
-  align-items: center;
-  min-height: var(--page-head-height);
-  margin: 0;
-  font-size: var(--font-size-title);
-  line-height: 1.25;
 }
 
 /* Like a section of the diagnostics: heading, box and rows close together. */

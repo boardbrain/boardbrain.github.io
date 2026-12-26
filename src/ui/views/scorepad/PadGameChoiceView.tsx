@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Navigate } from 'react-router';
 import { findByName } from '@/core/model';
 import { t } from '@/i18n/t';
@@ -8,8 +8,9 @@ import { BackButton } from '@/ui/components/BackButton';
 import { PlusIcon } from '@/ui/components/Icons';
 import { PressableLink } from '@/ui/components/Pressable';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
+import { useSearch } from '@/ui/components/useSearch';
 import { cx } from '@/ui/components/classNames';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { PageHead } from '@/ui/components/PageHead';
 import { CustomGameCard, GameGrid } from '@/ui/views/games/GameCards';
 import gameStyles from '@/ui/views/games/GameCards.module.css';
 import {
@@ -38,8 +39,8 @@ export function PadGameChoiceView(): React.JSX.Element | null {
   const current = useCurrentScorePad(db);
   const today = useToday();
   const { order, orderWord, otherWord, toggle } = useGameOrder();
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [search, searchRef] = useSearch();
+  const { query } = search;
   const listRef = useRef<HTMLUListElement>(null);
   const withPoints = (customGames ?? []).filter(
     (game) => !game.archived && game.scoring !== undefined,
@@ -54,40 +55,36 @@ export function PadGameChoiceView(): React.JSX.Element | null {
     return <Navigate to="/" replace />;
   }
   const trimmedQuery = query.trim();
-  const toggleSearch = (): void => {
-    setIsSearchOpen(!isSearchOpen);
-    setQuery('');
-  };
   return (
     <main className={shared.main}>
-      <div className={shared.pageHead}>
-        <BackButton fallback="/" />
-        <PageTitle title={t('notizblock.titel')} subtitle={t('notizblock.spielwahl')} />
-        {withPoints.length > 0 && (
-          <span className={gameStyles.headActions}>
-            <SearchButton
-              labels={GAME_SEARCH_LABELS}
-              isOpen={isSearchOpen}
-              className={shared.iconBtn}
-              onToggle={toggleSearch}
-            />
-            <SortButton
-              order={order}
-              orderWord={orderWord}
-              otherWord={otherWord}
-              className={shared.iconBtn}
-              onToggle={toggle}
-            />
-          </span>
-        )}
-      </div>
+      <PageHead
+        back={<BackButton fallback="/" />}
+        title={t('notizblock.titel')}
+        subtitle={t('notizblock.spielwahl')}
+        actions={
+          withPoints.length > 0 && (
+            <span className={gameStyles.headActions}>
+              <SearchButton
+                labels={GAME_SEARCH_LABELS}
+                search={search}
+                className={shared.iconBtn}
+              />
+              <SortButton
+                order={order}
+                orderWord={orderWord}
+                otherWord={otherWord}
+                className={shared.iconBtn}
+                onToggle={toggle}
+              />
+            </span>
+          )
+        }
+      />
       <SearchRow
-        isOpen={isSearchOpen}
         labels={GAME_SEARCH_LABELS}
-        query={query}
+        search={search}
+        fieldRef={searchRef}
         closeClassName={shared.iconBtn}
-        onQuery={setQuery}
-        onClose={toggleSearch}
       />
       {trimmedQuery !== '' && games.length === 0 && (
         <p className={cx(shared.muted, shared.small)}>

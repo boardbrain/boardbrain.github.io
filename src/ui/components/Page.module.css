@@ -1,8 +1,8 @@
+/* A column, so that the head can come back over the whole page (`PageHead`): in a grid a sticky
+   element stays within its own row. */
 .page {
-  display: grid;
-
-  /* Never wider than the screen, whatever a child holds (K-22). */
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: var(--space-6);
   width: 100%;
   max-width: var(--page-max-width);
@@ -10,33 +10,18 @@
   margin: 0 auto;
 }
 
-/* Header, introduction and content fill the visible area, e.g. the board (design I1-D). */
-.fill {
-  grid-template-rows: auto auto minmax(0, 1fr);
-  height: 100%;
+/* Never wider than the screen, whatever a child holds (K-22). */
+.page > * {
+  min-width: 0;
 }
 
 /* A footer as last child stands at the bottom of the visible area, also below a short list. */
 .withFooter {
-  display: flex;
-  flex-direction: column;
   min-height: 100%;
-}
-
-.withFooter > * {
-  min-width: 0;
 }
 
 .withFooter > :last-child {
   margin-top: auto;
-}
-
-.header {
-  display: flex;
-  gap: var(--space-3);
-  min-height: var(--page-head-height);
-  align-items: center;
-  justify-content: space-between;
 }
 
 .intro {

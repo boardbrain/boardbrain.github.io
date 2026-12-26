@@ -17,6 +17,7 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import { ChevronDownIcon, ChevronIcon, InfoIcon, PulseIcon } from '@/ui/components/Icons';
 import { cx } from '@/ui/components/classNames';
 import { lightUp } from '@/ui/components/lightUp';
+import { PageHead } from '@/ui/components/PageHead';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { SwitchRow } from '@/ui/components/SwitchRow';
 import { Unfold } from '@/ui/components/Unfold';
@@ -141,7 +142,9 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
 
   return (
     <main className={styles.page}>
-      <h1 className={styles.title}>{t('einstellungen.titel')}</h1>
+      <div className={styles.head}>
+        <PageHead title={t('einstellungen.titel')} />
+      </div>
 
       <div className={styles.column}>
         {/* Design I6-B, PO 19.12.2026: no headings; the boxes group the rows. */}

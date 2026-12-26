@@ -44,20 +44,26 @@
     display: grid;
     align-items: start;
     grid-template:
-      'side tabs' auto
-      'side panel' 1fr / 380px minmax(0, 1fr);
-    gap: 16px 24px;
+      'side tabs' 45px
+      'side panel' 1fr / var(--page-side-width) minmax(0, 1fr);
+    gap: 16px var(--page-side-gap);
   }
 
   .withStripe {
     grid-template:
-      'side tabs' auto
+      'side tabs' 45px
       'side stripe' auto
-      'side panel' 1fr / 380px minmax(0, 1fr);
+      'side panel' 1fr / var(--page-side-width) minmax(0, 1fr);
   }
 
+  /* Over all rows, not only the first one of its own height: the tabs come back in the row of the
+     head from wherever one is (I6-D2), and a sticky element never leaves its grid area. */
   .tabs {
-    grid-area: tabs;
+    --row-start: 0px;
+
+    grid-row: 1 / -1;
+    grid-column: 2;
+    align-self: start;
     margin-top: 0;
   }
 

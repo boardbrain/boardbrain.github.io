@@ -2,6 +2,7 @@ import { t } from '@/i18n/t';
 import { useAllMatches, useCustomGames } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { SortRecentIcon } from '@/ui/components/Icons';
+import { PageHead } from '@/ui/components/PageHead';
 import { PlayingCard } from '@/ui/components/PlayingCard';
 import { useAreaCards } from '@/ui/views/areaCards';
 import { recentCardNote } from './recentMatches';
@@ -24,7 +25,7 @@ export function ManagementView(): React.JSX.Element {
   const cards = matches === undefined || customGames === undefined ? undefined : areaCards;
   return (
     <main className={styles.page}>
-      <h1 className={styles.title}>{t('verwaltung.titel')}</h1>
+      <PageHead title={t('verwaltung.titel')} />
       <nav aria-label={t('verwaltung.bereiche')}>
         <div className={styles.grid}>
           {/* The archive (I5) becomes a fifth card here, see

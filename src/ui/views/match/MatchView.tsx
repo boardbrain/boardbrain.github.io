@@ -24,7 +24,7 @@ import {
   ExitDoorIcon,
   SkipIcon,
 } from '@/ui/components/Icons';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { PageHead } from '@/ui/components/PageHead';
 import { PressableButton } from '@/ui/components/Pressable';
 import { pieceMarking } from './boardPieces';
 import { DrawScene } from './cards/DrawScene';
@@ -473,67 +473,70 @@ export function MatchView(): React.JSX.Element | null {
       // The page and what the forward button does; end-to-end tests wait for it to change.
       data-page={`${page.kind === 'step' ? `step-${String(page.index)}` : `next-${String(page.at)}`}:${forward}`}
     >
-      <div className={shared.pageHead}>
-        {/* On the first step greyed out like "Wiederholen", so the title keeps its place
-            (PO 10.11.2026). */}
-        <PressableButton
-          type="button"
-          className={shared.iconBtn}
-          aria-label={t('allgemein.zurueck')}
-          disabled={back === null || isStaging}
-          {...greyedOut(back === null || isStaging, GREY)}
-          onClick={() => {
-            if (back !== null) {
-              go(back);
-            }
-          }}
-        >
-          <BackIcon />
-        </PressableButton>
-        <PageTitle
-          title={t(STEP_TITLES[slot.kind])}
-          subtitle={t('partie.unterzeile', {
-            tisch: group.name,
-            version: editionName(session.setup.options.edition),
-          })}
-        />
-        <div className={styles.headBtns}>
-          {/* US-IN-02 AK-5: the tension mode on every page of the placement, locked while a
-              movement plays (design D-2, K4). */}
-          {isPlacement && (
-            <PressableButton
-              type="button"
-              className={cx(shared.iconBtn, isTension && styles.tensionOn)}
-              aria-label={t('partie.spannungsmodus')}
-              aria-pressed={isTension}
-              title={t('partie.spannungsmodus')}
-              disabled={isStaging}
-              {...greyedOut(isStaging, GREY)}
-              onClick={() => {
-                setTension(!isTension);
-                setSwitchHint({
-                  count: (switchHint?.count ?? 0) + 1,
-                  isOn: !isTension,
-                  isShown: true,
-                });
-              }}
-            >
-              <DrumIcon size={22} />
-            </PressableButton>
-          )}
+      <PageHead
+        isStill
+        // On the first step greyed out like "Wiederholen", so the title keeps its place
+        // (PO 10.11.2026).
+        back={
           <PressableButton
             type="button"
-            className={cx(shared.iconBtn, shared.dangerText)}
-            aria-label={t('partie.beenden')}
-            title={t('partie.beenden')}
+            className={shared.iconBtn}
+            aria-label={t('allgemein.zurueck')}
+            disabled={back === null || isStaging}
+            {...greyedOut(back === null || isStaging, GREY)}
             onClick={() => {
-              setDialog('end');
+              if (back !== null) {
+                go(back);
+              }
             }}
           >
-            <ExitDoorIcon size={20} />
+            <BackIcon />
           </PressableButton>
-        </div>
-      </div>
+        }
+        title={t(STEP_TITLES[slot.kind])}
+        subtitle={t('partie.unterzeile', {
+          tisch: group.name,
+          version: editionName(session.setup.options.edition),
+        })}
+        actions={
+          <div className={styles.headBtns}>
+            {/* US-IN-02 AK-5: the tension mode on every page of the placement, locked while a
+              movement plays (design D-2, K4). */}
+            {isPlacement && (
+              <PressableButton
+                type="button"
+                className={cx(shared.iconBtn, isTension && styles.tensionOn)}
+                aria-label={t('partie.spannungsmodus')}
+                aria-pressed={isTension}
+                title={t('partie.spannungsmodus')}
+                disabled={isStaging}
+                {...greyedOut(isStaging, GREY)}
+                onClick={() => {
+                  setTension(!isTension);
+                  setSwitchHint({
+                    count: (switchHint?.count ?? 0) + 1,
+                    isOn: !isTension,
+                    isShown: true,
+                  });
+                }}
+              >
+                <DrumIcon size={22} />
+              </PressableButton>
+            )}
+            <PressableButton
+              type="button"
+              className={cx(shared.iconBtn, shared.dangerText)}
+              aria-label={t('partie.beenden')}
+              title={t('partie.beenden')}
+              onClick={() => {
+                setDialog('end');
+              }}
+            >
+              <ExitDoorIcon size={20} />
+            </PressableButton>
+          </div>
+        }
+      />
       <div className={styles.progWrap}>
         <PhaseProgress session={session} page={page} />
         {isLookBack(session, page) && (

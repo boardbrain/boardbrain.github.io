@@ -339,7 +339,7 @@ function MatchMarkList({
   return (
     <Page title={group.name} backFallback="/daten/partien" hasFooter>
       {options.length > 0 && (
-        <StickyBar className={styles.filterBar}>
+        <StickyBar className={styles.filterBar} listOf={chosen}>
           <SlidingSegments
             label={t('daten.spiel')}
             options={options}

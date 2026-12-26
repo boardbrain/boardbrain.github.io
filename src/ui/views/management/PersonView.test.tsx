@@ -44,7 +44,8 @@ describe('US-VW-05 Persons and tables in the overview (person page)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Anna', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('dabei seit 07.10.2026')).toBeInTheDocument();
-    expect(screen.getByText('Tisch')).toBeInTheDocument();
+    // The table is written after the person, so the page may show her without it for a moment.
+    expect(await screen.findByText('Tisch')).toBeInTheDocument();
     expect(screen.getByText('Mitspieler')).toBeInTheDocument();
     const row = within(screen.getByRole('list', { name: 'Tische' })).getByRole('link');
     expect(row).toHaveTextContent('Freitagsrunde');

@@ -6,7 +6,7 @@ import { ExitDoorIcon } from '@/ui/components/Icons';
 import { Notice } from '@/ui/components/Notice';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { PageHead } from '@/ui/components/PageHead';
 import { EndMatchDialog } from './EndMatchDialog';
 import shared from './Match.module.css';
 
@@ -21,9 +21,7 @@ export function UnsupportedSession(): React.JSX.Element {
   const [, startTransition] = useTransition();
   return (
     <main className={shared.main}>
-      <div className={shared.pageHead}>
-        <PageTitle title={t('partie.laufendePartie')} />
-      </div>
+      <PageHead title={t('partie.laufendePartie')} />
       <Notice tone="warning">{t('partie.unbekannteVersion')}</Notice>
       <div>
         <PressableButton

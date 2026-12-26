@@ -17,6 +17,7 @@ import {
   type SeedResult,
 } from './seedDatabase';
 import { expectNoProblems, NARROWEST } from './boundaryChecks';
+import { scrollByHand } from './scrolling';
 
 // Ids of the boundary data (seedDatabase.ts): the large table and Wizard come first.
 const id = (number: number): string =>
@@ -93,6 +94,30 @@ function headProblems(title: Element): string[] {
 async function expectHeadKeepsHeight(page: Page, where: string): Promise<void> {
   const title = page.locator('main h1').first();
   await expect.poll(() => title.evaluate(headProblems), { message: where }).toEqual([]);
+}
+
+// I6-D2: what lies side by side in the head and the row of its tabs keeps apart, however long the
+// name. Measured in the page; empty when nothing overlaps.
+function headOverlaps(title: Element): string[] {
+  const head = title.parentElement?.parentElement;
+  const view = title.closest('main')?.parentElement;
+  if (head === null || head === undefined || view === null || view === undefined)
+    return ['no head'];
+  const text = document.createRange();
+  text.selectNodeContents(title);
+  const tabs = head.hasAttribute('data-row') ? view.querySelectorAll('main [role="tab"]') : [];
+  const parts = [...head.querySelectorAll('button, a[href]'), text, ...tabs]
+    .map((part) => part.getBoundingClientRect())
+    .sort((a, b) => a.left - b.left);
+  const problems = parts.flatMap((part, index) => {
+    const next = parts[index + 1];
+    return next === undefined || part.right <= next.left + 1
+      ? []
+      : [`${String(Math.round(part.right))} px over ${String(Math.round(next.left))} px`];
+  });
+  const top = view.getBoundingClientRect().top;
+  if (parts.some((part) => part.top < top)) problems.push('cut off at the top');
+  return problems;
 }
 
 async function visit(page: Page, hash: string): Promise<void> {
@@ -199,6 +224,40 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await expect(
       page.getByRole('heading', { level: 2, name: 'Tische nur für dieses Spiel · 1' }),
     ).toBeVisible();
+  });
+
+  test('I6-D2: the head that comes back, with its filter, holds the longest names', async ({
+    page,
+  }) => {
+    // Every step of the scrolling waits for a frame: with a pause in drawing (K-30) WebKit on
+    // GitHub needs longer than the usual 30 s.
+    test.slow();
+    await seedBoundary(page);
+    let returned = 0;
+    for (const hash of [
+      `/verwaltung/gruppen/${LARGE}?reiter=statistik`,
+      `/verwaltung/gruppen/${LARGE}/ergebnisse/${SCORED}`,
+      `/verwaltung/personen/${FIRST_PERSON}`,
+      `/verwaltung/spiele/${LONG_GAME}`,
+      `/daten/partien/${LARGE}`,
+    ]) {
+      await page.goto(`/#${hash}`);
+      const title = page.locator('main h1').first();
+      await expect(title).toBeInViewport();
+      await scrollByHand(page, 700);
+      // On a large screen some of these pages are too short for the head to leave.
+      if (await title.evaluate((element) => element.getBoundingClientRect().bottom <= 0)) {
+        await scrollByHand(page, -160);
+        await expect(title, hash).toBeInViewport({ ratio: 0.99 });
+        await expectNoProblems(page, `${hash} scrolled up`);
+        await expectHeadKeepsHeight(page, `${hash} scrolled up`);
+        expect(await title.evaluate(headOverlaps), `${hash} scrolled up`).toEqual([]);
+        returned += 1;
+      }
+      // Addresses opened by hand share one remembered place, so the next page begins at its top.
+      await scrollByHand(page, -900);
+    }
+    expect(returned).toBeGreaterThan(1);
   });
 
   test('I4-B: the area "Daten" with its lists, tabs and sheets', async ({ page }) => {

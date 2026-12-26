@@ -9,6 +9,7 @@ import { BackButton } from '@/ui/components/BackButton';
 import { CardGrid, CardItem, cardParts } from '@/ui/components/CardGrid';
 import { MiniTable } from '@/ui/components/MiniTable';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
+import { useSearch } from '@/ui/components/useSearch';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { useLongPress } from '@/ui/components/useLongPress';
 import { MatchDialog } from './MatchDialog';
@@ -18,7 +19,7 @@ import { WizardDots } from './WizardDots';
 import shared from './Match.module.css';
 import styles from './TableChoiceView.module.css';
 import { cx } from '@/ui/components/classNames';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { PageHead } from '@/ui/components/PageHead';
 
 const FULL_CIRCLE_DEGREES = 360;
 /**
@@ -59,8 +60,8 @@ export function TableChoiceView(): React.JSX.Element | null {
   const { preparation, setPreparation } = usePreparationContext();
   const navigate = useNavigate();
   const [details, setDetails] = useState<Group | null>(null);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [search, searchRef] = useSearch();
+  const { query } = search;
   if (groups === undefined || persons === undefined) {
     return null;
   }
@@ -68,10 +69,6 @@ export function TableChoiceView(): React.JSX.Element | null {
   const playable = groups.filter(canPlayCatan);
   const tables = findGroups(playable, persons, query).map((match) => match.group);
   const trimmedQuery = query.trim();
-  const toggleSearch = (): void => {
-    setIsSearchOpen(!isSearchOpen);
-    setQuery('');
-  };
 
   const choose = async (group: Group): Promise<void> => {
     setDetails(null);
@@ -87,29 +84,22 @@ export function TableChoiceView(): React.JSX.Element | null {
 
   return (
     <main className={shared.main}>
-      <div className={shared.pageHead}>
-        <BackButton fallback="/partie/neu" />
-        <PageTitle
-          title={t('partie.tischTitel')}
-          subtitle={t('partie.schritt', { spiel: t('spiele.namen.catan'), nummer: 1 })}
-        />
-        {playable.length > 0 && (
-          <SearchButton
-            labels={TABLE_SEARCH_LABELS}
-            isOpen={isSearchOpen}
-            className={shared.iconBtn}
-            onToggle={toggleSearch}
-          />
-        )}
-      </div>
+      <PageHead
+        back={<BackButton fallback="/partie/neu" />}
+        title={t('partie.tischTitel')}
+        subtitle={t('partie.schritt', { spiel: t('spiele.namen.catan'), nummer: 1 })}
+        actions={
+          playable.length > 0 && (
+            <SearchButton labels={TABLE_SEARCH_LABELS} search={search} className={shared.iconBtn} />
+          )
+        }
+      />
       <WizardDots done={1} />
       <SearchRow
-        isOpen={isSearchOpen}
         labels={TABLE_SEARCH_LABELS}
-        query={query}
+        search={search}
+        fieldRef={searchRef}
         closeClassName={shared.iconBtn}
-        onQuery={setQuery}
-        onClose={toggleSearch}
       />
       {trimmedQuery !== '' && tables.length === 0 && (
         <p className={cx(shared.small, shared.muted)}>

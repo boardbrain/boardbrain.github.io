@@ -10,7 +10,7 @@
 .head {
   display: grid;
   gap: var(--space-6);
-  justify-self: start;
+  align-self: start;
   width: fit-content;
   max-width: 100%;
 }
