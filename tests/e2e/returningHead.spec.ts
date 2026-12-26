@@ -214,7 +214,10 @@ test.describe('E-115 the head comes back on scrolling up', () => {
     });
   }
 
-  test('sorting glides up to where the new order begins, the head stays', async ({ page }) => {
+  test('sorting glides up to where the new order begins, the head stays', async ({
+    page,
+    browserName,
+  }) => {
     const games = Array.from({ length: 40 }, (_, index) => ({
       date: `2026-${String(4 + Math.floor(index / 28)).padStart(2, '0')}-${String((index % 28) + 1).padStart(2, '0')}`,
       game: `Spiel ${String(index + 10)}`,
@@ -229,7 +232,6 @@ test.describe('E-115 the head comes back on scrolling up', () => {
     const sort = page.getByRole('button', { name: /^Sortiert nach/ });
     await expectSettled(sort);
 
-    // WebKit goes to the top by itself when the cards change their places.
     const start = await scrolledTo(page);
     const seen = page.evaluate(async () => {
       const head = document.querySelector('main h1');
@@ -239,22 +241,32 @@ test.describe('E-115 the head comes back on scrolling up', () => {
         addEventListener('click', resolve, { capture: true, once: true });
       });
       while ((view?.scrollTop ?? 0) > 0) {
-        await new Promise((resolve) => {
-          requestAnimationFrame(() => setTimeout(resolve));
+        // The place at the frame itself: after a slow one the next step of the glide may come first.
+        const place = await new Promise<number>((resolve) => {
+          requestAnimationFrame(() => {
+            const now = view?.scrollTop ?? Number.NaN;
+            setTimeout(() => {
+              resolve(now);
+            });
+          });
         });
-        drawn.push({
-          place: view?.scrollTop ?? Number.NaN,
-          head: head?.getBoundingClientRect().top ?? Number.NaN,
-        });
+        drawn.push({ place, head: head?.getBoundingClientRect().top ?? Number.NaN });
       }
       return drawn;
     });
     await tapInHead(page, sort);
     const drawn = await seen;
-    expect(
-      drawn.some(({ place }) => place > 0 && place < start),
-      'not at once',
-    ).toBe(true);
+    // WebKit goes to the top by itself when the cards change their places; then the first frame of
+    // the new order would already be there. This holds however slowly the browser draws.
+    expect(drawn[0]?.place, 'not at once').toBeGreaterThan(0);
+    // WebKit without a graphics card may need longer for one frame than the whole glide takes
+    // (25.12.2026 on GitHub: 450 of 400 ms), so only Chromium has to show the way between.
+    if (browserName === 'chromium') {
+      expect(
+        drawn.some(({ place }) => place > 0 && place < start),
+        'on the way',
+      ).toBe(true);
+    }
     expect(Math.min(...drawn.map(({ head }) => head))).toBeGreaterThanOrEqual(0);
     expect(await scrolledTo(page)).toBe(0);
     await expectAllThere(sort);
