@@ -1594,7 +1594,7 @@ export const de = {
       statistik: 'Freundliche Statistik',
       statistikText: 'Auf Wunsch ohne Durststrecken und „Letzter“',
       feinschliff: 'Feinschliff',
-      feinschliffText: 'Kopf beim Hochscrollen, ruhigere Seitenwechsel',
+      feinschliffText: 'Kopf beim Hochscrollen, ruhigere Seitenwechsel, Bugfixes',
     },
     v050: {
       archiv: 'Archiv',
