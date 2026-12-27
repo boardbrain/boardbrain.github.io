@@ -52,6 +52,10 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 | `i3d-statistics-final-preview.html` (Statistik ohne Verlauf) | `i3e-charts-final-preview.html` |
 | `d3-start-navigation-final-preview.html` (Aufbau Start und Navigation) | `i6b2-settings-final-preview.html` |
 
+## Abweichung seit K-43 (27.12.2026)
+
+- Buchstaben in Spieler-Logos stehen in der App genau mittig, in den Referenzen noch bis 1,75 px tiefer (Windows, je nach Größe des Logos). Größe, Form, Farbe und Platz der Logos sind gleich. Es gilt die App (Architektur 13.1); die Schnappschüsse sind dafür nicht neu aufgenommen, jede neue Referenz zeigt den neuen Stand von selbst.
+
 ## Nachgezogen in K-55 (26.12.2026)
 
 - Ausgefahrene Kartenhand auf jedem Gerät auf einem sanften Bogen, die aktive Karte 6 px höher: in `i6b2-settings`, `i6c-designs`, `i6d-hover-page-change` und `i6d2-returning-head` die Lage der Karten in allen Schnappschüssen nach der Formel der App ersetzt, in `k3-card-hand` Formel und Text angepasst.
