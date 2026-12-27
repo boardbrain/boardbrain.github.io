@@ -19,28 +19,27 @@ const WIZARD = id(201);
 type Signs = { readonly shown: string[]; readonly problems: string[] };
 
 // Every sign on the page and those that do not stand in the middle of their shape. The box of a
-// sign is as high as a capital letter, so its middle is the middle of the letter. In the page.
+// sign is as high as a capital letter, so its middle is the middle of the letter: 0.65 to 0.8 of
+// the font size in every system font, while an untrimmed line has at least the whole size. The
+// letter is not measured itself, Chromium on Linux rounds that up to whole pixels. In the page.
 function readSigns(signs: readonly string[]): Signs {
-  const pen = document.createElement('canvas').getContext('2d');
   const shown = new Set<string>();
   const problems: string[] = [];
   for (const sign of Array.from(document.querySelectorAll('main span'))) {
     const text = sign.textContent;
     const shape = sign.parentElement?.getBoundingClientRect();
-    if (sign.childElementCount > 0 || !signs.includes(text) || pen === null || !shape) continue;
+    if (sign.childElementCount > 0 || !signs.includes(text) || !shape) continue;
     // Folded parts of a page are not drawn yet.
     if (!sign.checkVisibility()) continue;
     shown.add(text);
     const box = sign.getBoundingClientRect();
-    const { fontFamily, fontSize, fontWeight } = getComputedStyle(sign);
-    pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
-    const capital = pen.measureText('H').actualBoundingBoxAscent;
+    const height = box.height / Number.parseFloat(getComputedStyle(sign).fontSize);
     const right = (box.left + box.right - shape.left - shape.right) / 2;
     const low = (box.top + box.bottom - shape.top - shape.bottom) / 2;
-    if (Math.abs(right) > 0.75 || Math.abs(low) > 0.75 || Math.abs(box.height - capital) > 1) {
+    if (Math.abs(right) > 0.75 || Math.abs(low) > 0.75 || height < 0.6 || height > 0.85) {
       problems.push(
         `${text} ${right.toFixed(2)} px right, ${low.toFixed(2)} px low, ` +
-          `${box.height.toFixed(1)} instead of ${capital.toFixed(1)} px high`,
+          `${height.toFixed(2)} of the font size high`,
       );
     }
   }
