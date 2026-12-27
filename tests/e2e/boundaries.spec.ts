@@ -196,6 +196,40 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await expectUniformCards(page, page.getByRole('list', { name: 'Alle Tische' }), 'table search');
   });
 
+  test('K-43: the rows of cards keep their distance after turning the device', async ({ page }) => {
+    await seedBoundary(page);
+    // Sizes of a tablet: a phone held sideways asks to be turned instead of showing the page.
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.goto('/#/verwaltung/personen');
+    const list = page.getByRole('list', { name: 'Alle Personen' });
+    // The free room between the cards of neighbouring rows, in whole pixels.
+    const gaps = (): Promise<number[]> =>
+      list.evaluate((element) => {
+        const cards = Array.from(element.querySelectorAll(':scope > li > *'), (card) =>
+          card.getBoundingClientRect(),
+        );
+        const tops = [...new Set(cards.map((card) => Math.round(card.top)))];
+        return tops.slice(1).map((top, row) => {
+          const above = cards.filter((card) => Math.round(card.top) === tops[row]);
+          return top - Math.round(Math.max(...above.map((card) => card.bottom)));
+        });
+      });
+    for (const [width, height] of [
+      [820, 1180],
+      [1180, 820],
+      [820, 1180],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      const where = `${String(width)} x ${String(height)}`;
+      await expect
+        .poll(async () => (await gaps()).filter((gap) => Math.abs(gap - 12) > 1), {
+          message: where,
+        })
+        .toEqual([]);
+      await expectUniformCards(page, list, where);
+    }
+  });
+
   test('K-42: the head of every page keeps its height with the longest names', async ({ page }) => {
     await seedBoundary(page);
     for (const hash of [
