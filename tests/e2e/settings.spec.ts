@@ -372,10 +372,36 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
   const accents = (page: Page): Locator => page.getByRole('radiogroup', { name: 'Akzentfarbe' });
   const statusBar = (page: Page): Locator => page.locator('meta[name="theme-color"]');
 
-  async function openDesign(page: Page): Promise<void> {
+  type Point = { readonly x: number; readonly y: number };
+
+  // The page glides to the unfolded design. A press that ends on the tile below, because the page
+  // moved meanwhile, is no click, so wait until the tiles rest for 20 frames. Returns their centres.
+  function restingTiles(page: Page): Promise<readonly Point[]> {
+    return page
+      .getByRole('radiogroup', { name: 'Design' })
+      .getByRole('radio')
+      .evaluateAll(async (tiles) => {
+        const centres = (): Point[] =>
+          tiles.map((tile) => {
+            const { left, top, width, height } = tile.getBoundingClientRect();
+            return { x: Math.round(left + width / 2), y: Math.round(top + height / 2) };
+          });
+        let last = centres();
+        for (let still = 0; still < 20;) {
+          await new Promise(requestAnimationFrame);
+          const now = centres();
+          still = JSON.stringify(now) === JSON.stringify(last) ? still + 1 : 0;
+          last = now;
+        }
+        return last;
+      });
+  }
+
+  async function openDesign(page: Page): Promise<readonly Point[]> {
     await page.goto('/#/einstellungen');
     await page.getByRole('button', { name: /^Design/u }).click();
     await expect(accents(page)).toBeVisible();
+    return restingTiles(page);
   }
 
   // The colour of the page and of the strip behind the status bar of iPhone and iPad.
@@ -505,26 +531,7 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
 
   test('a tap during the transition is not lost', async ({ page }) => {
     const flow = await watchFlows(page);
-    await openDesign(page);
-    // The page glides to the unfolded design; taps by position need it at rest for 20 frames.
-    const [wood, felt, slate, velvet] = await page
-      .getByRole('radiogroup', { name: 'Design' })
-      .getByRole('radio')
-      .evaluateAll(async (tiles) => {
-        const centres = (): { x: number; y: number }[] =>
-          tiles.map((tile) => {
-            const { left, top, width, height } = tile.getBoundingClientRect();
-            return { x: Math.round(left + width / 2), y: Math.round(top + height / 2) };
-          });
-        let last = centres();
-        for (let still = 0; still < 20;) {
-          await new Promise(requestAnimationFrame);
-          const now = centres();
-          still = JSON.stringify(now) === JSON.stringify(last) ? still + 1 : 0;
-          last = now;
-        }
-        return last;
-      });
+    const [wood, felt, slate, velvet] = await openDesign(page);
     // Real taps at once after the start of the transition before; a locator would wait for its end.
     for (const [index, tile] of [felt, velvet, slate, wood, velvet].entries()) {
       await page.mouse.click(tile?.x ?? 0, tile?.y ?? 0);
