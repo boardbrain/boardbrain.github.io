@@ -4,7 +4,7 @@ Alle nennenswerten Änderungen an BoardBrain stehen in dieser Datei. Der Aufbau 
 
 Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *Entfernt* und *Sicherheit*.
 
-## [0.6.0] – 2026-12-27
+## [0.6.0] – 2026-12-28
 
 Fünfte Testversion: Einstellungen und Feinschliff. Vier Designs mit Akzentfarben, „Ich hasse Catan!“, Bildschirm beim Notizblock an, freundliche Statistik, „Was ist neu?“ nach jedem Update; dazu eine ruhigere Bedienung. Gespeicherte Daten bleiben erhalten.
 

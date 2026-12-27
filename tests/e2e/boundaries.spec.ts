@@ -737,7 +737,8 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await visit(page, '/einstellungen');
     await page.getByRole('button', { name: /Was ist neu\?/u }).click();
     const sheet = page.getByRole('dialog', { name: 'Was ist neu?' });
-    await expect(sheet.getByRole('button', { name: 'Verstanden' })).toBeInViewport({ ratio: 1 });
+    const done = sheet.getByRole('button', { name: 'Verstanden' });
+    await expect(done).toBeInViewport({ ratio: 1 });
     await expectNoProblems(page, '"Was ist neu?"');
 
     const row = sheet.getByRole('button', { name: /^Frühere Versionen/u });
@@ -746,10 +747,37 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     // The row stays in view above the versions, so a tap closes them again. Not 1: WebKit rounds the
     // clipping edge of the card to whole pixels, on the iPad 0.4 px of its width are missing.
     await expect(row).toBeInViewport({ ratio: 0.99 });
+    await expect(done).toBeInViewport({ ratio: 1 });
     await expectNoProblems(page, '"Was ist neu?" with the earlier versions');
     await row.click();
     await expect(sheet.getByRole('heading', { level: 3 })).toHaveCount(0);
-    await sheet.getByRole('button', { name: 'Verstanden' }).click();
+    await done.click();
+    await expect(sheet).toHaveCount(0);
+  });
+
+  test('US-UP-03: "Verstanden" stays in view where "Was ist neu?" is longer than the screen', async ({
+    page,
+  }) => {
+    // Wide letters and a low screen: the length of the texts and the font must not matter.
+    await page.setViewportSize({ width: NARROWEST, height: 568 });
+    await visit(page, '/einstellungen');
+    await page.addStyleTag({ content: '[role="dialog"] li { letter-spacing: 1px; }' });
+    await page.getByRole('button', { name: /Was ist neu\?/u }).click();
+    const sheet = page.getByRole('dialog', { name: 'Was ist neu?' });
+    const done = sheet.getByRole('button', { name: 'Verstanden' });
+    await expect(done).toBeInViewport({ ratio: 1 });
+    expect(await sheet.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeGreaterThan(48);
+
+    // Scrolled to the end nothing lies below the button.
+    const row = sheet.getByRole('button', { name: /^Frühere Versionen/u });
+    await sheet.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    await expect(row).toBeInViewport({ ratio: 0.99 });
+    await expect(done).toBeInViewport({ ratio: 1 });
+    const bottomOfRow = await row.evaluate((e) => e.getBoundingClientRect().bottom);
+    expect(await done.evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThan(bottomOfRow);
+    await done.click();
     await expect(sheet).toHaveCount(0);
   });
 

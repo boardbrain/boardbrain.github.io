@@ -39,7 +39,7 @@ export type ReleaseNews = {
 export const RELEASE_NEWS: readonly ReleaseNews[] = [
   {
     version: '0.6.0',
-    releasedAt: '2026-12-27T12:00:00.000Z',
+    releasedAt: '2026-12-28T12:00:00.000Z',
     items: [
       { icon: PaletteIcon, title: 'neues.v060.designs', note: 'neues.v060.designsText' },
       { icon: HexagonOffIcon, title: 'neues.v060.catan', note: 'neues.v060.catanText' },

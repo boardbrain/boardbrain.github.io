@@ -1,4 +1,18 @@
-/* "Was ist neu?" (design I6-B2 N1, L1, E1). */
+/* "Was ist neu?" (design I6-B2 N1, L1, E1). The button at the end brings its own space below, so
+   that it can stay in view (`.foot`); what is scrolled to stops above it. */
+.sheet {
+  --sheet-end: 0px;
+
+  scroll-padding-bottom: calc(128px + env(safe-area-inset-bottom));
+}
+
+/* A column, because in a grid a sticky element never leaves its row. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .head {
   display: grid;
   gap: 2px;
@@ -76,9 +90,9 @@
   color: var(--color-text-muted);
 }
 
-/* Once open the sheet scrolls so far that the row above and the button below stay in view. */
+/* Once open the sheet scrolls so far that the row above stays in view. */
 .earlier {
-  scroll-margin: 72px 0 calc(128px + env(safe-area-inset-bottom));
+  scroll-margin-top: 72px;
 }
 
 .version {
@@ -93,6 +107,24 @@
   font-size: var(--font-size-small);
   font-weight: 600;
   color: var(--color-text-muted);
+}
+
+/* "Verstanden" is always in view, however long the texts are: if the sheet scrolls, the button stays
+   16 px above its lower edge and the content fades out below it (like the button of a result). */
+.foot {
+  position: sticky;
+  bottom: -48px;
+  z-index: 1;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  background: var(--color-surface);
+}
+
+.foot::before {
+  position: absolute;
+  inset: -14px 0 100%;
+  pointer-events: none;
+  content: '';
+  background: linear-gradient(transparent, var(--color-surface));
 }
 
 .done {
