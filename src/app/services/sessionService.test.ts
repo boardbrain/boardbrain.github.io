@@ -139,7 +139,7 @@ describe('US-AB-01 Prepare and start a match', () => {
       ok: false,
       error: 'group-not-eligible',
     });
-    expect(await service.isSessionActive()).toBe(false);
+    expect(stored()).toBeUndefined();
   });
 
   it('Specification 3.5, US-AB-02 AK-3: stores the generation; the first step is not drawn yet', async () => {
@@ -165,7 +165,6 @@ describe('US-AB-01 Prepare and start a match', () => {
       startedAt: TEST_NOW,
     });
     expect(stored()).toEqual(session);
-    expect(await service.isSessionActive()).toBe(true);
     // US-PG-04 AK-1: the colours of the group stay unchanged.
     expect(store.groups).toEqual([FOUR, UNO_GROUP]);
   });
@@ -187,7 +186,7 @@ describe('US-AB-01 Prepare and start a match', () => {
     await expect(
       service.prepare(toGroupId('00000000-0000-4000-8000-0000000000c9')),
     ).rejects.toThrow(InvariantError);
-    expect(await service.isSessionActive()).toBe(false);
+    expect(stored()).toBeUndefined();
   });
 
   it('AK-5: runs the active phases in the order of Specification 3.1, 26 steps', async () => {
@@ -261,7 +260,6 @@ describe('US-AB-05 The running match survives a restart', () => {
       startedAt: TEST_NOW,
       settings: DEFAULT_SCORE_PAD_SETTINGS,
     });
-    expect(await service.isSessionActive()).toBe(true);
     expect(await service.start({ groupId: FOUR.id, options: ALL_ON, colors })).toEqual({
       ok: false,
       error: 'session-active',
@@ -305,7 +303,10 @@ describe('US-AB-05 The running match survives a restart', () => {
     store.session = { ...session, schemaVersion: 99 };
 
     expect(await service.draw(shown())).toEqual({ ok: false, error: 'session-unsupported' });
-    expect(await service.isSessionActive()).toBe(true);
+    // It is still a running match and keeps the lock (FA-AB-09).
+    expect(
+      await service.start({ groupId: FOUR.id, options: ALL_ON, colors: session.setup.colors }),
+    ).toEqual({ ok: false, error: 'session-active' });
     await service.endWithoutResult();
     expect(stored()).toBeUndefined();
   });
@@ -509,7 +510,6 @@ describe('US-AB-06 End a match', () => {
     await service.endWithoutResult();
 
     expect(stored()).toBeUndefined();
-    expect(await service.isSessionActive()).toBe(false);
     expect(await service.draw(shown())).toEqual({ ok: false, error: 'no-session' });
     expect(await service.openResources(defined(CATAN_TEST_PERSONS[0], 'person'), [0])).toEqual({
       ok: false,
@@ -524,7 +524,7 @@ describe('US-AB-06 End a match', () => {
 
     await service.endWithoutResult();
 
-    expect(await service.isSessionActive()).toBe(false);
+    expect(stored()).toBeUndefined();
   });
 });
 
@@ -827,7 +827,7 @@ describe('US-SP-05 No new Catan match with "Ich hasse Catan!" (service)', () => 
     expect(
       await service.start({ groupId: ONLY_CATAN.id, options: ALL_ON, colors: preparation.colors }),
     ).toEqual({ ok: false, error: 'catan-hidden' });
-    expect(await service.isSessionActive()).toBe(false);
+    expect(stored()).toBeUndefined();
   });
 
   it('AK-7: after switching off, Catan starts as before', async () => {

@@ -25,10 +25,7 @@ type TurnBandProps = {
   readonly currentId: PersonId | null;
   /** Small line above the name, e.g. "Als Nächstes" (design I2-D, N1; I2-E J1, D1). */
   readonly note?: string | undefined;
-  readonly className?: string | undefined;
 };
-
-type BandFace = Omit<TurnBandProps, 'className'>;
 
 // Design I2-E: when the person changes, the ring glides to the next coin and the old band fades
 // out over the new one.
@@ -40,12 +37,12 @@ const BAND_FADE = { duration: 0.26, ease: 'easeOut' } as const;
  * (design I2-C, P9): piece, "Name · Stück" and the order as mini coins. Once the placement is
  * finished it shows "Platzierung fertig" in the colours of the app.
  */
-export function TurnBand({ className, ...face }: TurnBandProps): React.JSX.Element {
+export function TurnBand(face: TurnBandProps): React.JSX.Element {
   const isReduced = useReducedMotion() === true;
   // Changes its content in place, without moving (PO 10.11.2026); the old content fades out.
   const faceKey = [face.color, face.currentId, face.name, face.what, face.note].join('|');
   const [shown, setShown] = useState({ key: faceKey, face });
-  const [fading, setFading] = useState<{ key: string; face: BandFace } | null>(null);
+  const [fading, setFading] = useState<{ key: string; face: TurnBandProps } | null>(null);
   if (shown.key !== faceKey) {
     setShown({ key: faceKey, face });
     setFading(isReduced ? null : shown);
@@ -71,11 +68,7 @@ export function TurnBand({ className, ...face }: TurnBandProps): React.JSX.Eleme
   }, [currentId, isReduced]);
 
   return (
-    <div
-      data-solid=""
-      className={cx(styles.turnBand, lookOf(face), className)}
-      style={styleOf(face)}
-    >
+    <div data-solid="" className={cx(styles.turnBand, lookOf(face))} style={styleOf(face)}>
       <BandContent face={face} orderRef={orderRef} isLive hasRing />
       {fading !== null && (
         <m.div
@@ -102,11 +95,11 @@ export function TurnBand({ className, ...face }: TurnBandProps): React.JSX.Eleme
   );
 }
 
-function lookOf(face: BandFace): string | undefined {
+function lookOf(face: TurnBandProps): string | undefined {
   return face.color === null ? styles.doneBand : undefined;
 }
 
-function styleOf(face: BandFace): { color?: string; background?: string } {
+function styleOf(face: TurnBandProps): { color?: string; background?: string } {
   const { color } = face;
   return color === null
     ? {}
@@ -117,7 +110,7 @@ function styleOf(face: BandFace): { color?: string; background?: string } {
 }
 
 type BandContentProps = {
-  readonly face: BandFace;
+  readonly face: TurnBandProps;
   readonly orderRef?: React.Ref<HTMLSpanElement>;
   /** The band shown, not the one fading out: its coins can be found by the movements. */
   readonly isLive: boolean;

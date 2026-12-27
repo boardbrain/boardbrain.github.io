@@ -47,7 +47,11 @@ test.describe('K-24 status bar on iPadOS and iOS', () => {
     page,
   }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeAttached();
+    // The logo reaches into the part compared below and shows only once the start has loaded; the
+    // heading is there before (27.12.2026: it appeared between the two pictures).
+    await expect(
+      page.getByRole('button', { name: 'Logo von BoardBrain', exact: true }),
+    ).toBeVisible();
 
     const box = await page.locator(STRIP).boundingBox();
     const width = page.viewportSize()?.width ?? 0;

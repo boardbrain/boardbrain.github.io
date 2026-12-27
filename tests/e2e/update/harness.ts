@@ -57,6 +57,27 @@ export type PagesServer = {
 };
 
 /**
+ * The highest port browsers refuse to open ("restricted network port", Fetch Standard "bad port").
+ */
+const HIGHEST_RESTRICTED_PORT = 10_080;
+
+/**
+ * Lets `server` listen on a free port the browsers open and returns it. The system chooses the
+ * port; on Windows it may be any from 1024 on, once it was the restricted 6000 (27.12.2026).
+ */
+async function listenOnOpenPort(server: http.Server): Promise<number> {
+  for (;;) {
+    await new Promise<void>((resolve) => server.listen(0, 'localhost', resolve));
+    const address = server.address();
+    const port = typeof address === 'object' && address !== null ? address.port : 0;
+    if (port > HIGHEST_RESTRICTED_PORT) {
+      return port;
+    }
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+/**
  * Starts the server with `build` deployed. Like GitHub Pages it lets the browser keep every file
  * for 10 minutes (`Cache-Control: max-age=600`), so a test sees the HTTP cache of C-G-2.
  */
@@ -82,9 +103,7 @@ export async function startPages(build: BuildName): Promise<PagesServer> {
       },
     );
   });
-  await new Promise<void>((resolve) => server.listen(0, 'localhost', resolve));
-  const address = server.address();
-  const port = typeof address === 'object' && address !== null ? address.port : 0;
+  const port = await listenOnOpenPort(server);
   return {
     url: `http://localhost:${String(port)}/`,
     deploy(next) {

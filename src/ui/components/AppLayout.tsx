@@ -36,7 +36,7 @@ const AREAS: readonly HandArea[] = [
   },
   { to: '/verwaltung', label: 'navigation.verwaltung', icon: FolderIcon },
   { to: '/statistik', label: 'navigation.statistik', icon: ChartIcon },
-  // I4-B: export now, snapshots and import follow (design I4-B A2).
+  // Export, snapshots and import (design I4-B A2).
   { to: '/daten', label: 'navigation.daten', icon: BoxIcon },
   // I6-B: the settings, with the diagnostics below them (design I6-B G1).
   { to: '/einstellungen', label: 'navigation.einstellungen', icon: CogIcon, alsoOn: ['/diagnose'] },
