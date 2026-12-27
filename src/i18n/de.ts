@@ -1584,6 +1584,18 @@ export const de = {
     frueher: 'Frühere Versionen',
     trenner: ' · ',
     verstanden: 'Verstanden',
+    v060: {
+      designs: 'Vier Designs',
+      designsText: 'Holz, Filz, Schiefer, Samt, je mit Akzentfarben',
+      catan: '„Ich hasse Catan!“',
+      catanText: 'Blendet Catan aus, Ergebnisse bleiben',
+      bildschirm: 'Bildschirm bleibt an',
+      bildschirmText: 'Auf Wunsch, solange ein Notizblock läuft',
+      statistik: 'Freundliche Statistik',
+      statistikText: 'Auf Wunsch ohne Durststrecken und „Letzter“',
+      feinschliff: 'Feinschliff',
+      feinschliffText: 'Kopf beim Hochscrollen, ruhigere Seitenwechsel',
+    },
     v050: {
       archiv: 'Archiv',
       archivText: 'Personen, Tische und Spiele ablegen und wiederbeleben',

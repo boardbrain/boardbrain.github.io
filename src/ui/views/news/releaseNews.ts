@@ -5,8 +5,13 @@ import {
   BoxIcon,
   CheckIcon,
   DownloadIcon,
+  HexagonOffIcon,
+  PaletteIcon,
   PulseIcon,
   ReloadIcon,
+  SmileIcon,
+  SparkleIcon,
+  SunIcon,
   TrashIcon,
   UndoIcon,
 } from '@/ui/components/Icons';
@@ -30,11 +35,19 @@ export type ReleaseNews = {
  * The novelties per version, newest first (US-UP-03): the newest and at most four earlier versions
  * (design I6-B2 E1). The release pull request adds the new version on top and drops the oldest
  * (Development Guidelines 3.8). Small fixes of a version share one item.
- *
- * The texts for 0.5.0 and 0.4.0 are only for testing before 0.6.0; the pull request that prepares
- * 0.6.0 replaces them with the texts for 0.6.0 (Umsetzungsplan chapter 12, I6-B2).
  */
 export const RELEASE_NEWS: readonly ReleaseNews[] = [
+  {
+    version: '0.6.0',
+    releasedAt: '2026-12-27T12:00:00.000Z',
+    items: [
+      { icon: PaletteIcon, title: 'neues.v060.designs', note: 'neues.v060.designsText' },
+      { icon: HexagonOffIcon, title: 'neues.v060.catan', note: 'neues.v060.catanText' },
+      { icon: SunIcon, title: 'neues.v060.bildschirm', note: 'neues.v060.bildschirmText' },
+      { icon: SmileIcon, title: 'neues.v060.statistik', note: 'neues.v060.statistikText' },
+      { icon: SparkleIcon, title: 'neues.v060.feinschliff', note: 'neues.v060.feinschliffText' },
+    ],
+  },
   {
     version: '0.5.0',
     releasedAt: '2026-12-17T12:00:00.000Z',

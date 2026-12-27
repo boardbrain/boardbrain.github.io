@@ -4,6 +4,37 @@ Alle nennenswerten Änderungen an BoardBrain stehen in dieser Datei. Der Aufbau 
 
 Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *Entfernt* und *Sicherheit*.
 
+## [0.6.0] – 2026-12-27
+
+Fünfte Testversion: Einstellungen und Feinschliff. Vier Designs mit Akzentfarben, „Ich hasse Catan!“, Bildschirm beim Notizblock an, freundliche Statistik, „Was ist neu?“ nach jedem Update; dazu eine ruhigere Bedienung. Gespeicherte Daten bleiben erhalten.
+
+### Neu
+
+- Einstellungen als fünfte Karte in der Kartenhand.
+- Vier Designs zur Wahl: „Holz“ wie bisher, „Filz“, „Schiefer“ und „Samt“, jedes mit eigenen Akzentfarben. Die Wahl wirkt sofort und bleibt gespeichert.
+- „Ich hasse Catan!“ blendet Catan überall aus, wo etwas Neues beginnt: in der Spielliste, bei den Spielen und an Tischen. Bisherige Catan-Ergebnisse bleiben in Ergebnissen und Statistik, und die Einstellung lässt sich jederzeit wieder ausschalten.
+- „Bildschirm beim Notizblock an“: Auf Wunsch geht der Bildschirm nicht aus, solange ein Notizblock läuft und die App im Vordergrund ist. Kann ein Gerät das nicht, sagt es die Einstellung.
+- „Freundliche Statistik“: auf Wunsch ohne Durststrecken und ohne „Letzter“.
+- „Was ist neu?“ zeigt nach einem Update einmal die wichtigsten Neuerungen. In den Einstellungen lässt es sich bei der Versionsnummer jederzeit öffnen, auch für frühere Versionen.
+- Ein Backup enthält jetzt auch die Einstellungen. Weichen sie beim Import von den eigenen ab, fragt die App „Meine behalten“ oder „Übernehmen“.
+- Am Computer antworten Karten, Knöpfe und Zeilen auf den Mauszeiger.
+
+### Geändert
+
+- Beim Lesen nach unten gehört der ganze Bildschirm dem Inhalt. Beim Hochscrollen kommt der Kopf der Seite mit Zurück, Name und Knöpfen zurück, mit ihm auch der Filter, der bisher stehen blieb. Auf Tablet quer und PC stehen die Reiter dann in derselben Zeile.
+- Beim Wechsel zwischen Seiten blendet die alte in die neue über.
+- Die Kartenhand hat fünf Karten in einem sanften Bogen. Die gewählte Karte steht etwas höher, eine gedrückte hebt sich auch in der aufgefächerten Hand.
+- Die Diagnose liegt in den Einstellungen statt in der Verwaltung und nennt auch die Einstellungen.
+- Listen gehen nach dem ersten Buchstaben eines Namens: „🦊 Fuchs“ steht bei F.
+
+### Behoben
+
+- Der Sicherungspunkt „Täglich“ entsteht auch am Tag nach einem Import, nach dem Bearbeiten eines Ergebnisses und nach dem Umkehren der Wertung. Bisher fehlte er dann; Daten gingen dadurch nicht verloren.
+- Buchstaben in den Spieler-Logos stehen auf jedem Gerät mittig. Beginnt ein Name mit einem Emoji, zeigt das Logo es ganz statt eines halben Zeichens.
+- Nach dem Drehen des iPads bleibt zwischen den Kartenreihen keine Lücke mehr.
+- Beim Bearbeiten eines Tisches ist der Ring um die erste Farbe am Handy nicht mehr abgeschnitten.
+- Ein Tipp auf etwas, das gerade aufklappt, geht nicht mehr verloren.
+
 ## [0.5.0] – 2026-12-17
 
 Vierte Testversion: Verwaltung und Archiv. Personen, Tische und eigene Spiele archivieren, wiederbeleben und löschen, mit Sicherungspunkt zum Zurückholen; kurze Bestätigungen nach Änderungen; eine übersichtlichere Diagnose. Gespeicherte Daten bleiben erhalten. Das Update zeigt sich auf dem Start als „Neue Version“ und legt vorher den Sicherungspunkt „Vor Update“ an.
@@ -154,6 +185,7 @@ Erste Veröffentlichung: ein technischer Platzhalter, der zeigt, dass Aufbau, Pr
 
 - Die App lädt Inhalte nur von ihrer eigenen Adresse (Content Security Policy).
 
+[0.6.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/boardbrain/boardbrain.github.io/compare/v0.3.0...v0.3.1

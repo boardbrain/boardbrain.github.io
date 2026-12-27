@@ -82,10 +82,20 @@ function recordsOf(fixture: DatabaseFixture, store: string): readonly unknown[] 
   return fixture.records[store] ?? [];
 }
 
+// What the release stored under `meta.settings`; nothing before 0.6.0.
+function settingsIn(fixture: DatabaseFixture): object {
+  for (const entry of recordsOf(fixture, 'meta')) {
+    if (typeof entry !== 'object' || entry === null) continue;
+    if (!('key' in entry) || entry.key !== 'settings' || !('value' in entry)) continue;
+    if (typeof entry.value === 'object' && entry.value !== null) return entry.value;
+  }
+  return {};
+}
+
 describe('Development Guidelines 8.2 no data lost by updates', () => {
-  it('has the databases of releases 0.3.0 and 0.4.0', () => {
+  it('has the databases of releases 0.3.0, 0.4.0 and 0.6.0', () => {
     expect(FIXTURES.map((fixture) => fixture.release)).toEqual(
-      expect.arrayContaining(['0.3.0', '0.4.0']),
+      expect.arrayContaining(['0.3.0', '0.4.0', '0.6.0']),
     );
   });
 
@@ -300,7 +310,7 @@ describe('Development Guidelines 8.2 no data lost by updates', () => {
       db.close();
     });
 
-    it('I6-A: starts with the default settings, locks "Ich hasse Catan!" during its match and changes no record', async () => {
+    it('I6-A: keeps its settings, else starts with the defaults, locks "Ich hasse Catan!" during its match and changes no record', async () => {
       const db = await openReleased(fixture);
       const settings = createSettingsService({
         store: createDexieSettingsStore(db),
@@ -310,20 +320,22 @@ describe('Development Guidelines 8.2 no data lost by updates', () => {
       const stateEntry = await db.meta.get('state');
       const stateBefore = stateEntry?.key === 'state' ? stateEntry.value : {};
 
-      expect(await settingsRepository(db).get()).toEqual(DEFAULT_SETTINGS);
+      const settingsBefore = { ...DEFAULT_SETTINGS, ...settingsIn(fixture) };
+      expect(await settingsRepository(db).get()).toEqual(settingsBefore);
       expect(await settings.change({ hidesCatan: true })).toEqual({
         ok: false,
         error: 'session-active',
       });
       await db.session.clear();
-      expect(await settings.change({ hidesCatan: true, theme: 'felt' })).toMatchObject({
-        ok: true,
-      });
+      expect(
+        await settings.change({ hidesCatan: true, theme: 'felt', accent: null }),
+      ).toMatchObject({ ok: true });
 
       expect(await settingsRepository(db).get()).toEqual({
-        ...DEFAULT_SETTINGS,
+        ...settingsBefore,
         hidesCatan: true,
         theme: 'felt',
+        accent: null,
       });
       expect(await userDataOf(db)).toEqual(before);
       expect((await db.meta.get('state'))?.value).toEqual({
