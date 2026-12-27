@@ -1,4 +1,11 @@
-import type { CustomGame, Group, Match, Person, PersonId } from '@/core/model';
+import {
+  compareNames,
+  type CustomGame,
+  type Group,
+  type Match,
+  type Person,
+  type PersonId,
+} from '@/core/model';
 import { leadersOf, winsPodiumOf } from '@/core/stats';
 import { t } from '@/i18n/t';
 import { useCustomGames, useGroups, useMatchesByGroup, usePersons } from '@/infra/db/readHooks';
@@ -29,7 +36,7 @@ function cardOrder(a: TableCard, b: TableCard): number {
   if (lastA !== lastB) {
     return lastA < lastB ? 1 : -1;
   }
-  return a.group.name.localeCompare(b.group.name, 'de');
+  return compareNames(a.group.name, b.group.name);
 }
 
 /**

@@ -73,6 +73,14 @@ test.describe('K-43 the sign of a person', () => {
       await page.goto(`/#${hash}`);
       await expectSignsInTheMiddle(page, where, SIGNS);
     }
+    // A list goes by the first letter of a name, not by the emoji before it.
+    await page.goto('/#/verwaltung/personen');
+    await expect(page.getByRole('list', { name: 'Alle Personen' }).getByRole('link')).toHaveText([
+      /Änne/u,
+      /Dora/u,
+      /Fuchs/u,
+      /Maximilian/u,
+    ]);
     // The card of a table shows only its winners.
     await page.goto('/#/statistik');
     await expectSignsInTheMiddle(page, 'tables of the statistics', ['M', '🦊']);

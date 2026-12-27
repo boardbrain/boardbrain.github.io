@@ -36,13 +36,26 @@ export function containsName(names: readonly string[], name: string): boolean {
   return names.some((existing) => isSameName(existing, name));
 }
 
+// What stands before the first letter or digit, e.g. an emoji with its space: "🦊 Fuchs".
+const BEFORE_FIRST_LETTER = /^[^\p{L}\p{N}]+/u;
+
+function sortedAs(name: string): string {
+  return name.replace(BEFORE_FIRST_LETTER, '');
+}
+
 /**
- * Returns the items sorted alphabetically by name in German order, ignoring case;
- * numbers in names are sorted by value ("Spiel 2" before "Spiel 10"). Names that differ only
- * in case keep a fixed order ("anna" before "Anna").
+ * The alphabetical order of two names in German, ignoring case; numbers in names are sorted by
+ * value ("Spiel 2" before "Spiel 10"). An emoji or a sign at the start does not count: "🦊 Fuchs"
+ * stands at F (K-43); names of emojis alone come first. Names that differ only in case or in such
+ * a sign keep a fixed order ("anna" before "Anna").
+ */
+export function compareNames(a: string, b: string): number {
+  return COLLATOR.compare(sortedAs(a), sortedAs(b)) || EXACT_COLLATOR.compare(a, b);
+}
+
+/**
+ * Returns the items sorted alphabetically by name (`compareNames`).
  */
 export function sortByName<T extends { readonly name: string }>(items: readonly T[]): T[] {
-  return items.toSorted(
-    (a, b) => COLLATOR.compare(a.name, b.name) || EXACT_COLLATOR.compare(a.name, b.name),
-  );
+  return items.toSorted((a, b) => compareNames(a.name, b.name));
 }

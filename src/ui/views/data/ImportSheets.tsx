@@ -1,7 +1,7 @@
 import { useReducedMotion } from 'motion/react';
 import { useId, useRef, useState, type ReactNode, type SubmitEvent } from 'react';
 import { duplicateHint, suggestedDuplicate, type GameChoice } from '@/core/exchange';
-import { isSameName, type Match, type ScoringDirection } from '@/core/model';
+import { compareNames, isSameName, type Match, type ScoringDirection } from '@/core/model';
 import { t } from '@/i18n/t';
 import { BottomSheet } from '@/ui/components/BottomSheet';
 import { closeKeyboardOnEnter } from '@/ui/components/fieldChain';
@@ -68,7 +68,7 @@ function byOrder(a: Option, b: Option): number {
     Number(a.ask?.kind === 'swap') - Number(b.ask?.kind === 'swap') ||
     Number(a.isBlocked) - Number(b.isBlocked) ||
     Number(a.isArchived) - Number(b.isArchived) ||
-    a.name.localeCompare(b.name, 'de')
+    compareNames(a.name, b.name)
   );
 }
 

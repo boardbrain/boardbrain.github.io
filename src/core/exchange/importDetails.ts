@@ -1,4 +1,4 @@
-import type { GroupBinding, ScoringDirection } from '@/core/model';
+import { compareNames, type GroupBinding, type ScoringDirection } from '@/core/model';
 import type { UserData } from './format';
 import { differingFields, differingMatchFields } from './importCompare';
 
@@ -119,8 +119,7 @@ function entriesOf<T extends Named, E extends ImportedEntry>(
   });
   return [...changes, ...assigned].sort(
     (one, other) =>
-      CHANGE_ORDER[one.change] - CHANGE_ORDER[other.change] ||
-      one.name.localeCompare(other.name, 'de'),
+      CHANGE_ORDER[one.change] - CHANGE_ORDER[other.change] || compareNames(one.name, other.name),
   );
 }
 
