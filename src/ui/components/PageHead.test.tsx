@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { HeadPartsProvider } from './HeadPartsProvider';
 import { PageHead } from './PageHead';
 import { StickyBar } from './StickyBar';
@@ -63,6 +63,13 @@ const topOfFilter = (): number => Number.parseFloat(screen.getByText('Filter').s
 
 beforeEach(() => {
   vi.useFakeTimers();
+  // A page that is left still moves its head. That has to end on the clock of this test, so the
+  // clock goes only after the page was taken out: jsdom keeps the beat of its frames until none
+  // is due, and the next test would run on the real one.
+  onTestFinished(() => {
+    vi.advanceTimersByTime(500);
+    vi.useRealTimers();
+  });
   vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(PAGE_HEIGHT);
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(VIEW_HEIGHT);
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
@@ -77,7 +84,6 @@ beforeEach(() => {
 
 afterEach(() => {
   measured.clear();
-  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
