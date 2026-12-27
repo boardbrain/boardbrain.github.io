@@ -326,6 +326,10 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     const create = page.getByRole('dialog', { name: 'Neuer Tisch' });
     await create.getByRole('textbox').fill('Freitagsrunde 2');
     await create.getByRole('button', { name: 'Tisch anlegen' }).click();
+    // The cards of its persons go, so the page gets short and jumps to its top. A tap during the
+    // jump misses "Weiter", because the button moves between press and release (27.12.2026).
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByRole('heading', { level: 1, name: 'Import' })).toBeInViewport();
     await page.getByRole('button', { name: 'Weiter' }).click();
 
     await expect(page.getByText('Schritt 3 von 4 · Personen')).toBeVisible();
