@@ -3,17 +3,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.fill,
-.fillVertical {
+.fill {
   display: block;
   width: 100%;
   height: 100%;
   border-radius: inherit;
   transform-origin: left;
-}
-
-.fillVertical {
-  transform-origin: bottom;
 }
 
 /* Segments as in the app (Result, Match .seg), the chosen one on a gliding marker. */

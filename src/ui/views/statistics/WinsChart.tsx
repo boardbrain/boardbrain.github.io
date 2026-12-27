@@ -532,7 +532,6 @@ function ChartCoin({
         width: `${String(COIN_SIZE)}px`,
         height: `${String(COIN_SIZE)}px`,
       }}
-      data-name={name}
       aria-hidden="true"
     >
       {value === '' ? <Initial name={name} /> : <span className={styles.coinNumber}>{value}</span>}

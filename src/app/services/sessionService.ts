@@ -140,11 +140,6 @@ export type StartSessionInput = {
  */
 export type SessionService = {
   /**
-   * Whether a match is in generation or running or a score pad runs; the services check their
-   * locks with it (Architecture 10.4, FA-NB-02).
-   */
-  isSessionActive(): Promise<boolean>;
-  /**
    * Default values for preparing a Catan match with this group (US-AB-01, US-SP-04, US-PG-04).
    * With "Ich hasse Catan!" `catan-hidden` (US-SP-05 AK-3). A group that does not exist throws.
    */
@@ -335,14 +330,6 @@ export function createSessionService(deps: SessionServiceDependencies): SessionS
   }
 
   return {
-    isSessionActive() {
-      // A session of unknown version is still a running match and keeps the locks.
-      return store.transaction(
-        async ({ session, scorePad }) =>
-          (await session.get()) !== undefined || (await scorePad.get()) !== undefined,
-      );
-    },
-
     prepare(groupId) {
       return store.transaction(async (repositories) => {
         // US-SP-05 AK-3: no new Catan match while Catan is hidden.

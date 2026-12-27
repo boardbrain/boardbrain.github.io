@@ -28,8 +28,6 @@ export function ManagementView(): React.JSX.Element {
       <PageHead title={t('verwaltung.titel')} />
       <nav aria-label={t('verwaltung.bereiche')}>
         <div className={styles.grid}>
-          {/* The archive (I5) becomes a fifth card here, see
-              docs/design/d3-start-navigation-final-preview.html. */}
           {cards?.map((card) => (
             <PlayingCard
               key={card.key}

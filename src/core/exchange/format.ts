@@ -51,8 +51,8 @@ export type PartialScope =
 export type ExportSettings = SettingsChanges;
 
 /**
- * State of reminders in a full backup (FA-EI-09, Architecture 7.4). Hints follow with the
- * increment that shows the first one; a reader ignores fields it does not know.
+ * State of reminders in a full backup (FA-EI-09, Architecture 7.4). A reader ignores fields it
+ * does not know.
  */
 export type ExportAppState = {
   /** Last full backup before this one. */

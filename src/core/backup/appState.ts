@@ -7,7 +7,7 @@ import type { IsoTimestamp, LocalDate } from '@/core/model';
 export type AppState = {
   /** Last change to persons, groups, games or matches (snapshot "Täglich"). */
   readonly lastUserDataChangeAt?: IsoTimestamp;
-  /** Last change of the settings; the settings come with I6. */
+  /** Last change of the settings ("Seitdem" since the last full backup). */
   readonly lastSettingsChangeAt?: IsoTimestamp;
   /** Moment of the last full backup that was passed on (US-EI-01 AK-5). */
   readonly lastFullBackupAt?: IsoTimestamp;

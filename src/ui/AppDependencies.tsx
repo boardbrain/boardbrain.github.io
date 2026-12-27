@@ -33,7 +33,7 @@ export type AppDependencies = {
   readonly backups: BackupService;
   /** Creating export files (Architecture 8). */
   readonly exports: ExportService;
-  /** Importing export files (Architecture 8.4); the views follow with I4-F. */
+  /** Importing export files (Architecture 8.4). */
   readonly imports: ImportService;
   /** Changing the settings (US-GB-01, US-SP-05, US-NB-06, US-ST-07, Architecture 4.4). */
   readonly settings: SettingsService;

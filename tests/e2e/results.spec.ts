@@ -432,7 +432,7 @@ test.describe('US-ER-04 and US-ER-05 the results of a table (design I3-C)', () =
     expect(await storedSnapshots(page)).toEqual([
       { reason: 'before-delete', winnerCounts: [1, 1] },
     ]);
-    // The diagnostics names it until the list of snapshots follows with I4-C.
+    // The diagnostics names it as well.
     await page.goto('/#/diagnose');
     const storage = page.getByRole('region', { name: 'Speicher und Backup' });
     await storage.getByRole('button', { expanded: false }).click();
