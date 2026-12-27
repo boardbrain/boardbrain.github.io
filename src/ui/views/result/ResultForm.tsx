@@ -29,6 +29,7 @@ import { fieldChain } from '@/ui/components/fieldChain';
 import { nudgeMissing } from '@/ui/components/nudge';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import floor from '@/ui/components/PageFloor.module.css';
+import { Initial } from '@/ui/components/Initial';
 import shared from '@/ui/views/match/Match.module.css';
 import options from '@/ui/views/match/OptionsView.module.css';
 import colorStyles from '@/ui/views/match/ColorsView.module.css';
@@ -583,9 +584,10 @@ export function ResultForm({
                             }}
                           >
                             {colors[personId] !== color && holder !== undefined && (
-                              <span className={colorStyles.initial}>
-                                {(byId.get(holder)?.name ?? '').slice(0, 1)}
-                              </span>
+                              <Initial
+                                name={byId.get(holder)?.name ?? ''}
+                                className={colorStyles.initial}
+                              />
                             )}
                           </PressableButton>
                         );

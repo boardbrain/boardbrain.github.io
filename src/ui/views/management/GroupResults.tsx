@@ -7,6 +7,7 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import { ChevronIcon, TrophyIcon } from '@/ui/components/Icons';
 import { lightUp } from '@/ui/components/lightUp';
 import { PressableLink } from '@/ui/components/Pressable';
+import { Initial } from '@/ui/components/Initial';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
 import { MatchFilter } from '@/ui/views/statistics/MatchFilter';
 import { dayHeading, daysNewestFirst, gameNameOf, winnerText } from './resultList';
@@ -269,7 +270,7 @@ export function WinnerCoins({
             className={styles.coin}
             style={color === undefined ? undefined : { background: `var(--color-group-${color})` }}
           >
-            {nameOf(personId).charAt(0)}
+            <Initial name={nameOf(personId)} />
           </span>
         );
       })}

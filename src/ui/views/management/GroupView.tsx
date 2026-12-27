@@ -39,6 +39,7 @@ import overview from './Overview.module.css';
 import styles from './GroupView.module.css';
 import tabbed from './TabbedPage.module.css';
 import { PressableLink } from '@/ui/components/Pressable';
+import { Initial } from '@/ui/components/Initial';
 import { useArchiveFlow } from './ArchiveFlow';
 
 const CHEVRON_SIZE = 18;
@@ -97,7 +98,7 @@ function seatsOf(group: Group, persons: readonly Person[]): TableSeat[] {
     return {
       id: member.personId,
       label: t('gruppen.platz', { name, farbe: t(`farben.${member.groupColor}`) }),
-      initial: name.charAt(0),
+      name,
       groupColor: member.groupColor,
     };
   });
@@ -189,7 +190,7 @@ function MemberRow({
           style={{ background: `var(--color-group-${member.groupColor})` }}
           aria-hidden="true"
         >
-          {name.charAt(0)}
+          <Initial name={name} />
         </span>
         <span className={overview.rowText}>
           <strong className={overview.rowTitle}>{name}</strong>

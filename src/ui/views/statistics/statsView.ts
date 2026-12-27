@@ -426,13 +426,6 @@ export function placeBarOf(
 }
 
 /**
- * The first letter of a name for a coin.
- */
-export function initialOf(name: string): string {
-  return name.charAt(0);
-}
-
-/**
  * A lookup of names by person.
  */
 export function namesOf(

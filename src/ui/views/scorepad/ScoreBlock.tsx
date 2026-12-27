@@ -14,6 +14,7 @@ import { glideScroll } from '@/ui/components/glideScroll';
 import { TargetIcon, TrophyIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
+import { Initial } from '@/ui/components/Initial';
 import type { ResultPerson } from '@/ui/views/result/ResultRows';
 import { targetText } from './padTexts';
 import styles from './ScoreBlock.module.css';
@@ -240,7 +241,7 @@ export function ScoreBlock({
                     style={{ background: `var(--color-group-${person.groupColor})` }}
                     aria-hidden="true"
                   >
-                    {person.name.slice(0, 1)}
+                    <Initial name={person.name} />
                   </span>
                   <span className={styles.name}>{person.name}</span>
                 </span>

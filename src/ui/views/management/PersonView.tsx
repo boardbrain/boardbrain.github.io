@@ -34,6 +34,7 @@ import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
 import { useSearch } from '@/ui/components/useSearch';
 import { TabPanel, Tabs, type TabItem } from '@/ui/components/Tabs';
 import { cx } from '@/ui/components/classNames';
+import { Initial } from '@/ui/components/Initial';
 import { winsText } from '@/ui/views/statistics/statsView';
 import { ArchivedNameText, ArchivedStripe, ArchiveFold, ManageActions } from './ArchiveControls';
 import { archivedNamed } from './archiveModel';
@@ -400,7 +401,9 @@ function PersonPage({
   const card = (
     <div className={styles.card} aria-hidden="true">
       <span className={styles.corner}>{tables.length}</span>
-      <span className={styles.initial}>{person.name.charAt(0)}</span>
+      <span className={styles.initial}>
+        <Initial name={person.name} />
+      </span>
       <strong className={styles.cardName}>{person.name}</strong>
       <span className={styles.cornerBottom}>{tables.length}</span>
     </div>

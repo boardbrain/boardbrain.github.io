@@ -7,8 +7,9 @@ import { CrownIcon } from '@/ui/components/Icons';
 import { Page } from '@/ui/components/Page';
 import { PressableLink } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
+import { Initial } from '@/ui/components/Initial';
 import { shortDate } from '@/ui/views/games/dates';
-import { defaultStatisticsOf, initialOf, matchCountText, namesOf, winsText } from './statsView';
+import { defaultStatisticsOf, matchCountText, namesOf, winsText } from './statsView';
 import styles from './StatsTablesView.module.css';
 import { useToday } from '@/ui/views/games/useToday';
 import { ArchiveFold } from '@/ui/views/management/ArchiveControls';
@@ -109,7 +110,7 @@ function Card({
       }}
       aria-hidden="true"
     >
-      {initialOf(nameOf(personId))}
+      <Initial name={nameOf(personId)} />
     </span>
   );
   const href = `/statistik/${group.id}`;

@@ -35,7 +35,7 @@ function seatsOf(group: Group, persons: readonly Person[]): TableSeat[] {
     return {
       id: member.personId,
       label: name,
-      initial: name.charAt(0),
+      name,
       groupColor: member.groupColor,
     };
   });

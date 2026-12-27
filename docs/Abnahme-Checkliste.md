@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Manuelle Abnahme auf echten Geräten vor jedem Release |
-| Version | 0.16 |
+| Version | 0.17 |
 | Status | Angelegt mit Bündel I1-D; die Punkte späterer Inkremente gelten ab dem genannten Inkrement |
-| Stand | 26.12.2026 |
+| Stand | 27.12.2026 |
 | Grundlage | BoardBrain_Architektur.md (12.1, 13.1, 13.6, 14.6), BoardBrain_Spezifikation.md (2.5, Kapitel 5), Entwicklungsrichtlinien.md (3.8) |
 | Sprache | Deutsch |
 
@@ -30,6 +30,7 @@
 | 0.14 | 23.12.2026 | I6-D: K-20 „Hover am PC und Seitenwechsel“ neu (NFA-GB-04) |
 | 0.15 | 25.12.2026 | I6-D2: K-21 „Kopf beim Hochscrollen“ neu (E-115) |
 | 0.16 | 26.12.2026 | K-55: K-15 nennt den sanften Bogen der ausgefahrenen Kartenhand und die gehobene gewählte Karte |
+| 0.17 | 27.12.2026 | K-43: K-22 „Spieler-Logos“ neu |
 
 ## 1. Zweck
 
@@ -80,6 +81,7 @@ Ein Punkt gilt erst ab dem Inkrement in der Spalte „ab“. Ein Punkt, der sche
 | K-19 | I6 | Nach einem Update auf eine neue Versionsnummer (K-10; Builds zwischen zwei Releases tragen dieselbe) „Was ist neu?“ lesen, „Frühere Versionen“ auf- und zuklappen, „Verstanden“; App schließen und wieder öffnen; Einstellungen, Zeile „Version“ antippen (US-UP-03) | Das Blatt öffnet sich nach dem Update genau einmal von selbst und zeigt nur die neueste Version; nach einem Build mit derselben Nummer erscheint nur kurz „Aktualisiert auf …“; frühere klappen darunter auf; über „Version“ lässt es sich jederzeit wieder öffnen | ☐ | ☐ | ☐ | ☐ |
 | K-20 | I6 | Am PC mit der Maus über Karten, Knöpfe, Reiter, Zeilen und die Karten der Kartenhand fahren, auch über ein ausgegrautes „Speichern“; auf Handy und Tablet dieselben Stellen antippen; auf dem Start eine Karte der Kartenhand gedrückt halten; einige Seiten öffnen und zurückgehen (NFA-GB-04) | Am PC heben sich Karten leicht und werden etwas heller, Knöpfe, Reiter und Zeilen schimmern schwach, der Zeiger ist die Hand; Ausgegrautes bleibt ruhig mit Pfeil. Auf Handy und Tablet bleibt nach dem Antippen nichts angehoben. Die gedrückte Karte der Hand hebt sich, ohne dass unten eine Kante erscheint. Die alte Seite geht weich in die neue über, ohne dass der Bildschirm dazwischen leer wird oder flackert; die neue reagiert sofort | ☐ | ☐ | ☐ | ☐ |
 | K-21 | I6 | Einen Tisch mit vielen Ergebnissen öffnen, Reiter „Ergebnisse“: langsam und schnell nach unten und wieder hoch wischen, mit dem Finger auf halbem Weg anhalten und loslassen, unten und oben über den Rand hinaus ziehen; Tablet quer und PC: weit unten den Reiter wechseln. Danach weit unten auf „Personen“ Suche und Plus antippen, in der Spielliste umsortieren, bei den Ergebnissen filtern (E-115) | Der Kopf mit Filter verschwindet beim Lesen und folgt beim Hochscrollen dem Finger ohne Zittern; erst nach dem Loslassen rastet er ein. Das Nachfedern am Rand holt ihn nicht hervor. Der Inhalt darunter schimmert nur verschwommen durch, die Uhrzeit bleibt lesbar. Tablet quer und PC: Name, Reiter und Plus in einer Zeile, der neue Reiter beginnt direkt darunter. Suche, Plus und Sortieren: Die Seite gleitet nach oben, ohne Sprung oder Flackern, die Bildschirmtastatur erscheint. Filter: Die neue Liste beginnt direkt darunter | ☐ | ☐ | ☐ | ☐ |
+| K-22 | I6 | Eine Person mit einem Emoji am Anfang anlegen, z. B. „🦊 Fuchs“, an einen Tisch setzen; Personenkarten, Tischseite und Statistik ansehen; Tablet: die Personenliste mehrmals drehen (K-43) | Buchstaben und Emojis stehen mittig in den Kreisen, das Emoji ist ganz, kein Kreis ist abgeschnitten; nach dem Drehen gleicher Abstand zwischen den Kartenreihen | ☐ | ☐ | ☐ | ☐ |
 
 ## 5. Bekannte Grenzen der automatischen Tests
 

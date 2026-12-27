@@ -1,5 +1,6 @@
 import type { CatanColorKey } from '@/core/model';
 import styles from './Coin.module.css';
+import { Initial } from '@/ui/components/Initial';
 
 type CoinProps = {
   readonly name: string;
@@ -18,7 +19,7 @@ export function Coin({ name, color, className }: CoinProps): React.JSX.Element {
       style={{ background: `var(--color-catan-${color})` }}
       aria-hidden="true"
     >
-      {name.slice(0, 1)}
+      <Initial name={name} />
     </span>
   );
 }

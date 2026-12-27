@@ -1,0 +1,7 @@
+/* K-43: the line box is cut to cap height and baseline, so the middle of the letter is the middle of
+   the box. Otherwise the letter stands where the system font puts it in its line: with Segoe UI
+   (Windows) up to 1.5 px too low. A browser without text-box shows the letter as before. */
+.initial {
+  display: block;
+  text-box: trim-both cap alphabetic;
+}

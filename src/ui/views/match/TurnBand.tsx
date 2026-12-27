@@ -4,6 +4,7 @@ import type { CatanColorKey, PersonId } from '@/core/model';
 import { inkOn } from './matchColors';
 import styles from './MatchView.module.css';
 import { cx } from '@/ui/components/classNames';
+import { Initial } from '@/ui/components/Initial';
 
 type TurnBandProps = {
   /** Symbol of what the person gets. */
@@ -144,7 +145,7 @@ function BandContent({ face, orderRef, isLive, hasRing }: BandContentProps): Rea
               style={{ background: `var(--color-catan-${person.color})` }}
               aria-hidden="true"
             >
-              {person.name.slice(0, 1)}
+              <Initial name={person.name} />
               {isNow && hasRing && (
                 <span data-band-ring={isLive ? '' : undefined} className={styles.mRing} />
               )}

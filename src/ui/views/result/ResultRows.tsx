@@ -7,6 +7,7 @@ import { TrophyIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import { emptyFieldChain } from '@/ui/components/fieldChain';
+import { Initial } from '@/ui/components/Initial';
 import { Coin } from '@/ui/views/match/Coin';
 import {
   isPlaceSkipped,
@@ -98,7 +99,7 @@ export function PersonMark({ person }: { readonly person: ResultPerson }): React
       style={{ background: `var(--color-group-${person.groupColor})` }}
       aria-hidden="true"
     >
-      {person.name.slice(0, 1)}
+      <Initial name={person.name} />
     </span>
   );
 }
