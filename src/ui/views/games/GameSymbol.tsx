@@ -1,7 +1,7 @@
 import { CATAN_GAME_ID } from '@/games/catan';
 import type { GameId } from '@/core/model';
 import { LandscapePicture } from '@/ui/art/Pictures';
-import { firstLetter } from './GameCards';
+import { firstLetter } from '@/ui/components/firstLetter';
 import styles from './GameSymbol.module.css';
 
 const LETTER_SHARE = 0.44;

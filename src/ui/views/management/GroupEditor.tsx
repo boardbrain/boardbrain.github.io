@@ -345,7 +345,7 @@ export function GroupEditor({
       {
         id: person.id,
         label,
-        initial: person.name.charAt(0),
+        name: person.name,
         groupColor: memberColors.groupColor,
         ...(catanColor === undefined ? {} : { catanColor }),
       },

@@ -64,7 +64,7 @@
   place-items: center;
   width: 20px;
   height: 20px;
-  font-size: 8px;
+  font-size: 8.5px; /* Like the coins of the chart: whole pixels above and below (K-43). */
   font-weight: 800;
   line-height: 1;
   color: var(--color-surface);

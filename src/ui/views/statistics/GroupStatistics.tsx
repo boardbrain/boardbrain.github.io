@@ -34,6 +34,7 @@ import {
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { Unfold } from '@/ui/components/Unfold';
 import { cx } from '@/ui/components/classNames';
+import { Initial } from '@/ui/components/Initial';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
 import { resultHref } from '@/ui/views/management/GroupResults';
 import { durationText, gameNameOf } from '@/ui/views/management/resultList';
@@ -55,7 +56,6 @@ import {
   criterionText,
   GROUPED_PLACE,
   fullDate,
-  initialOf,
   matchCountText,
   metricOf,
   namesOf,
@@ -411,7 +411,7 @@ function Coin({
           <CrownIcon size={Math.round(size * 0.42)} />
         </span>
       )}
-      {initialOf(name)}
+      <Initial name={name} />
     </span>
   );
 }

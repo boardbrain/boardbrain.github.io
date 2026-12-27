@@ -156,11 +156,13 @@
   content: '';
 }
 
+/* 8.5px: capitals are 6 px high with the system fonts, so 7 px are left above and below. With 8px
+   the browsers rounded the sign up to 0.5 px off the middle, Chrome down, Safari up (K-43). */
 .coin {
   display: grid;
   flex: none;
   place-items: center;
-  font-size: 8px;
+  font-size: 8.5px;
   font-weight: 800;
   line-height: 1;
   color: var(--color-surface);
@@ -176,6 +178,12 @@
 .coinValue {
   font-size: 10px;
   font-variant-numeric: tabular-nums;
+}
+
+/* In the middle of the coin like the initial it takes the place of (K-43, Initial.module.css). */
+.coinNumber {
+  display: block;
+  text-box: trim-both cap alphabetic;
 }
 
 .coinWide {

@@ -20,6 +20,7 @@ import shared from './Match.module.css';
 import styles from './TableChoiceView.module.css';
 import { cx } from '@/ui/components/classNames';
 import { PageHead } from '@/ui/components/PageHead';
+import { Initial } from '@/ui/components/Initial';
 
 const FULL_CIRCLE_DEGREES = 360;
 /**
@@ -248,7 +249,7 @@ export function TableDetails({ group, persons, binding }: TableDetailsProps): Re
                   background: `var(--color-group-${member.groupColor})`,
                 }}
               >
-                {name.slice(0, 1)}
+                <Initial name={name} />
                 {count <= CATAN_MAX_SEATS && member.catanColor !== undefined && (
                   <span
                     className={styles.catanMark}

@@ -5,6 +5,7 @@ import type { PersonId } from '@/core/model';
 import type { CatanPersonDraw } from '@/games/catan';
 import { t } from '@/i18n/t';
 import { HarborsDrawArt, LandscapesDrawArt, NumbersDrawArt } from '@/ui/art/DrawArt';
+import { Initial } from '@/ui/components/Initial';
 import { useElementSize } from '@/ui/components/useElementSize';
 import { Coin } from '../Coin';
 import { DevCard } from '../DevCard';
@@ -76,7 +77,7 @@ export function DrawScene({
     personId === null ? (
       <span className={shared.who}>
         <span className={styles.unknownCoin} aria-hidden="true">
-          {t('partie.fragezeichen')}
+          <Initial name={t('partie.fragezeichen')} />
         </span>
         <strong className={shared.whoName}>{t('partie.wer')}</strong>
       </span>

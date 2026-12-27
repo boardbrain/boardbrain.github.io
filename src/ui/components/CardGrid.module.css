@@ -6,8 +6,15 @@
   container-type: inline-size;
 }
 
+/* The height of a row is worked out from the number of columns, not left to the cards: after
+   turning the iPad Safari kept the row height of the old number of columns, which left a wide gap
+   below the first row (K-43). */
 .grid {
+  --column-width: calc((100cqi - (var(--columns) - 1) * 12px) / var(--columns));
+
   display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-auto-rows: calc(var(--column-width) * 7.4 / 5);
   gap: 12px;
   padding: 0;
   margin: 0;
@@ -15,30 +22,30 @@
 }
 
 .large {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --columns: 2;
 }
 
 .small {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  --columns: 3;
 }
 
 @container (min-width: 36rem) {
   .large {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    --columns: 4;
   }
 
   .small {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    --columns: 5;
   }
 }
 
 @container (min-width: 60rem) {
   .large {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    --columns: 6;
   }
 
   .small {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    --columns: 7;
   }
 }
 

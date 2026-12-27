@@ -14,6 +14,7 @@ import { WizardDots } from './WizardDots';
 import shared from './Match.module.css';
 import { cx } from '@/ui/components/classNames';
 import { PageHead } from '@/ui/components/PageHead';
+import { Initial } from '@/ui/components/Initial';
 import styles from './ColorsView.module.css';
 
 /**
@@ -119,7 +120,7 @@ export function ColorsView(): React.JSX.Element | null {
                       }}
                     >
                       {color !== catanColor && holder !== undefined && (
-                        <span className={styles.initial}>{nameOf(holder).slice(0, 1)}</span>
+                        <Initial name={nameOf(holder)} className={styles.initial} />
                       )}
                     </PressableButton>
                   );

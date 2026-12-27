@@ -11,6 +11,7 @@ import { PressableButton } from '@/ui/components/Pressable';
 import { nudgeMissing } from '@/ui/components/nudge';
 import { cx } from '@/ui/components/classNames';
 import { closeKeyboardOnEnter } from '@/ui/components/fieldChain';
+import { Initial } from '@/ui/components/Initial';
 import shared from '@/ui/views/match/Match.module.css';
 import type { ResultPerson } from '@/ui/views/result/ResultRows';
 import styles from './PadSheets.module.css';
@@ -308,7 +309,7 @@ export function ReachedSheet({
                 style={{ background: `var(--color-group-${person.groupColor})` }}
                 aria-hidden="true"
               >
-                {person.name.slice(0, 1)}
+                <Initial name={person.name} />
               </span>
               <strong className={styles.lineName}>{person.name}</strong>
               <strong className={styles.sum}>{formatPadNumber(totals[person.id] ?? 0)}</strong>
