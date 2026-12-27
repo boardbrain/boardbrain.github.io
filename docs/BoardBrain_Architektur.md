@@ -6,7 +6,7 @@
 | Dokumenttyp | Architektur und Technologieentscheidungen |
 | Version | 0.103 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 27.12.2026 |
+| Stand | 28.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, BoardBrain_Spezifikation.md |
 | Sprache | Deutsch |
 
@@ -116,7 +116,7 @@
 | 0.100 | 26.12.2026 | K-55: Ausgefahrene Kartenhand auf jedem Gerät auf einem sanften Bogen statt gleich tief, die aktive Karte 6 px höher (13.1) |
 | 0.101 | 27.12.2026 | K-43: Zeichen einer Person im Baustein `Initial`, mittig mit jeder Systemschrift und mit ganzen Emojis; feste Reihenhöhen im Kartenraster; Namen sortiert nach dem ersten Buchstaben (13.1) |
 | 0.102 | 27.12.2026 | K-56: `isSessionActive` im `SessionService` entfernt, die Dienste lesen die Sperre in ihrer eigenen Transaktion (10.3, 10.4); `CatanHiddenHint` heißt `SettingHint` (13.1) |
-| 0.103 | 27.12.2026 | Release 0.6.0: „Verstanden“ in „Was ist neu?“ bleibt immer im Bild, auch wenn das Blatt scrollt (11.4) |
+| 0.103 | 28.12.2026 | Release 0.6.0: „Verstanden“ in „Was ist neu?“ bleibt immer im Bild, auch wenn das Blatt scrollt (11.4) |
 
 ## Inhaltsverzeichnis
 

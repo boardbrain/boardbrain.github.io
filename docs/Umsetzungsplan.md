@@ -5,7 +5,7 @@
 | Projekt | BoardBrain |
 | Dokumenttyp | Reihenfolge, Zuschnitt der Story-Bündel und Ablauf der Sitzungen mit Claude Code |
 | Version | 0.116 |
-| Stand | 27.12.2026 |
+| Stand | 28.12.2026 |
 | Grundlage | BoardBrain_Spezifikation.md (2.2, 2.3, 2.5), Entwicklungsrichtlinien.md (2, 14), BoardBrain_Anforderungsdokumentation.md (13, E-32, E-38, E-39), BoardBrain_Architektur.md (13.6) |
 | Sprache | Deutsch |
 
@@ -128,7 +128,7 @@
 | 0.113 | 27.12.2026 | K-43 „Spieler-Logos in Safari und Chrome vergleichen“ vorgezogen vor Release 0.6.0, mit den Designs aus I6-C; K-17 (Grafiken) bleibt zurückgestellt (Entscheidungen des Product Owners) (2, 6, 12) |
 | 0.114 | 27.12.2026 | K-43 umgesetzt (#136): Buchstaben in Spieler-Logos stehen mit jeder Systemschrift mittig, Emojis am Anfang eines Namens bleiben ganz; Listen gehen nach dem ersten Buchstaben statt nach dem Emoji; feste Reihenhöhen gegen die Lücke nach dem Drehen des iPads (Architektur 0.101, Abnahme-Checkliste 0.17) (2, 6, 12) |
 | 0.115 | 27.12.2026 | Neue kleine Aufgabe K-56 „Reste vor Release 0.6.0“ und umgesetzt (#137): ungenutzter Code und überholte Kommentare entfernt, bei den gespeicherten Daten keine Reste gefunden; neue kleine Aufgabe K-57 „Sprung beim Import nach dem Anlegen eines Tisches“, vor Release 1.0 (Architektur 0.102) (2, 6, 12) |
-| 0.116 | 27.12.2026 | Release 0.6.0 vorbereitet (#138): Version, `CHANGELOG.md`, Texte für „Was ist neu?“ mit eigenen Symbolen und Datenbank 0.6.0 in `tests/fixtures/databases`; die Texte für 0.5.0 und 0.4.0 bleiben als „Frühere Versionen“ stehen (Entscheidung des Product Owners); „Verstanden“ bleibt in „Was ist neu?“ immer im Bild (Architektur 0.103) (2, 12) |
+| 0.116 | 28.12.2026 | Release 0.6.0 vorbereitet (#138): Version, `CHANGELOG.md`, Texte für „Was ist neu?“ mit eigenen Symbolen und Datenbank 0.6.0 in `tests/fixtures/databases`; die Texte für 0.5.0 und 0.4.0 bleiben als „Frühere Versionen“ stehen (Entscheidung des Product Owners); „Verstanden“ bleibt in „Was ist neu?“ immer im Bild (Architektur 0.103) (2, 12) |
 
 ## 1. Zweck
 
