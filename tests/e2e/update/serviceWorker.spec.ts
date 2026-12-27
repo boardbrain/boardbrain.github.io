@@ -18,6 +18,7 @@ import {
   storedPersons,
   storePerson,
   waitForControl,
+  waitUntilInstalled,
   type PagesServer,
 } from './harness';
 
@@ -47,14 +48,7 @@ test('R1: from 0.3.1 the new build waits until the app was closed, then runs wit
   });
   // Closing the app while the new build is still installing drops the installation; the browser
   // installs it again at the next start (WebKit, 05.12.2026). Here it waits until installed.
-  await page.waitForFunction(
-    async () => {
-      const registration = await navigator.serviceWorker.getRegistration();
-      return registration?.installing === null && registration.waiting?.state === 'installed';
-    },
-    undefined,
-    { polling: 250 },
-  );
+  await waitUntilInstalled(page);
   await page.reload();
   // The service worker of 0.3.1 cannot switch on command; the new one waits as before.
   expect(await buildOf(page)).toBe('');
