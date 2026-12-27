@@ -178,7 +178,10 @@ test.describe('US-EI-01 backup (design I4-B)', () => {
   });
 
   test('V2: "gerade eben" turns into the time after a minute', async ({ page }) => {
-    await page.clock.install();
+    // At noon, so that the minute never crosses midnight and turns "heute" into "gestern".
+    const noon = new Date();
+    noon.setHours(12, 0, 0, 0);
+    await page.clock.install({ time: noon });
     await seedResults(page, TABLE, [{ date: day(0), game: 'Uno', winners: ['Anna'] }]);
     await page.goto('/#/daten');
     const lastBackup = page.getByRole('definition').first();

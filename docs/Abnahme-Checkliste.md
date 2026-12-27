@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Manuelle Abnahme auf echten Geräten vor jedem Release |
-| Version | 0.15 |
+| Version | 0.16 |
 | Status | Angelegt mit Bündel I1-D; die Punkte späterer Inkremente gelten ab dem genannten Inkrement |
-| Stand | 25.12.2026 |
+| Stand | 26.12.2026 |
 | Grundlage | BoardBrain_Architektur.md (12.1, 13.1, 13.6, 14.6), BoardBrain_Spezifikation.md (2.5, Kapitel 5), Entwicklungsrichtlinien.md (3.8) |
 | Sprache | Deutsch |
 
@@ -29,6 +29,7 @@
 | 0.13 | 22.12.2026 | I6-B2: K-18 „Bildschirm beim Notizblock an“ und K-19 „Was ist neu?“ neu; K-10 endet mit „Was ist neu?“ statt der kurzen Meldung |
 | 0.14 | 23.12.2026 | I6-D: K-20 „Hover am PC und Seitenwechsel“ neu (NFA-GB-04) |
 | 0.15 | 25.12.2026 | I6-D2: K-21 „Kopf beim Hochscrollen“ neu (E-115) |
+| 0.16 | 26.12.2026 | K-55: K-15 nennt den sanften Bogen der ausgefahrenen Kartenhand und die gehobene gewählte Karte |
 
 ## 1. Zweck
 
@@ -72,7 +73,7 @@ Ein Punkt gilt erst ab dem Inkrement in der Spalte „ab“. Ein Punkt, der sche
 | K-12 | I4 | iOS: Seite im Safari-Tab öffnen (US-IS-01) | Ausschließlich die bebilderte Installationsanleitung; liegen im Tab schon Daten, zusätzlich „Schon Daten hier?“ mit „Backup speichern“ (US-IS-01 AK-4); nicht im Entwicklungsserver, nur in der Abnahme-App oder der veröffentlichten App | – | ☐ | ☐ | – |
 | K-13 | nach Version 1 | Ton mit und ohne Stummschaltung, während Musik läuft (US-IN-03, FA-IN-07); zurückgestellt in 0.6, E-38 | Stummschalter wird respektiert; laufende Musik wird nicht unterbrochen | – | – | – | – |
 | K-14 | I4 | Installationshinweis im Browser-Tab (US-IS-02) | Erscheint unter Android und Windows, lässt sich wegklicken und kommt nicht wieder | ☐ | – | – | ☐ |
-| K-15 | I1 | Smartphone: auf einer Unterseite (z. B. Personen) kurz auf das kleine „Start“ tippen; zurück, dann lange auf eine kleine Karte drücken und daneben tippen. Tablet und PC: eine Unterseite öffnen (Architektur 13.1, K-3) | Smartphone: Tippen führt sofort zum Start, dort ist die Hand aufgefächert; langes Drücken fächert die Hand mit Namen über abgedunkeltem Inhalt auf, ohne Browsermenü, ohne blaue Markierung und ohne Seitenwechsel; Tipp daneben fährt sie wieder ein; wie in `docs/design/k3-card-hand-final-preview.html`. Tablet und PC: Die Hand bleibt aufgefächert wie in D-3 | ☐ | ☐ | ☐ | ☐ |
+| K-15 | I1 | Smartphone: auf einer Unterseite (z. B. Personen) kurz auf das kleine „Start“ tippen; zurück, dann lange auf eine kleine Karte drücken und daneben tippen. Tablet und PC: eine Unterseite öffnen (Architektur 13.1, K-3) | Smartphone: Tippen führt sofort zum Start, dort ist die Hand auf einem sanften Bogen aufgefächert, „Start“ und „Einstellungen“ ragen nicht über die mittlere Karte; langes Drücken fächert die Hand mit Namen über abgedunkeltem Inhalt auf, ohne Browsermenü, ohne blaue Markierung und ohne Seitenwechsel; Tipp daneben fährt sie wieder ein; wie in `docs/design/k3-card-hand-final-preview.html`. Tablet und PC: Die Hand bleibt aufgefächert, die Karten liegen auf einem sanften Bogen, nur die gewählte steht etwas höher, alle Namen sind ganz zu lesen | ☐ | ☐ | ☐ | ☐ |
 | K-16 | I1 | Personen mit einigen Karten öffnen: Karten, Pillen, „Speichern“ und „Zurück“ kurz antippen; eine Personenkarte, einen Knopf und eine Überschrift lange drücken, auch lange drücken und dabei wegziehen; lange ins Namensfeld drücken; am PC Rechtsklick auf eine Karte (K-4) | Keine blaue Tipp-Markierung, kein Browsermenü, keine Linkvorschau, nichts markiert; Knöpfe schimmern kurz in ihrer Textfarbe, Karten heben sich weich und werden dunkler und gehen nach dem Loslassen oder Wegziehen zurück, wie in `docs/design/k4-touch-final-preview.html`; Antippen einer Karte öffnet sofort die Person; im Namensfeld erscheint das Menü mit „Einfügen“; am PC erscheint das Kontextmenü | ☐ | ☐ | ☐ | ☐ |
 | K-17 | I4 | Erste Daten anlegen und zum Start (US-DS-04) | Der Hinweis „Warum ein Backup?“ steht auf dem Start über dem Logo und verschiebt nichts, bis er gelesen ist; ein Tipp darauf öffnet ihn als eigene Seite; der Kasten oben passt zum Gerät (installiert oder Tab, Browser); erst nach 15 s lässt er sich schließen, danach kommen Banner und Hinweis nicht wieder | ☐ | ☐ | ☐ | ☐ |
 | K-18 | I6 | Bildschirmsperre des Geräts auf die kürzeste Zeit stellen; in den Einstellungen „Bildschirm beim Notizblock an“ einschalten, einen Notizblock starten und das Gerät länger als diese Zeit liegen lassen, auch auf einer anderen Seite der App; kurz zu einer anderen App wechseln und zurück, wieder warten; dann den Notizblock beenden und warten (US-NB-06) | Solange der Notizblock läuft, bleibt der Bildschirm an, auch nach der Rückkehr in die App; nach dem Ende geht er wieder aus. Kann es ein Gerät nicht, ist der Schalter ausgegraut und sagt das | ☐ | ☐ | ☐ | ☐ |

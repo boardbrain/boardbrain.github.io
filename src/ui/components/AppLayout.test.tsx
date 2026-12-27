@@ -304,6 +304,16 @@ describe('Design K-3 folded card hand', () => {
     return Number(/translateY\(([-\d.]+)px\)/.exec(card?.style.transform ?? '')?.[1]);
   }
 
+  it('K-55 F2: the fanned cards follow a gentle arc on every device, the active one lifted', () => {
+    renderAt('/');
+
+    expect(
+      ['Start', 'Verwaltung', 'Statistik', 'Daten', 'Einstellungen'].map((name) =>
+        Math.round(sinksBy(name)),
+      ),
+    ).toEqual([14, 12, 10, 12, 20]);
+  });
+
   it('NFA-GB-04: a pressed card rises, also in the fanned hand (I6-D)', async () => {
     renderAt('/');
     const rest = sinksBy('Verwaltung');

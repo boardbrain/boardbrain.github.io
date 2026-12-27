@@ -267,18 +267,43 @@ export async function lookForUpdate(page: Page): Promise<void> {
  * may stay unseen for a long time under load (measured 05.12.2026).
  */
 async function waitUntilSettled(page: Page): Promise<void> {
-  await page.waitForFunction(
-    async () => {
+  await expect
+    .poll(() => workerStates(page), { timeout: 20_000, intervals: [250] })
+    .toEqual({ installing: null, waiting: null, active: 'activated' });
+}
+
+/** Waits until a new service worker is installed and waits for the app to be closed (0.3.x). */
+export async function waitUntilInstalled(page: Page): Promise<void> {
+  await expect
+    .poll(() => workerStates(page), { timeout: 20_000, intervals: [250] })
+    .toMatchObject({ installing: null, waiting: 'installed' });
+}
+
+type WorkerStates = {
+  readonly installing: string | null;
+  readonly waiting: string | null;
+  readonly active: string | null;
+};
+
+// The states of the service workers; null while the page loads anew. Read with `expect.poll`:
+// `page.waitForFunction` does not await an asynchronous condition, its promise counts as true at
+// once (measured 27.12.2026).
+async function workerStates(page: Page): Promise<WorkerStates | null> {
+  try {
+    return await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.getRegistration();
-      return (
-        registration?.installing === null &&
-        registration.waiting === null &&
-        registration.active?.state === 'activated'
-      );
-    },
-    undefined,
-    { polling: 250 },
-  );
+      return registration === undefined
+        ? null
+        : {
+            installing: registration.installing?.state ?? null,
+            waiting: registration.waiting?.state ?? null,
+            active: registration.active?.state ?? null,
+          };
+    });
+  } catch {
+    // Still loading: nothing to read yet.
+    return null;
+  }
 }
 
 /** Waits until the service worker reports `expected` builds. */

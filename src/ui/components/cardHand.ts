@@ -1,8 +1,8 @@
 // Design D-3 (docs/design/d3-start-navigation-final-preview.html): the main navigation is a fan of
 // cards. From this many cards, and on a screen narrower than 360 px, the cards get smaller in the same proportions; the
 // fan keeps its form, and the outer cards may stick out of the screen. Since I6-B the fanned hand
-// is turned by 6° per card instead of 9°, without a real arc: a compromise between the old fan
-// and the folded hand with 3° (PO 18.12.2026).
+// is turned by 6° per card instead of 9°: a compromise between the old fan and the folded hand
+// with 3° (PO 18.12.2026).
 const COMPACT_FROM = 6;
 const STEP_DEGREES = 6;
 
@@ -11,9 +11,15 @@ const STEP_DEGREES = 6;
 const FOLDED_STEP_DEGREES = 3;
 const FOLDED_ACTIVE_VISIBLE = 30;
 const FOLDED_VISIBLE = 25;
-// In the fanned hand the cards sink into the frame, the active card as deep as the others: it
-// stands out by its colour and lies on top (design I6-B, PO 18.12.2026).
-const FANNED_Y = 16;
+// K-55 F2 (PO 25. and 26.12.2026): the fanned cards sink into the frame on a gentle arc, on every
+// device: each one by its turn on a circle of this radius, so no outer card stands out above the
+// middle one. Only the depth of the card changes, never its size or the place of its symbol and
+// name; at the edge of a phone a part of a name may lie outside of the screen.
+const ARC_Y = 10;
+const ARC_RADIUS = 450;
+// The active card is lifted a little, as much as a card under the mouse pointer (12 px before
+// I6-B).
+const ARC_ACTIVE_LIFT = 6;
 
 /** Height of a card in px without the bottom safe area. */
 export const CARD_HEIGHT = 104;
@@ -86,6 +92,12 @@ export function handState(pathname: string, isPhone: boolean, isOpen: boolean): 
   return isOpen ? 'open' : 'folded';
 }
 
+// How far a fanned card of normal size sinks into the frame.
+function fannedDepth(rotate: number, active: number): number {
+  const arc = ARC_RADIUS * (1 - Math.cos((rotate * Math.PI) / 180));
+  return ARC_Y + arc - ARC_ACTIVE_LIFT * active;
+}
+
 function mix(from: number, to: number, progress: number): number {
   return from + (to - from) * progress;
 }
@@ -104,10 +116,11 @@ export function cardPoseAt(
 ): CardPose {
   const foldedY = height - mix(FOLDED_VISIBLE, FOLDED_ACTIVE_VISIBLE, active);
   const foldedRotate = (index - (count - 1) / 2) * FOLDED_STEP_DEGREES;
+  const fannedRotate = cardRotation(index, count);
   // A smaller card also sinks less into the frame, in proportion to its height.
-  const fannedY = (FANNED_Y * height) / CARD_HEIGHT;
+  const fannedY = fannedDepth(fannedRotate, active) * contentScale(height);
   return {
-    rotate: mix(cardRotation(index, count), foldedRotate, fold),
+    rotate: mix(fannedRotate, foldedRotate, fold),
     y: mix(fannedY, foldedY, fold),
   };
 }

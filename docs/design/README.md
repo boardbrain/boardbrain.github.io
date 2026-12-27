@@ -7,7 +7,7 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 | Bildschirm / Thema | Gültige Referenz |
 |---|---|
 | Farben und Hintergrund aller Bildschirme (Designs „Holz“, „Filz“, „Schiefer“, „Samt“ und das versteckte „Glas“, Akzentfarben je Design, Karten auf dem Logo; Eingabeseiten auf dem Handy mit Hintergrund der App, Siegzeichen immer Gold, Karten der Partie immer Holz) | `i6c-designs-final-preview.html` (aus Schnappschüssen der fertigen App, nach 16 Vorschau-Runden). Aufbau und Inhalt der Bildschirme gelten weiter nach den Zeilen darunter, die älteren Referenzen zeigen nur „Holz“ mit Bernstein |
-| Start (Was willst du ansehen?), Navigation | `i3c2-score-pad-final-preview.html` (Start mit der Zeile „Notizblock“, seit K-20 mit Logo aus zwei Karten und tieferem Inhalt); Start in Ruhe und Kartenhand mit fünf Karten auf allen Größen: `i6b2-settings-final-preview.html`; Tippen und langes Drücken auf die Kartenhand: `k3-card-hand-final-preview.html` (seit I6-B2 mit fünf Karten); Bewegung beim Ein- und Ausfahren, Logo und Browser-Tab: `k20-start-polish-final-preview.html`; Hinweis zum Datenverlust (eigene Seite mit Rat je Gerät): `i4c-backup-area-final-preview.html`; Hinweise oben (Stapel über dem Logo, ganzer Hinweis antippbar, „1/2“, laufende Partie am Stapel „Partie“, Meldungen über dem Platz der Hinweise): `k37-start-hints-final-preview.html`; Hinweise „Backup fällig“ und „App installieren“ im Stapel mit ihren Blättern: `i4g-install-reminder-final-preview.html` |
+| Start (Was willst du ansehen?), Navigation | `i3c2-score-pad-final-preview.html` (Start mit der Zeile „Notizblock“, seit K-20 mit Logo aus zwei Karten und tieferem Inhalt); Start in Ruhe und Kartenhand mit fünf Karten auf allen Größen: `i6b2-settings-final-preview.html`; Tippen und langes Drücken auf die Kartenhand: `k3-card-hand-final-preview.html` (seit I6-B2 mit fünf Karten, seit K-55 mit dem Bogen); Bewegung beim Ein- und Ausfahren, Logo und Browser-Tab: `k20-start-polish-final-preview.html`; Hinweis zum Datenverlust (eigene Seite mit Rat je Gerät): `i4c-backup-area-final-preview.html`; Hinweise oben (Stapel über dem Logo, ganzer Hinweis antippbar, „1/2“, laufende Partie am Stapel „Partie“, Meldungen über dem Platz der Hinweise): `k37-start-hints-final-preview.html`; Hinweise „Backup fällig“ und „App installieren“ im Stapel mit ihren Blättern: `i4g-install-reminder-final-preview.html` |
 | Spielliste, Spielwahl, Tisch, Optionen, Farben | `i3c-result-list-final-preview.html`; Karten der Spielliste und der Tischwahl (Format, Größe, Spalten): `k41-list-cards-final-preview.html` |
 | Losschritte, Reihenfolge, Platzierung, Startrohstoffe | `i3c-result-list-final-preview.html` |
 | Laufende Partie (Übersicht, Brett, Steine antippen, Uhr in der Zeile) | `i3c-result-list-final-preview.html` |
@@ -51,6 +51,11 @@ Je Bildschirm gilt nur die **jüngste** Referenz. Ältere Dateien zeigen den Sta
 | `i3b-result-entry-final-preview.html` (Spielliste, Ergebnis eintragen; Uhr oben rechts, Spieldauer in Minuten) | `i3c-result-list-final-preview.html`, Uhr-Blatt: `i3b-clock-final-preview.html` |
 | `i3d-statistics-final-preview.html` (Statistik ohne Verlauf) | `i3e-charts-final-preview.html` |
 | `d3-start-navigation-final-preview.html` (Aufbau Start und Navigation) | `i6b2-settings-final-preview.html` |
+
+## Nachgezogen in K-55 (26.12.2026)
+
+- Ausgefahrene Kartenhand auf jedem Gerät auf einem sanften Bogen, die aktive Karte 6 px höher: in `i6b2-settings`, `i6c-designs`, `i6d-hover-page-change` und `i6d2-returning-head` die Lage der Karten in allen Schnappschüssen nach der Formel der App ersetzt, in `k3-card-hand` Formel und Text angepasst.
+- `k20-start-polish` gilt weiter nur für die Bewegung beim Ein- und Ausfahren, nicht für die Form der Hand. Ältere Referenzen anderer Seiten zeigen die Hand am unteren Rand noch mit ihrem damaligen Stand.
 
 ## Nachgezogen in I6-B2 (22.12.2026)
 
