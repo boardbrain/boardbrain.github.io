@@ -733,6 +733,28 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     );
   });
 
+  // The row stands whole between the upper edge of the sheet and "Verstanden". By position, not by
+  // the visible share: WebKit rounds the clipping edge of the card around the row to whole pixels,
+  // so up to 1 px of it counts as hidden, depending on the font (0.7 px on GitHub, 28.12.2026).
+  async function expectWholeAbove(row: Locator, done: Locator, sheet: Locator): Promise<void> {
+    await expect
+      .poll(async () => {
+        const [edge, own, button] = await Promise.all([
+          sheet.boundingBox(),
+          row.boundingBox(),
+          done.boundingBox(),
+        ]);
+        if (edge === null || own === null || button === null) {
+          return 'not shown';
+        }
+        if (own.y < edge.y) {
+          return 'cut off at the top';
+        }
+        return own.y + own.height > button.y ? 'behind the button' : 'whole';
+      })
+      .toBe('whole');
+  }
+
   test('I6-B2: "Was ist neu?" folded out and in, "Verstanden" stays in reach', async ({ page }) => {
     await visit(page, '/einstellungen');
     await page.getByRole('button', { name: /Was ist neu\?/u }).click();
@@ -744,9 +766,8 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     const row = sheet.getByRole('button', { name: /^Frühere Versionen/u });
     await row.click();
     await expect(sheet.getByRole('heading', { level: 3 }).first()).toBeInViewport({ ratio: 1 });
-    // The row stays in view above the versions, so a tap closes them again. Not 1: WebKit rounds the
-    // clipping edge of the card to whole pixels, on the iPad 0.4 px of its width are missing.
-    await expect(row).toBeInViewport({ ratio: 0.99 });
+    // The row stays in view above the versions, so a tap closes them again.
+    await expectWholeAbove(row, done, sheet);
     await expect(done).toBeInViewport({ ratio: 1 });
     await expectNoProblems(page, '"Was ist neu?" with the earlier versions');
     await row.click();
@@ -773,10 +794,8 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await sheet.evaluate((element) => {
       element.scrollTop = element.scrollHeight;
     });
-    await expect(row).toBeInViewport({ ratio: 0.99 });
+    await expectWholeAbove(row, done, sheet);
     await expect(done).toBeInViewport({ ratio: 1 });
-    const bottomOfRow = await row.evaluate((e) => e.getBoundingClientRect().bottom);
-    expect(await done.evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThan(bottomOfRow);
     await done.click();
     await expect(sheet).toHaveCount(0);
   });
