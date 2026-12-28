@@ -1,6 +1,7 @@
-import { AnimatePresence, m, useIsPresent, useReducedMotion } from 'motion/react';
+import { AnimatePresence, m, useIsPresent, useMotionValue, useReducedMotion } from 'motion/react';
 import { useRef, type ReactNode } from 'react';
 import { cx } from './classNames';
+import { glideIntoView } from './glideScroll';
 import styles from './Unfold.module.css';
 
 // Clipped only while moving, so a focus ring or a golden nudge inside is not cut off once open.
@@ -21,6 +22,8 @@ type UnfoldProps = {
   readonly isDivided?: boolean;
   /** For a short message: a little quicker. */
   readonly isQuick?: boolean;
+  /** The page stays where it is instead of gliding to what has opened. */
+  readonly isStill?: boolean;
   readonly className?: string | undefined;
   readonly children: ReactNode;
 };
@@ -28,13 +31,15 @@ type UnfoldProps = {
 /**
  * Content that a control reveals, such as settings, a form, a search or a message (design I2-C
  * page 3, feedback of the product owner): it opens smoothly instead of pushing the page down at
- * once, and the page then scrolls just far enough to show it whole, above the card hand. On the
- * first render it is shown without opening.
+ * once, and the page then glides just far enough to show it whole, above the card hand. When it
+ * closes at the end of a page, the page moves up with it (K-57). On the first render it is shown
+ * without opening.
  */
 export function Unfold({
   isOpen,
   isDivided = false,
   isQuick = false,
+  isStill = false,
   className,
   children,
 }: UnfoldProps): React.JSX.Element {
@@ -45,6 +50,7 @@ export function Unfold({
           key="unfold"
           className={cx(styles.unfold, isDivided && styles.divided, className)}
           isQuick={isQuick}
+          isStill={isStill}
         >
           {children}
         </Panel>
@@ -56,13 +62,18 @@ export function Unfold({
 function Panel({
   className,
   isQuick,
+  isStill,
   children,
 }: {
   readonly className: string;
   readonly isQuick: boolean;
+  readonly isStill: boolean;
   readonly children: ReactNode;
 }): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
+  const height = useMotionValue<number | string>('auto');
+  // A finger that came down while it opened: the page must not glide away under it (K-58).
+  const isPressed = useRef(false);
   const isReduced = useReducedMotion() === true;
   // While closing it is gone for screen readers, taps and tests.
   const isPresent = useIsPresent();
@@ -70,6 +81,7 @@ function Panel({
     <m.div
       ref={ref}
       className={className}
+      style={{ height }}
       variants={VARIANTS}
       initial="closed"
       animate="open"
@@ -77,18 +89,27 @@ function Panel({
       transition={isQuick ? QUICK : TRANSITION}
       aria-hidden={isPresent ? undefined : true}
       inert={!isPresent}
+      onPointerDown={() => {
+        isPressed.current = true;
+      }}
+      onPointerUp={() => {
+        isPressed.current = false;
+      }}
+      onPointerCancel={() => {
+        isPressed.current = false;
+      }}
       onAnimationStart={(definition) => {
         if (definition === 'closed' && ref.current !== null) {
           ref.current.style.overflow = 'clip';
+          // From `auto`, Motion would measure the panel at the height 0 first. The page gets short
+          // for that moment, and the browser moves it up for good: it jumped (K-57).
+          if (height.get() === 'auto') height.set(ref.current.getBoundingClientRect().height);
         }
       }}
       onAnimationComplete={(definition) => {
         if (definition === 'open' && ref.current !== null) {
           ref.current.style.overflow = 'visible';
-          ref.current.scrollIntoView({
-            block: 'nearest',
-            behavior: isReduced ? 'auto' : 'smooth',
-          });
+          if (!isStill && !isPressed.current) glideIntoView(ref.current, 'nearest', isReduced);
         }
       }}
     >

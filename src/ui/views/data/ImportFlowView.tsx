@@ -1,4 +1,4 @@
-import { AnimatePresence, m } from 'motion/react';
+import { m } from 'motion/react';
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from 'react';
 import { Navigate, useBlocker, useNavigate, useSearchParams } from 'react-router';
 import type { ImportCommitError } from '@/app/services/importService';
@@ -18,6 +18,7 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import { CheckIcon, FileIcon, WarningIcon } from '@/ui/components/Icons';
 import { Page } from '@/ui/components/Page';
 import { PressableButton } from '@/ui/components/Pressable';
+import { Unfold } from '@/ui/components/Unfold';
 import { cx } from '@/ui/components/classNames';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
 import { useToday } from '@/ui/views/games/useToday';
@@ -771,28 +772,17 @@ function StepLists({
             return (
               <div key={tableItem.key} className={styles.lists}>
                 <ul className={styles.cards}>{card(tableItem)}</ul>
-                <AnimatePresence initial={false}>
-                  {members.length > 0 && (
-                    <m.div
-                      key="who"
-                      className={styles.lists}
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.22, ease: 'easeOut' }}
-                    >
-                      <h3 className={styles.listHead}>
-                        {t('daten.importieren.werIstWer')}
-                        <span className={styles.listCount}>
-                          {openMembers === 0
-                            ? t('daten.importieren.alleZugeordnet')
-                            : t('daten.importieren.offen', { anzahl: openMembers })}
-                        </span>
-                      </h3>
-                      <ul className={styles.cards}>{members.map(card)}</ul>
-                    </m.div>
-                  )}
-                </AnimatePresence>
+                <Unfold isOpen={members.length > 0} isStill className={styles.lists}>
+                  <h3 className={styles.listHead}>
+                    {t('daten.importieren.werIstWer')}
+                    <span className={styles.listCount}>
+                      {openMembers === 0
+                        ? t('daten.importieren.alleZugeordnet')
+                        : t('daten.importieren.offen', { anzahl: openMembers })}
+                    </span>
+                  </h3>
+                  <ul className={styles.cards}>{members.map(card)}</ul>
+                </Unfold>
               </div>
             );
           })}

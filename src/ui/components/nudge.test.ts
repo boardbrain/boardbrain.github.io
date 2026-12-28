@@ -9,6 +9,11 @@ function form(): { root: HTMLElement; first: HTMLElement; second: HTMLElement } 
   first.dataset.need = '';
   second.dataset.need = '';
   root.append(done, first, second);
+  // The page around the form; without one, the browser brings the element into view at once.
+  const page = document.createElement('section');
+  page.style.overflowY = 'auto';
+  page.append(root);
+  document.body.replaceChildren(page);
   return { root, first, second };
 }
 
@@ -20,7 +25,7 @@ describe('design I3-B E6 a greyed-out button shows what is missing (PO 25.11.202
 
     nudgeMissing(root);
 
-    expect(scrollFirst).toHaveBeenCalledWith({ block: 'center', behavior: 'smooth' });
+    expect(scrollFirst).toHaveBeenCalledWith({ block: 'center', behavior: 'instant' });
     expect(scrollSecond).not.toHaveBeenCalled();
   });
 

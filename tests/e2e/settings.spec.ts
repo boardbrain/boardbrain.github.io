@@ -374,8 +374,8 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
 
   type Point = { readonly x: number; readonly y: number };
 
-  // The page glides to the unfolded design. A press that ends on the tile below, because the page
-  // moved meanwhile, is no click, so wait until the tiles rest for 20 frames. Returns their centres.
+  // The page glides to the unfolded design; taps by position need the tiles at rest for 20 frames.
+  // Returns their centres.
   function restingTiles(page: Page): Promise<readonly Point[]> {
     return page
       .getByRole('radiogroup', { name: 'Design' })
@@ -397,11 +397,10 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
       });
   }
 
-  async function openDesign(page: Page): Promise<readonly Point[]> {
+  async function openDesign(page: Page): Promise<void> {
     await page.goto('/#/einstellungen');
     await page.getByRole('button', { name: /^Design/u }).click();
     await expect(accents(page)).toBeVisible();
-    return restingTiles(page);
   }
 
   // The colour of the page and of the strip behind the status bar of iPhone and iPad.
@@ -531,7 +530,8 @@ test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
 
   test('a tap during the transition is not lost', async ({ page }) => {
     const flow = await watchFlows(page);
-    const [wood, felt, slate, velvet] = await openDesign(page);
+    await openDesign(page);
+    const [wood, felt, slate, velvet] = await restingTiles(page);
     // Real taps at once after the start of the transition before; a locator would wait for its end.
     for (const [index, tile] of [felt, velvet, slate, wood, velvet].entries()) {
       await page.mouse.click(tile?.x ?? 0, tile?.y ?? 0);

@@ -325,12 +325,27 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
     await page.getByRole('button', { name: 'Tisch neu anlegen' }).click();
     const create = page.getByRole('dialog', { name: 'Neuer Tisch' });
     await create.getByRole('textbox').fill('Freitagsrunde 2');
+    // K-57: the cards of its persons close and the page gets short; "Weiter" stays in its place
+    // meanwhile instead of sliding up over the empty page.
+    const places = page.evaluate(async () => {
+      const seen: number[] = [];
+      const isClosing = (): boolean =>
+        [...document.querySelectorAll('h3')].some((head) =>
+          head.textContent.startsWith('Wer ist wer?'),
+        );
+      while (isClosing()) {
+        const button = [...document.querySelectorAll('main button')].find((one) =>
+          /^(?:Weiter|Noch \d+ offen)/u.test(one.textContent),
+        );
+        seen.push(Math.round(button?.getBoundingClientRect().top ?? -1));
+        await new Promise(requestAnimationFrame);
+      }
+      return seen;
+    });
     await create.getByRole('button', { name: 'Tisch anlegen' }).click();
-    // The cards of its persons go, so the page gets short and jumps to its top. A tap during the
-    // jump misses "Weiter", because the button moves between press and release (27.12.2026).
-    await expect(page.getByRole('dialog')).toBeHidden();
-    await expect(page.getByRole('heading', { level: 1, name: 'Import' })).toBeInViewport();
     await page.getByRole('button', { name: 'Weiter' }).click();
+    const tops = await places;
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(2);
 
     await expect(page.getByText('Schritt 3 von 4 · Personen')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Am Tisch „Freitagsrunde“' })).toBeVisible();
