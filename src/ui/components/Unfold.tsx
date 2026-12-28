@@ -1,7 +1,8 @@
 import { AnimatePresence, m, useIsPresent, useMotionValue, useReducedMotion } from 'motion/react';
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { cx } from './classNames';
 import { glideIntoView } from './glideScroll';
+import { scrollerOf } from './scrollerOf';
 import styles from './Unfold.module.css';
 
 // Clipped only while moving, so a focus ring or a golden nudge inside is not cut off once open.
@@ -72,11 +73,29 @@ function Panel({
 }): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   const height = useMotionValue<number | string>('auto');
-  // A finger that came down while it opened: the page must not glide away under it (K-58).
   const isPressed = useRef(false);
   const isReduced = useReducedMotion() === true;
   // While closing it is gone for screen readers, taps and tests.
   const isPresent = useIsPresent();
+  // Touches (external system): a finger that came down anywhere on the page while the panel opened,
+  // e.g. on the head that closes it again. The page must not glide away under it (K-58).
+  useEffect(() => {
+    const page = ref.current === null ? null : scrollerOf(ref.current);
+    const press = (): void => {
+      isPressed.current = true;
+    };
+    const release = (): void => {
+      isPressed.current = false;
+    };
+    // The finger may leave the page before it lets go.
+    const ends = ['pointerup', 'pointercancel'] as const;
+    page?.addEventListener('pointerdown', press, true);
+    for (const end of ends) window.addEventListener(end, release, true);
+    return () => {
+      page?.removeEventListener('pointerdown', press, true);
+      for (const end of ends) window.removeEventListener(end, release, true);
+    };
+  }, []);
   return (
     <m.div
       ref={ref}
@@ -89,15 +108,6 @@ function Panel({
       transition={isQuick ? QUICK : TRANSITION}
       aria-hidden={isPresent ? undefined : true}
       inert={!isPresent}
-      onPointerDown={() => {
-        isPressed.current = true;
-      }}
-      onPointerUp={() => {
-        isPressed.current = false;
-      }}
-      onPointerCancel={() => {
-        isPressed.current = false;
-      }}
       onAnimationStart={(definition) => {
         if (definition === 'closed' && ref.current !== null) {
           ref.current.style.overflow = 'clip';

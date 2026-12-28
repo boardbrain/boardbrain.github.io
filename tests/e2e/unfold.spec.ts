@@ -38,6 +38,32 @@ test.describe('K-57, K-58 the page moves calmly when something opens or closes',
     expect(new Set(places.after)).toEqual(new Set([places.touched]));
   });
 
+  test('K-58: the page does not glide away under a finger that came down before', async ({
+    page,
+  }) => {
+    await openSettings(page);
+    // The finger comes down on the row itself, right after it began to open its content.
+    const places = await page.evaluate(async () => {
+      const view = document.querySelector('main')?.parentElement;
+      const row = [...document.querySelectorAll('button')].find((button) =>
+        button.textContent.startsWith('Design'),
+      );
+      if (view === null || view === undefined || row === undefined) throw new Error('no page');
+      const frame = (): Promise<number> => new Promise(requestAnimationFrame);
+      row.click();
+      await frame();
+      row.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      const touched = view.scrollTop;
+      // Open once the panel no longer cuts its content off, and then some frames for a glide.
+      const panel = row.parentElement?.querySelector('[role="radiogroup"]')?.closest('[style]');
+      if (!(panel instanceof HTMLElement)) throw new Error('nothing opened');
+      while (panel.style.overflow !== 'visible') await frame();
+      for (let count = 0; count < 30; count += 1) await frame();
+      return { touched, after: view.scrollTop };
+    });
+    expect(places.after).toBe(places.touched);
+  });
+
   test('K-58: untouched, the page glides until the content is in view', async ({ page }) => {
     await openSettings(page);
     const row = page.getByRole('button', { name: /^Design/u });
