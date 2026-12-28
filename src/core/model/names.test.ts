@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { cleanName, containsName, isBlankName, isSameName, sortByName } from './names';
+import {
+  cleanName,
+  compareNames,
+  containsName,
+  isBlankName,
+  isSameName,
+  sortByName,
+} from './names';
 
 describe('Specification 3.4 names', () => {
   it('removes spaces at the start and end for the stored form', () => {
@@ -56,6 +63,35 @@ describe('Specification 3.4 names', () => {
 
     expect(upperFirst.map((item) => item.name)).toEqual(['anna', 'Anna']);
     expect(lowerFirst.map((item) => item.name)).toEqual(['anna', 'Anna']);
+  });
+
+  it('K-43: sorts by the first letter, not by an emoji or a sign before it', () => {
+    const names = [
+      'Gina',
+      '🦊 Fuchs',
+      '👨‍👩‍👧 Bartholomäus',
+      'Anna',
+      '„Eva“',
+      '🇩🇪2 Dora',
+      'Clara 🐻',
+      '🎲',
+    ];
+
+    expect(sortByName(names.map((name) => ({ name }))).map((item) => item.name)).toEqual([
+      '🎲',
+      '🇩🇪2 Dora',
+      'Anna',
+      '👨‍👩‍👧 Bartholomäus',
+      'Clara 🐻',
+      '„Eva“',
+      '🦊 Fuchs',
+      'Gina',
+    ]);
+  });
+
+  it('K-43: keeps a fixed order for names that differ only in the emoji', () => {
+    expect(compareNames('🦊 Anna', 'Anna')).toBe(-compareNames('Anna', '🦊 Anna'));
+    expect(compareNames('🦊 Anna', 'Anna')).not.toBe(0);
   });
 
   it('does not change the given list when sorting', () => {

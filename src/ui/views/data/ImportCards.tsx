@@ -20,6 +20,8 @@ import {
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import { useIsClamped } from '@/ui/components/useIsClamped';
+import { firstLetter } from '@/ui/components/firstLetter';
+import { Initial } from '@/ui/components/Initial';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
 import {
   chosenId,
@@ -92,7 +94,7 @@ export function Coin({
       style={color === undefined ? undefined : { background: `var(--color-group-${color})` }}
       aria-hidden="true"
     >
-      {Array.from(name.trim())[0]?.toLocaleUpperCase('de') ?? '?'}
+      <Initial name={name === '' ? '?' : name} />
     </span>
   );
 }
@@ -197,7 +199,7 @@ function SeatCoins({ seats }: { readonly seats: readonly ColorSeat[] }): React.J
             style={{ fill: `var(--color-catan-${seat.color})` }}
           />
           <text x="10" y="10" className={styles.seatLetter}>
-            {seat.name.slice(0, 1)}
+            {firstLetter(seat.name)}
           </text>
         </svg>
       ))}

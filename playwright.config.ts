@@ -31,7 +31,7 @@ const UPDATE_TESTS = 'update/**/*.spec.ts';
 // it draws nothing until the next message from Playwright arrives, an action waiting for a frame
 // hangs until the test times out (17.12.2026: 27 s without a frame; three hangs in December with
 // four WebKit browsers). WebKit comes first in the queue so that it starts on three workers.
-// A run of a single WebKit device runs one test at a time. On GitHub as before.
+// A run of a single WebKit device runs one test at a time. Not on GitHub, where WebKit is on Linux.
 const isLocalWebKit = (name: string): boolean => !isCi && name.startsWith('webkit');
 const deviceOrder = Object.entries(DEVICES).sort(
   ([a], [b]) => Number(isLocalWebKit(b)) - Number(isLocalWebKit(a)),
@@ -44,12 +44,13 @@ export default defineConfig({
   forbidOnly: isCi,
   retries: 0,
   fullyParallel: true,
-  // On GitHub four runs at once: the runner has four cores, Playwright's default would use only
-  // two. Locally four as well: WebKit on Windows draws without a graphics card, and with six
-  // parallel browsers a page now and then froze during the long match tests (1 in 96,
-  // 03.11.2026). Since K-6 six had been stable for three full runs (11.11.2026), but on
-  // 12.11.2026 a page froze again with six (I2-E).
-  workers: 4,
+  // On GitHub two runs at once: a browser keeps more than one of the four cores busy. With four, a
+  // run was no shorter, but every test took twice as long; on a slow runner the longest needed 93 %
+  // of its 30 s instead of 48 % (24.12.2026, Architecture 14.5). Locally four: WebKit on Windows
+  // draws without a graphics card, and with six parallel browsers a page now and then froze during
+  // the long match tests (1 in 96, 03.11.2026). Since K-6 six had been stable for three full runs
+  // (11.11.2026), but on 12.11.2026 a page froze again with six (I2-E).
+  workers: isCi ? 2 : 4,
   // K-48: locally a frozen browser could keep a full run waiting for good (16.12.2026: the last
   // WebKit test for 44 minutes, beyond every timeout). After 45 minutes, about twice a normal
   // run, it stops and reports what was still running. On GitHub the job has its own limit.

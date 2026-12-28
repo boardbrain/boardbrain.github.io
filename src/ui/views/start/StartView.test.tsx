@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SESSION_SCHEMA_VERSION } from '@/core/generation';
 import { toGameId, toPersonId } from '@/core/model';
 import { CATAN_DEFAULT_OPTIONS } from '@/games/catan';
+import type { BoardBrainDb } from '@/infra/db/database';
+import { DEAL_PAUSE_MS } from './logoDeal';
 import { StartView } from './StartView';
 
 function cards(): HTMLElement {
@@ -54,6 +56,52 @@ describe('Architecture 13.1 start view (design D-3)', () => {
     expect(persons).not.toHaveTextContent('hier anfangen');
     expect(await within(cards()).findByRole('link', { name: 'Tische: 1' })).toBeInTheDocument();
     expect(await within(cards()).findByRole('link', { name: 'Spiele: 3' })).toBeInTheDocument();
+  });
+});
+
+describe('US-GB-01 AK-5 the design hidden in the logo', () => {
+  const logo = (): HTMLElement => screen.getByRole('button', { name: 'Logo von BoardBrain' });
+  const stored = async (db: BoardBrainDb): Promise<unknown> =>
+    (await db.meta.get('settings'))?.value;
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('finds "Glas" with the fifth tap in a row, a pause starts anew', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] });
+    const { db } = renderWithApp(<StartView />);
+    await within(cards()).findByRole('link', { name: 'Spiele: 1' });
+    for (let tap = 0; tap < 4; tap += 1) fireEvent.click(logo());
+    act(() => {
+      vi.advanceTimersByTime(DEAL_PAUSE_MS);
+    });
+    fireEvent.click(logo());
+    act(() => {
+      vi.advanceTimersByTime(DEAL_PAUSE_MS);
+    });
+    expect(await stored(db)).toBeUndefined();
+
+    for (let tap = 0; tap < 5; tap += 1) fireEvent.click(logo());
+    act(() => {
+      vi.advanceTimersByTime(DEAL_PAUSE_MS);
+    });
+    await waitFor(async () => {
+      expect(await stored(db)).toEqual({ theme: 'glass', hasGlass: true });
+    });
+  });
+
+  it('changes nothing for whoever has found it already', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] });
+    const { db } = renderWithApp(<StartView />);
+    const mine = { theme: 'felt', accent: 'sage-gold', hasGlass: true };
+    await db.meta.put({ key: 'settings', value: mine });
+    await within(cards()).findByRole('link', { name: 'Spiele: 1' });
+    for (let tap = 0; tap < 5; tap += 1) fireEvent.click(logo());
+    act(() => {
+      vi.advanceTimersByTime(DEAL_PAUSE_MS);
+    });
+    expect(await stored(db)).toEqual(mine);
   });
 });
 

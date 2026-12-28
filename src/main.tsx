@@ -10,6 +10,7 @@ import { createMasterDataService } from '@/app/services/masterDataService';
 import { createResultService } from '@/app/services/resultService';
 import { createScorePadService } from '@/app/services/scorePadService';
 import { createSessionService } from '@/app/services/sessionService';
+import { createSettingsService } from '@/app/services/settingsService';
 import { createUpdateService } from '@/app/services/updateService';
 import { SUPPORTED_GAMES } from '@/games/registry';
 import { t } from '@/i18n/t';
@@ -23,12 +24,15 @@ import { isNewerThanApp, onUpgradeElsewhere, storedSchemaVersion } from '@/infra
 import { isStorageFullError } from '@/infra/db/storageFull';
 import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
+import { createDexieSettingsStore } from '@/infra/db/settingsRepositories';
 import { readDiagnostics } from '@/infra/platform/diagnostics';
 import { createBrowserFileDelivery } from '@/infra/platform/fileDelivery';
 import { onReturnToForeground } from '@/infra/platform/foreground';
 import { markIosHomeScreenApp } from '@/infra/platform/iosHomeScreenApp';
 import { createInstallPrompt } from '@/infra/platform/installPrompt';
+import { createLookPainter } from '@/infra/platform/look';
 import { readPlatform } from '@/infra/platform/platform';
+import { createScreenKeeper } from '@/infra/platform/screenKeeper';
 import { createStorageProtection } from '@/infra/platform/storage';
 import { systemClock } from '@/infra/platform/systemClock';
 import { CryptoRandomSource } from '@/infra/random/cryptoRandomSource';
@@ -40,12 +44,14 @@ import { registerServiceWorker } from '@/infra/update/serviceWorker';
 import { AppDependenciesProvider, type AppDependencies } from '@/ui/AppDependencies';
 import { AppLayout } from '@/ui/components/AppLayout';
 import { ErrorScreen } from '@/ui/components/ErrorScreen';
+import { LookHost } from '@/ui/components/LookHost';
 import { RouteErrorScreen } from '@/ui/components/RouteErrorScreen';
 import { UpdateRescueScreen } from '@/ui/components/UpdateRescueScreen';
 import { installGlobalErrorHandlers } from '@/ui/globalErrorHandlers';
 import { MarkListView, MatchMarkView, TableChoiceView } from '@/ui/views/data/DataSelectionViews';
 import { ImportRecordView } from '@/ui/views/data/ImportRecordView';
 import { DataView } from '@/ui/views/data/DataView';
+import { SettingsView } from '@/ui/views/settings/SettingsView';
 import { DiagnosticsView } from '@/ui/views/diagnostics/DiagnosticsView';
 import { InstallGuideView } from '@/ui/views/install/InstallGuideView';
 import { installGateOf } from '@/ui/views/install/installModel';
@@ -169,12 +175,15 @@ const dependencies: AppDependencies = {
     isStorageFull: isStorageFullError,
   }),
   scorePad: createScorePadService({ store: createDexieScorePadStore(db), clock: systemClock }),
+  settings: createSettingsService({ store: createDexieSettingsStore(db), clock: systemClock }),
   rng,
   errorLog,
   storage: createStorageProtection(),
   platform: readPlatform(),
   // US-IS-02: created before the first render, because the browser offers its dialog early.
   installPrompt: createInstallPrompt(),
+  screenKeeper: createScreenKeeper(),
+  look: createLookPainter(),
   updates,
   updateNote: null,
 };
@@ -297,6 +306,19 @@ const router = createHashRouter([
         path: '/partie/uebersicht',
         lazy: matchRoute((match) => view(<match.MatchOverviewView />)),
       },
+      // I6-B: the settings (US-SP-05, US-UP-01 AK-5, design I6-B).
+      {
+        path: '/einstellungen',
+        element: view(
+          <SettingsView
+            build={{
+              version: __APP_VERSION__,
+              builtAt: __BUILD_TIME__,
+              isDevelopment: import.meta.env.DEV,
+            }}
+          />,
+        ),
+      },
       {
         path: '/diagnose',
         element: view(
@@ -399,6 +421,7 @@ async function start(): Promise<void> {
     root.render(
       <StrictMode>
         <AppDependenciesProvider dependencies={dependencies}>
+          <LookHost />
           <InstallGuideView
             gate={gate}
             address={`${window.location.origin}${window.location.pathname}`}
@@ -411,6 +434,7 @@ async function start(): Promise<void> {
   root.render(
     <StrictMode>
       <AppDependenciesProvider dependencies={{ ...dependencies, updateNote: updates.takeNote() }}>
+        <LookHost />
         {/* K-40: the data of the start stay loaded on every page. */}
         <StartDataProvider>
           <RouterProvider router={router} />

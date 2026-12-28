@@ -12,22 +12,28 @@ import { useEffect, useRef, useState } from 'react';
 import { matchPath, NavLink, useLocation } from 'react-router';
 import { t, type TextKey } from '@/i18n/t';
 import {
-  CARD_PIVOT,
+  cardHeight,
+  cardPivot,
   cardPoseAt,
+  contentScale,
   handState,
   ICON_SIZE,
   iconPoseAt,
   isCompactHand,
   LONG_PRESS_MS,
-  NAME_TOP,
+  nameTop,
   type HandState,
 } from './cardHand';
 import { cx } from './classNames';
 import { useIsNarrowScreen } from './mediaQueries';
 import styles from './HandNavigation.module.css';
+import floor from './PageFloor.module.css';
 
-// A pressed card of the folded hand rises a little (NFA-GB-04).
+// NFA-GB-04: a pressed card of the hand rises a little, folded and since I6-D also fanned out;
+// under the mouse pointer it rises less (design I6-D H1). Part of the way, 1 is pressed.
 const PRESS_LIFT = 8;
+const HOVERED = 0.75;
+const HOVER = { duration: 0.16, ease: 'easeOut' } as const;
 // Design K-20 F2: a soft spring without overshoot (about 0.4 s); cards and symbols glide instead
 // of snapping (before 420/32).
 const CARD_SPRING = { type: 'spring', stiffness: 200, damping: 26 } as const;
@@ -80,8 +86,8 @@ function HandCard({
   area,
   index,
   count,
-  isCompact,
   isActive,
+  isCompact,
   state,
   onPressStart,
   onPressEnd,
@@ -90,8 +96,9 @@ function HandCard({
   readonly area: HandArea;
   readonly index: number;
   readonly count: number;
-  readonly isCompact: boolean;
   readonly isActive: boolean;
+  /** Smaller cards in the same proportions (see `isCompactHand`). */
+  readonly isCompact: boolean;
   readonly state: HandState;
   readonly onPressStart: () => void;
   readonly onPressEnd: () => void;
@@ -101,29 +108,46 @@ function HandCard({
   const isReduced = useReducedMotion() === true;
   const fold = useMotionValue(isFolded ? 1 : 0);
   const active = useMotionValue(isActive ? 1 : 0);
-  // A pressed card of the folded hand rises a little (NFA-GB-04).
+  // How far the card has risen, from 0 to 1 (PRESS_LIFT).
   const lift = useMotionValue(0);
+  const isHovered = useRef(false);
   useGlide(fold, isFolded ? 1 : 0, isReduced);
   useGlide(active, isActive ? 1 : 0, isReduced);
+  const height = cardHeight(isCompact);
   const rotate = useTransform(
-    () => cardPoseAt(index, count, fold.get(), active.get(), isCompact).rotate,
+    () => cardPoseAt(index, count, fold.get(), active.get(), height).rotate,
   );
   const y = useTransform(
-    () => cardPoseAt(index, count, fold.get(), active.get(), isCompact).y - PRESS_LIFT * lift.get(),
+    () => cardPoseAt(index, count, fold.get(), active.get(), height).y - PRESS_LIFT * lift.get(),
   );
-  const iconY = useTransform(() => iconPoseAt(index, count, fold.get(), active.get()).top);
-  const iconScale = useTransform(() => iconPoseAt(index, count, fold.get(), active.get()).scale);
+  const iconY = useTransform(() => iconPoseAt(index, count, fold.get(), active.get(), height).top);
+  const iconScale = useTransform(
+    () => iconPoseAt(index, count, fold.get(), active.get(), height).scale,
+  );
 
   function press(isDown: boolean): void {
-    if (isReduced || (isDown && !isFolded)) return;
-    void animate(lift, isDown ? 1 : 0, CARD_SPRING);
+    if (isReduced) return;
+    void animate(lift, isDown ? 1 : isHovered.current ? HOVERED : 0, CARD_SPRING);
+  }
+
+  // Motion reports only a mouse or a pen here, never a finger.
+  function hover(isOver: boolean): void {
+    isHovered.current = isOver;
+    if (isReduced) return;
+    void animate(lift, isOver ? HOVERED : 0, HOVER);
   }
 
   return (
     <m.li
       className={isActive ? styles.activeItem : styles.item}
-      style={{ transformOrigin: `50% ${String(CARD_PIVOT)}px`, rotate, y }}
+      style={{ transformOrigin: `50% ${String(cardPivot(height))}px`, rotate, y }}
       transformTemplate={cardTransform}
+      onHoverStart={() => {
+        hover(true);
+      }}
+      onHoverEnd={() => {
+        hover(false);
+      }}
     >
       <NavLink
         to={area.to}
@@ -155,7 +179,7 @@ function HandCard({
         </m.span>
         <m.span
           className={styles.name}
-          style={{ top: NAME_TOP }}
+          style={{ top: nameTop(height), scale: contentScale(height) }}
           initial={false}
           animate={{ opacity: isFolded ? 0 : 1 }}
           transition={{ duration: NAME_FADE, delay: isFolded ? 0 : NAME_FADE / 2 }}
@@ -247,7 +271,7 @@ export function HandNavigation({
         )}
       </AnimatePresence>
       <nav
-        className={isFolded ? styles.foldedHand : styles.hand}
+        className={cx(isFolded ? styles.foldedHand : styles.hand, floor.floor)}
         aria-label={t('navigation.titel')}
         data-state={state}
       >
@@ -264,8 +288,8 @@ export function HandNavigation({
                 area={area}
                 index={index}
                 count={count}
-                isCompact={isCompact}
                 isActive={isActive}
+                isCompact={isCompact}
                 state={state}
                 onPressStart={startPress}
                 onPressEnd={cancelPress}

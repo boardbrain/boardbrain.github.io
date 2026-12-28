@@ -1,9 +1,12 @@
-/* Phones: one swipeable row without a visible scrollbar. */
+/* Phones: one swipeable row without a visible scrollbar. The ring of the chosen colour stands out
+   by 5 px; the row leaves it that room, also at its ends. */
 .row,
 .rowSquare {
   display: flex;
   gap: var(--space-2);
-  padding: var(--space-1) 2px var(--space-2);
+  padding: 6px;
+  margin-inline: -6px;
+  scroll-padding-inline: 6px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -15,6 +18,7 @@
     grid-template-columns: repeat(auto-fill, minmax(var(--touch-target-min), 1fr));
     gap: var(--space-3) var(--space-2);
     padding: 0;
+    margin-inline: 0;
     overflow: visible;
   }
 }

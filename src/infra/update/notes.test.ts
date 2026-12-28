@@ -20,10 +20,20 @@ describe('design I4-D N1 the note survives the reload of the window', () => {
     const storage = memory();
     const notes = createUpdateNotes(() => storage);
 
-    notes.leave({ kind: 'updated', version: '0.4.0' });
+    const note = { kind: 'updated', version: '0.6.0', from: '0.5.0' } as const;
+    notes.leave(note);
 
-    expect(createUpdateNotes(() => storage).take()).toEqual({ kind: 'updated', version: '0.4.0' });
+    expect(createUpdateNotes(() => storage).take()).toEqual(note);
     expect(notes.take()).toBeNull();
+  });
+
+  it('US-UP-03: reads the note of 0.5.0 or older, which does not name the version before', () => {
+    const storage = memory();
+    storage.setItem(
+      'boardbrain-update-note',
+      JSON.stringify({ kind: 'updated', version: '0.6.0' }),
+    );
+    expect(createUpdateNotes(() => storage).take()).toEqual({ kind: 'updated', version: '0.6.0' });
   });
 
   it('ignores a note that does not fit', () => {

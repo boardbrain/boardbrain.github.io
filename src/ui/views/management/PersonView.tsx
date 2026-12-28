@@ -31,8 +31,10 @@ import { MiniTable } from '@/ui/components/MiniTable';
 import { Page } from '@/ui/components/Page';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
+import { useSearch } from '@/ui/components/useSearch';
 import { TabPanel, Tabs, type TabItem } from '@/ui/components/Tabs';
 import { cx } from '@/ui/components/classNames';
+import { Initial } from '@/ui/components/Initial';
 import { winsText } from '@/ui/views/statistics/statsView';
 import { ArchivedNameText, ArchivedStripe, ArchiveFold, ManageActions } from './ArchiveControls';
 import { archivedNamed } from './archiveModel';
@@ -362,8 +364,8 @@ function PersonPage({
   const allMatches = useAllMatches(db);
   const [isRenaming, setIsRenaming] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [search, searchRef] = useSearch();
+  const { query } = search;
   const tabsId = useId();
   const tab = tabOf(searchParams.get('reiter'));
   const tables = tablesOfPerson(groups, person.id);
@@ -391,10 +393,6 @@ function PersonPage({
       : standingsOf(tables, matches, person.id, games, today);
   const hasMatches = matches !== undefined && matches.length > 0;
   const isSearchShown = tab === 'ergebnisse' && hasMatches;
-  const toggleSearch = (): void => {
-    setIsSearchOpen(!isSearchOpen);
-    setQuery('');
-  };
   const selectTab = (key: PersonTab): void => {
     // The tab is part of the address, so the back key from a result returns to it; switching
     // tabs adds no entry to the history.
@@ -403,7 +401,9 @@ function PersonPage({
   const card = (
     <div className={styles.card} aria-hidden="true">
       <span className={styles.corner}>{tables.length}</span>
-      <span className={styles.initial}>{person.name.charAt(0)}</span>
+      <span className={styles.initial}>
+        <Initial name={person.name} />
+      </span>
       <strong className={styles.cardName}>{person.name}</strong>
       <span className={styles.cornerBottom}>{tables.length}</span>
     </div>
@@ -431,9 +431,8 @@ function PersonPage({
           <div className={personsStyles.actions}>
             <SearchButton
               labels={SEARCH_LABELS}
-              isOpen={isSearchOpen}
+              search={search}
               className={personsStyles.iconButton}
-              onToggle={toggleSearch}
             />
           </div>
         )
@@ -497,12 +496,10 @@ function PersonPage({
             <div className={own.results}>
               {isSearchShown && (
                 <SearchRow
-                  isOpen={isSearchOpen}
                   labels={SEARCH_LABELS}
-                  query={query}
+                  search={search}
+                  fieldRef={searchRef}
                   closeClassName={personsStyles.iconButton}
-                  onQuery={setQuery}
-                  onClose={toggleSearch}
                 />
               )}
               <PersonResults

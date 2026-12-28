@@ -125,6 +125,7 @@
   background: var(--color-surface-raised);
   border: 1px solid var(--color-border);
   border-radius: 16px;
+  box-shadow: var(--shadow-box);
 }
 
 .pileStack {
@@ -142,11 +143,11 @@
   background:
     repeating-linear-gradient(45deg, transparent 0 5px, var(--color-border) 5px 6px),
     repeating-linear-gradient(-45deg, transparent 0 5px, var(--color-border) 5px 6px),
-    var(--color-surface-raised);
-  border: 2px solid var(--color-surface-overlay);
+    var(--color-surface-raised-solid);
+  border: 2px solid var(--color-surface-overlay-solid);
   border-radius: 8px;
   box-shadow:
-    inset 0 0 0 3px var(--color-surface-raised),
+    inset 0 0 0 3px var(--color-surface-raised-solid),
     inset 0 0 0 4px var(--color-accent-text),
     0 2px 6px var(--color-shadow);
 }
@@ -166,7 +167,7 @@
   height: 32px;
   color: var(--color-on-accent);
   background: var(--color-accent);
-  border: 2px solid var(--color-surface-overlay);
+  border: 2px solid var(--color-surface-overlay-solid);
   border-radius: 50%;
 }
 
@@ -193,7 +194,7 @@
   font-size: 0.9rem;
   color: var(--color-text);
   text-align: left;
-  background: var(--color-surface-raised);
+  background: var(--color-surface-raised-solid);
   border: 1px solid var(--color-accent-text);
   border-radius: 12px;
 }
@@ -260,7 +261,7 @@
   font-size: 0.9rem;
   color: var(--color-text);
   text-align: left;
-  background: var(--color-surface-overlay);
+  background: var(--color-surface-overlay-solid);
   border: 1px solid var(--color-border);
   border-radius: 12px;
   box-shadow: 0 8px 24px var(--color-shadow);
@@ -273,7 +274,7 @@
   width: 40px;
   height: 40px;
   color: var(--color-surface);
-  background: var(--color-accent-text);
+  background: var(--color-gold);
   border-radius: 50%;
 }
 
@@ -322,6 +323,7 @@
   background: var(--color-surface-raised);
   border: 1px solid var(--color-border);
   border-radius: 14px;
+  box-shadow: var(--shadow-box);
 }
 
 .padRunning {

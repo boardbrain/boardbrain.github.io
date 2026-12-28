@@ -5,10 +5,11 @@ import styles from './StatsInfoSheet.module.css';
 
 // A paragraph, or a lead with a numbered list, for an order that is quicker read as a list.
 type Paragraph = TextKey | { readonly lead: TextKey; readonly items: readonly TextKey[] };
+type Topic = readonly [TextKey, readonly Paragraph[]];
 
 // K-28: the topics by relevance and the order of the page, the podium first as the least
 // self-explanatory; the filter last, as it explains itself best (PO 01.12.2026).
-const TOPICS: readonly (readonly [TextKey, readonly Paragraph[]])[] = [
+const TOPICS: readonly Topic[] = [
   [
     'statistik.info.podestTitel',
     [
@@ -46,6 +47,20 @@ const TOPICS: readonly (readonly [TextKey, readonly Paragraph[]])[] = [
   ['statistik.info.zeitraumTitel', ['statistik.info.zeitraum']],
 ];
 
+// US-ST-07 AK-2: what the friendly statistics leave out is not explained either; two paragraphs
+// name it beside other things and have their own text.
+const LEFT_OUT: readonly Paragraph[] = ['statistik.info.durst', 'statistik.info.letzter'];
+const FRIENDLY_TEXTS: ReadonlyMap<Paragraph, TextKey> = new Map([
+  ['statistik.info.sieg', 'statistik.info.siegFreundlich'],
+  ['statistik.info.rekordeSerie', 'statistik.info.rekordeSerieFreundlich'],
+]);
+const FRIENDLY_TOPICS: readonly Topic[] = TOPICS.map(([title, paragraphs]): Topic => [
+  title,
+  paragraphs
+    .filter((paragraph) => !LEFT_OUT.includes(paragraph))
+    .map((paragraph) => FRIENDLY_TEXTS.get(paragraph) ?? paragraph),
+]).filter(([, paragraphs]) => paragraphs.length > 0);
+
 function ParagraphText({ paragraph }: { readonly paragraph: Paragraph }): React.JSX.Element {
   if (typeof paragraph === 'string') {
     return <p className={styles.text}>{t(paragraph)}</p>;
@@ -67,7 +82,14 @@ function ParagraphText({ paragraph }: { readonly paragraph: Paragraph }): React.
  * short section per figure, so nobody misreads a value. Opened by the small info symbol beside
  * "Rangliste"; closes like every sheet of the statistics, also by swiping it down.
  */
-export function StatsInfoSheet({ onClose }: { readonly onClose: () => void }): React.JSX.Element {
+export function StatsInfoSheet({
+  isFriendly,
+  onClose,
+}: {
+  /** "Freundliche Statistik" is on (US-ST-07). */
+  readonly isFriendly: boolean;
+  readonly onClose: () => void;
+}): React.JSX.Element {
   const sheetRef = useRef<HTMLDivElement>(null);
   return (
     <BottomSheet
@@ -76,7 +98,7 @@ export function StatsInfoSheet({ onClose }: { readonly onClose: () => void }): R
       sheetRef={sheetRef}
       onClose={onClose}
     >
-      {TOPICS.map(([title, paragraphs]) => (
+      {(isFriendly ? FRIENDLY_TOPICS : TOPICS).map(([title, paragraphs]) => (
         <section key={title} className={styles.topic}>
           <h3 className={styles.topicTitle}>{t(title)}</h3>
           {paragraphs.map((paragraph) => (

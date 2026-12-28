@@ -1,12 +1,11 @@
 /* Main navigation as a hand of cards over the bottom of the view; the cards stick out below and
-   are cut off by the frame. Below its top edge the content fades into the surface colour within
-   48px. A gradient instead of a mask on the view: a mask would make the view a stacking context
-   and trap overlays such as the table editor below the hand. Ending in the surface colour, the
-   hand passes into the area that Android paints behind the gesture bar in that colour. The
-   height comes from AppLayout (--hand-height); the cards keep their full height and reach up
-   out of a folded hand. */
+   are cut off by the frame. Below its top edge the content fades into the background of the page
+   within 48px (PageFloor). The height comes from AppLayout (--hand-height); the cards keep their
+   full height and reach up out of a folded hand. */
 .hand,
 .foldedHand {
+  --floor-fade: 48px;
+
   position: absolute;
   right: 0;
   bottom: 0;
@@ -16,12 +15,11 @@
   align-items: flex-end;
   justify-content: center;
   height: var(--hand-height);
-  background: linear-gradient(180deg, transparent, var(--color-surface) 48px);
 }
 
 /* Design K-3: the folded hand is lower, so the content fades out over a shorter distance. */
 .foldedHand {
-  background: linear-gradient(180deg, transparent, var(--color-surface) 32px);
+  --floor-fade: 32px;
 }
 
 /* Design K-3: a long press dims the whole app below the opened hand; a tap closes it. Dialogs
@@ -31,6 +29,7 @@
   inset: 0;
   z-index: 2;
   padding: 0;
+  cursor: default;
   background: var(--color-backdrop);
   border: 0;
 }
@@ -78,10 +77,29 @@
   box-shadow: 0 -4px 12px var(--color-shadow);
 }
 
-/* The active card is pulled out of the hand. */
+/* The card goes on below the frame, so no edge shows when it rises (I6-D). */
+.card::after,
+.activeCard::after {
+  position: absolute;
+  top: calc(100% - 10px);
+  right: -1px;
+  left: -1px;
+  height: 24px;
+  content: '';
+  background: inherit;
+  border: solid var(--color-border);
+  border-width: 0 1px;
+}
+
+/* The active card stands out by its colour and a little higher than the others, fanned (K-55) and
+   folded (design K-3). */
 .activeCard {
   font-weight: 700;
   color: var(--color-accent-text);
+  border-color: var(--color-accent-text);
+}
+
+.activeCard::after {
   border-color: var(--color-accent-text);
 }
 
@@ -113,13 +131,15 @@
   transform-origin: 50% 0;
 }
 
-/* NAME_LINE_HEIGHT in cardHand.ts. */
+/* NAME_LINE_HEIGHT in cardHand.ts; on a smaller card the name is scaled down from its top. */
 .name {
   line-height: 17px;
+  transform-origin: 50% 0;
   text-align: center;
 }
 
-/* From six areas the cards get narrower so that all fit on a phone. */
+/* From six areas and below 360 px the cards get smaller in the same proportions (height from
+   AppLayout, symbol and name scaled in cardHand.ts); the fan keeps its form. */
 .compactList .item,
 .compactList .activeItem {
   margin: 0 -6px;

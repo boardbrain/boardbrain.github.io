@@ -29,6 +29,7 @@ export {
   findSameNamedPersons,
   GROUP_MAX_PLAYERS_WITH_COLORS,
   GROUP_SIZE,
+  isSameBinding,
   type BoundGame,
   type Group,
   type GroupBinding,
@@ -91,4 +92,11 @@ export {
   type PersonTable,
 } from './overview';
 export { withArchived } from './archive';
-export { cleanName, containsName, isBlankName, isSameName, sortByName } from './names';
+export {
+  cleanName,
+  compareNames,
+  containsName,
+  isBlankName,
+  isSameName,
+  sortByName,
+} from './names';

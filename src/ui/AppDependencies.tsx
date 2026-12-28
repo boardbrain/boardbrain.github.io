@@ -7,11 +7,13 @@ import type { MasterDataService } from '@/app/services/masterDataService';
 import type { ResultService } from '@/app/services/resultService';
 import type { ScorePadService } from '@/app/services/scorePadService';
 import type { SessionService } from '@/app/services/sessionService';
+import type { SettingsService } from '@/app/services/settingsService';
 import type { UpdateService } from '@/app/services/updateService';
-import type { UpdateNote } from '@/app/ports';
+import type { ScreenKeeper, UpdateNote } from '@/app/ports';
 import type { RandomSource } from '@/core/random';
 import type { BoardBrainDb } from '@/infra/db/database';
 import type { InstallPrompt } from '@/infra/platform/installPrompt';
+import type { LookPainter } from '@/infra/platform/look';
 import type { PlatformInfo } from '@/infra/platform/platform';
 import type { StorageProtection } from '@/infra/platform/storage';
 
@@ -31,8 +33,10 @@ export type AppDependencies = {
   readonly backups: BackupService;
   /** Creating export files (Architecture 8). */
   readonly exports: ExportService;
-  /** Importing export files (Architecture 8.4); the views follow with I4-F. */
+  /** Importing export files (Architecture 8.4). */
   readonly imports: ImportService;
+  /** Changing the settings (US-GB-01, US-SP-05, US-NB-06, US-ST-07, Architecture 4.4). */
+  readonly settings: SettingsService;
   /**
    * Decorative chance of the views, e.g. which card is pulled out when mixing (Architecture
    * 13.6, NFA-ZF-01); the same source as for drawing. It never decides a result.
@@ -46,6 +50,10 @@ export type AppDependencies = {
   readonly platform: PlatformInfo;
   /** The install dialog of the browser, where it offers one (US-IS-02, Architecture 12.1). */
   readonly installPrompt: InstallPrompt;
+  /** Keeping the screen on during a score pad (US-NB-06, Architecture 12.5). */
+  readonly screenKeeper: ScreenKeeper;
+  /** Showing design and accent in the document (US-GB-01, Architecture 13.4). */
+  readonly look: LookPainter;
   /** Controlled updates (Architecture 11.3, ADR-035). */
   readonly updates: UpdateService;
   /** What to tell once after the app loaded anew on another build (design I4-D N1). */

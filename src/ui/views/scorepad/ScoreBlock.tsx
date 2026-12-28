@@ -10,12 +10,13 @@ import {
 } from '@/core/scorepad';
 import { formatPadNumber, formatSigned } from '@/i18n/format';
 import { t } from '@/i18n/t';
+import { glideScroll } from '@/ui/components/glideScroll';
 import { TargetIcon, TrophyIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
+import { Initial } from '@/ui/components/Initial';
 import type { ResultPerson } from '@/ui/views/result/ResultRows';
 import { targetText } from './padTexts';
-import { glideScroll } from './scrollGlide';
 import styles from './ScoreBlock.module.css';
 
 // A small phone shows about 4 persons, a phone 4 to 5, a tablet many more; with more persons the
@@ -240,7 +241,7 @@ export function ScoreBlock({
                     style={{ background: `var(--color-group-${person.groupColor})` }}
                     aria-hidden="true"
                   >
-                    {person.name.slice(0, 1)}
+                    <Initial name={person.name} />
                   </span>
                   <span className={styles.name}>{person.name}</span>
                 </span>

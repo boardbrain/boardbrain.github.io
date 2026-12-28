@@ -1,13 +1,14 @@
-import type {
-  CustomGame,
-  GameId,
-  Group,
-  GroupId,
-  IsoTimestamp,
-  LocalDate,
-  Match,
-  MatchId,
-  Person,
+import {
+  compareNames,
+  type CustomGame,
+  type GameId,
+  type Group,
+  type GroupId,
+  type IsoTimestamp,
+  type LocalDate,
+  type Match,
+  type MatchId,
+  type Person,
 } from '@/core/model';
 import { lastEnteredMatches, playedSpan } from '@/core/results';
 import { SUPPORTED_GAMES } from '@/games/registry';
@@ -326,7 +327,7 @@ export function gameChoices(
       };
     })
     .filter((game) => !game.isSupported || game.count > 0)
-    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+    .sort((a, b) => compareNames(a.name, b.name));
   return activeFirst(games).map(({ id, name, note, isArchived }) => ({
     id,
     name,
@@ -355,7 +356,7 @@ export function gameFilterOptions(
   }
   const games = [...counts]
     .map(([gameId, count]) => ({ key: gameId, label: nameOf(gameId), count }))
-    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'de'));
+    .sort((a, b) => b.count - a.count || compareNames(a.label, b.label));
   return [
     { key: 'all', label: t('daten.alle'), note: String(matches.length) },
     ...games.map(({ key, label, count }) => ({ key, label, note: String(count) })),

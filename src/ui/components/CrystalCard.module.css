@@ -1,0 +1,17 @@
+.gem {
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+.violet {
+  stop-color: var(--color-crystal-violet);
+}
+
+.ice {
+  stop-color: var(--color-crystal-ice);
+}
+
+.rose {
+  stop-color: var(--color-crystal-rose);
+}

@@ -105,7 +105,7 @@ describe('US-UP-02 updating', () => {
     expect(result).toEqual({ ok: true, value: undefined });
     expect(store.snapshots.map((snapshot) => snapshot.reason)).toEqual(['before-update']);
     expect(channel.calls).toEqual([`switch ${B.cache}`, 'reload']);
-    expect(notes.left).toEqual({ kind: 'updated', version: B.version });
+    expect(notes.left).toEqual({ kind: 'updated', version: B.version, from: A.version });
   });
 
   it('AK-2 (FA-UP-02): switches nothing during a match, also if another window started it (R9)', async () => {
@@ -191,7 +191,7 @@ describe('ADR-035 ways out after a failed start', () => {
     await expect(launch().switchToLatest({ shouldTakeSnapshot: false })).resolves.toBe(true);
     expect(channel.calls).toEqual([`switch ${B.cache}`, 'reload']);
     expect(store.snapshots).toEqual([]);
-    expect(notes.left).toEqual({ kind: 'updated', version: B.version });
+    expect(notes.left).toEqual({ kind: 'updated', version: B.version, from: A.version });
   });
 
   it('R3: from the error screen it tries the snapshot "Vor Update", even during a match', async () => {

@@ -7,17 +7,20 @@ import {
 } from '@tests/support/exchangeFakes';
 import { describe, expect, it } from 'vitest';
 import { buildFullBackup, MAX_IMPORT_BYTES, parseImportText, type UserData } from './index';
+import { DEFAULT_SETTINGS } from '@/core/settings';
 
 const CONTEXT = { appVersion: '0.4.0', exportedAt: '2026-12-03T20:15:00.000Z' };
 
 function textOf(data: UserData = sampleUserData()): string {
-  return JSON.stringify(buildFullBackup(data, CONTEXT, {}), null, 2);
+  return JSON.stringify(buildFullBackup(data, CONTEXT, {}, DEFAULT_SETTINGS), null, 2);
 }
 
 describe('US-EI-03 Import data: phase 1, reading the file', () => {
   it('reads a full backup', () => {
     const read = parseImportText(textOf(), TEST_CATALOG);
-    expect(read.ok && read.value.data).toEqual(buildFullBackup(sampleUserData(), CONTEXT, {}).data);
+    expect(read.ok && read.value.data).toEqual(
+      buildFullBackup(sampleUserData(), CONTEXT, {}, DEFAULT_SETTINGS).data,
+    );
   });
 
   it('R10: reads a file with a byte order mark at the start', () => {

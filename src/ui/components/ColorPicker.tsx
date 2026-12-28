@@ -1,6 +1,7 @@
 import type { CatanColorKey, GroupColorKey } from '@/core/model';
 import { t } from '@/i18n/t';
 import styles from './ColorPicker.module.css';
+import { Initial } from './Initial';
 import { PressableButton } from './Pressable';
 
 type ColorPickerProps<K extends GroupColorKey> = {
@@ -52,7 +53,7 @@ export function ColorPicker<K extends GroupColorKey | CatanColorKey>({
                 onSelect(color);
               }}
             >
-              {holder?.charAt(0)}
+              {holder !== undefined && <Initial name={holder} />}
             </PressableButton>
             <span className={styles.name}>{name}</span>
           </div>

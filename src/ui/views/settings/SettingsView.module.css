@@ -1,0 +1,57 @@
+/* Design I6-B A3: boxes of rows without headings (PO 19.12.2026); the switches left and the look
+   and the app right on wide screens. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-content: start;
+  width: 100%;
+  max-width: var(--page-max-width);
+  padding: var(--page-padding-top) var(--page-padding-side) 28px;
+  margin: 0 auto;
+}
+
+.column {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+@media (width >= 60rem) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+
+  .head {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A row that opens a sheet or folds out looks like the rows with a link. */
+.rowButton {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.up {
+  rotate: 180deg;
+}
+
+.value {
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
+  padding-left: 8px;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* Notes wrap like the notes of the switches, so that "Was ist neu?" stays visible at 320 px. */
+.wrap {
+  white-space: normal;
+}

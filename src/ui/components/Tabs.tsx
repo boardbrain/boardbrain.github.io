@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { GlideMarker } from './GlideMarker';
 import { PressableButton } from './Pressable';
 import { cx } from './classNames';
+import { useContentBelow, useHeadPart, useHeadParts } from './headParts';
 import styles from './Tabs.module.css';
 
 /**
@@ -10,8 +11,6 @@ import styles from './Tabs.module.css';
 export type TabItem<K extends string> = {
   readonly key: K;
   readonly label: string;
-  /** Dimmed, e.g. an area that comes with a later increment (design I4-B H2); still selectable. */
-  readonly isDimmed?: boolean;
 };
 
 type TabsProps<K extends string> = {
@@ -49,7 +48,8 @@ export function panelId(idPrefix: string, key: string): string {
 /**
  * Tabs of the table page and of the running match (design I3-C RA1, UE1; C-G-10): text on a thin
  * line, the chosen tab golden with a bar below that glides to it (PO 27.11.2026). A screen reader hears a tab list; the arrow keys,
- * Home and End move between the tabs (WAI-ARIA tabs pattern, automatic activation).
+ * Home and End move between the tabs (WAI-ARIA tabs pattern, automatic activation). On a wide
+ * screen they come back in the row of the head on scrolling up (design I6-D2 P1).
  */
 export function Tabs<K extends string>({
   label,
@@ -59,9 +59,14 @@ export function Tabs<K extends string>({
   onSelect,
   className,
 }: TabsProps<K>): React.JSX.Element {
+  const ref = useRef<HTMLDivElement>(null);
+  const parts = useHeadParts();
+  useHeadPart('tabs', ref);
+  useContentBelow('tabs', selected);
   return (
     <div
-      className={cx(styles.tabs, className)}
+      ref={ref}
+      className={cx(styles.tabs, parts !== null && styles.inPage, className)}
       role="tablist"
       aria-label={label}
       onKeyDown={(event) => {
@@ -86,7 +91,6 @@ export function Tabs<K extends string>({
           aria-selected={tab.key === selected}
           aria-controls={panelId(idPrefix, tab.key)}
           tabIndex={tab.key === selected ? 0 : -1}
-          className={tab.isDimmed === true ? styles.dimmed : undefined}
           onClick={() => {
             onSelect(tab.key);
           }}

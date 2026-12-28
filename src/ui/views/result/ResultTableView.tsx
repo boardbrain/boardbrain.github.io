@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { findGroups, parseGameId, type GameId, type Group } from '@/core/model';
 import { CATAN_GAME_ID } from '@/games/catan';
 import { canGroupPlay } from '@/games/registry';
+import { useHidesCatan } from '@/ui/views/settings/useHidesCatan';
 import { t } from '@/i18n/t';
 import { useCurrentScorePad, useCustomGame, useGroups, usePersons } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
@@ -11,8 +12,9 @@ import { CardGrid } from '@/ui/components/CardGrid';
 import { PlusIcon } from '@/ui/components/Icons';
 import { PressableLink } from '@/ui/components/Pressable';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
+import { useSearch } from '@/ui/components/useSearch';
 import { cx } from '@/ui/components/classNames';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { PageHead } from '@/ui/components/PageHead';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
 import {
   namesOf,
@@ -67,21 +69,24 @@ export function ResultTableView({
   const groups = useGroups(db);
   const persons = usePersons(db);
   const current = useCurrentScorePad(db);
+  const isCatanHidden = useHidesCatan();
   const navigate = useNavigate();
   const [details, setDetails] = useState<Group | null>(null);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [search, searchRef] = useSearch();
+  const { query } = search;
   const start = isForPad ? '/notizblock/neu' : '/partie/neu';
   const hrefOf = (gameId: GameId, group: Group): string =>
     isForPad ? `/notizblock/neu/${gameId}/${group.id}` : `/ergebnis/neu/${gameId}/${group.id}`;
-  if (game === null || name === null) {
+  // L8, US-SP-05 AK-6: no new Catan result with "Ich hasse Catan!", also from an old address.
+  if (game === null || name === null || (isCatanHidden === true && game === CATAN_GAME_ID)) {
     return <Navigate to={start} replace />;
   }
   if (
     name === undefined ||
     groups === undefined ||
     persons === undefined ||
-    current === undefined
+    current === undefined ||
+    isCatanHidden === undefined
   ) {
     return null;
   }
@@ -99,40 +104,29 @@ export function ResultTableView({
   const left = active.length - fitting.length;
   const shown = findGroups(fitting, persons, query).map((match) => match.group);
   const trimmedQuery = query.trim();
-  const toggleSearch = (): void => {
-    setIsSearchOpen(!isSearchOpen);
-    setQuery('');
-  };
   const choose = (group: Group): void => {
     setDetails(null);
     void navigate(hrefOf(game, group));
   };
   return (
     <main className={shared.main}>
-      <div className={shared.pageHead}>
-        <BackButton fallback={start} />
-        <PageTitle
-          title={t('ergebnis.tischTitel')}
-          subtitle={t(isForPad ? 'notizblock.tischUnterzeile' : 'ergebnis.tischUnterzeile', {
-            spiel: name,
-          })}
-        />
-        {fitting.length > 0 && (
-          <SearchButton
-            labels={TABLE_SEARCH_LABELS}
-            isOpen={isSearchOpen}
-            className={shared.iconBtn}
-            onToggle={toggleSearch}
-          />
-        )}
-      </div>
+      <PageHead
+        back={<BackButton fallback={start} />}
+        title={t('ergebnis.tischTitel')}
+        subtitle={t(isForPad ? 'notizblock.tischUnterzeile' : 'ergebnis.tischUnterzeile', {
+          spiel: name,
+        })}
+        actions={
+          fitting.length > 0 && (
+            <SearchButton labels={TABLE_SEARCH_LABELS} search={search} className={shared.iconBtn} />
+          )
+        }
+      />
       <SearchRow
-        isOpen={isSearchOpen}
         labels={TABLE_SEARCH_LABELS}
-        query={query}
+        search={search}
+        fieldRef={searchRef}
         closeClassName={shared.iconBtn}
-        onQuery={setQuery}
-        onClose={toggleSearch}
       />
       {trimmedQuery !== '' && shown.length === 0 && (
         <p className={cx(shared.small, shared.muted)}>

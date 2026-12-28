@@ -33,6 +33,9 @@ export default mergeConfig(
             environment: 'jsdom',
             include: ['src/ui/**/*.test.{ts,tsx}'],
             setupFiles: ['tests/support/setupDom.ts'],
+            // Vitest loads CSS as empty; only the design tokens are read as text, to check them
+            // against the settings (tokens.test.ts). No view test imports tokens.css.
+            css: { include: [/\/src\/ui\/styles\/tokens\.css/] },
           },
         },
         {

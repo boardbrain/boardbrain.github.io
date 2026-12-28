@@ -69,7 +69,8 @@ function unfoldItem(item: Element, isOpening: boolean): Promise<void> {
     return Promise.resolve();
   }
   const height = item.offsetHeight;
-  item.style.overflow = 'hidden';
+  // Not `hidden`, which could still be scrolled inside (Unfold).
+  item.style.overflow = 'clip';
   if (isOpening) {
     // Closed at once, so the new entry is not shown at full height for one frame.
     item.style.height = '0px';

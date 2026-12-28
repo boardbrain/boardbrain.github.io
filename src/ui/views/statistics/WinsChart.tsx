@@ -7,7 +7,8 @@ import { TrophyIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
 import { useElementSize } from '@/ui/components/useElementSize';
-import { fullDate, initialOf, matchCountText, winsText } from './statsView';
+import { Initial } from '@/ui/components/Initial';
+import { fullDate, matchCountText, winsText } from './statsView';
 import {
   CHART_PAD_BOTTOM,
   CHART_PAD_LEFT,
@@ -213,23 +214,14 @@ export function WinsChartBody({
                   <small className={styles.muted}>{t('statistik.kennzahlen.unentschieden')}</small>
                 )}
                 {readMatch.winnerIds.slice(0, 3).map((personId) => (
-                  <ChartCoin
-                    key={personId}
-                    name={nameOf(personId)}
-                    color={colorOf(personId)}
-                    label={initialOf(nameOf(personId))}
-                  />
+                  <ChartCoin key={personId} name={nameOf(personId)} color={colorOf(personId)} />
                 ))}
                 {readMatch.winnerIds.length === 1 && <TrophyIcon size={15} />}
               </span>
             </>
           ) : highlighted !== null ? (
             <span className={styles.headText}>
-              <ChartCoin
-                name={nameOf(highlighted)}
-                color={colorOf(highlighted)}
-                label={initialOf(nameOf(highlighted))}
-              />
+              <ChartCoin name={nameOf(highlighted)} color={colorOf(highlighted)} />
               <b>{nameOf(highlighted)}</b>
               <span className={styles.muted}>
                 {t('statistik.verlaufPerson', {
@@ -505,8 +497,7 @@ export function WinsChartBody({
                   <ChartCoin
                     name={nameOf(person.personId)}
                     color={colorOf(person.personId)}
-                    label={reading === null ? initialOf(nameOf(person.personId)) : String(value)}
-                    isValue={reading !== null}
+                    wins={reading === null ? undefined : value}
                   />
                 </PressableButton>
               </m.span>
@@ -522,26 +513,28 @@ export function WinsChartBody({
 function ChartCoin({
   name,
   color,
-  label,
-  isValue = false,
+  wins,
 }: {
   readonly name: string;
   readonly color: string;
-  readonly label: string;
-  readonly isValue?: boolean;
+  readonly wins?: number | undefined;
 }): React.JSX.Element {
+  const value = wins === undefined ? '' : String(wins);
   return (
     <span
-      className={cx(styles.coin, isValue && styles.coinValue, label.length > 2 && styles.coinWide)}
+      className={cx(
+        styles.coin,
+        value !== '' && styles.coinValue,
+        value.length > 2 && styles.coinWide,
+      )}
       style={{
         background: color,
         width: `${String(COIN_SIZE)}px`,
         height: `${String(COIN_SIZE)}px`,
       }}
-      data-name={name}
       aria-hidden="true"
     >
-      {label}
+      {value === '' ? <Initial name={name} /> : <span className={styles.coinNumber}>{value}</span>}
     </span>
   );
 }

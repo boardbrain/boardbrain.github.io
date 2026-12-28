@@ -27,7 +27,7 @@ html {
   line-height: var(--line-height-base);
   color: var(--color-text);
   background-color: var(--color-surface);
-  background-image: var(--background-image);
+  background-image: var(--pattern), var(--background-image);
   background-repeat: no-repeat;
   text-size-adjust: 100%;
 
@@ -37,6 +37,11 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   user-select: none;
+}
+
+/* While a design flows over (LookHost), the app underneath can be used already. */
+::view-transition {
+  pointer-events: none;
 }
 
 /* No padding at the bottom: the card hand reaches into the safe area itself (AppLayout). */
@@ -86,13 +91,26 @@ html[data-ios-app] body {
   background-clip: text;
 }
 
+/* Sheets, windows and the card hand lie on top of the page: nothing shines through them, also in
+   "Glas" (design I6-C, G2). */
+:where(nav, [role='dialog']) {
+  --color-surface-raised: var(--color-surface-raised-solid);
+  --color-surface-overlay: var(--color-surface-overlay-solid);
+}
+
 h2 {
   margin: 0 0 var(--space-2);
   font-size: var(--font-size-base);
 }
 
+/* Design I6-D H1: the hand over everything that can be clicked, links and buttons alike. */
 a {
   color: var(--color-accent-text);
+  cursor: pointer;
+}
+
+label {
+  cursor: pointer;
 }
 
 button {
@@ -100,14 +118,20 @@ button {
   padding: var(--space-2) var(--space-4);
   font: inherit;
   color: var(--color-on-accent);
+  cursor: pointer;
   background: var(--color-accent);
   border: 0;
   border-radius: var(--radius-2);
 }
 
 button:disabled {
-  cursor: not-allowed;
+  cursor: default;
   opacity: 0.5;
+}
+
+/* Greyed out because something is missing: the button only shows what (Architecture 13.6). */
+[aria-disabled='true'] {
+  cursor: default;
 }
 
 /* At least 16px, otherwise Safari on iOS zooms in when the field gets focus. Text fields stay

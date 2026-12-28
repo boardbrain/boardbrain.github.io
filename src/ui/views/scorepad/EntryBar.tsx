@@ -3,11 +3,12 @@ import { useEffect, useRef, type RefObject } from 'react';
 import type { PersonId } from '@/core/model';
 import { formatPadNumber } from '@/i18n/format';
 import { t } from '@/i18n/t';
+import { glideScroll } from '@/ui/components/glideScroll';
 import { PressableButton } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
+import { Initial } from '@/ui/components/Initial';
 import type { ResultPerson } from '@/ui/views/result/ResultRows';
 import styles from './EntryBar.module.css';
-import { glideScroll } from './scrollGlide';
 
 // The room the bar and the keyboard take from the bottom of the window, for the page above it.
 const INSET_PROPERTY = '--entry-inset';
@@ -190,7 +191,7 @@ export function EntryBar({
                     style={{ background: `var(--color-group-${person.groupColor})` }}
                     aria-hidden="true"
                   >
-                    {person.name.slice(0, 1)}
+                    <Initial name={person.name} />
                   </span>
                   <span>{entry === undefined ? t('notizblock.leer') : formatPadNumber(entry)}</span>
                 </PressableButton>
@@ -205,7 +206,7 @@ export function EntryBar({
               style={{ background: `var(--color-group-${target.person.groupColor})` }}
               aria-hidden="true"
             >
-              {target.person.name.slice(0, 1)}
+              <Initial name={target.person.name} />
             </span>
           )}
           <span className={styles.who}>

@@ -18,6 +18,7 @@ function renderAt(path: string, updateNote: UpdateNote | null = null): void {
           { path: '/verwaltung', element: <h1>management page</h1> },
           { path: '/verwaltung/personen', element: <h1>persons page</h1> },
           { path: '/partie/neu/tisch', element: <h1>table choice</h1> },
+          { path: '/diagnose', element: <h1>diagnostics</h1> },
         ],
       },
     ],
@@ -29,10 +30,43 @@ function navigation(): HTMLElement {
 }
 
 describe('US-UP-02 the note after an update (design I4-D N1, S1)', () => {
-  it('tells the new version once', () => {
-    renderAt('/', { kind: 'updated', version: '0.4.0' });
+  it('tells the new version once if it has no texts for "Was ist neu?"', () => {
+    renderAt('/', { kind: 'updated', version: '0.3.9' });
 
-    expect(screen.getByRole('status')).toHaveTextContent('Aktualisiert auf 0.4.0');
+    expect(screen.getByRole('status')).toHaveTextContent('Aktualisiert auf 0.3.9');
+  });
+
+  it('US-UP-03 AK-2: another build of the same version only tells that it runs (E-110)', () => {
+    renderAt('/', { kind: 'updated', version: __APP_VERSION__, from: __APP_VERSION__ });
+
+    expect(screen.getByRole('status')).toHaveTextContent(`Aktualisiert auf ${__APP_VERSION__}`);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('US-UP-03 AK-1: an update from 0.5.0, which does not name itself, opens it', () => {
+    renderAt('/', { kind: 'updated', version: __APP_VERSION__ });
+
+    expect(screen.getByRole('dialog', { name: 'Was ist neu?' })).toBeInTheDocument();
+  });
+
+  it('US-UP-03 AK-1: with texts for the version "Was ist neu?" opens once instead', async () => {
+    const user = userEvent.setup();
+    renderAt('/', { kind: 'updated', version: __APP_VERSION__, from: '0.4.9' });
+
+    const sheet = screen.getByRole('dialog', { name: 'Was ist neu?' });
+    expect(sheet).toHaveTextContent(`Aktualisiert auf ${__APP_VERSION__}`);
+    expect(screen.queryByRole('status')).toBeNull();
+
+    await user.click(within(sheet).getByRole('button', { name: 'Verstanden' }));
+    await user.click(within(navigation()).getByRole('link', { name: 'Verwaltung' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('US-UP-03 AK-2: never after the way back, also with texts for the version', () => {
+    renderAt('/', { kind: 'back', version: __APP_VERSION__ });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('Vorige Version');
   });
 
   it('tells the way back with the previous version', () => {
@@ -46,12 +80,13 @@ describe('US-UP-02 the note after an update (design I4-D N1, S1)', () => {
   it('tells nothing after a normal start', () => {
     renderAt('/');
 
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByRole('status')).toBeNull();
   });
 });
 
 describe('Architecture 13.1 app frame and navigation', () => {
-  it('shows the main navigation without the diagnostics view and no header (design I2-G)', () => {
+  it('shows the five areas of the main navigation and no header (design I2-G, I6-B)', () => {
     renderAt('/');
 
     expect(screen.queryByRole('banner')).not.toBeInTheDocument();
@@ -62,6 +97,7 @@ describe('Architecture 13.1 app frame and navigation', () => {
       'Verwaltung',
       'Statistik',
       'Daten',
+      'Einstellungen',
     ]);
   });
 
@@ -69,6 +105,14 @@ describe('Architecture 13.1 app frame and navigation', () => {
     renderAt('/');
 
     expect(screen.getByText('Bitte das Handy hochkant drehen')).toBeInTheDocument();
+  });
+
+  it('I6-B G1: the diagnostics belong to the card "Einstellungen"', () => {
+    renderAt('/diagnose');
+
+    expect(within(navigation()).getByRole('link', { name: 'Einstellungen' }).className).toMatch(
+      /activeCard/,
+    );
   });
 
   it('marks the current area, also on sub-pages', () => {
@@ -137,7 +181,7 @@ describe('Design K-3 folded card hand', () => {
       within(navigation())
         .getAllByRole('link')
         .map((card) => card.textContent),
-    ).toEqual(['Start', 'Verwaltung', 'Statistik', 'Daten']);
+    ).toEqual(['Start', 'Verwaltung', 'Statistik', 'Daten', 'Einstellungen']);
   });
 
   it('leads straight to the area with a tap on a folded card and fans out on the start view', async () => {
@@ -250,6 +294,53 @@ describe('Design K-3 folded card hand', () => {
         Object.defineProperty(window, 'matchMedia', originalMatchMedia);
       }
     }
+  });
+
+  // How far down a card stands in the hand; it gets smaller while the card rises.
+  function sinksBy(name: string): number {
+    const card = within(navigation())
+      .getAllByRole('listitem')
+      .find((item) => item.textContent === name);
+    return Number(/translateY\(([-\d.]+)px\)/.exec(card?.style.transform ?? '')?.[1]);
+  }
+
+  it('K-55 F2: the fanned cards follow a gentle arc on every device, the active one lifted', () => {
+    renderAt('/');
+
+    expect(
+      ['Start', 'Verwaltung', 'Statistik', 'Daten', 'Einstellungen'].map((name) =>
+        Math.round(sinksBy(name)),
+      ),
+    ).toEqual([14, 12, 10, 12, 20]);
+  });
+
+  it('NFA-GB-04: a pressed card rises, also in the fanned hand (I6-D)', async () => {
+    renderAt('/');
+    const rest = sinksBy('Verwaltung');
+
+    fireEvent.pointerDown(link('Verwaltung'));
+    await waitFor(() => {
+      expect(sinksBy('Verwaltung')).toBeCloseTo(rest - 8, 0);
+    });
+    fireEvent.pointerUp(link('Verwaltung'));
+    await waitFor(() => {
+      expect(sinksBy('Verwaltung')).toBeCloseTo(rest, 0);
+    });
+  });
+
+  it('design I6-D H1: a card rises a little under the mouse pointer', async () => {
+    const user = userEvent.setup();
+    renderAt('/');
+    const rest = sinksBy('Daten');
+
+    await user.hover(link('Daten'));
+    await waitFor(() => {
+      expect(sinksBy('Daten')).toBeCloseTo(rest - 6, 0);
+    });
+    await user.unhover(link('Daten'));
+    await waitFor(() => {
+      expect(sinksBy('Daten')).toBeCloseTo(rest, 0);
+    });
   });
 
   // K-4: the frame suppresses the menu of a long press with a finger in the whole app, also on

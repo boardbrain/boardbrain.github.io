@@ -9,7 +9,9 @@ import { createBackupService } from '@/app/services/backupService';
 import { createExportService } from '@/app/services/exportService';
 import { createImportService } from '@/app/services/importService';
 import { createMasterDataService } from '@/app/services/masterDataService';
+import { createSettingsService } from '@/app/services/settingsService';
 import { NO_DECISIONS, readExportFile, SELECT_ALL } from '@/core/exchange';
+import { DEFAULT_SETTINGS } from '@/core/settings';
 import { SUPPORTED_GAME_IDS } from '@/games/registry';
 import { createDexieBackupStore } from '@/infra/db/backupStore';
 import type { BoardBrainDb } from '@/infra/db/database';
@@ -18,6 +20,7 @@ import { isStorageFullError } from '@/infra/db/storageFull';
 import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
 import { readAllMatches, readMatchesOfGroup } from '@/infra/db/matchQueries';
 import { latestSchemaVersion } from '@/infra/db/schema';
+import { createDexieSettingsStore, settingsRepository } from '@/infra/db/settingsRepositories';
 
 // No data lost by updates (Development Guidelines 8.2, Architecture 7.3): every release since
 // 0.3.0 leaves a frozen database in `tests/fixtures/databases`, with the schema and records exactly
@@ -79,10 +82,20 @@ function recordsOf(fixture: DatabaseFixture, store: string): readonly unknown[] 
   return fixture.records[store] ?? [];
 }
 
+// What the release stored under `meta.settings`; nothing before 0.6.0.
+function settingsIn(fixture: DatabaseFixture): object {
+  for (const entry of recordsOf(fixture, 'meta')) {
+    if (typeof entry !== 'object' || entry === null) continue;
+    if (!('key' in entry) || entry.key !== 'settings' || !('value' in entry)) continue;
+    if (typeof entry.value === 'object' && entry.value !== null) return entry.value;
+  }
+  return {};
+}
+
 describe('Development Guidelines 8.2 no data lost by updates', () => {
-  it('has the databases of releases 0.3.0 and 0.4.0', () => {
+  it('has the databases of releases 0.3.0, 0.4.0 and 0.6.0', () => {
     expect(FIXTURES.map((fixture) => fixture.release)).toEqual(
-      expect.arrayContaining(['0.3.0', '0.4.0']),
+      expect.arrayContaining(['0.3.0', '0.4.0', '0.6.0']),
     );
   });
 
@@ -297,6 +310,41 @@ describe('Development Guidelines 8.2 no data lost by updates', () => {
       db.close();
     });
 
+    it('I6-A: keeps its settings, else starts with the defaults, locks "Ich hasse Catan!" during its match and changes no record', async () => {
+      const db = await openReleased(fixture);
+      const settings = createSettingsService({
+        store: createDexieSettingsStore(db),
+        clock: fixedClock('2026-12-18T20:00:00.000Z'),
+      });
+      const before = await userDataOf(db);
+      const stateEntry = await db.meta.get('state');
+      const stateBefore = stateEntry?.key === 'state' ? stateEntry.value : {};
+
+      const settingsBefore = { ...DEFAULT_SETTINGS, ...settingsIn(fixture) };
+      expect(await settingsRepository(db).get()).toEqual(settingsBefore);
+      expect(await settings.change({ hidesCatan: true })).toEqual({
+        ok: false,
+        error: 'session-active',
+      });
+      await db.session.clear();
+      expect(
+        await settings.change({ hidesCatan: true, theme: 'felt', accent: null }),
+      ).toMatchObject({ ok: true });
+
+      expect(await settingsRepository(db).get()).toEqual({
+        ...settingsBefore,
+        hidesCatan: true,
+        theme: 'felt',
+        accent: null,
+      });
+      expect(await userDataOf(db)).toEqual(before);
+      expect((await db.meta.get('state'))?.value).toEqual({
+        ...stateBefore,
+        lastSettingsChangeAt: '2026-12-18T20:00:00.000Z',
+      });
+      db.close();
+    });
+
     it('I4-E: its full backup imports into empty data completely and into itself without change', async () => {
       const db = await openReleased(fixture);
       await db.session.clear();
@@ -322,7 +370,7 @@ describe('Development Guidelines 8.2 no data lost by updates', () => {
         const prepared = await service.open(source);
         if (!prepared.ok) throw new Error(prepared.error);
         expect(service.analyze(prepared.value, SELECT_ALL, NO_DECISIONS).questions).toEqual([]);
-        return service.commit(prepared.value, SELECT_ALL, NO_DECISIONS);
+        return service.commit(prepared.value, SELECT_ALL, NO_DECISIONS, false);
       };
 
       const before = await userDataOf(db);

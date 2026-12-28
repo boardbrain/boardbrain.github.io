@@ -29,6 +29,6 @@
   background: radial-gradient(
     circle at 50% 42%,
     var(--color-game-letter-glow) 0%,
-    var(--color-card-paper-low) 72%
+    var(--color-game-letter-low) 72%
   );
 }

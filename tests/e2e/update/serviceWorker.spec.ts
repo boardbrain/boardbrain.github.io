@@ -13,10 +13,12 @@ import {
   openContext,
   openDevice,
   reloadInto,
+  runningBuild,
   startPages,
   storedPersons,
   storePerson,
   waitForControl,
+  waitUntilInstalled,
   type PagesServer,
 } from './harness';
 
@@ -46,14 +48,7 @@ test('R1: from 0.3.1 the new build waits until the app was closed, then runs wit
   });
   // Closing the app while the new build is still installing drops the installation; the browser
   // installs it again at the next start (WebKit, 05.12.2026). Here it waits until installed.
-  await page.waitForFunction(
-    async () => {
-      const registration = await navigator.serviceWorker.getRegistration();
-      return registration?.installing === null && registration.waiting?.state === 'installed';
-    },
-    undefined,
-    { polling: 250 },
-  );
+  await waitUntilInstalled(page);
   await page.reload();
   // The service worker of 0.3.1 cannot switch on command; the new one waits as before.
   expect(await buildOf(page)).toBe('');
@@ -62,14 +57,16 @@ test('R1: from 0.3.1 the new build waits until the app was closed, then runs wit
   // build when it closes and installs it again at the next start (05.12.2026); then it takes
   // one more start, as it did with the service worker of 0.3.x.
   const newBuild = await buildIdOf('a');
-  for (let start = 1; start <= 3 && (await buildOf(page)) !== newBuild; start += 1) {
+  // When the new service worker takes over the open page, the app loads anew on its own (R6); a
+  // read in that moment finds no build yet, so the result is polled (18.12.2026, Chromium).
+  for (let start = 1; start <= 3 && (await runningBuild(page)) !== newBuild; start += 1) {
     await device.restart();
     page = await openApp(device.context);
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
     await page.waitForTimeout(1000);
     await page.reload();
   }
-  expect(await buildOf(page)).toBe(newBuild);
+  await expect.poll(() => runningBuild(page), { timeout: 10_000 }).toBe(newBuild);
   await expectStatus(page, { active: await buildIdOf('a'), latest: await buildIdOf('a') });
   expect(await storedPersons(page)).toEqual(['Person A']);
   // The cache of 0.3.1 is gone, the one of the new build and the pointer stay.

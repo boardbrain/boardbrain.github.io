@@ -57,6 +57,27 @@ export type PagesServer = {
 };
 
 /**
+ * The highest port browsers refuse to open ("restricted network port", Fetch Standard "bad port").
+ */
+const HIGHEST_RESTRICTED_PORT = 10_080;
+
+/**
+ * Lets `server` listen on a free port the browsers open and returns it. The system chooses the
+ * port; on Windows it may be any from 1024 on, once it was the restricted 6000 (27.12.2026).
+ */
+async function listenOnOpenPort(server: http.Server): Promise<number> {
+  for (;;) {
+    await new Promise<void>((resolve) => server.listen(0, 'localhost', resolve));
+    const address = server.address();
+    const port = typeof address === 'object' && address !== null ? address.port : 0;
+    if (port > HIGHEST_RESTRICTED_PORT) {
+      return port;
+    }
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+/**
  * Starts the server with `build` deployed. Like GitHub Pages it lets the browser keep every file
  * for 10 minutes (`Cache-Control: max-age=600`), so a test sees the HTTP cache of C-G-2.
  */
@@ -82,9 +103,7 @@ export async function startPages(build: BuildName): Promise<PagesServer> {
       },
     );
   });
-  await new Promise<void>((resolve) => server.listen(0, 'localhost', resolve));
-  const address = server.address();
-  const port = typeof address === 'object' && address !== null ? address.port : 0;
+  const port = await listenOnOpenPort(server);
   return {
     url: `http://localhost:${String(port)}/`,
     deploy(next) {
@@ -151,6 +170,19 @@ export function buildOf(page: Page): Promise<string> {
 }
 
 /**
+ * The build a page runs; empty while it loads anew, which the app does on its own after a switch
+ * or when a new service worker takes over (R6). Read it with `expect.poll` where that can happen.
+ */
+export async function runningBuild(page: Page): Promise<string> {
+  try {
+    return await buildOf(page);
+  } catch {
+    // Still loading: no build yet.
+    return '';
+  }
+}
+
+/**
  * Loads the page anew and waits until it runs `build`. The app loads anew by itself once the
  * service worker serves another build (R6), so the reload of the test may be cut off by it; then
  * the page is checked until the load of the app is through.
@@ -162,19 +194,7 @@ export async function reloadInto(page: Page, build: BuildName): Promise<void> {
     // The app loaded anew at the same moment; what counts is the build that runs afterwards.
   }
   const expected = await buildIdOf(build);
-  await expect
-    .poll(
-      async () => {
-        try {
-          return await buildOf(page);
-        } catch {
-          // Still loading: no build yet.
-          return '';
-        }
-      },
-      { timeout: 20_000 },
-    )
-    .toBe(expected);
+  await expect.poll(() => runningBuild(page), { timeout: 20_000 }).toBe(expected);
 }
 
 /** Identifier of a test build as written into its `build-info.json`. */
@@ -266,18 +286,43 @@ export async function lookForUpdate(page: Page): Promise<void> {
  * may stay unseen for a long time under load (measured 05.12.2026).
  */
 async function waitUntilSettled(page: Page): Promise<void> {
-  await page.waitForFunction(
-    async () => {
+  await expect
+    .poll(() => workerStates(page), { timeout: 20_000, intervals: [250] })
+    .toEqual({ installing: null, waiting: null, active: 'activated' });
+}
+
+/** Waits until a new service worker is installed and waits for the app to be closed (0.3.x). */
+export async function waitUntilInstalled(page: Page): Promise<void> {
+  await expect
+    .poll(() => workerStates(page), { timeout: 20_000, intervals: [250] })
+    .toMatchObject({ installing: null, waiting: 'installed' });
+}
+
+type WorkerStates = {
+  readonly installing: string | null;
+  readonly waiting: string | null;
+  readonly active: string | null;
+};
+
+// The states of the service workers; null while the page loads anew. Read with `expect.poll`:
+// `page.waitForFunction` does not await an asynchronous condition, its promise counts as true at
+// once (measured 27.12.2026).
+async function workerStates(page: Page): Promise<WorkerStates | null> {
+  try {
+    return await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.getRegistration();
-      return (
-        registration?.installing === null &&
-        registration.waiting === null &&
-        registration.active?.state === 'activated'
-      );
-    },
-    undefined,
-    { polling: 250 },
-  );
+      return registration === undefined
+        ? null
+        : {
+            installing: registration.installing?.state ?? null,
+            waiting: registration.waiting?.state ?? null,
+            active: registration.active?.state ?? null,
+          };
+    });
+  } catch {
+    // Still loading: nothing to read yet.
+    return null;
+  }
 }
 
 /** Waits until the service worker reports `expected` builds. */

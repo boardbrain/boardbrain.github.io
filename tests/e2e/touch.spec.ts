@@ -21,10 +21,32 @@ function longPress(locator: Locator, pointerType: string): Promise<boolean> {
   }, pointerType);
 }
 
-function pressValue(locator: Locator): Promise<number> {
-  return locator.evaluate((element) =>
-    Number(getComputedStyle(element).getPropertyValue('--press') || '0'),
+// How far a control is pressed or under the mouse pointer, from 0 to 1 (Pressable.module.css).
+function valueOf(locator: Locator, name: '--press' | '--hover'): Promise<number> {
+  return locator.evaluate(
+    (element, property) => Number(getComputedStyle(element).getPropertyValue(property) || '0'),
+    name,
   );
+}
+
+function pressValue(locator: Locator): Promise<number> {
+  return valueOf(locator, '--press');
+}
+
+// The look that a control must not change while it cannot be used.
+function lookOf(locator: Locator): Promise<string> {
+  return locator.evaluate((element) => {
+    const { boxShadow, filter, translate, cursor } = getComputedStyle(element);
+    return [boxShadow, filter, translate, cursor].join(' | ');
+  });
+}
+
+// Moves the mouse onto the middle of a control, also of a disabled one.
+async function pointAt(page: Page, control: Locator): Promise<void> {
+  const box = await control.boundingBox();
+  expect(box).not.toBeNull();
+  if (box === null) return;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 }
 
 // K-29: presses the control and, while the finger is down, removes what lay under it, as a label
@@ -120,5 +142,67 @@ test.describe('K-4 Touch behaviour in the whole app', () => {
 
     await tapWhileContentLeaves(page, page.getByRole('button', { name: 'Zurück' }));
     await expect(page.getByRole('list', { name: 'Alle Personen' })).toBeVisible();
+  });
+});
+
+test.describe('NFA-GB-04 answer to the mouse pointer (design I6-D H1)', () => {
+  test('cards rise and buttons shimmer under the pointer, with the hand as pointer', async ({
+    page,
+  }) => {
+    const card = await openPersonsWithAnna(page);
+    const back = page.getByRole('button', { name: 'Zurück' });
+
+    for (const control of [card, back]) {
+      expect(await computed(control, 'cursor')).toBe('pointer');
+      await pointAt(page, control);
+      await expect.poll(() => valueOf(control, '--hover')).toBe(1);
+      await page.mouse.move(0, 0);
+      await expect.poll(() => valueOf(control, '--hover')).toBe(0);
+    }
+
+    await pointAt(page, card);
+    await expect.poll(() => computed(card, 'translate')).toBe('0px -2px');
+    // Pressing takes over: the lift of the pressed state, not both added up.
+    await page.mouse.down();
+    await expect.poll(() => computed(card, 'translate')).toBe('0px -3px');
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+    await expect.poll(() => computed(card, 'translate')).toMatch(/^(none|0px|0px 0px)$/);
+  });
+
+  test('nothing stays raised after a tap with a finger', async ({ page, hasTouch }) => {
+    test.skip(!hasTouch, 'only devices with a touchscreen');
+    await openPersonsWithAnna(page);
+    const search = page.getByRole('button', { name: 'Personen suchen' });
+    const tab = page.getByRole('button', { name: 'Zurück' });
+
+    await search.tap();
+    await expect(page.getByRole('searchbox')).toBeVisible();
+    await tab.evaluate((element) => {
+      element.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }));
+    });
+    await page.waitForTimeout(250);
+
+    expect(await valueOf(tab, '--hover')).toBe(0);
+  });
+
+  test('a greyed out and a locked button stay calm', async ({ page }) => {
+    await page.goto('/#/verwaltung/personen');
+    const save = page.getByRole('button', { name: 'Speichern' });
+    await expect(save).toHaveAttribute('aria-disabled', 'true');
+    const before = await lookOf(save);
+    expect(before).toContain('default');
+
+    await pointAt(page, save);
+    await page.waitForTimeout(250);
+    expect(await lookOf(save)).toBe(before);
+
+    // Locked while the pointer rests on it: the shimmer goes, too.
+    await page.getByLabel('Name').fill('Anna');
+    await expect.poll(() => lookOf(save)).not.toBe(before);
+    await save.evaluate((element) => {
+      element.setAttribute('disabled', '');
+    });
+    expect(await lookOf(save)).toMatch(/^[^|]*(\/ 0\)|, 0\))[^|]*\|/);
   });
 });

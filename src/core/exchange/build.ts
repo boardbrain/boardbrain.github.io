@@ -7,6 +7,7 @@ import {
   type Match,
 } from '@/core/model';
 import { sortMatches } from '@/core/results';
+import type { AppSettings } from '@/core/settings';
 import { assert, err, ok, type Result } from '@/core/shared';
 import {
   CURRENT_FORMAT_VERSION,
@@ -53,19 +54,20 @@ function envelope(context: ExportContext): Omit<DataOnlyFile, 'scope' | 'data'> 
 }
 
 /**
- * A full backup with all user data, the settings and the state of reminders (US-EI-01 AK-1,
+ * A full backup with all user data, all settings and the state of reminders (US-EI-01 AK-1,
  * FA-EI-09). It never contains snapshots or a running match (AK-2): they are not user data.
  */
 export function buildFullBackup(
   data: UserData,
   context: ExportContext,
   appState: ExportAppState,
+  settings: AppSettings,
 ): FullBackupFile {
   return {
     ...envelope(context),
     scope: { type: 'full' },
     data: ordered(data),
-    settings: {},
+    settings: { ...settings },
     appState,
   };
 }

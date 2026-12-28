@@ -1,3 +1,6 @@
+import { isCatanOnly } from '@/games/catan';
+import { SettingHint } from '@/ui/views/settings/SettingHint';
+import { useHidesCatan } from '@/ui/views/settings/useHidesCatan';
 import { useId, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
@@ -36,6 +39,7 @@ import overview from './Overview.module.css';
 import styles from './GroupView.module.css';
 import tabbed from './TabbedPage.module.css';
 import { PressableLink } from '@/ui/components/Pressable';
+import { Initial } from '@/ui/components/Initial';
 import { useArchiveFlow } from './ArchiveFlow';
 
 const CHEVRON_SIZE = 18;
@@ -94,7 +98,7 @@ function seatsOf(group: Group, persons: readonly Person[]): TableSeat[] {
     return {
       id: member.personId,
       label: t('gruppen.platz', { name, farbe: t(`farben.${member.groupColor}`) }),
-      initial: name.charAt(0),
+      name,
       groupColor: member.groupColor,
     };
   });
@@ -186,7 +190,7 @@ function MemberRow({
           style={{ background: `var(--color-group-${member.groupColor})` }}
           aria-hidden="true"
         >
-          {name.charAt(0)}
+          <Initial name={name} />
         </span>
         <span className={overview.rowText}>
           <strong className={overview.rowTitle}>{name}</strong>
@@ -255,6 +259,9 @@ function GroupPage({
   const highlight = highlightOf(location.state);
   const binding = bindingLongLabel(group, customGames);
   const archivedGame = archivedGameOf(group, customGames);
+  // US-SP-05 AK-5, design I6-B T2: at a table "Nur Catan" nothing new begins while Catan is
+  // hidden; its results stay.
+  const isCatanHidden = useHidesCatan() === true && isCatanOnly(group.binding);
   const count = group.members.length;
   const selectTab = (key: TableTab): void => {
     // The tab is part of the address, so the back key from a result returns to it; switching
@@ -270,7 +277,8 @@ function GroupPage({
         // SW4: "Ergebnis eintragen" as a round plus in the head, in every tab (US-ER-01 AK-1);
         // not at an archived table or one whose game is archived (US-VW-03 AK-1, US-VW-04 AK-6).
         !group.archived &&
-        archivedGame === null && (
+        archivedGame === null &&
+        !isCatanHidden && (
           <PressableLink
             to={`${groupHref(group.id)}/ergebnis`}
             className={styles.plus}
@@ -313,6 +321,9 @@ function GroupPage({
               href={`/verwaltung/spiele/${archivedGame.id}`}
               hasIcon
             />
+          )}
+          {isCatanHidden && !group.archived && (
+            <SettingHint text={t('einstellungen.nurCatan')} setting="hidesCatan" isBox />
           )}
           {/* Design I5-B Q1: "Bearbeiten · Archivieren", "Tisch löschen" below. */}
           <ManageActions

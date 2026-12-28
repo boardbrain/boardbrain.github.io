@@ -6,8 +6,10 @@ import styles from './Unfold.module.css';
 // Clipped only while moving, so a focus ring or a golden nudge inside is not cut off once open.
 // `transitionEnd` did not take the clipping back reliably (PO 25.11.2026: the nudge of "Neue
 // Person" was cut off); the panel lifts it itself when it has opened.
+// `clip` and not `hidden`: a hidden panel can still be scrolled inside, by the browser when a field
+// in it takes the focus. It jumped back once open, and a tap in between was lost (#132).
 const VARIANTS = {
-  closed: { height: 0, opacity: 0, overflow: 'hidden' },
+  closed: { height: 0, opacity: 0, overflow: 'clip' },
   open: { height: 'auto', opacity: 1 },
 };
 const TRANSITION = { duration: 0.2, ease: 'easeOut' } as const;
@@ -77,7 +79,7 @@ function Panel({
       inert={!isPresent}
       onAnimationStart={(definition) => {
         if (definition === 'closed' && ref.current !== null) {
-          ref.current.style.overflow = 'hidden';
+          ref.current.style.overflow = 'clip';
         }
       }}
       onAnimationComplete={(definition) => {

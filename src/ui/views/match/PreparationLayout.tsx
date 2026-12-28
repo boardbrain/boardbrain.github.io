@@ -5,6 +5,7 @@ import { useCurrentSession, useGroup } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { MatchDialog } from './MatchDialog';
 import type { MatchPreparation } from './preparation';
+import { useHidesCatan } from '@/ui/views/settings/useHidesCatan';
 
 /**
  * What the pages of the preparation share (ADR-029): the preparation, once a table is chosen.
@@ -29,7 +30,8 @@ export function PreparationLayout(): React.JSX.Element | null {
   const [isEnding, startTransition] = useTransition();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  if (current === undefined) {
+  const isCatanHidden = useHidesCatan();
+  if (current === undefined || isCatanHidden === undefined) {
     return null;
   }
   if (current.status === 'unsupported') {
@@ -37,6 +39,11 @@ export function PreparationLayout(): React.JSX.Element | null {
   }
   const context: PreparationContext = { preparation, setPreparation };
   if (current.status === 'none') {
+    // L8, US-SP-05 AK-3: an old address to the Catan steps leads to the game list, which says
+    // why Catan is missing.
+    if (isCatanHidden && pathname !== '/partie/neu') {
+      return <Navigate to="/partie/neu" replace />;
+    }
     return <Outlet context={context} />;
   }
   // The question stands over the game choice. The later pages lead to the match, as right after

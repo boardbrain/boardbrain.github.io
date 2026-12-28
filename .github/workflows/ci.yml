@@ -104,12 +104,12 @@ jobs:
 
   # Runs in the official Playwright image: browsers and their system packages are preinstalled,
   # so no download and no apt-get (which has hung on the runners before).
-  # K-7: the tests are split across three runners that work at the same time, one per device form,
-  # each with Chromium and WebKit. Playwright's --shard splits by test count in project order, which
-  # put all Chromium projects in one half and all slower WebKit projects in the other (3.7 vs 7.9
-  # minutes). Every test still runs on every device.
+  # The tests are split across runners that work at the same time, one per device form (K-7) and
+  # browser. Each runs only two browsers at once (workers in playwright.config.ts): four on one
+  # runner were no faster, but every test took twice as long and came close to its time limit
+  # (24.12.2026, Architecture 14.5). Every test still runs on every device.
   e2e-form:
-    name: e2e ${{ matrix.form }}
+    name: e2e ${{ matrix.browser }}-${{ matrix.form }}
     needs: [changes, playwright-version]
     # Run even if playwright-version failed: the job e2e below then fails as well, because a
     # missing version yields an invalid image. K-8: do not start for documentation only; the
@@ -121,14 +121,21 @@ jobs:
       # All runners always finish, so a failure shows all failing tests at once.
       fail-fast: false
       matrix:
-        # Each form must match the project names chromium-<form> and webkit-<form> in
+        # Browser and form together must match the project names <browser>-<form> in
         # playwright.config.ts; a project missing here would not run on GitHub. "update" runs the
         # update with real builds (Architecture 11.6); its project update-builds builds them first.
+        browser: [chromium, webkit]
         form: [phone, tablet, tablet-landscape, update]
     container:
       image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
       # Run as the runner user, as recommended by Playwright for GitHub Actions
       options: --user 1001
+    env:
+      # WebKit on Linux draws through OpenGL, which without a graphics card runs on the processor and
+      # compiles every effect (shadow, gradient, filter) when it is first needed. In a fresh container
+      # the pages stood still for up to 7 s each time (K-30). Drawn directly on the processor there is
+      # nothing to compile. Measured in this container on 24.12.2026 (Architecture 14.5).
+      WEBKIT_SKIA_ENABLE_CPU_RENDERING: '1'
     steps:
       - uses: actions/checkout@v7
       # The image ships its own Node.js; the project needs the version from .nvmrc
@@ -138,12 +145,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm run test:e2e -- --project=chromium-${{ matrix.form }} --project=webkit-${{ matrix.form }}
+      - run: npm run test:e2e -- --project=${{ matrix.browser }}-${{ matrix.form }}
       - name: Keep report on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report-${{ matrix.form }}
+          name: playwright-report-${{ matrix.browser }}-${{ matrix.form }}
           path: playwright-report/
           retention-days: 7
 

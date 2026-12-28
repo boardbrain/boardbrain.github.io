@@ -9,7 +9,11 @@
   min-width: 0;
   padding: 12px 10px;
   text-align: center;
-  background: linear-gradient(160deg, var(--color-surface-overlay), var(--color-surface-raised));
+  background: linear-gradient(
+    160deg,
+    var(--color-surface-overlay-solid),
+    var(--color-surface-raised-solid)
+  );
   border: 1px solid var(--color-border);
   border-radius: 14px;
   box-shadow: 0 6px 18px var(--color-shadow);
@@ -52,7 +56,7 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  color: var(--color-surface-raised);
+  color: var(--color-surface-raised-solid);
   background: var(--color-status-ok);
   border-radius: 50%;
 }
@@ -66,7 +70,7 @@
   font-size: 11px;
   font-weight: 800;
   color: var(--color-surface);
-  border: 2px solid var(--color-surface-raised);
+  border: 2px solid var(--color-surface-raised-solid);
   border-radius: 50%;
 }
 

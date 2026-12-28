@@ -1,11 +1,13 @@
-import { animate, useReducedMotion } from 'motion/react';
+import { useReducedMotion } from 'motion/react';
 import { useEffect, useEffectEvent, useRef, type Ref } from 'react';
 import type { CustomGame, Group, Match, MatchId, Person } from '@/core/model';
 import { t } from '@/i18n/t';
 import { useMatchesOfGroup } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { ChevronIcon, TrophyIcon } from '@/ui/components/Icons';
+import { lightUp } from '@/ui/components/lightUp';
 import { PressableLink } from '@/ui/components/Pressable';
+import { Initial } from '@/ui/components/Initial';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
 import { MatchFilter } from '@/ui/views/statistics/MatchFilter';
 import { dayHeading, daysNewestFirst, gameNameOf, winnerText } from './resultList';
@@ -16,8 +18,6 @@ import { useToday } from '@/ui/views/games/useToday';
 const CHEVRON_SIZE = 18;
 const BADGE_SIZE = 12;
 const MAX_COINS = 3;
-// HL1: the new entry lights up golden once and fades (design I3-C, Product Owner 23.11.2026).
-const LIGHT_UP = { duration: 2.2, times: [0, 0.2, 1], ease: 'easeOut' as const };
 
 /**
  * Address of a result of a table.
@@ -66,11 +66,7 @@ export function GroupResults({
     if (row === null) {
       return;
     }
-    row.scrollIntoView({ block: 'center', behavior: isReduced ? 'auto' : 'smooth' });
-    const gold = getComputedStyle(row).getPropertyValue('--color-accent-text').trim();
-    if (!isReduced && gold !== '') {
-      void animate(row, { backgroundColor: [`${gold}00`, `${gold}33`, `${gold}00`] }, LIGHT_UP);
-    }
+    lightUp(row, isReduced);
     markShown();
   }, [highlight, isLoaded, isReduced]);
 
@@ -86,7 +82,7 @@ export function GroupResults({
   }
   return (
     <div className={styles.filtered}>
-      <MatchFilter matches={matches} customGames={customGames}>
+      <MatchFilter matches={matches} customGames={customGames} isList>
         {(selection) => (
           <ResultDays
             ref={listRef}
@@ -274,7 +270,7 @@ export function WinnerCoins({
             className={styles.coin}
             style={color === undefined ? undefined : { background: `var(--color-group-${color})` }}
           >
-            {nameOf(personId).charAt(0)}
+            <Initial name={nameOf(personId)} />
           </span>
         );
       })}

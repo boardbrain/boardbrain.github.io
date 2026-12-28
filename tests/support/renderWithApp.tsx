@@ -8,7 +8,7 @@ import {
   type RouteObject,
 } from 'react-router';
 import { onTestFinished } from 'vitest';
-import type { Clock, FileDelivery, UpdateChannel, UpdateNote } from '@/app/ports';
+import type { Clock, FileDelivery, ScreenKeeper, UpdateChannel, UpdateNote } from '@/app/ports';
 import { createBackupService, type BackupService } from '@/app/services/backupService';
 import { createErrorLogService } from '@/app/services/errorLogService';
 import { createExportService } from '@/app/services/exportService';
@@ -17,6 +17,7 @@ import { createMasterDataService, type MasterDataService } from '@/app/services/
 import { createResultService } from '@/app/services/resultService';
 import { createScorePadService, type ScorePadService } from '@/app/services/scorePadService';
 import { createSessionService, type SessionService } from '@/app/services/sessionService';
+import { createSettingsService } from '@/app/services/settingsService';
 import { createUpdateService, type ThisBuild } from '@/app/services/updateService';
 import { createDexieBackupStore } from '@/infra/db/backupStore';
 import type { BoardBrainDb } from '@/infra/db/database';
@@ -25,8 +26,10 @@ import { createDexieMasterDataStore } from '@/infra/db/masterDataStore';
 import { createDexieResultStore } from '@/infra/db/resultStore';
 import { createDexieScorePadStore } from '@/infra/db/scorePadStore';
 import { createDexieSessionStore } from '@/infra/db/sessionStore';
+import { createDexieSettingsStore } from '@/infra/db/settingsRepositories';
 import { isStorageFullError } from '@/infra/db/storageFull';
 import type { InstallPrompt } from '@/infra/platform/installPrompt';
+import { createLookPainter } from '@/infra/platform/look';
 import type { PlatformInfo } from '@/infra/platform/platform';
 import { createStorageProtection, type StorageManagerLike } from '@/infra/platform/storage';
 import { AppDependenciesProvider } from '@/ui/AppDependencies';
@@ -57,6 +60,8 @@ type RenderOptions = {
   readonly platform?: PlatformInfo;
   /** The install dialog of the browser; by default never offered. */
   readonly installPrompt?: InstallPrompt;
+  /** Keeping the screen on; by default supported and never refused. */
+  readonly screenKeeper?: ScreenKeeper;
   /** The service worker; by default none of the new kind, so no update is offered. */
   readonly updateChannel?: UpdateChannel;
   /** The build of the app; by default `id-a`, version 0.4.a. */
@@ -74,6 +79,13 @@ const NO_INSTALL_PROMPT: InstallPrompt = {
   canPrompt: () => false,
   onChange: () => () => undefined,
   prompt: () => Promise.resolve('unavailable'),
+};
+
+const WILLING_SCREEN: ScreenKeeper = {
+  isSupported: true,
+  keepOn: () => () => undefined,
+  isRefused: () => false,
+  onChange: () => () => undefined,
 };
 
 const PERSISTENT_STORAGE: StorageManagerLike = {
@@ -98,6 +110,7 @@ export function renderWithApp(
     storage = PERSISTENT_STORAGE,
     platform = INSTALLED_CHROME,
     installPrompt = NO_INSTALL_PROMPT,
+    screenKeeper = WILLING_SCREEN,
     updateChannel = new FakeChannel(),
     build = TEST_BUILD,
     updateNote = null,
@@ -183,6 +196,10 @@ export function renderWithApp(
           supportedGameNames: SUPPORTED_GAME_NAMES,
           isStorageFull: isStorageFullError,
         }),
+        settings: createSettingsService({
+          store: createDexieSettingsStore(db),
+          clock: fixedClock(),
+        }),
         rng: new SeededRandomSource(seed + 1),
         errorLog: createErrorLogService({
           store: createDexieErrorLogStore(db),
@@ -192,6 +209,8 @@ export function renderWithApp(
         storage: createStorageProtection(storage),
         platform,
         installPrompt,
+        screenKeeper,
+        look: createLookPainter(),
         updates: createUpdateService({
           channel: updateChannel,
           notes: new FakeNotes(),

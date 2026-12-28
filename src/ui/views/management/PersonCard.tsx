@@ -4,6 +4,7 @@ import styles from './PersonCard.module.css';
 import { cardParts } from '@/ui/components/CardGrid';
 import { cx } from '@/ui/components/classNames';
 import { PressableLink } from '@/ui/components/Pressable';
+import { Initial } from '@/ui/components/Initial';
 
 // At most this many colour dots; with more tables one less plus "+n", so they fit in one line.
 const MAX_DOTS = 5;
@@ -37,7 +38,7 @@ export function PersonCard({ person, tables }: PersonCardProps): React.JSX.Eleme
         {tables.length}
       </span>
       <span className={styles.initial} aria-hidden="true">
-        {person.name.charAt(0)}
+        <Initial name={person.name} />
       </span>
       <span className={styles.name}>{person.name}</span>
       {/* Also without tables, so every card has the same rows (layout K3). */}

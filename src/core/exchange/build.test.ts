@@ -30,6 +30,7 @@ import {
   type PartialScope,
   type UserData,
 } from './index';
+import { DEFAULT_SETTINGS } from '@/core/settings';
 
 const CONTEXT: ExportContext = { appVersion: '0.4.0', exportedAt: '2026-12-03T20:15:00.000Z' };
 
@@ -57,7 +58,12 @@ function exported(scope: PartialScope): DataOnlyFile {
 describe('US-EI-01 full backup', () => {
   it('AK-1: contains every record, the settings, the state of reminders and the format version', () => {
     const data = sampleUserData();
-    const file = buildFullBackup(data, CONTEXT, { lastFullBackupAt: '2026-11-01T10:00:00.000Z' });
+    const file = buildFullBackup(
+      data,
+      CONTEXT,
+      { lastFullBackupAt: '2026-11-01T10:00:00.000Z' },
+      DEFAULT_SETTINGS,
+    );
 
     expect(file).toMatchObject({
       format: 'boardbrain-export',
@@ -65,7 +71,7 @@ describe('US-EI-01 full backup', () => {
       appVersion: '0.4.0',
       exportedAt: CONTEXT.exportedAt,
       scope: { type: 'full' },
-      settings: {},
+      settings: DEFAULT_SETTINGS,
       appState: { lastFullBackupAt: '2026-11-01T10:00:00.000Z' },
     });
     expect(ids(file.data)).toEqual(ids(data));
@@ -73,7 +79,7 @@ describe('US-EI-01 full backup', () => {
   });
 
   it('AK-2: holds only user data, never snapshots or a running match', () => {
-    const file = buildFullBackup(sampleUserData(), CONTEXT, {});
+    const file = buildFullBackup(sampleUserData(), CONTEXT, {}, DEFAULT_SETTINGS);
 
     expect(Object.keys(file).toSorted()).toEqual(
       [
@@ -91,7 +97,7 @@ describe('US-EI-01 full backup', () => {
   });
 
   it('orders persons, tables and games by name and matches oldest first', () => {
-    const file = buildFullBackup(sampleUserData(), CONTEXT, {});
+    const file = buildFullBackup(sampleUserData(), CONTEXT, {}, DEFAULT_SETTINGS);
 
     expect(file.data.persons.map((person) => person.name)).toEqual([
       'Anna',
@@ -114,9 +120,14 @@ describe('US-EI-01 full backup', () => {
   });
 
   it('is read back unchanged (NFA-DH-04)', () => {
-    const file = buildFullBackup(sampleUserData(), CONTEXT, {
-      reminderSnoozedUntil: CONTEXT.exportedAt,
-    });
+    const file = buildFullBackup(
+      sampleUserData(),
+      CONTEXT,
+      {
+        reminderSnoozedUntil: CONTEXT.exportedAt,
+      },
+      DEFAULT_SETTINGS,
+    );
 
     expect(
       readExportFile(JSON.parse(JSON.stringify(file)), { builtInGameIds: BUILT_IN_GAME_IDS }),

@@ -136,7 +136,7 @@ export function createUpdateService(deps: UpdateServiceDependencies): UpdateServ
           return err('session-active');
         }
         if (shouldTakeSnapshot) {
-          await takeSnapshot(repositories, 'before-update', deps);
+          await takeSnapshot(repositories, { reason: 'before-update', at: deps.clock.now() }, deps);
         }
         return ok(undefined);
       });
@@ -172,7 +172,7 @@ export function createUpdateService(deps: UpdateServiceDependencies): UpdateServ
   async function trySnapshot(): Promise<void> {
     try {
       await store.transaction(async (repositories) => {
-        await takeSnapshot(repositories, 'before-update', deps);
+        await takeSnapshot(repositories, { reason: 'before-update', at: deps.clock.now() }, deps);
       });
     } catch (error: unknown) {
       report(error);
@@ -207,7 +207,7 @@ export function createUpdateService(deps: UpdateServiceDependencies): UpdateServ
       if (!(await channel.switchTo(offer.cache))) {
         return err('switch-refused');
       }
-      reloadAfter(true, { kind: 'updated', version: offer.to });
+      reloadAfter(true, { kind: 'updated', version: offer.to, from: build.version });
       return ok(undefined);
     },
 
@@ -228,6 +228,7 @@ export function createUpdateService(deps: UpdateServiceDependencies): UpdateServ
       return reloadAfter(await channel.switchTo(latest.cache), {
         kind: 'updated',
         version: latest.to,
+        from: build.version,
       });
     },
 

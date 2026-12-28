@@ -196,18 +196,15 @@ export function CountUp({
  */
 export function GrowBar({
   share,
-  isVertical = false,
   className,
 }: {
   readonly share: number;
-  readonly isVertical?: boolean;
   readonly className?: string | undefined;
 }): React.JSX.Element {
   const ref = useRef<HTMLSpanElement>(null);
   const previous = useRef(0);
   const isReduced = useReducedMotion() === true;
   const scale = Math.max(0, Math.min(1, share));
-  const axis = isVertical ? 'scaleY' : 'scaleX';
   // Motion (external system) moves the bar.
   useEffect(() => {
     const element = ref.current;
@@ -219,21 +216,21 @@ export function GrowBar({
     return whenVisible(
       element,
       () => {
-        element.style.transform = `${axis}(${String(from)})`;
+        element.style.transform = `scaleX(${String(from)})`;
       },
       () => {
-        const controls = animate(element, { [axis]: [from, scale] }, GROW);
+        const controls = animate(element, { scaleX: [from, scale] }, GROW);
         return () => {
           controls.stop();
         };
       },
     );
-  }, [scale, axis, isReduced]);
+  }, [scale, isReduced]);
   return (
     <span
       ref={ref}
-      className={cx(isVertical ? styles.fillVertical : styles.fill, className)}
-      style={{ transform: `${axis}(${String(scale)})` }}
+      className={cx(styles.fill, className)}
+      style={{ transform: `scaleX(${String(scale)})` }}
     />
   );
 }

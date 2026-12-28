@@ -49,3 +49,37 @@ test.describe('K-24 muted errors of foreign scripts', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeAttached();
   });
 });
+
+test.describe('Development Guidelines 7.2 notices of the browser', () => {
+  // On GitHub WebKit once sent it on its own while the test went from page to page (24.12.2026).
+  test('a size that changes while a ResizeObserver answers leaves the app as it is', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeAttached();
+
+    // A real one: the answer to the inner size changes the outer one, which has to wait a frame.
+    const notice = await page.evaluate(
+      () =>
+        new Promise<string>((resolve) => {
+          window.addEventListener('error', (event) => {
+            resolve(event.message);
+          });
+          const outer = document.createElement('div');
+          const inner = document.createElement('div');
+          outer.append(inner);
+          outer.style.width = '100px';
+          document.body.append(outer);
+          const observer = new ResizeObserver(() => {
+            outer.style.width = '200px';
+          });
+          observer.observe(outer);
+          observer.observe(inner);
+        }),
+    );
+    expect(notice).toMatch(/^ResizeObserver loop/);
+
+    await expect(page.getByRole('heading', { name: 'Etwas ist schiefgelaufen' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeAttached();
+  });
+});

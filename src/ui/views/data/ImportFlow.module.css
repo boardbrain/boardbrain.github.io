@@ -78,7 +78,6 @@
 }
 
 .primary:disabled {
-  cursor: default;
   opacity: 0.45;
 }
 
@@ -223,7 +222,7 @@
   place-items: center;
   width: 64px;
   height: 64px;
-  color: var(--color-surface-raised);
+  color: var(--color-surface-raised-solid);
   background: var(--color-status-ok);
   border-radius: 50%;
 }
@@ -231,4 +230,23 @@
 .doneHead {
   margin: 0;
   font-size: 1.1rem;
+}
+
+/* Design I6-B I1: the question about the settings of a full backup in "Das passiert". */
+.settings {
+  gap: 6px;
+}
+
+.settingsChoice {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+.settingsWarning {
+  font-weight: 700;
+  color: var(--color-status-warning);
+}
+
+.settingsNote {
+  color: var(--color-text-muted);
 }

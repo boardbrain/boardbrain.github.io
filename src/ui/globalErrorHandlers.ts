@@ -10,9 +10,19 @@ function isMutedForeignError(event: ErrorEvent): boolean {
 }
 
 /**
+ * A notice of the browser, not an error: a size changed while a ResizeObserver was answering, so
+ * the browser tells it one frame later. Nothing is lost, but the notice arrives as an `error`
+ * event without an error object and would put the error screen over the app.
+ */
+function isResizeObserverNotice(event: ErrorEvent): boolean {
+  const error: unknown = event.error;
+  return (error === null || error === undefined) && event.message.startsWith('ResizeObserver loop');
+}
+
+/**
  * Reports all errors that no error boundary catches: `error` and `unhandledrejection`
- * (Development Guidelines 7.2), except muted errors of foreign scripts. Returns a function that
- * removes the handlers.
+ * (Development Guidelines 7.2), except muted errors of foreign scripts and the notice of a
+ * ResizeObserver. Returns a function that removes the handlers.
  */
 export function installGlobalErrorHandlers(
   target: Window,
@@ -20,6 +30,11 @@ export function installGlobalErrorHandlers(
 ): () => void {
   const handleError = (event: ErrorEvent): void => {
     if (isMutedForeignError(event)) return;
+    if (isResizeObserverNotice(event)) {
+      // Dealt with: it does not belong in the console either.
+      event.preventDefault();
+      return;
+    }
     const error: unknown = event.error;
     onError(error ?? event.message);
   };

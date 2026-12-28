@@ -19,7 +19,7 @@
 /* Motion slides the panel up from below the frame and back (EntryBar). */
 .panel {
   display: grid;
-  background: var(--color-surface-overlay);
+  background: var(--color-surface-overlay-solid);
   border-top: 1px solid var(--color-border);
   box-shadow: 0 -6px 16px var(--color-pad-shadow);
 }
@@ -64,7 +64,7 @@
   place-items: center;
   width: 20px;
   height: 20px;
-  font-size: 8px;
+  font-size: 8.5px; /* Like the coins of the chart: whole pixels above and below (K-43). */
   font-weight: 800;
   line-height: 1;
   color: var(--color-surface);

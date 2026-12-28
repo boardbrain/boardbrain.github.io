@@ -93,7 +93,6 @@
 }
 
 .wait:disabled {
-  cursor: default;
   opacity: 1;
 }
 

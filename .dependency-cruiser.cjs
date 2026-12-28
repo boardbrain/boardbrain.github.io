@@ -10,6 +10,7 @@ const CORE_MODULES = [
   'stats',
   'exchange',
   'backup',
+  'settings',
 ];
 
 // Tests may import test tools (Vitest, fast-check).

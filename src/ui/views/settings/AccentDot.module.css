@@ -1,0 +1,33 @@
+/* Design I6-C P1: large the colour of the buttons, small the one of symbols and links. */
+.dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--color-on-accent);
+  border-radius: 50%;
+}
+
+.second {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  box-sizing: content-box;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--color-surface-raised-solid);
+  border-radius: 50%;
+}
+
+.small {
+  width: 12px;
+  height: 12px;
+}
+
+.small .second {
+  bottom: -2px;
+  width: 7px;
+  height: 7px;
+  border-width: 1.5px;
+}

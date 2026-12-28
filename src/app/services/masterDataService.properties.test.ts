@@ -34,6 +34,7 @@ import {
 } from '@/core/model';
 import { createScorePad, DEFAULT_SCORE_PAD_SETTINGS } from '@/core/scorepad';
 import { createMasterDataService } from './masterDataService';
+import { DEFAULT_SETTINGS } from '@/core/settings';
 
 // I5-A (Architecture 14.3): any sequence of archiving, reviving and deleting on the sample data,
 // with or without a running score pad, keeps the data valid, and a full backup
@@ -164,6 +165,7 @@ describe('I5-A properties of archiving, reviving and deleting', () => {
           dataOf(store),
           { appVersion: TEST_APP_VERSION, exportedAt: NOW },
           {},
+          DEFAULT_SETTINGS,
         );
         expect(parseImportText(JSON.stringify(backup), TEST_CATALOG)).toMatchObject({ ok: true });
       }),

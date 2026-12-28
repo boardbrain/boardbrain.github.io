@@ -33,12 +33,14 @@ export const de = {
     verwaltung: 'Verwaltung',
     statistik: 'Statistik',
     daten: 'Daten',
+    einstellungen: 'Einstellungen',
     schliessen: 'Navigation schließen',
   },
   start: {
     titel: 'Start',
     partie: 'Partie',
     partieLaeuft: '{spiel} · {tisch}',
+    logo: 'Logo von BoardBrain',
     naechsterHinweis: 'Nächster Hinweis, {nummer} von {anzahl}',
     hinweisZaehler: '{nummer}/{anzahl}',
   },
@@ -58,7 +60,6 @@ export const de = {
     gruppen: 'Tische',
     spiele: 'Spiele',
     nameLeer: 'Bitte gib einen Namen ein.',
-    diagnose: 'Diagnose',
   },
   // Design I5-B: archiving and deleting persons, tables and games (US-VW-01, US-VW-03, US-VW-04)
   archiv: {
@@ -307,6 +308,9 @@ export const de = {
       rangliste: 'Gleiche Reihenfolge wie das Podest, nur mit allen Personen.',
       siegTitel: 'Sieg und Unentschieden',
       sieg: 'Ein Sieg zählt nur, wenn eine Person allein gewinnt. Gewinnen mehrere zusammen, ist es für jede ein Unentschieden. Bei Siegquote, Serie und Durststrecke zählt es als Partie ohne Sieg.',
+      // US-ST-07 AK-2: the friendly statistics do not explain what they leave out.
+      siegFreundlich:
+        'Ein Sieg zählt nur, wenn eine Person allein gewinnt. Gewinnen mehrere zusammen, ist es für jede ein Unentschieden. Bei Siegquote und Serie zählt es als Partie ohne Sieg.',
       formTitel: 'Letzte fünf',
       form: 'Die fünf Punkte sind die letzten fünf Partien, die neueste rechts. Gefüllt: Sieg, umrandet: Unentschieden, blass: kein Sieg.',
       quoteTitel: 'Siegquote',
@@ -331,6 +335,8 @@ export const de = {
       rekordeTitel: 'Rekorde',
       rekordeSerie:
         '„Ewige Serie“ und „Längste Durststrecke“ zählen ab zwei Partien. Steht dort „seit“, läuft sie noch.',
+      rekordeSerieFreundlich:
+        'Die „Ewige Serie“ zählt ab zwei Siegen. Steht dort „seit“, läuft sie noch.',
       rekordeDauer:
         'Längste und kürzeste Partie gibt es nur, wenn Catan gewählt ist, die kürzeste ab zwei Partien mit Dauer.',
       rekordeBestwert:
@@ -436,6 +442,7 @@ export const de = {
     bindungGesperrt: '{spiel} geht nur mit höchstens {max} Personen. Dieser Tisch hat {count}.',
     catanAusschliessen: 'Catan ausschließen',
     catanAusschliessenHinweis: 'Dann gibt es keine Catan-Farben.',
+    catanAusschliessenFest: 'Fest an: „Ich hasse Catan!“',
     catanAusschliessenZuViele: 'Ab 5 Personen ist Catan ohnehin ausgeschlossen.',
     farbeFuer: 'Farbe für {name}',
     farbenHinweis: 'antippen = tauschen',
@@ -1470,6 +1477,16 @@ export const de = {
       fertig: 'Import fertig',
       uebernommen: 'Übernommen',
       rueckgaengigUnter: 'Rückgängig unter „Letzte Importe“',
+      // FA-EI-10, design I6-B I1: the settings of a full backup, asked once in "Das passiert".
+      einstellungen: 'Einstellungen',
+      einstellungenDatei: 'Einstellungen der Datei',
+      einstellungenUebernehmen: 'Übernehmen',
+      catanWirdAusgeblendet: 'Catan wird dann ausgeblendet',
+      einstellungenBleiben: '„Rückgängig“ lässt die Einstellungen',
+      einstellungenUebernommen: 'Übernommen',
+      einstellungenUebernommenCatan: 'Übernommen · Catan ausgeblendet',
+      einstellungenBehalten: 'Deine behalten',
+      rueckgaengigUnterEinstellungen: 'Rückgängig unter „Letzte Importe“ · Einstellungen bleiben',
       fertigKnopf: 'Fertig',
       // B10: leaving with answers asks first.
       abbrechenFrage: 'Import abbrechen?',
@@ -1516,7 +1533,7 @@ export const de = {
         felderGeaendert: '{felder} geändert',
         rueckgaengig: 'Rückgängig',
         frage: 'Import rückgängig machen?',
-        warnung: 'Alles seit dem Import geht verloren',
+        warnung: 'Alles seit dem Import geht verloren · Einstellungen bleiben',
         gemacht: 'Import rückgängig gemacht',
         nichtGefunden: 'Diesen Import gibt es nicht mehr.',
       },
@@ -1558,6 +1575,127 @@ export const de = {
     neuLaden: 'Neu laden',
     neueBereit: 'Neue Version {version} bereit',
     neueStarten: 'Neue Version starten',
+  },
+  // US-UP-03 "Was ist neu?" (design I6-B2): keywords and short lines per version, no sentences. The
+  // release pull request writes them (Development Guidelines 3.8).
+  neues: {
+    titel: 'Was ist neu?',
+    version: 'Version {version} · {datum}',
+    frueher: 'Frühere Versionen',
+    trenner: ' · ',
+    verstanden: 'Verstanden',
+    v060: {
+      designs: 'Vier Designs',
+      designsText: 'Holz, Filz, Schiefer, Samt, je mit Akzentfarben',
+      catan: '„Ich hasse Catan!“',
+      catanText: 'Blendet Catan aus, Ergebnisse bleiben',
+      bildschirm: 'Bildschirm bleibt an',
+      bildschirmText: 'Auf Wunsch, solange ein Notizblock läuft',
+      statistik: 'Freundliche Statistik',
+      statistikText: 'Auf Wunsch ohne Durststrecken und „Letzter“',
+      feinschliff: 'Feinschliff',
+      feinschliffText: 'Kopf beim Hochscrollen, ruhigere Seitenwechsel, Bugfixes',
+    },
+    v050: {
+      archiv: 'Archiv',
+      archivText: 'Personen, Tische und Spiele ablegen und wiederbeleben',
+      loeschen: 'Löschen mit Rückweg',
+      loeschenText: 'Sicherungspunkt „Vor Löschen“ zum Zurückholen',
+      meldungen: 'Kurze Bestätigungen',
+      meldungenText: 'Nach Löschen und Ändern, oft mit „Rückgängig“',
+      diagnose: 'Übersichtliche Diagnose',
+      diagnoseText: 'Letzte Fehler oben, Werte zum Aufklappen',
+    },
+    v040: {
+      daten: 'Bereich „Daten“',
+      datenText: 'Backup speichern oder mit Freunden teilen',
+      punkte: 'Sicherungspunkte',
+      punkteText: 'Zurück zu einem früheren Stand',
+      import: 'Import',
+      importText: 'Backups und Dateien von Freunden einlesen',
+      updates: 'Updates nur nach Bestätigung',
+      updatesText: 'Auf Wunsch mit Backup davor',
+    },
+  },
+  einstellungen: {
+    titel: 'Einstellungen',
+    // US-SP-05 AK-1: title and subtitle of the switch.
+    catan: 'Ich hasse Catan!',
+    catanHinweis: 'Die Catan-Funktionen werden ausgeblendet.',
+    // US-SP-05 AK-2, design I6-B W1 with text T1.
+    catanFrage: 'Catan ausblenden?',
+    catanWeg: 'Nicht mehr in Spielliste und an Tischen',
+    catanBleibt: 'Bisherige Catan-Ergebnisse bleiben in der Statistik',
+    catanZurueck: 'Jederzeit wieder einschaltbar',
+    catanAusblenden: 'Ausblenden',
+    // US-SP-05 AK-8, design I6-B S2.
+    sperreTitel: 'Erst Partie beenden',
+    sperreLaeuft: 'Catan-Partie läuft · {tisch}',
+    sperreLaeuftOhneTisch: 'Catan-Partie läuft',
+    sperreDanach: 'Danach lässt sich Catan ausblenden',
+    sperreBeenden: 'Partie beenden',
+    // Without headings the title says that it is about the score pad (PO 19.12.2026).
+    bildschirm: 'Bildschirm beim Notizblock an',
+    bildschirmHinweis: 'Geht nicht aus, solange er offen ist',
+    // US-NB-06 AK-4, design I6-B2 H1.
+    bildschirmNie: 'Geht auf diesem Gerät nicht',
+    bildschirmAbgelehnt: 'Gerät lehnt es gerade ab',
+    freundlichHinweis: 'Ohne Durststrecken und „Letzter“',
+    // US-GB-01 AK-2: the default accent of the design.
+    akzentStandard: '{name}, Standard',
+    // Design I6-C E1: the design and the colour the app recommends, on the sign and as a name.
+    empfohlen: 'Empfohlen',
+    empfohlenName: '{name}, empfohlen',
+    akzentWert: '{name} · Standard',
+    // The chosen design, followed by a dot in the accent colour.
+    designWert: '{design} ·',
+    // US-UP-01 AK-5.
+    version: 'Version {version}',
+    build: 'Build {zeit}',
+    diagnose: 'Diagnose',
+    diagnoseHinweis: 'Technische Werte dieses Geräts',
+    // Design I6-B N2, T2: hints where Catan is missing; the link opens the settings.
+    ausgeblendet: 'Catan ausgeblendet',
+    nurCatan: 'Nur Catan · Catan ausgeblendet',
+    zuDenEinstellungen: 'Einstellungen',
+    // FA-EI-10: names and values of the settings, e.g. in the question of an import.
+    namen: {
+      theme: 'Design',
+      accent: 'Akzentfarbe',
+      hidesCatan: 'Ich hasse Catan!',
+      keepsScreenOn: 'Bildschirm beim Notizblock',
+      friendlyStatistics: 'Freundliche Statistik',
+    },
+    designs: {
+      wood: 'Holz',
+      felt: 'Filz',
+      slate: 'Schiefer',
+      velvet: 'Samt',
+      glass: 'Glas',
+    },
+    akzente: {
+      standard: 'Standard',
+      amber: 'Bernstein',
+      // E-112: button and symbols in two colours
+      mossSand: 'Moos und Sand',
+      plumGold: 'Pflaume und Gold',
+      sageGold: 'Salbei und Gold',
+      redIvory: 'Rot und Elfenbein',
+      doveChalk: 'Taubenblau und Kreide',
+      sageYellow: 'Salbei und Kreidegelb',
+      plumIce: 'Pflaume und Kreideblau',
+      doveSilver: 'Taubenblau und Silber',
+      // Only in "Glas"
+      violet: 'Violett',
+      berry: 'Beere',
+    },
+    an: 'an',
+    aus: 'aus',
+    statt: '{name}: {neu} statt {alt}',
+    // US-GB-01 AK-5: the hidden design in the question of an import and once it is found.
+    glasDabei: 'Design „Glas“ freigeschaltet',
+    glasTitel: 'Joker gezogen!',
+    glasText: 'Neues Design: „Glas“',
   },
   diagnose: {
     titel: 'Diagnose',
@@ -1678,6 +1816,14 @@ export const de = {
     ja: 'ja',
     nein: 'nein',
     unbekannt: 'unbekannt',
+    einstellungen: 'Einstellungen',
+    // US-GB-01 AK-6: only once the hidden design is found.
+    glas: '„Glas“',
+    glasGefunden: 'gefunden',
+    jokerZuruecklegen: 'Joker zurücklegen',
+    jokerZurueckgelegt: 'Joker zurückgelegt',
+    an: 'an',
+    aus: 'aus',
   },
   fehler: {
     // K-5 (U12): the heading shows a table flip, screen readers read the words instead.

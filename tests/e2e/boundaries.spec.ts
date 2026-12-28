@@ -17,6 +17,7 @@ import {
   type SeedResult,
 } from './seedDatabase';
 import { expectNoProblems, NARROWEST } from './boundaryChecks';
+import { scrollByHand } from './scrolling';
 
 // Ids of the boundary data (seedDatabase.ts): the large table and Wizard come first.
 const id = (number: number): string =>
@@ -95,6 +96,30 @@ async function expectHeadKeepsHeight(page: Page, where: string): Promise<void> {
   await expect.poll(() => title.evaluate(headProblems), { message: where }).toEqual([]);
 }
 
+// I6-D2: what lies side by side in the head and the row of its tabs keeps apart, however long the
+// name. Measured in the page; empty when nothing overlaps.
+function headOverlaps(title: Element): string[] {
+  const head = title.parentElement?.parentElement;
+  const view = title.closest('main')?.parentElement;
+  if (head === null || head === undefined || view === null || view === undefined)
+    return ['no head'];
+  const text = document.createRange();
+  text.selectNodeContents(title);
+  const tabs = head.hasAttribute('data-row') ? view.querySelectorAll('main [role="tab"]') : [];
+  const parts = [...head.querySelectorAll('button, a[href]'), text, ...tabs]
+    .map((part) => part.getBoundingClientRect())
+    .sort((a, b) => a.left - b.left);
+  const problems = parts.flatMap((part, index) => {
+    const next = parts[index + 1];
+    return next === undefined || part.right <= next.left + 1
+      ? []
+      : [`${String(Math.round(part.right))} px over ${String(Math.round(next.left))} px`];
+  });
+  const top = view.getBoundingClientRect().top;
+  if (parts.some((part) => part.top < top)) problems.push('cut off at the top');
+  return problems;
+}
+
 async function visit(page: Page, hash: string): Promise<void> {
   await page.goto(`/#${hash}`);
   await page.locator('main').first().waitFor();
@@ -110,6 +135,8 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
   });
 
   test('management, tables and persons', async ({ page }) => {
+    // Many pages, each with its checks: on WebKit on GitHub close to the usual 30 s.
+    test.slow();
     await seedBoundary(page);
     for (const hash of [
       '/',
@@ -169,6 +196,40 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await expectUniformCards(page, page.getByRole('list', { name: 'Alle Tische' }), 'table search');
   });
 
+  test('K-43: the rows of cards keep their distance after turning the device', async ({ page }) => {
+    await seedBoundary(page);
+    // Sizes of a tablet: a phone held sideways asks to be turned instead of showing the page.
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.goto('/#/verwaltung/personen');
+    const list = page.getByRole('list', { name: 'Alle Personen' });
+    // The free room between the cards of neighbouring rows, in whole pixels.
+    const gaps = (): Promise<number[]> =>
+      list.evaluate((element) => {
+        const cards = Array.from(element.querySelectorAll(':scope > li > *'), (card) =>
+          card.getBoundingClientRect(),
+        );
+        const tops = [...new Set(cards.map((card) => Math.round(card.top)))];
+        return tops.slice(1).map((top, row) => {
+          const above = cards.filter((card) => Math.round(card.top) === tops[row]);
+          return top - Math.round(Math.max(...above.map((card) => card.bottom)));
+        });
+      });
+    for (const [width, height] of [
+      [820, 1180],
+      [1180, 820],
+      [820, 1180],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      const where = `${String(width)} x ${String(height)}`;
+      await expect
+        .poll(async () => (await gaps()).filter((gap) => Math.abs(gap - 12) > 1), {
+          message: where,
+        })
+        .toEqual([]);
+      await expectUniformCards(page, list, where);
+    }
+  });
+
   test('K-42: the head of every page keeps its height with the longest names', async ({ page }) => {
     await seedBoundary(page);
     for (const hash of [
@@ -197,6 +258,40 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await expect(
       page.getByRole('heading', { level: 2, name: 'Tische nur für dieses Spiel · 1' }),
     ).toBeVisible();
+  });
+
+  test('I6-D2: the head that comes back, with its filter, holds the longest names', async ({
+    page,
+  }) => {
+    // Every step of the scrolling waits for a frame: with a pause in drawing (K-30) WebKit on
+    // GitHub needs longer than the usual 30 s.
+    test.slow();
+    await seedBoundary(page);
+    let returned = 0;
+    for (const hash of [
+      `/verwaltung/gruppen/${LARGE}?reiter=statistik`,
+      `/verwaltung/gruppen/${LARGE}/ergebnisse/${SCORED}`,
+      `/verwaltung/personen/${FIRST_PERSON}`,
+      `/verwaltung/spiele/${LONG_GAME}`,
+      `/daten/partien/${LARGE}`,
+    ]) {
+      await page.goto(`/#${hash}`);
+      const title = page.locator('main h1').first();
+      await expect(title).toBeInViewport();
+      await scrollByHand(page, 700);
+      // On a large screen some of these pages are too short for the head to leave.
+      if (await title.evaluate((element) => element.getBoundingClientRect().bottom <= 0)) {
+        await scrollByHand(page, -160);
+        await expect(title, hash).toBeInViewport({ ratio: 0.99 });
+        await expectNoProblems(page, `${hash} scrolled up`);
+        await expectHeadKeepsHeight(page, `${hash} scrolled up`);
+        expect(await title.evaluate(headOverlaps), `${hash} scrolled up`).toEqual([]);
+        returned += 1;
+      }
+      // Addresses opened by hand share one remembered place, so the next page begins at its top.
+      await scrollByHand(page, -900);
+    }
+    expect(returned).toBeGreaterThan(1);
   });
 
   test('I4-B: the area "Daten" with its lists, tabs and sheets', async ({ page }) => {
@@ -532,6 +627,201 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await message.getByRole('button', { name: 'Wiederherstellen' }).click();
     await expect(page.getByRole('dialog', { name: /^Stand von / })).toBeVisible();
     await expectNoProblems(page, 'restoring after deleting');
+  });
+
+  test('I6-B: the settings, their dialogs and every page with Catan hidden', async ({ page }) => {
+    await seedMatch(page, { table: BOUNDARY_CATAN_TABLE });
+    await visit(page, '/einstellungen');
+    const catanSwitch = page.getByRole('switch', { name: /Ich hasse Catan!/u });
+    // S2: the lock names the longest table.
+    await catanSwitch.click();
+    await expect(page.getByRole('alertdialog', { name: 'Erst Partie beenden' })).toBeVisible();
+    await expectNoProblems(page, 'lock of "Ich hasse Catan!"');
+    await page.getByRole('button', { name: 'Partie beenden' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Beenden' }).click();
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+
+    await seedBoundary(page);
+    await visit(page, '/einstellungen');
+    await catanSwitch.click();
+    await expect(page.getByRole('alertdialog', { name: 'Catan ausblenden?' })).toBeVisible();
+    await expectNoProblems(page, 'warning of "Ich hasse Catan!"');
+    await page.getByRole('button', { name: 'Ausblenden' }).click();
+    await expect(catanSwitch).toHaveAttribute('aria-checked', 'true');
+    for (const hash of [
+      '/einstellungen',
+      '/',
+      '/partie/neu',
+      '/verwaltung/spiele',
+      '/verwaltung/gruppen',
+      `/verwaltung/gruppen/${LARGE}`,
+      `/verwaltung/gruppen/${LARGE}/bearbeiten`,
+      `/verwaltung/gruppen/${BOUND_TABLE}`,
+    ]) {
+      await visit(page, hash);
+    }
+  });
+
+  test('I6-C: the design folded out with every accent, and pages in "Glas"', async ({ page }) => {
+    // Five designs and six pages, each with its checks: with a pause in drawing (K-30) WebKit on
+    // GitHub needs longer than the usual 30 s.
+    test.slow();
+    await seedBoundary(page);
+    // "Glas" is hidden in the logo (US-GB-01 AK-5); by keyboard, as hints may lie over it.
+    await page.goto('/#/');
+    await page.getByRole('button', { name: 'Logo von BoardBrain', exact: true }).focus();
+    for (let tap = 0; tap < 5; tap += 1) {
+      await page.keyboard.press('Enter');
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'glass');
+    await visit(page, '/einstellungen');
+    await page.getByRole('button', { name: /^Design/u }).click();
+    const accents = page.getByRole('radiogroup', { name: 'Akzentfarbe' }).getByRole('radio');
+    // "Schiefer" has the longest names, "Glas" stays for the pages below.
+    for (const [name, count] of [
+      ['Holz, empfohlen', 3],
+      ['Filz', 3],
+      ['Samt', 3],
+      ['Schiefer', 4],
+      ['Glas', 3],
+    ] as const) {
+      await page.getByRole('radio', { name, exact: true }).click();
+      await expect(accents).toHaveCount(count);
+      await expectNoProblems(page, `design ${name}`);
+      // Each name keeps to its own colour.
+      const boxes = await accents.evaluateAll((radios) =>
+        radios.map((radio) => {
+          const label = document.createRange();
+          label.selectNodeContents(radio);
+          const { left, right } = label.getBoundingClientRect();
+          const { left: from, right: to } = radio.getBoundingClientRect();
+          return left >= from && right <= to;
+        }),
+      );
+      expect(boxes, `names of ${name}`).not.toContain(false);
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'glass');
+    // The diagnostics offers to put the joker back (US-GB-01 AK-6).
+    await visit(page, '/diagnose');
+    const app = page.getByRole('region', { name: 'App und Update' });
+    await app.getByRole('button', { expanded: false }).click();
+    await expect(app.getByRole('button', { name: 'Joker zurücklegen' })).toBeVisible();
+    await expectNoProblems(page, 'diagnostics with the joker');
+    for (const hash of [
+      '/',
+      '/partie/neu',
+      `/verwaltung/gruppen/${LARGE}`,
+      `/verwaltung/gruppen/${LARGE}/bearbeiten`,
+      `/statistik/${LARGE}`,
+    ]) {
+      await visit(page, hash);
+    }
+  });
+
+  test('I6-B: the hint of a table "Nur Catan" keeps the margins of the page', async ({ page }) => {
+    await seedDatabase(page, [{ ...BOUNDARY_CATAN_TABLE, onlyCatan: true }]);
+    await visit(page, '/einstellungen');
+    await page.getByRole('switch', { name: /Ich hasse Catan!/u }).click();
+    await page.getByRole('button', { name: 'Ausblenden' }).click();
+    await visit(page, `/verwaltung/gruppen/${LARGE}`);
+    const hint = page.locator('main p').filter({ hasText: 'Catan ausgeblendet' });
+    // The round table is wider than the page here; it must not stretch what stands below it.
+    const right = (box: { x: number; width: number } | null): number =>
+      box === null ? NaN : Math.round(box.x + box.width);
+    expect(right(await hint.boundingBox())).toBeLessThanOrEqual(
+      right(await page.getByRole('tablist').boundingBox()),
+    );
+  });
+
+  // The row stands whole between the upper edge of the sheet and "Verstanden". By position, not by
+  // the visible share: WebKit rounds the clipping edge of the card around the row to whole pixels,
+  // so up to 1 px of it counts as hidden, depending on the font (0.7 px on GitHub, 28.12.2026).
+  async function expectWholeAbove(row: Locator, done: Locator, sheet: Locator): Promise<void> {
+    await expect
+      .poll(async () => {
+        const [edge, own, button] = await Promise.all([
+          sheet.boundingBox(),
+          row.boundingBox(),
+          done.boundingBox(),
+        ]);
+        if (edge === null || own === null || button === null) {
+          return 'not shown';
+        }
+        if (own.y < edge.y) {
+          return 'cut off at the top';
+        }
+        return own.y + own.height > button.y ? 'behind the button' : 'whole';
+      })
+      .toBe('whole');
+  }
+
+  test('I6-B2: "Was ist neu?" folded out and in, "Verstanden" stays in reach', async ({ page }) => {
+    await visit(page, '/einstellungen');
+    await page.getByRole('button', { name: /Was ist neu\?/u }).click();
+    const sheet = page.getByRole('dialog', { name: 'Was ist neu?' });
+    const done = sheet.getByRole('button', { name: 'Verstanden' });
+    await expect(done).toBeInViewport({ ratio: 1 });
+    await expectNoProblems(page, '"Was ist neu?"');
+
+    const row = sheet.getByRole('button', { name: /^Frühere Versionen/u });
+    await row.click();
+    await expect(sheet.getByRole('heading', { level: 3 }).first()).toBeInViewport({ ratio: 1 });
+    // The row stays in view above the versions, so a tap closes them again.
+    await expectWholeAbove(row, done, sheet);
+    await expect(done).toBeInViewport({ ratio: 1 });
+    await expectNoProblems(page, '"Was ist neu?" with the earlier versions');
+    await row.click();
+    await expect(sheet.getByRole('heading', { level: 3 })).toHaveCount(0);
+    await done.click();
+    await expect(sheet).toHaveCount(0);
+  });
+
+  test('US-UP-03: "Verstanden" stays in view where "Was ist neu?" is longer than the screen', async ({
+    page,
+  }) => {
+    // Wide letters and a low screen: the length of the texts and the font must not matter.
+    await page.setViewportSize({ width: NARROWEST, height: 568 });
+    await visit(page, '/einstellungen');
+    await page.addStyleTag({ content: '[role="dialog"] li { letter-spacing: 1px; }' });
+    await page.getByRole('button', { name: /Was ist neu\?/u }).click();
+    const sheet = page.getByRole('dialog', { name: 'Was ist neu?' });
+    const done = sheet.getByRole('button', { name: 'Verstanden' });
+    await expect(done).toBeInViewport({ ratio: 1 });
+    expect(await sheet.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeGreaterThan(48);
+
+    // Scrolled to the end nothing lies below the button.
+    const row = sheet.getByRole('button', { name: /^Frühere Versionen/u });
+    await sheet.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    await expectWholeAbove(row, done, sheet);
+    await expect(done).toBeInViewport({ ratio: 1 });
+    await done.click();
+    await expect(sheet).toHaveCount(0);
+  });
+
+  test('I6-B2: the friendly statistics of 12 persons, their explanation and the hint', async ({
+    page,
+  }) => {
+    await seedBoundary(page);
+    await visit(page, '/einstellungen');
+    const friendly = page.getByRole('switch', { name: /Freundliche Statistik/u });
+    await friendly.click();
+    await expect(friendly).toHaveAttribute('aria-checked', 'true');
+    for (const hash of [`/statistik/${LARGE}`, `/statistik/${CATAN_TABLE}`]) {
+      await visit(page, hash);
+      await expect(page.locator('main').getByRole('link', { name: 'Einstellungen' })).toBeVisible();
+      await expect(page.getByText(/Durststrecke|Letzter$/u)).toHaveCount(0);
+      await page
+        .getByRole('button', { name: /^Platz 1, /u })
+        .first()
+        .click();
+      await expect(page.getByRole('group', { name: /^Kennzahlen von/u })).toBeVisible();
+      await expectNoProblems(page, `friendly key figures ${hash}`);
+    }
+    await page.getByRole('button', { name: 'So rechnet die Statistik' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expectNoProblems(page, 'friendly explanation');
   });
 
   test('I5-C: the message after changing the longest table name', async ({ page }) => {

@@ -11,6 +11,7 @@ import { TrophyIcon } from '@/ui/components/Icons';
 import { Page } from '@/ui/components/Page';
 import { cx } from '@/ui/components/classNames';
 import { useGoBack } from '@/ui/components/useGoBack';
+import { Initial } from '@/ui/components/Initial';
 import { useChangeMessages } from '@/ui/views/data/ChangeMessages';
 import { GameSymbol } from '@/ui/views/games/GameSymbol';
 import { dayLabel } from '@/ui/views/games/dates';
@@ -134,7 +135,7 @@ export function ResultDetailView(): React.JSX.Element | null {
                     }
                     aria-hidden="true"
                   >
-                    {nameOf(personId).charAt(0)}
+                    <Initial name={nameOf(personId)} />
                   </span>
                 )}
                 <span className={overview.rowText}>

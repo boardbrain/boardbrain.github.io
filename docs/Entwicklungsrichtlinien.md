@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Verbindliche Arbeitsregeln für Code, Tests, Git, Abhängigkeiten und Dokumentation (EP-12) |
-| Version | 0.27 |
+| Version | 0.29 |
 | Status | Verbindlich ab der Setup-Phase |
-| Stand | 15.12.2026 |
+| Stand | 24.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, BoardBrain_Spezifikation.md, BoardBrain_Architektur.md |
 | Kurzfassung | `CLAUDE.md` im Wurzelordner des Repositorys |
 | Sprache | Deutsch |
@@ -42,6 +42,8 @@
 | 0.25 | 03.12.2026 | I4-A: Repositories in `infra/db` nur mit Dexies eigenen Promises (C-W-3), Typtests mit `expectTypeOf` und Beispieldateien jeder Formatversion als automatisch geprüfte Regeln (13) |
 | 0.26 | 05.12.2026 | I4-D: Regeln, die Updates für immer möglich halten (neu 8.4, Architektur 11.5, ADR-035); Versionsnummer im Release-PR genau einen Schritt über dem letzten Release und Datenbankversion nie unter der eines Releases als automatisch geprüfte Regeln (13) |
 | 0.27 | 15.12.2026 | Lokal entfällt `npm run test:e2e`, wenn eine Änderung weder die gebaute App noch die Ende-zu-Ende-Tests berührt; auf GitHub läuft `e2e` unverändert (3.6, 2.2, 8.2, 12.1); Entscheidung des Product Owners bei #112 |
+| 0.28 | 22.12.2026 | I6-B2: Der Release-PR schreibt die Texte für „Was ist neu?“ (3.8; US-UP-03) |
+| 0.29 | 24.12.2026 | #132: Die Ende-zu-Ende-Tests laufen auf GitHub je Browser und Geräteart auf einem eigenen Rechner (3.6; Architektur 14.5, 16.3) |
 
 ## Inhaltsverzeichnis
 
@@ -235,7 +237,7 @@ Automatisch geprüft: ja, die Schutzregeln (Rulesets) erlauben je Branch nur die
 | `develop` | `npm run check`, `npm run test:e2e` | `check`, `e2e`, `pr-title` |
 | `main` | zusätzlich `npm run test:stat` | zusätzlich `stat` und `guard-main` (nur aus `develop` oder `hotfix/…`) |
 
-**Reine Doku-Änderungen** *(neu in 0.9)*: Ändert ein Pull Request nur Dateien unter `docs/` sowie `README.md` oder `CLAUDE.md`, entfallen die lokalen Prüfungen. Keine von ihnen prüft diese Dateien (Prettier lässt Markdown aus, 4.2), und der Code ist derselbe, der auf `develop` schon bestanden hat. Claude Code belegt das vor dem Push mit `git diff --name-only origin/develop` und nennt es in der Beschreibung des Pull Requests. Ist auch nur eine andere Datei geändert, gelten die lokalen Prüfungen wie oben. Auf GitHub erkennt der Job `changes` solche Pull Requests auf dieselbe Weise: `check` und `stat` überspringen ihre Schritte und melden „bestanden“, die drei Ende-zu-Ende-Läufe starten nicht, und `e2e` meldet „bestanden“. Ein gemischter Pull Request wird immer voll geprüft *(geändert in 0.16, K-8; bis 0.15 liefen auf GitHub alle Prüfungen unverändert)*.
+**Reine Doku-Änderungen** *(neu in 0.9)*: Ändert ein Pull Request nur Dateien unter `docs/` sowie `README.md` oder `CLAUDE.md`, entfallen die lokalen Prüfungen. Keine von ihnen prüft diese Dateien (Prettier lässt Markdown aus, 4.2), und der Code ist derselbe, der auf `develop` schon bestanden hat. Claude Code belegt das vor dem Push mit `git diff --name-only origin/develop` und nennt es in der Beschreibung des Pull Requests. Ist auch nur eine andere Datei geändert, gelten die lokalen Prüfungen wie oben. Auf GitHub erkennt der Job `changes` solche Pull Requests auf dieselbe Weise: `check` und `stat` überspringen ihre Schritte und melden „bestanden“, die Ende-zu-Ende-Läufe starten nicht, und `e2e` meldet „bestanden“. Ein gemischter Pull Request wird immer voll geprüft *(geändert in 0.16, K-8; bis 0.15 liefen auf GitHub alle Prüfungen unverändert)*.
 
 **Änderungen ohne Wirkung auf die App** *(neu in 0.27)*: Lokal entfällt `npm run test:e2e`, wenn ein Pull Request weder die gebaute App noch die Ende-zu-Ende-Tests berührt. Die Suite prüft die gebaute App im Browser; was dort nicht ankommt, kann sie nicht finden. Das gilt für Änderungen nur an:
 
@@ -261,7 +263,7 @@ Bis zum Release 1.0 steht in `package.json` eine Version `0.x.y`. Vorabversionen
 
 ### 3.8 Release-Ablauf
 
-1. Claude Code legt `chore/release-x.y.z` von `develop` an, setzt die Version in `package.json`, ergänzt `CHANGELOG.md` und eröffnet den Pull Request nach `develop` (Titel `chore: Release x.y.z vorbereiten`). Vorher entfernt es alles, was es nur während der Entwicklung gab, in einem eigenen Pull Request: Umbau-Schritte für gespeicherte Formate, die nie in einem Release waren, und was `scripts/check-unused.mjs` nicht findet, etwa Sonderfälle für überholte Zwischenstände. Mit dem Release wird der Stand der gespeicherten Daten festgeschrieben (Architektur 7.3). *(ergänzt in 0.22)* Im Release-PR legt Claude Code die Datenbank des Releases eingefroren in `tests/fixtures/databases/‹version›.json` ab, sofern sich die gespeicherten Daten seit dem letzten Release geändert haben (Architektur 7.3, 8.2). *(ergänzt in 0.23)*
+1. Claude Code legt `chore/release-x.y.z` von `develop` an, setzt die Version in `package.json`, ergänzt `CHANGELOG.md` und eröffnet den Pull Request nach `develop` (Titel `chore: Release x.y.z vorbereiten`). Vorher entfernt es alles, was es nur während der Entwicklung gab, in einem eigenen Pull Request: Umbau-Schritte für gespeicherte Formate, die nie in einem Release waren, und was `scripts/check-unused.mjs` nicht findet, etwa Sonderfälle für überholte Zwischenstände. Mit dem Release wird der Stand der gespeicherten Daten festgeschrieben (Architektur 7.3). *(ergänzt in 0.22)* Im Release-PR legt Claude Code die Datenbank des Releases eingefroren in `tests/fixtures/databases/‹version›.json` ab, sofern sich die gespeicherten Daten seit dem letzten Release geändert haben (Architektur 7.3, 8.2). *(ergänzt in 0.23)* Der Release-PR schreibt auch die Texte für „Was ist neu?“ (US-UP-03): in `src/ui/views/news/releaseNews.ts` die neue Version mit Datum oben einfügen, die sechste und ältere samt Texten in `de.ts` entfernen. Eine bis fünf Neuerungen, je Symbol, Stichwort und eine kurze Zeile, aus Sicht der Nutzer; kleine Korrekturen teilen sich eine Zeile. Solange die Version der App dort fehlt, schlägt ein Unit-Test fehl. *(ergänzt in 0.28)*
 2. Nach dem Merge eröffnet Claude Code den Pull Request `develop` → `main` mit Titel `release: x.y.z`.
 3. Alle Prüfungen einschließlich der statistischen Suite laufen; der Product Owner führt die manuelle Abnahme nach `docs/Abnahme-Checkliste.md` durch (ab 1.0; beim Platzhalter 0.1.0 entfällt sie).
 4. Der Product Owner mergt.

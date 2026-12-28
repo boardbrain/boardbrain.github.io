@@ -13,7 +13,8 @@ type DevCardProps = {
   readonly isResult?: boolean;
   /**
    * Design I3-B F2: every measure relative to the width of the card, so a small card in a grid
-   * looks like the big one of 240 px.
+   * looks like the big one of 240 px. It follows the design (I6-C, C1); the big one, a card of the
+   * match, stays wood in every design (K1).
    */
   readonly isScaled?: boolean;
   readonly className?: string | undefined;
@@ -32,7 +33,10 @@ export function DevCard({
   className,
 }: DevCardProps): React.JSX.Element {
   return (
-    <span className={cx(styles.card, isScaled && styles.scaled, className)}>
+    <span
+      data-theme={isScaled ? undefined : 'wood'}
+      className={cx(styles.card, isScaled && styles.scaled, className)}
+    >
       <span className={styles.head}>
         <span className={cx(styles.ribbon, isResult && styles.resultRibbon)}>
           <strong className={isResult ? styles.resultRibbonText : styles.ribbonText}>

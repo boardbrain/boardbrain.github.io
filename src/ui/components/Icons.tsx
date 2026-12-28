@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { CRYSTAL_PATH } from './crystalPath';
 
 type IconProps = {
   readonly size?: number | undefined;
@@ -489,6 +490,28 @@ export function SlidersIcon({ size }: IconProps): React.JSX.Element {
 }
 
 /**
+ * Cog for the area "Einstellungen" (design D-3). Decorative: the card carries the label.
+ */
+export function CogIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+    </Outline>
+  );
+}
+
+/**
+ * Pulse line for the diagnostics (design I6-B G1). Decorative.
+ */
+export function PulseIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+    </Outline>
+  );
+}
+
+/**
  * Arrow to a finishing line for the target of the score pad (design I3-C2 ZY5). Decorative: the
  * text beside it says the target.
  */
@@ -630,6 +653,61 @@ export function FileIcon({ size }: IconProps): React.JSX.Element {
   );
 }
 
+/**
+ * Palette for the designs in "Was ist neu?" (US-UP-03). Decorative.
+ */
+export function PaletteIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.9-.8 1.9-1.8 0-1.2-.9-1.6-.9-2.7 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3zM7.3 12.5v.01M9 8v.01M13.5 6.8v.01M17.2 9.7v.01" />
+    </Outline>
+  );
+}
+
+/**
+ * Crossed-out hexagon for "Ich hasse Catan!" in "Was ist neu?" (US-UP-03). Decorative.
+ */
+export function HexagonOffIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9zM3.5 3.5l17 17" />
+    </Outline>
+  );
+}
+
+/**
+ * Sun for the screen that stays on in "Was ist neu?" (US-UP-03). Decorative.
+ */
+export function SunIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+    </Outline>
+  );
+}
+
+/**
+ * Smiling face for the friendly statistics in "Was ist neu?" (US-UP-03). Decorative.
+ */
+export function SmileIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.3 14.2c.9 1.4 2.2 2.1 3.7 2.1s2.8-.7 3.7-2.1M9 9.5v.01M15 9.5v.01" />
+    </Outline>
+  );
+}
+
+/**
+ * Sparkle for the small improvements of a version in "Was ist neu?" (US-UP-03). Decorative.
+ */
+export function SparkleIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M10.5 3.5l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1-5.1-1.9 5.1-1.9zM18.5 15.5v5M16 18h5" />
+    </Outline>
+  );
+}
+
 // The card of the fan, 9 × 12.4 like the playing cards; the cards behind turn around a point far
 // below, so only their tops peek out (design I4-B R1).
 const FAN_CARD = { x: 7.5, y: 7.2, width: 9, height: 12.4, rx: 2 } as const;
@@ -662,7 +740,8 @@ export function CardsFanIcon({ size }: IconProps): React.JSX.Element {
 /** Symbols of a floating message, drawn for its circle (design I4-D K1, W2). */
 const SYMBOL_SIZE = 18;
 
-export type SymbolKind = 'check' | 'alert' | 'lock' | 'reload' | 'back' | 'archive' | 'trash';
+export type SymbolKind =
+  'check' | 'alert' | 'lock' | 'reload' | 'back' | 'archive' | 'trash' | 'crystal';
 
 // Measured for the circle on 05.12.2026 (previews/tools/i4d/warn-r3.mjs): the centre of the ink
 // lies within 0.6 px of the middle. The lock is smaller than LockIcon and raised, the warning is
@@ -676,6 +755,8 @@ const SYMBOLS: Readonly<Record<SymbolKind, { readonly path: string; readonly wid
   // Design I5-B: archived, deleted.
   archive: { path: 'M6.5 4.5h11v15h-11zM6.5 12h11M10.5 8.2h3M10.5 15.8h3', width: 2.2 },
   trash: { path: 'M5.5 7.5h13M9.5 7.5V5.5h5v2M7.5 7.5l.8 11h7.4l.8-11', width: 2.2 },
+  // Design I6-C: the hidden design "Glas" was found.
+  crystal: { path: CRYSTAL_PATH, width: 1.8 },
 };
 
 /**

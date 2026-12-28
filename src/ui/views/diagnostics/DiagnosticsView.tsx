@@ -1,8 +1,9 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, useTransition, type ReactNode } from 'react';
 import { DICE_TEST_ROLLS, runDiceTest, type DiceTestResult } from '@/core/random';
+import { glassPutBack, type AppSettings } from '@/core/settings';
 import { formatNumber } from '@/i18n/format';
 import { t } from '@/i18n/t';
-import { useDataSummary, useErrorLog } from '@/infra/db/readHooks';
+import { useDataSummary, useErrorLog, useSettings } from '@/infra/db/readHooks';
 import type { Diagnostics } from '@/infra/platform/diagnostics';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { cx } from '@/ui/components/classNames';
@@ -14,6 +15,7 @@ import {
   ShareIcon,
   WarningIcon,
 } from '@/ui/components/Icons';
+import { LOOK_HOLD_MS, SHORT_MESSAGE_MS, useMessages } from '@/ui/components/MessageHost';
 import { Page } from '@/ui/components/Page';
 import { PillButton } from '@/ui/components/PillButton';
 import { PressableButton } from '@/ui/components/Pressable';
@@ -53,7 +55,13 @@ const TONE_CLASS: Readonly<Record<Tone, string | undefined>> = {
   plain: undefined,
 };
 
-function Rows({ block }: { readonly block: DiagnosticsBlock }): React.JSX.Element {
+function Rows({
+  block,
+  children,
+}: {
+  readonly block: DiagnosticsBlock;
+  readonly children?: ReactNode;
+}): React.JSX.Element {
   const rows = block.rows.filter((line) => line.isReportOnly !== true);
   return (
     <div className={styles.block}>
@@ -66,7 +74,47 @@ function Rows({ block }: { readonly block: DiagnosticsBlock }): React.JSX.Elemen
           </div>
         ))}
       </dl>
+      {children}
     </div>
+  );
+}
+
+/**
+ * Puts the joker back (US-GB-01 AK-6): "Glas" hides again and can be found anew. The line gives
+ * nothing away, it stands there only once the design was found.
+ */
+function GlassRow({ settings }: { readonly settings: AppSettings | undefined }): React.JSX.Element {
+  const { settings: service } = useAppDependencies();
+  const messages = useMessages();
+  const [, startTransition] = useTransition();
+
+  function handlePutBack(theme: AppSettings['theme']): void {
+    startTransition(async () => {
+      await service.change(glassPutBack({ theme }));
+      messages.show({
+        symbol: 'crystal',
+        text: t('diagnose.jokerZurueckgelegt'),
+        durationMs: SHORT_MESSAGE_MS,
+        holdMs: LOOK_HOLD_MS,
+      });
+    });
+  }
+
+  return (
+    <Unfold isOpen={settings?.hasGlass === true}>
+      {settings !== undefined && (
+        <div className={styles.actionRow}>
+          <span>{t('diagnose.glas')}</span>
+          <PillButton
+            onClick={() => {
+              handlePutBack(settings.theme);
+            }}
+          >
+            {t('diagnose.jokerZuruecklegen')}
+          </PillButton>
+        </div>
+      )}
+    </Unfold>
   );
 }
 
@@ -167,6 +215,7 @@ export function DiagnosticsView({
   const [diceTest, setDiceTest] = useState<DiceTestResult | undefined>();
   const [isCopied, setIsCopied] = useState(false);
   const data = useDataSummary(db);
+  const settings = useSettings(db);
   const errors = useErrorLog(db) ?? [];
 
   // External systems: the browser interfaces of the device and the service worker, read anew each
@@ -195,10 +244,10 @@ export function DiagnosticsView({
     throw failure.error;
   }
   if (read === undefined) {
-    return <Page title={t('diagnose.titel')} backFallback="/verwaltung" />;
+    return <Page title={t('diagnose.titel')} backFallback="/einstellungen" />;
   }
 
-  const input: DiagnosticsInput = { ...read, build, data, errors };
+  const input: DiagnosticsInput = { ...read, build, data, errors, settings };
   const hints = diagnosticsHints(input);
   const groups = diagnosticsGroups(input);
   const dice = diceTestBrief(diceTest);
@@ -244,7 +293,11 @@ export function DiagnosticsView({
   }
 
   return (
-    <Page title={t('diagnose.titel')} intro={t('diagnose.einleitung')} backFallback="/verwaltung">
+    <Page
+      title={t('diagnose.titel')}
+      intro={t('diagnose.einleitung')}
+      backFallback="/einstellungen"
+    >
       <section className={styles.summary} aria-label={t('diagnose.zusammenfassung')}>
         <p className={hints.length === 0 ? styles.statusOk : styles.statusHint}>
           {hints.length === 0 ? <CheckIcon size={ICON_SIZE} /> : <WarningIcon size={ICON_SIZE} />}
@@ -315,7 +368,9 @@ export function DiagnosticsView({
             >
               {/* At most one block of a group has no title. */}
               {group.blocks.map((block) => (
-                <Rows key={block.title ?? group.id} block={block} />
+                <Rows key={block.title ?? group.id} block={block}>
+                  {block.id === 'settings' && <GlassRow settings={settings} />}
+                </Rows>
               ))}
             </Group>
           ))}

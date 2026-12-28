@@ -122,7 +122,7 @@
   place-items: center;
   width: 46px;
   height: 46px;
-  color: var(--color-accent-text);
+  color: var(--color-gold);
   background: var(--color-pad-gold-soft);
   border: 1px solid var(--color-pad-gold-edge);
   border-radius: 50%;
@@ -169,8 +169,8 @@
 }
 
 .place.first {
-  color: var(--color-accent-text);
-  border-color: var(--color-accent-text);
+  color: var(--color-gold);
+  border-color: var(--color-gold);
 }
 
 .place.second {

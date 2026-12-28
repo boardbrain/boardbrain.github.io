@@ -7,6 +7,7 @@ import type {
 } from '@/app/ports';
 import type { AppState, Snapshot } from '@/core/backup';
 import type { ScorePad } from '@/core/scorepad';
+import { DEFAULT_SETTINGS, type AppSettings } from '@/core/settings';
 import {
   parseLocalDate,
   parseLocalTime,
@@ -71,6 +72,18 @@ export class SettableClock implements Clock {
 }
 
 /**
+ * Clock that runs on by a millisecond each time it is read, like the clock of a device; date and
+ * time of day in UTC. Use it where moments are compared: a clock that stands still hides that a
+ * service reads it twice for one change (K-53).
+ */
+export class TickingClock extends SettableClock {
+  override now(): IsoTimestamp {
+    this.current = new Date(Date.parse(this.current) + 1).toISOString();
+    return this.current;
+  }
+}
+
+/**
  * Deterministic UUID v4 values 00000000-0000-4000-8000-000000000001, …002, … for tests
  * (Development Guidelines 8.2: no real randomness in unit tests).
  */
@@ -104,6 +117,8 @@ export class InMemoryMasterDataStore implements MasterDataStore {
   session: StoredSession | undefined = undefined;
   /** The running score pad, only read for the locks (FA-NB-02). */
   scorePad: ScorePad | undefined = undefined;
+  /** The settings, only read: no table that lets Catan in with "Ich hasse Catan!" (AK-4). */
+  settings: AppSettings = DEFAULT_SETTINGS;
   /** Stored matches: whether points may be switched off (FA-SP-07), new winners (K-38). */
   matches: readonly Match[] = [];
   /** Snapshots, e.g. "Vor Bearbeiten" before new winners (K-38, FA-DS-04). */
@@ -203,6 +218,7 @@ export class InMemoryMasterDataStore implements MasterDataStore {
       scorePad: {
         get: () => Promise.resolve(this.scorePad),
       },
+      settings: { get: () => Promise.resolve(this.settings) },
     });
     this.persons = persons;
     this.customGames = customGames;

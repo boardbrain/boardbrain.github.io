@@ -123,6 +123,8 @@ export function createExportService(deps: ExportServiceDependencies): ExportServ
       return store.transaction(async (repositories) => {
         const data = await repositories.userData.readAll();
         const state = await repositories.appState.get();
+        // FA-EI-09: all settings, read in the same transaction as the data.
+        const settings = await repositories.settings.get();
         return buildFullBackup(
           data,
           { appVersion, exportedAt: clock.now() },
@@ -134,6 +136,7 @@ export function createExportService(deps: ExportServiceDependencies): ExportServ
               ? {}
               : { reminderSnoozedUntil: state.reminderSnoozedUntil }),
           },
+          settings,
         );
       });
     },

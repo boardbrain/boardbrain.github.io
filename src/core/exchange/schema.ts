@@ -19,12 +19,15 @@ import {
   type Person,
   type PersonId,
 } from '@/core/model';
+import { knownSettings, type SettingsChanges } from '@/core/settings';
 import { EXPORT_FORMAT, type ExportFile } from './format';
 
 // Architecture 8.2: the complete check of an export file in the current format version. Records
 // are strict: a field this app does not know rejects the file, so no data are dropped silently;
 // a change of the records raises the format version instead. Settings and the state of
-// reminders ignore unknown fields, so I6 can add settings without a new version.
+// reminders ignore unknown fields, so I6 added settings without a new version; a setting with a
+// value this app does not know, e.g. a design of a newer version, is left out instead of rejecting
+// the backup (`knownSettings`).
 //
 // Every schema `satisfies` the type of the model, so the compiler reports a schema that no longer
 // fits it; `schema.test.ts` also checks that both have the same fields.
@@ -165,7 +168,10 @@ export const EXPORT_FILE_SCHEMA = v.union([
   v.strictObject({
     ...ENVELOPE,
     scope: v.strictObject({ type: v.literal('full') }),
-    settings: v.object({}),
+    settings: v.pipe(
+      v.record(v.string(), v.unknown()),
+      v.transform((input): SettingsChanges => knownSettings(input)),
+    ),
     appState: v.object({
       lastFullBackupAt: v.exactOptional(TIMESTAMP),
       reminderSnoozedUntil: v.exactOptional(TIMESTAMP),

@@ -26,6 +26,7 @@ import {
   markedRows,
   toggleMarks,
 } from './importSession';
+import { DEFAULT_SETTINGS } from '@/core/settings';
 
 const ANNA = toPersonId('00000000-0000-4000-8000-0000000000f1');
 const TABLE = toGroupId('00000000-0000-4000-8000-0000000000f3');
@@ -45,6 +46,7 @@ function prepared(): PreparedImport {
   return {
     fileName: 'boardbrain_backup.json.txt',
     local: sampleUserData(),
+    differingSettings: null,
     file: buildFullBackup(
       {
         persons: [aPerson({ id: ANNA, name: 'Anna' })],
@@ -57,6 +59,7 @@ function prepared(): PreparedImport {
       },
       { appVersion: '0.3.1', exportedAt: '2026-11-20T20:00:00.000Z' },
       {},
+      DEFAULT_SETTINGS,
     ),
   };
 }

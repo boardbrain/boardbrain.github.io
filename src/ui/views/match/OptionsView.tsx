@@ -26,7 +26,7 @@ import { WizardDots } from './WizardDots';
 import shared from './Match.module.css';
 import styles from './OptionsView.module.css';
 import { cx } from '@/ui/components/classNames';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { PageHead } from '@/ui/components/PageHead';
 
 /**
  * Options `#/partie/neu/optionen` (US-SP-04, US-AB-01 AK-3, AK-4, FA-LS-07, design I2-C page 3,
@@ -54,13 +54,11 @@ export function OptionsView(): React.JSX.Element | null {
 
   return (
     <main className={shared.main}>
-      <div className={shared.pageHead}>
-        <BackButton fallback="/partie/neu/tisch" />
-        <PageTitle
-          title={t('partie.optionenTitel')}
-          subtitle={t('partie.schritt', { spiel: t('spiele.namen.catan'), nummer: 2 })}
-        />
-      </div>
+      <PageHead
+        back={<BackButton fallback="/partie/neu/tisch" />}
+        title={t('partie.optionenTitel')}
+        subtitle={t('partie.schritt', { spiel: t('spiele.namen.catan'), nummer: 2 })}
+      />
       <WizardDots done={2} />
       <div className={shared.chosenTable}>
         <MiniTable

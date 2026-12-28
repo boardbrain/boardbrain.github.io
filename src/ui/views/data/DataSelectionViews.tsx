@@ -48,6 +48,7 @@ import {
 } from './dataModel';
 import { DeliverButtons } from './DeliverButtons';
 import { IconBox, MarkRow } from './MarkRow';
+import floor from '@/ui/components/PageFloor.module.css';
 import page from './DataView.module.css';
 import styles from './Selection.module.css';
 import { useDragMarking } from './useDragMarking';
@@ -185,7 +186,7 @@ function MarkList({
           </ul>
         </div>
       )}
-      <div ref={footerRef} className={page.footer}>
+      <div ref={footerRef} className={cx(page.footer, floor.floor)}>
         <DeliverButtons
           purpose="partial"
           what={markedText(kind, count)}
@@ -338,7 +339,7 @@ function MatchMarkList({
   return (
     <Page title={group.name} backFallback="/daten/partien" hasFooter>
       {options.length > 0 && (
-        <StickyBar className={styles.filterBar}>
+        <StickyBar className={styles.filterBar} listOf={chosen}>
           <SlidingSegments
             label={t('daten.spiel')}
             options={options}
@@ -375,7 +376,7 @@ function MatchMarkList({
           );
         })}
       </div>
-      <div ref={footerRef} className={page.footer}>
+      <div ref={footerRef} className={cx(page.footer, floor.floor)}>
         <DeliverButtons
           purpose="partial"
           what={markedText('partien', marked.length)}

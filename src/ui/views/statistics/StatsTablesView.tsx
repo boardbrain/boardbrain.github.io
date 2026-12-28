@@ -1,4 +1,11 @@
-import type { CustomGame, Group, Match, Person, PersonId } from '@/core/model';
+import {
+  compareNames,
+  type CustomGame,
+  type Group,
+  type Match,
+  type Person,
+  type PersonId,
+} from '@/core/model';
 import { leadersOf, winsPodiumOf } from '@/core/stats';
 import { t } from '@/i18n/t';
 import { useCustomGames, useGroups, useMatchesByGroup, usePersons } from '@/infra/db/readHooks';
@@ -7,8 +14,9 @@ import { CrownIcon } from '@/ui/components/Icons';
 import { Page } from '@/ui/components/Page';
 import { PressableLink } from '@/ui/components/Pressable';
 import { cx } from '@/ui/components/classNames';
+import { Initial } from '@/ui/components/Initial';
 import { shortDate } from '@/ui/views/games/dates';
-import { defaultStatisticsOf, initialOf, matchCountText, namesOf, winsText } from './statsView';
+import { defaultStatisticsOf, matchCountText, namesOf, winsText } from './statsView';
 import styles from './StatsTablesView.module.css';
 import { useToday } from '@/ui/views/games/useToday';
 import { ArchiveFold } from '@/ui/views/management/ArchiveControls';
@@ -28,7 +36,7 @@ function cardOrder(a: TableCard, b: TableCard): number {
   if (lastA !== lastB) {
     return lastA < lastB ? 1 : -1;
   }
-  return a.group.name.localeCompare(b.group.name, 'de');
+  return compareNames(a.group.name, b.group.name);
 }
 
 /**
@@ -109,7 +117,7 @@ function Card({
       }}
       aria-hidden="true"
     >
-      {initialOf(nameOf(personId))}
+      <Initial name={nameOf(personId)} />
     </span>
   );
   const href = `/statistik/${group.id}`;

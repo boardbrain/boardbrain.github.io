@@ -13,7 +13,8 @@ import { useChosenPreparation } from './PreparationLayout';
 import { WizardDots } from './WizardDots';
 import shared from './Match.module.css';
 import { cx } from '@/ui/components/classNames';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { PageHead } from '@/ui/components/PageHead';
+import { Initial } from '@/ui/components/Initial';
 import styles from './ColorsView.module.css';
 
 /**
@@ -57,13 +58,11 @@ export function ColorsView(): React.JSX.Element | null {
 
   return (
     <main className={shared.main}>
-      <div className={shared.pageHead}>
-        <BackButton fallback="/partie/neu/optionen" />
-        <PageTitle
-          title={t('partie.farbenTitel')}
-          subtitle={t('partie.schritt', { spiel: t('spiele.namen.catan'), nummer: 3 })}
-        />
-      </div>
+      <PageHead
+        back={<BackButton fallback="/partie/neu/optionen" />}
+        title={t('partie.farbenTitel')}
+        subtitle={t('partie.schritt', { spiel: t('spiele.namen.catan'), nummer: 3 })}
+      />
       <WizardDots done={3} />
       <div className={shared.chosenTable}>
         <MiniTable
@@ -121,7 +120,7 @@ export function ColorsView(): React.JSX.Element | null {
                       }}
                     >
                       {color !== catanColor && holder !== undefined && (
-                        <span className={styles.initial}>{nameOf(holder).slice(0, 1)}</span>
+                        <Initial name={nameOf(holder)} className={styles.initial} />
                       )}
                     </PressableButton>
                   );

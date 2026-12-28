@@ -22,7 +22,7 @@ import {
 } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { BackButton } from '@/ui/components/BackButton';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { PageHead } from '@/ui/components/PageHead';
 import { useGoBack } from '@/ui/components/useGoBack';
 import { useChangeMessages } from '@/ui/views/data/ChangeMessages';
 import { resultHref } from '@/ui/views/management/GroupResults';
@@ -137,10 +137,7 @@ function FormPage({
   );
   return (
     <main className={shared.main}>
-      <div className={shared.pageHead}>
-        <BackButton fallback={backFallback} />
-        <PageTitle title={title} subtitle={subtitle} />
-      </div>
+      <PageHead back={<BackButton fallback={backFallback} />} title={title} subtitle={subtitle} />
       <ResultForm
         draft={draft}
         persons={personsOf(draft, persons, colors)}

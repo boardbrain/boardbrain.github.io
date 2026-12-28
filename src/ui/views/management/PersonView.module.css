@@ -15,7 +15,7 @@
 
 /* Rank 1 to 3 in gold, silver and bronze as in the ranking of the statistics. */
 .rank1 {
-  color: var(--color-accent-text);
+  color: var(--color-gold);
 }
 
 .rank2 {

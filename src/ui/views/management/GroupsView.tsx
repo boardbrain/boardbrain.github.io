@@ -1,3 +1,5 @@
+import { isCatanOnly } from '@/games/catan';
+import { useHidesCatan } from '@/ui/views/settings/useHidesCatan';
 import { useState } from 'react';
 import { findGroups, type Group, type GroupMatch, type Person } from '@/core/model';
 import { t } from '@/i18n/t';
@@ -6,9 +8,11 @@ import { useAppDependencies } from '@/ui/AppDependencies';
 import { CardGrid, CardItem, cardParts } from '@/ui/components/CardGrid';
 import { cx } from '@/ui/components/classNames';
 import { EditorDialog } from '@/ui/components/EditorDialog';
-import { CloseIcon, PlusIcon, SearchIcon } from '@/ui/components/Icons';
+import { PlusIcon } from '@/ui/components/Icons';
 import { Notice } from '@/ui/components/Notice';
 import { Page } from '@/ui/components/Page';
+import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
+import { useSearch } from '@/ui/components/useSearch';
 import { ArchiveFold } from './ArchiveControls';
 import { GroupEditor } from './GroupEditor';
 import { bindingLabel } from './groupBinding';
@@ -16,9 +20,14 @@ import { GroupTable, type TableSeat } from './GroupTable';
 import styles from './GroupsView.module.css';
 import personStyles from './PersonsView.module.css';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
-import { Unfold } from '@/ui/components/Unfold';
 
 const MIN_PERSONS_FOR_GROUP = 2;
+
+const SEARCH_LABELS = {
+  open: t('gruppen.suchen'),
+  field: t('gruppen.suchfeld'),
+  close: t('gruppen.suchfeldSchliessen'),
+};
 
 function seatsOf(group: Group, persons: readonly Person[]): TableSeat[] {
   return group.members.map((member) => {
@@ -26,7 +35,7 @@ function seatsOf(group: Group, persons: readonly Person[]): TableSeat[] {
     return {
       id: member.personId,
       label: name,
-      initial: name.charAt(0),
+      name,
       groupColor: member.groupColor,
     };
   });
@@ -43,9 +52,11 @@ export function GroupsView(): React.JSX.Element {
   const customGames = useCustomGames(db);
   const groups = useGroups(db);
   const matchesByGroup = useMatchesByGroup(db);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [search, searchRef] = useSearch();
+  const { query } = search;
   const [isEditing, setIsEditing] = useState(false);
+  // US-SP-05 AK-5, design I6-B T2: tables "Nur Catan" greyed, their results stay reachable.
+  const isCatanHidden = useHidesCatan() === true;
 
   const activePersons = (persons ?? []).filter((person) => !person.archived);
   const canCreate = activePersons.length >= MIN_PERSONS_FOR_GROUP;
@@ -63,7 +74,11 @@ export function GroupsView(): React.JSX.Element {
         <PressableLink
           to={`/verwaltung/gruppen/${group.id}`}
           look="card"
-          className={cx(cardParts.card, styles.card)}
+          className={cx(
+            cardParts.card,
+            styles.card,
+            isCatanHidden && isCatanOnly(group.binding) && styles.catanHidden,
+          )}
         >
           <span className={cardParts.corner} aria-hidden="true">
             {count}
@@ -95,26 +110,17 @@ export function GroupsView(): React.JSX.Element {
     );
   }
 
-  function toggleSearch(): void {
-    setIsSearchOpen(!isSearchOpen);
-    setQuery('');
-  }
-
   return (
     <Page
       title={t('gruppen.titel')}
       backFallback="/verwaltung"
       actions={
         <div className={personStyles.actions}>
-          <PressableButton
-            type="button"
-            className={styles.iconButton}
-            aria-label={t('gruppen.suchen')}
-            aria-expanded={isSearchOpen}
-            onClick={toggleSearch}
-          >
-            <SearchIcon />
-          </PressableButton>
+          <SearchButton
+            labels={SEARCH_LABELS}
+            search={search}
+            className={personStyles.iconButton}
+          />
           {/* As on "Personen": a new table without scrolling to the dashed card. */}
           <PressableButton
             type="button"
@@ -135,30 +141,12 @@ export function GroupsView(): React.JSX.Element {
           <p>{t('gruppen.zuWenigPersonen')}</p>
         </Notice>
       )}
-      <Unfold isOpen={isSearchOpen}>
-        <div className={styles.searchRow}>
-          <input
-            className={styles.searchInput}
-            type="search"
-            autoComplete="off"
-            autoFocus
-            aria-label={t('gruppen.suchfeld')}
-            placeholder={t('gruppen.suchfeld')}
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-            }}
-          />
-          <PressableButton
-            type="button"
-            className={styles.iconButton}
-            aria-label={t('gruppen.suchfeldSchliessen')}
-            onClick={toggleSearch}
-          >
-            <CloseIcon />
-          </PressableButton>
-        </div>
-      </Unfold>
+      <SearchRow
+        labels={SEARCH_LABELS}
+        search={search}
+        fieldRef={searchRef}
+        closeClassName={personStyles.iconButton}
+      />
       {trimmedQuery !== '' && matches.length === 0 && (
         <p className={styles.hint}>{t('gruppen.keinTreffer', { suche: trimmedQuery })}</p>
       )}

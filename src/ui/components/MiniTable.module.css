@@ -14,7 +14,7 @@
 .top {
   position: absolute;
   inset: 22%;
-  background: var(--color-surface-overlay);
+  background: var(--color-surface-overlay-solid);
   border: 2px solid var(--color-border);
   border-radius: 50%;
 }

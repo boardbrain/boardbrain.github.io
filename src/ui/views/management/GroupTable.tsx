@@ -1,5 +1,6 @@
 import { GROUP_SIZE, type CatanColorKey, type GroupColorKey, type PersonId } from '@/core/model';
 import styles from './GroupTable.module.css';
+import { Initial } from '@/ui/components/Initial';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 
 /**
@@ -9,7 +10,8 @@ export type TableSeat = {
   readonly id: PersonId;
   /** Spoken description, e.g. "Anna, Rot". */
   readonly label: string;
-  readonly initial: string;
+  /** Its first letter stands on the seat. */
+  readonly name: string;
   readonly groupColor: GroupColorKey;
   /** Catan colour, shown as a square marker; only where Catan is possible. */
   readonly catanColor?: CatanColorKey;
@@ -99,7 +101,7 @@ export function GroupTable({
               style={style}
               aria-label={seat.label}
             >
-              {seat.initial}
+              <Initial name={seat.name} />
               {mark}
             </PressableLink>
           );
@@ -117,7 +119,7 @@ export function GroupTable({
               onSelect?.(seat.id);
             }}
           >
-            {seat.initial}
+            <Initial name={seat.name} />
             {mark}
           </PressableButton>
         );

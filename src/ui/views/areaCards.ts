@@ -1,5 +1,5 @@
-import { SUPPORTED_GAMES } from '@/games/registry';
-import { useCustomGames, useGroups, usePersons } from '@/infra/db/readHooks';
+import { isGameHidden, SUPPORTED_GAMES } from '@/games/registry';
+import { useCustomGames, useGroups, usePersons, useSettings } from '@/infra/db/readHooks';
 import { t } from '@/i18n/t';
 import { useAppDependencies } from '@/ui/AppDependencies';
 import { DiceIcon, PeopleIcon, TableIcon } from '@/ui/components/Icons';
@@ -27,13 +27,22 @@ export function useAreaCards(): readonly AreaCard[] | undefined {
   const persons = usePersons(db);
   const groups = useGroups(db);
   const customGames = useCustomGames(db);
-  if (persons === undefined || groups === undefined || customGames === undefined) {
+  const settings = useSettings(db);
+  if (
+    persons === undefined ||
+    groups === undefined ||
+    customGames === undefined ||
+    settings === undefined
+  ) {
     return undefined;
   }
   const activePersons = persons.filter((person) => !person.archived);
   const activeGroups = groups.filter((group) => !group.archived);
   const games = [
-    ...SUPPORTED_GAMES.map((game) => t(game.nameKey)),
+    // US-SP-05 AK-3: with "Ich hasse Catan!" the card counts no Catan.
+    ...SUPPORTED_GAMES.filter((game) => !isGameHidden(game.id, settings)).map((game) =>
+      t(game.nameKey),
+    ),
     ...customGames.filter((game) => !game.archived).map((game) => game.name),
   ];
   return [

@@ -23,6 +23,12 @@
   container-type: size;
 }
 
+/* Smaller cards keep the proportions of the normal ones: 70 x 85 instead of 86 x 104 px
+   (COMPACT_CARD_HEIGHT in cardHand.ts, PO 19.12.2026). */
+.compactCards {
+  --card-height: calc(85px + env(safe-area-inset-bottom));
+}
+
 /* Design K-3: off the start view the folded hand shows 30 px plus a 16 px fade. */
 .foldedApp {
   --hand-height: calc(46px + env(safe-area-inset-bottom));

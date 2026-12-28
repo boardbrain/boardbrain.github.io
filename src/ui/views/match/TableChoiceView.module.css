@@ -112,8 +112,8 @@
   inset: 20%;
   background: radial-gradient(
     circle at 40% 35%,
-    var(--color-surface-overlay),
-    var(--color-surface-raised)
+    var(--color-surface-overlay-solid),
+    var(--color-surface-raised-solid)
   );
   border: 3px solid var(--color-border);
   border-radius: 50%;

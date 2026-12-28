@@ -9,8 +9,10 @@
   perspective: 1100px;
 }
 
+/* The cards of a match stay wood in every design (design I6-C, K1: `data-theme` on the card). */
 .card {
   position: absolute;
+  color: var(--color-text);
 }
 
 .inner {
@@ -48,7 +50,11 @@
   place-items: center;
   align-content: center;
   padding: 4px 4px 10px;
-  background: linear-gradient(160deg, var(--color-surface-overlay), var(--color-surface-raised));
+  background: linear-gradient(
+    160deg,
+    var(--color-surface-overlay-solid),
+    var(--color-surface-raised-solid)
+  );
   border: 1px solid var(--color-border);
   border-radius: 10px;
 }
@@ -168,16 +174,15 @@
   border-radius: 5px;
 }
 
-/* Pressed, a card to turn over only gets darker; it does not rise first (PO 12.11.2026), as
-   with "Bewegung reduzieren" (K-4). Doubled class: above the look of Pressable.module.css. */
+/* Pressed, a card to turn over only gets darker, under the pointer lighter; it does not rise first
+   (PO 12.11.2026), as with "Bewegung reduzieren" (K-4). Doubled class: above the look of Pressable.module.css. */
 .cardSpot.cardSpot {
   translate: none;
-  filter: brightness(calc(1 - var(--press) * var(--press-darken)));
+  filter: brightness(var(--card-light));
 }
 
 /* An open card stays a locked button, but looks like the card itself. */
 .cardSpotLocked:disabled {
-  cursor: default;
   opacity: 1;
 }
 

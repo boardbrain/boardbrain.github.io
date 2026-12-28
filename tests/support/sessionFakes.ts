@@ -2,6 +2,7 @@ import type { SessionRepositories, SessionStore, StoredSession } from '@/app/por
 import { drawNextStep, SESSION_SCHEMA_VERSION } from '@/core/generation';
 import type { Group } from '@/core/model';
 import type { ScorePad } from '@/core/scorepad';
+import { DEFAULT_SETTINGS, type AppSettings } from '@/core/settings';
 import { CATAN_GAME_ID, CATAN_GENERATION, type CatanSetup } from '@/games/catan';
 import { aCatanSetup, runCatanGeneration } from './catanGeneration';
 import { aGroup, TEST_NOW } from './masterDataFakes';
@@ -17,6 +18,8 @@ export class InMemorySessionStore implements SessionStore {
   session: StoredSession | undefined = undefined;
   /** The running score pad, only read: at most one running match (E-51). */
   scorePad: ScorePad | undefined = undefined;
+  /** The settings, only read: no new Catan match with "Ich hasse Catan!" (US-SP-05 AK-3). */
+  settings: AppSettings = DEFAULT_SETTINGS;
   groups: readonly Group[];
   private queue: Promise<unknown> = Promise.resolve();
 
@@ -47,6 +50,7 @@ export class InMemorySessionStore implements SessionStore {
       },
       scorePad: { get: () => Promise.resolve(this.scorePad) },
       groups: { listAll: () => Promise.resolve([...groups]) },
+      settings: { get: () => Promise.resolve(this.settings) },
     });
     this.session = session;
     return result;

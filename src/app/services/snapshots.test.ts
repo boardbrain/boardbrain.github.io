@@ -1,6 +1,6 @@
 import { SnapshotDraft, TEST_APP_VERSION } from '@tests/support/backupFakes';
 import { sampleUserData } from '@tests/support/exchangeFakes';
-import { fixedClock, sequentialIds, utcDateTime } from '@tests/support/masterDataFakes';
+import { fixedClock, sequentialIds, TEST_NOW, utcDateTime } from '@tests/support/masterDataFakes';
 import { describe, expect, it } from 'vitest';
 import type { Clock, SnapshotRepositories } from '@/app/ports';
 import { createSnapshot, type Snapshot } from '@/core/backup';
@@ -27,11 +27,16 @@ describe('US-DS-01 taking a snapshot inside a transaction', () => {
   it('AK-1: stores date, time, occasion and all user data and notes the moment', async () => {
     const draft = new SnapshotDraft([], {});
 
-    const taken = await takeSnapshot(repositoriesOf(draft), 'before-update', {
-      ids: sequentialIds(),
-      clock: fixedClock('2026-12-03T20:00:00.000Z'),
-      appVersion: TEST_APP_VERSION,
-    });
+    // K-53: the moment is the one of the change the service gives, never read from the clock.
+    const taken = await takeSnapshot(
+      repositoriesOf(draft),
+      { reason: 'before-update', at: '2026-12-03T20:00:00.000Z' },
+      {
+        ids: sequentialIds(),
+        clock: fixedClock('2026-12-03T20:00:00.001Z'),
+        appVersion: TEST_APP_VERSION,
+      },
+    );
 
     expect(taken).toEqual({
       id: '00000000-0000-4000-8000-000000000001',
@@ -47,9 +52,12 @@ describe('US-DS-01 taking a snapshot inside a transaction', () => {
 
     await takeSnapshot(
       repositoriesOf(draft),
-      'before-import',
+      {
+        reason: 'before-import',
+        at: TEST_NOW,
+        label: 'boardbrain_2026-12-03_vollsicherung.json',
+      },
       { ids: sequentialIds(), clock: fixedClock(), appVersion: TEST_APP_VERSION },
-      'boardbrain_2026-12-03_vollsicherung.json',
     );
 
     expect(draft.snapshots[0]?.label).toBe('boardbrain_2026-12-03_vollsicherung.json');
@@ -58,11 +66,11 @@ describe('US-DS-01 taking a snapshot inside a transaction', () => {
   it('E-86: remembers the imports in effect at its moment', async () => {
     const draft = new SnapshotDraft([], {}, { records: [], effective: ['i2', 'i1'] });
 
-    await takeSnapshot(repositoriesOf(draft), 'manual', {
-      ids: sequentialIds(),
-      clock: fixedClock(),
-      appVersion: TEST_APP_VERSION,
-    });
+    await takeSnapshot(
+      repositoriesOf(draft),
+      { reason: 'manual', at: TEST_NOW },
+      { ids: sequentialIds(), clock: fixedClock(), appVersion: TEST_APP_VERSION },
+    );
 
     expect(draft.snapshots[0]?.effectiveImports).toEqual(['i2', 'i1']);
   });
@@ -72,7 +80,7 @@ describe('US-DS-01 taking a snapshot inside a transaction', () => {
     const deps = { ids: sequentialIds(), clock: fixedClock(), appVersion: TEST_APP_VERSION };
 
     for (let count = 0; count < 17; count += 1) {
-      await takeSnapshot(repositoriesOf(draft), 'manual', deps);
+      await takeSnapshot(repositoriesOf(draft), { reason: 'manual', at: TEST_NOW }, deps);
     }
 
     // Taken at the same moment, the later id counts as the newer one.
@@ -117,12 +125,12 @@ describe('US-DS-01 taking a snapshot inside a transaction', () => {
 
     await takeSnapshot(
       repositoriesOf(inUtc),
-      'manual',
+      { reason: 'manual', at: '2026-12-03T20:00:00.000Z' },
       deps(fixedClock('2026-12-03T20:00:00.000Z')),
     );
     await takeSnapshot(
       repositoriesOf(anHourLater),
-      'manual',
+      { reason: 'manual', at: '2026-12-03T20:00:00.000Z' },
       deps({
         now: () => '2026-12-03T20:00:00.000Z',
         localDateTime: (at) => utcDateTime(new Date(Date.parse(at) + 3_600_000).toISOString()),

@@ -12,7 +12,9 @@ export const test = base.extend<{
   consoleGuard: undefined;
   expectedConsoleErrors: RegExp | undefined;
   isInstalledApp: boolean;
+  isLeavingPageShown: boolean;
   appWindow: undefined;
+  leavingPage: undefined;
   freezeProbe: undefined;
 }>({
   expectedConsoleErrors: [undefined, { option: true }],
@@ -35,6 +37,28 @@ export const test = base.extend<{
             }
             return list;
           };
+        });
+      }
+      await run(undefined);
+    },
+    { auto: true },
+  ],
+  // Design I6-D S1: after a change of page the old one fades away on top of the new one for a
+  // moment, out of reach for finger, keyboard and screen reader. A search by text would still find
+  // it and see everything twice, so it is taken out at once. Tests of the change of page set
+  // `test.use({ isLeavingPageShown: true })`.
+  isLeavingPageShown: [false, { option: true }],
+  leavingPage: [
+    async ({ page, isLeavingPageShown }, run) => {
+      if (!isLeavingPageShown) {
+        await page.addInitScript(() => {
+          new MutationObserver((records) => {
+            for (const node of records.flatMap((record) => [...record.addedNodes])) {
+              if (node instanceof HTMLElement && node.dataset.page === 'leaving') {
+                node.remove();
+              }
+            }
+          }).observe(document, { childList: true, subtree: true });
         });
       }
       await run(undefined);

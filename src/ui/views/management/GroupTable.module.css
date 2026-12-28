@@ -72,8 +72,8 @@
   text-align: center;
   background: radial-gradient(
     circle at 40% 35%,
-    var(--color-surface-overlay),
-    var(--color-surface-raised)
+    var(--color-surface-overlay-solid),
+    var(--color-surface-raised-solid)
   );
   border: 6px solid var(--color-border);
   border-radius: 50%;
@@ -83,7 +83,7 @@
 .small .table {
   inset: 22%;
   padding: 0;
-  background: var(--color-surface-overlay);
+  background: var(--color-surface-overlay-solid);
   border-width: 2px;
   box-shadow: none;
 }

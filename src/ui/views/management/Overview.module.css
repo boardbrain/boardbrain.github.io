@@ -48,6 +48,7 @@
   background: var(--color-surface-raised);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-4);
+  box-shadow: var(--shadow-box);
 }
 
 .rows > li + li {

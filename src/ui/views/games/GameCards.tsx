@@ -5,6 +5,7 @@ import { t } from '@/i18n/t';
 import { LandscapePicture } from '@/ui/art/Pictures';
 import { CardGrid, CardItem, cardParts } from '@/ui/components/CardGrid';
 import { cx } from '@/ui/components/classNames';
+import { firstLetter } from '@/ui/components/firstLetter';
 import { PlusIcon } from '@/ui/components/Icons';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { DevCard } from '@/ui/views/match/DevCard';
@@ -98,18 +99,6 @@ function CardPress({
       {children}
     </PressableButton>
   );
-}
-
-const LETTERS = new Intl.Segmenter('de', { granularity: 'grapheme' });
-
-/**
- * The first character as a person sees it, also for an emoji or an accented letter.
- */
-export function firstLetter(name: string): string {
-  for (const { segment } of LETTERS.segment(name)) {
-    return segment;
-  }
-  return '';
 }
 
 /**

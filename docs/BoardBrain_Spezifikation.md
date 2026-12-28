@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.47 |
+| Version | 0.53 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 17.12.2026 |
+| Stand | 23.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -61,6 +61,12 @@
 | 0.45 | 15.12.2026 | I5-C: Nach dem Löschen und Ändern bestätigt eine kurze Meldung, was geschehen ist; hat der Vorgang einen Sicherungspunkt angelegt, bietet sie „Wiederherstellen“ mit genau diesem an; jede Rückfrage vor dem Löschen nennt den Sicherungspunkt „Vor Löschen“ (3.10, Entscheidung des Product Owners 15.12.2026) |
 | 0.46 | 17.12.2026 | Kleine Aufgabe K-49: Der Hinweis zum Datenverlust endet nur mit „Verstanden“; „Zum Backup“ daneben sah aus wie „Später erinnern“ und entfällt, ans Backup erinnert US-EI-07 (US-DS-04 AK-4, Meldung und Entscheidung des Product Owners 17.12.2026) |
 | 0.47 | 17.12.2026 | K-14 (Anforderungsdokumentation 0.47, E-95): Fairness der Platzierung berichtigt; jede Ziehung ist innerhalb eines Durchlaufs gleichverteilt, bei 4 Personen sind die gezeigten Ziehungen durch das verdeckte Neulosen geringfügig verschoben, und im seltenen Stand aus Anforderungsdokumentation 6.2.6 leuchtet beim Aufblinken ein Platz, der nicht gelost werden kann (3.2, US-PL-02 AK-3, US-IN-02 AK-3); die Sackgassenquote ist exakt nachgewiesen (NFA-EW-08, Test aus K-15) |
+| 0.48 | 17.12.2026 | Zuschnitt von I6 (Anforderungsdokumentation 0.48, E-96, E-97): Nach I6 folgt die Vorabversion 0.6.0 statt Release 1.0; Release 1.0 übernimmt die Daten der Vorabversionen (2.3); Parkplatz bis PP-25, ohne Symbole für eigene Spiele (2.4) |
+| 0.49 | 18.12.2026 | Beratung I6-0 über weitere Einstellungen (Anforderungsdokumentation 0.49, E-98 bis E-101): neu US-NB-06 „Bildschirm bleibt an im Notizblock“ (C), US-ST-07 „Freundliche Statistik“ (C) und US-UP-03 „Was ist neu?“ (S), alle in I6; 75 Stories (2.3, 2.5, 3.8, 3.12, 4.10, 4.13, 4.16, 6); Parkplatz bis PP-26 mit „Wer fängt an?“ für jedes Spiel (2.4) |
+| 0.50 | 18.12.2026 | Planung I6-A (Anforderungsdokumentation 0.50, E-102 bis E-105): „Ich hasse Catan!“ lässt sich während einer Catan-Partie nicht einschalten (3.5, neu US-SP-05 AK-8); Catan-Ergebnisse aus einem Import kommen auch bei eingeschalteter Einstellung mit (US-SP-05 AK-6); die Vollsicherung enthält alle Einstellungen (3.9); die Frage nach den Einstellungen beim Import nur bei abweichenden Einstellungen (3.9 Regel 10, US-EI-03 AK-8) |
+| 0.51 | 18.12.2026 | Umsetzung I6-B (Anforderungsdokumentation 0.51, E-106, E-107): Catan verschwindet nur aus Auswahlen, mit denen etwas Neues beginnt (US-SP-05 AK-3); die Frage nach den Einstellungen beim Import mit Vorauswahl, Rückgängig lässt die Einstellungen (3.9 Regel 10, US-EI-03 AK-8); der Schalter für den Bildschirm heißt „Bildschirm beim Notizblock an“, weil die Einstellungsseite keine Zwischenüberschriften hat (US-NB-06 AK-1) |
+| 0.52 | 22.12.2026 | Umsetzung I6-B2 (Anforderungsdokumentation 0.52, E-108 bis E-110): „Frühere Versionen“ in „Was ist neu?“ (neu US-UP-03 AK-5), das Blatt ersetzt die kurze Meldung nach dem Update, außer die Versionsnummer ist dieselbe (3.12, US-UP-03 AK-1, AK-2); Hinweis am Ende der freundlichen Statistik (3.8, neu US-ST-07 AK-6) |
+| 0.53 | 23.12.2026 | Umsetzung I6-C (Anforderungsdokumentation 0.53, E-111 bis E-114): Designs „Holz“, „Filz“, „Schiefer“ und „Samt“ (US-GB-01 AK-1); je Design eine eigene Auswahl an Akzentfarben, Standard nach dem Wechsel des Designs (AK-2); Design schon beim Start (AK-3); was in jedem Design gleich bleibt (AK-4); verstecktes Design „Glas“ finden und wieder verstecken (neu AK-5, AK-6, 3.9) |
 
 ## Inhaltsverzeichnis
 
@@ -123,13 +129,13 @@ Da es keinen festen Termin gibt (RB-06) und Version 1 erst mit dem vollen Umfang
 | I3 Ergebnisse und Statistik | Gemeinsame Spielliste als Einstieg, Ergebniserfassung mit Siegpunkten, Catan-Farben und Spieldauer, Punkte und Rangfolge bei eigenen Spielen, Notizblock für eigene Spiele mit Punkten, Ergebnisliste, „Letzte Partien“ aller Tische, Partien einer Person, Kennzahlen, Rangliste, Rekorde, Platzverteilung und Spielvergleich, Filter, Diagramme *(geändert in 0.12, 0.19, 0.21, 0.25 und 0.27)* | Langzeitstatistik nutzbar |
 | I4 Daten und Updates | Vollsicherung, Teilexport und Export-Erinnerung, Import mit Konflikten und Zuordnung, automatische und manuelle Sicherungspunkte, Update mit Sicherungsdialog, Installation unter iOS und Hinweis unter Android und Windows, Speicherschutz und Hinweis zum Schutz vor Datenverlust *(geändert in 0.12)* | Daten sicher und teilbar |
 | I5 Verwaltung und Archiv | Personen, Gruppen und eigene Spiele archivieren, wiederbeleben und löschen *(geändert in 0.12 und 0.22; die Unterscheidung der Spiele kam mit I3)* | Stammdaten vollständig pflegbar |
-| I6 Einstellungen und Feinschliff | US-SP-05 „Ich hasse Catan!“, Design und Akzentfarbe *(geändert in 0.12)* | Kandidat für Release 1.0 |
+| I6 Einstellungen und Feinschliff | US-SP-05 „Ich hasse Catan!“, Design und Akzentfarbe, Bildschirm anlassen im Notizblock, freundliche Statistik, „Was ist neu?“ nach einem Update *(geändert in 0.12 und 0.49)* | Vorabversion 0.6.0; danach Release 1.0 nach der Abnahme auf allen Geräten *(geändert in 0.48, E-96; bis 0.47 „Kandidat für Release 1.0“)* |
 
-Jedes Inkrement wird gemäß EP-03 bis EP-06 und EP-10 in Arbeitsbranches entwickelt, die jeweils ein Bündel zusammengehöriger User Stories enthalten (etwa zwei bis vier Bündel je Inkrement, bei einem großen Block wie I2 mehr; der Zuschnitt wird zu Beginn eines Inkrements festgelegt), und vom Product Owner im Pull Request abgenommen (EP-11). Nach `main` gelangte zuerst der Platzhalter aus der Setup-Phase (Release 0.1.0, EP-02). Vor Release 1.0 folgen Vorabversionen (0.x) nach abgeschlossenen Inkrementen, nur nach Freigabe durch den Product Owner und ohne Versprechen für ihre Daten, beginnend mit 0.2.0 nach I2 (E-40); I6 ist Kandidat für Release 1.0. *(präzisiert in 0.5 und 0.18)*
+Jedes Inkrement wird gemäß EP-03 bis EP-06 und EP-10 in Arbeitsbranches entwickelt, die jeweils ein Bündel zusammengehöriger User Stories enthalten (etwa zwei bis vier Bündel je Inkrement, bei einem großen Block wie I2 mehr; der Zuschnitt wird zu Beginn eines Inkrements festgelegt), und vom Product Owner im Pull Request abgenommen (EP-11). Nach `main` gelangte zuerst der Platzhalter aus der Setup-Phase (Release 0.1.0, EP-02). Vor Release 1.0 folgen Vorabversionen (0.x) nach abgeschlossenen Inkrementen, nur nach Freigabe durch den Product Owner und ohne Versprechen für ihre Daten, beginnend mit 0.2.0 nach I2 (E-40); nach I6 folgt die Vorabversion 0.6.0, danach Release 1.0, das die Daten der Vorabversionen übernimmt (E-96). *(präzisiert in 0.5 und 0.18, geändert in 0.48)*
 
 ### 2.4 Abgrenzung: nicht in Version 1
 
-Nicht Teil von Version 1 sind alle Punkte des Parkplatzes (Anforderungsdokumentation, PP-01 bis PP-23; von PP-08 ist die Spieldauer bei Catan seit 0.19 Teil von Version 1), insbesondere: weitere Catan-Modi und die vorausschauende Gültigkeit bei der Platzierung, Landschaften und Zahlenchips in der App, weitere Spiele mit Generierung, Synchronisation, gruppenübergreifende Statistik, Statistik nach Farbe oder Startplatz, Abendsieger, das Brett einer Partie im Ergebnis, Spieldauer bei anderen Spielen als Catan, Hellmodus, Englisch, kooperative Spiele, ein Protokoll der Ziehungen sowie die gruppenübergreifende Auswahl einzelner Partien beim Export. Ein Austausch per QR-Code ist nicht vorgesehen, auch nicht in späteren Versionen.
+Nicht Teil von Version 1 sind alle Punkte des Parkplatzes (Anforderungsdokumentation, PP-01 bis PP-26; von PP-08 ist die Spieldauer bei Catan seit 0.19 Teil von Version 1), insbesondere: weitere Catan-Modi und die vorausschauende Gültigkeit bei der Platzierung, Landschaften und Zahlenchips in der App, weitere Spiele mit Generierung, Synchronisation, gruppenübergreifende Statistik, Statistik nach Farbe oder Startplatz, Abendsieger, das Brett einer Partie im Ergebnis, Statistik aus den Runden des Notizblocks, Symbole für eigene Spiele, „Wer fängt an?“ für jedes Spiel, Spieldauer bei anderen Spielen als Catan, Hellmodus, Englisch, kooperative Spiele, ein Protokoll der Ziehungen sowie die gruppenübergreifende Auswahl einzelner Partien beim Export. Ein Austausch per QR-Code ist nicht vorgesehen, auch nicht in späteren Versionen.
 
 ### 2.5 Übersicht aller User Stories
 
@@ -207,8 +213,11 @@ Nicht Teil von Version 1 sind alle Punkte des Parkplatzes (Anforderungsdokumenta
 | US-NB-03 | Ziel und Rechenweise *(neu in 0.23)* | S | I3 |
 | US-NB-04 | Notizblock beenden *(neu in 0.23)* | S | I3 |
 | US-NB-05 | Runden im Ergebnis *(neu in 0.23)* | S | I3 |
+| US-NB-06 | Bildschirm bleibt an im Notizblock *(neu in 0.49)* | C | I6 |
+| US-ST-07 | Freundliche Statistik *(neu in 0.49)* | C | I6 |
+| US-UP-03 | Was ist neu? *(neu in 0.49)* | S | I6 |
 
-Summe: 72 User Stories (40 Must, 26 Should, 6 Could). *(berichtigt in 0.12, ergänzt in 0.19, 0.21, 0.23, 0.25 und 0.27)*
+Summe: 75 User Stories (40 Must, 27 Should, 8 Could). *(berichtigt in 0.12, ergänzt in 0.19, 0.21, 0.23, 0.25, 0.27 und 0.49)*
 
 ---
 
@@ -308,7 +317,7 @@ Die Mitglieder einer Gruppe sind nach dem Anlegen unveränderlich. Personennamen
 - Das Ergebnis eines Schritts wird gespeichert, bevor seine Animation beginnt. Wird die App während einer Animation beendet, wird diese nach dem Neustart mit demselben Ergebnis erneut abgespielt; danach wartet die App auf die Bestätigung. Eine schon abgeschlossene Animation läuft nicht noch einmal ab, aufgedeckte Startrohstoffe bleiben aufgedeckt. *(ergänzt in 0.14)*
 - „Beenden ohne Ergebnis“ ist ab Beginn der Generierung jederzeit möglich.
 - **Spieldauer:** Mit dem Übergang in „Laufend“ beginnt ein Timer. Er lässt sich anhalten und fortsetzen; gespeichert werden nur Zeitpunkte, deshalb läuft er auch weiter, während die App geschlossen ist, solange er nicht angehalten ist. Der Beginn und die gemessene Dauer gehen ins Ergebnis ein (3.6, US-AB-07). Wird danach ein Schritt wiederholt, läuft der Timer weiter. Die Übersicht zeigt die Dauer mit kleinen Sekunden; antippen öffnet den Verlauf mit dem Beginn und jeder Pause. Beginn und Pausen lassen sich ändern, Pausen löschen und in Minuten nachtragen (US-AB-07 AK-6, AK-7). *(neu in 0.19, E-43, ergänzt in 0.20 und 0.22)*
-- **Sperren:** Solange eine Partie in Generierung oder laufend ist, sind Import, Wiederherstellung eines Sicherungspunkts sowie Archivieren, Löschen und Ändern der Spielbindung der beteiligten Gruppe gesperrt. Die App nennt den Grund und bietet an, die Partie vorher zu beenden. Im Tisch-Editor steht der Hinweis direkt bei der Spielbindung, die Auswahl ist gesperrt und nach dem Beenden sofort frei. *(ergänzt in 0.14)*
+- **Sperren:** Solange eine Partie in Generierung oder laufend ist, sind Import, Wiederherstellung eines Sicherungspunkts sowie Archivieren, Löschen und Ändern der Spielbindung der beteiligten Gruppe gesperrt, während einer Catan-Partie auch das Einschalten von „Ich hasse Catan!“ (US-SP-05 AK-8, E-102). Die App nennt den Grund und bietet an, die Partie vorher zu beenden. Im Tisch-Editor steht der Hinweis direkt bei der Spielbindung, die Auswahl ist gesperrt und nach dem Beenden sofort frei. *(ergänzt in 0.14 und 0.50)*
 - **Notizblock** *(neu in 0.23, FA-NB-02, E-51)*: Ein laufender Notizblock ist eine laufende Partie im Zustand „Laufend“ ohne Generierung. Er beginnt mit „Starten“ im Blatt „Los geht’s“ (die Wahl von Spiel und Tisch davor wird wie die Vorbereitung nicht gespeichert) und endet mit dem Speichern des Ergebnisses oder mit „Beenden ohne Ergebnis“. Neben ihm startet keine Catan-Partie und kein zweiter Notizblock; die Sperren gelten für seinen Tisch, dazu lässt sich bei seinem Spiel „Punkte“ nicht abschalten, und das Spiel lässt sich weder archivieren noch löschen (E-94, *ergänzt in 0.43*). Jede gespeicherte Runde, jede Änderung und die Einstellungen übersteht einen Neustart; eine angefangene, noch nicht vollständige Runde nicht.
 
 ### 3.6 Ergebnis
@@ -381,13 +390,15 @@ Niederlagen und Unentschieden beenden eine Siegesserie. Mit einem Sieg endet die
 | Kürzeste Partie | Die Partie mit der kleinsten Spieldauer; nur bei Catan und erst ab zwei Partien mit Dauer, und nicht, wenn alle so lang sind wie die längste; bei Gleichstand alle, die frühere zuerst nach 3.7 *(ergänzt in 0.24)* |
 | Bestwert | Die beste Punktzahl einer Person (die höchste, bei „Wenigste Punkte gewinnen“ die niedrigste); nur bei einem einzelnen eigenen Spiel mit Punkten; bei Gleichstand alle Partien mit diesem Wert, die frühere zuerst nach 3.7, je Partie alle Personen mit diesem Wert *(in die Tabelle übernommen und geändert in 0.24)* |
 
+**Freundliche Statistik** *(neu in 0.49, E-99)*: Mit der Einstellung „Freundliche Statistik“ (→ US-ST-07) entfallen die Kennzahlen „Aktuelle Durststrecke“, „Längste Durststrecke“ und „Letzter“, der Rekord „Längste Durststrecke“ und ihre Erklärungen. In der Platzverteilung zählt eine Partie als Letzter dann bei ihrer Platzzahl wie jede andere. Alle übrigen Kennzahlen, Rangliste, Podest, Rekorde und Diagramme bleiben unverändert; die Einstellung ändert keine Daten. Am Ende der Statistik nennt eine kleine Zeile die Einstellung und führt zu ihr *(ergänzt in 0.52, E-109)*.
+
 ### 3.9 Kennungen, Export und Import
 
 **Kennungen:** Jeder Datensatz (Person, Gruppe, Spiel, Partie) erhält bei seiner Anlage eine zufällig erzeugte, weltweit eindeutige Kennung. Zwei unabhängig angelegte Datensätze haben daher nie dieselbe Kennung – auch nicht, wenn zwei Personen auf ihren Geräten Partien desselben Abends erfassen. Dieselbe Kennung auf zwei Geräten entsteht nur, wenn ein Datensatz per Export und Import übertragen wurde. Catan hat eine fest eingebaute Kennung, die auf allen Geräten gleich ist.
 
 **Exportumfang:** Vollsicherung; eine oder mehrere Gruppen (mit allen ihren Partien); ein oder mehrere Spiele (mit allen Partien dieser Spiele über alle Gruppen); frei ausgewählte einzelne Partien einer Gruppe (z. B. fünf bestimmte Partien), über eine nach Spiel filterbare Liste der Partien dieser Gruppe. Benötigte Personen, Gruppen und Spiele werden automatisch mit exportiert.
 
-**Vollsicherung:** Enthält alle Personen, Gruppen, eigenen Spiele, Partien und Ergebnisse sowie die Einstellungen (Design, Akzentfarbe; Ton erst nach Version 1, E-38) und den Stand von Hinweisen und Erinnerungen. Nicht enthalten sind Sicherungspunkte und eine laufende Partie. Teilexporte enthalten keine Einstellungen.
+**Vollsicherung:** Enthält alle Personen, Gruppen, eigenen Spiele, Partien und Ergebnisse sowie alle Einstellungen (Design, Akzentfarbe, ob „Glas“ gefunden ist, „Ich hasse Catan!“, Bildschirm anlassen im Notizblock, freundliche Statistik; Ton erst nach Version 1, E-38; *ergänzt in 0.50*, E-104) und den Stand von Hinweisen und Erinnerungen. Nicht enthalten sind Sicherungspunkte und eine laufende Partie. Teilexporte enthalten keine Einstellungen.
 
 **Austausch:** Das Format ist JSON. Exportdateien werden über das Teilen-Menü des Systems weitergegeben oder auf dem Gerät gespeichert; wo das Teilen-Menü fehlt und am PC wird nur gespeichert (E-65). Der Dateiname nennt Datum, Uhrzeit und Umfang und endet auf `.json.txt` (E-66). *(präzisiert in 0.31)* Importiert wird über die Dateiauswahl; sie nimmt Dateien mit `.json.txt`, `.txt` und `.json` an. Einen Austausch per QR-Code gibt es nicht.
 
@@ -411,7 +422,7 @@ Regeln:
 7. Der Archivstatus zählt beim Vergleich nicht zum Inhalt. Bei vorhandenen Datensätzen bleibt der lokale Archivstatus erhalten; neu angelegte Datensätze übernehmen den Status aus der Datei. Ebenso zählen die Farben der Personen eines Tischs (Tischfarbe, Catan-Farbe) nicht: Bei vorhandenen Tischen bleiben meine Farben, auch wenn eine andere Änderung des Tischs übernommen wird; neu angelegte Tische übernehmen die Farben der Datei (E-89). *(ergänzt in 0.39)*
 8. Importierte Partien behalten ihre Kennung. Bei einem erneuten Import werden sie nach Anwendung der neu getroffenen Zuordnungen verglichen; bei gleicher Zuordnung ergibt sich K1, bei abweichender K2.
 9. Würde eine Option eine Regel verletzen (z. B. ein schon vergebener Name, Partien, die nicht zu den Regeln eines Spiels passen, etwa Punkte bei einem Spiel ohne Punkte, oder die Zuordnung zweier importierter Personen zu derselben Person), wird sie deaktiviert und mit Begründung angezeigt. Mindestens eine zulässige Option („Meine behalten“ bzw. „Neu anlegen“) bleibt stets verfügbar. Ist der Name einer neu anzulegenden Person, Gruppe oder eines Spiels schon vergeben, verlangt „Neu anlegen“ einen anderen Namen (→ 3.4). Unterscheidet sich ein eigenes Spiel der Datei von meinem, wird je Einstellung (Name, Punkte) „Meine behalten“ oder „Importierte übernehmen“ gewählt; es gelten die Regeln von „Spiel bearbeiten“ (US-VW-07): „Keine Punkte“ ist gesperrt, solange Partien des Spiels hier oder aus der Datei Punkte hätten, und bei anderer Richtung folgen die Sieger den Punkten (E-81); die Frage nennt vorher, wie viele Ergebnisse neu bestimmt werden. Geänderte Spiele werden vor unbekannten Spielen gefragt, damit eine Zuordnung schon die gewählten Einstellungen kennt. Keine importierte Partie wird weggelassen (E-82). Ein unbekanntes Spiel, dessen Partien Punkte haben, lässt sich einem eigenen Spiel ohne Punkte zuordnen, wenn eine Rückfrage bestätigt, dass dieses ab jetzt Punkte in der Richtung der Datei zählt; meine Partien ohne Punkte behalten ihre Sieger (E-84). Eine meiner Partien, die schon für eine andere Partie der Datei gewählt ist, ist bei K4 gesperrt und nennt, für welche (E-87). Ist ein geändertes eigenes Spiel in Wahrheit ein anderes Spiel, wird es statt je Einstellung einem anderen eigenen Spiel zugeordnet oder neu angelegt; mein Spiel und meine Partien bleiben unverändert, von den Partien der Datei kommen nur die mit, die ich noch nicht habe (E-88). *(ergänzt in 0.11, geändert in 0.37, 0.38 und 0.39)*
-10. Enthält die Datei Einstellungen, fragt die App einmal, ob sie übernommen werden sollen; Einstellungen gibt es erst ab I6, bis dahin entfällt die Frage. In einen leeren Datenbestand werden alle Datensätze ohne Rückfrage mit ihren Kennungen übernommen. Wird eine Vollsicherung vollständig in einen leeren Datenbestand übernommen, gilt sie als letzte Vollsicherung (mit dem Zeitpunkt der Datei, höchstens jetzt). Den Stand von Hinweisen und Erinnerungen übernimmt ein Import nie (E-79). *(ergänzt in 0.37)*
+10. Weichen die Einstellungen der Datei von meinen ab, fragt die App einmal, ob sie übernommen werden sollen; gleiche Einstellungen oder eine Datei ohne Einstellungen lösen keine Frage aus (E-105). Die Frage steht in „Das passiert“; vorausgewählt ist bei leeren Daten „Übernehmen“, sonst „Meine behalten“, und ein Rückgängigmachen des Imports lässt die Einstellungen (E-107). In einen leeren Datenbestand werden alle Datensätze ohne Rückfrage mit ihren Kennungen übernommen. Wird eine Vollsicherung vollständig in einen leeren Datenbestand übernommen, gilt sie als letzte Vollsicherung (mit dem Zeitpunkt der Datei, höchstens jetzt). Den Stand von Hinweisen und Erinnerungen übernimmt ein Import nie (E-79). *(ergänzt in 0.37, 0.50 und 0.51)*
 11. Der Sicherungspunkt „Vor Import“ wird unmittelbar vor der Übernahme angelegt, nachdem alle Entscheidungen getroffen sind; er trägt den Namen der Datei. Ein abgebrochener Import erzeugt keinen Sicherungspunkt und erscheint nicht in der Liste der letzten Importe, ebenso ein Import, der nichts ändert (E-80). *(ergänzt in 0.37)*
 12. Während einer laufenden Partie ist der Import gesperrt (→ 3.5).
 13. Vor den Fragen wird gewählt, was importiert wird: alles oder ausgewählte Tische, Spiele und einzelne Partien der Datei. Benötigte Personen, Tische und Spiele kommen wie beim Teilexport automatisch mit; gefragt wird nur zum gewählten Teil (FA-EI-13, E-76). *(neu in 0.37)*
@@ -457,7 +468,7 @@ Die Erinnerung erscheint, wenn seit der letzten Vollsicherung Daten geändert wu
 | 1 | Die App prüft beim Start und bei der Rückkehr in den Vordergrund, ob eine neue Version verfügbar ist (nur mit Internetverbindung). Die neue Version wird im Hintergrund geladen, aber nicht aktiv. |
 | 2 | Ist keine Partie in Vorbereitung, Generierung oder laufend und kein Notizblock offen, zeigt der Start oben den Hinweis „Neue Version“ mit dem Pfeil „›“, den man antippt; sonst lässt er sich nicht antippen und hat die zweite Zeile „Zum Aktualisieren Partie beenden“ bzw. „Zum Aktualisieren Notizblock beenden“. Angeboten wird nur eine Version, die das Datenformat der laufenden lesen kann (E-73). *(geändert in 0.35 und 0.36)* |
 | 3 | Ein Tipp auf den Hinweis „Neue Version“ öffnet immer den Sicherungsdialog mit den Versionen, dem Datum der letzten Vollsicherung und der Anzahl der seitdem erfassten Ergebnisse bzw. dem Hinweis, dass es keine Änderungen gab. Optionen: „Mit Backup aktualisieren“, „Ohne Backup aktualisieren“, „Abbrechen“. Wird das Backup nicht erstellt, gibt es kein Update (E-74). *(geändert in 0.35 und 0.36)* |
-| 4 | Vor dem Wechsel legt die App den Sicherungspunkt „Vor Update“ an. Anschließend wird die neue Version aktiv, und notwendige Datenmigrationen laufen beim ersten Start. Danach bestätigt eine kurze Meldung die neue Version. |
+| 4 | Vor dem Wechsel legt die App den Sicherungspunkt „Vor Update“ an. Anschließend wird die neue Version aktiv, und notwendige Datenmigrationen laufen beim ersten Start. Danach zeigt die App einmal „Was ist neu?“ und bestätigt darin die neue Version (US-UP-03); gibt es zu ihr keine Texte oder ist die Versionsnummer dieselbe geblieben (E-110), bestätigt sie eine kurze Meldung. *(ergänzt in 0.49, geändert in 0.52)* |
 | 5 | Nur eine laufende Partie oder ein Notizblock hält das Update auf. Scheitert der Sicherungspunkt, kann man trotzdem aktualisieren; öffnet die neue Version die Daten nicht, startet die vorige wieder; stammen die Daten von einer neueren Version, startet die neueste (E-72). *(neu in 0.35)* |
 
 Eine neue Version wird nie ohne diese Bestätigung aktiv, auch nicht nach einem vollständigen Neustart der App.
@@ -513,11 +524,12 @@ Bezug: FA-SP-06, E-30
 
 - **AK-1:** Gegeben die Einstellungen, dann gibt es den Schalter „Ich hasse Catan!“ mit dem Untertitel „Die Catan-Funktionen werden ausgeblendet.“; Standard ist aus.
 - **AK-2:** Gegeben ich schalte ihn ein, dann erklärt eine Warnung, was ausgeblendet wird, und die Einstellung wird erst nach Bestätigung aktiv; Abbrechen lässt alles unverändert. Das Ausschalten wirkt ohne Rückfrage.
-- **AK-3:** Gegeben die Einstellung ist an, dann erscheint Catan weder in der Spielliste (US-SP-01) noch in einer anderen Spielauswahl oder der Spieleverwaltung; jedes Spiel der Spielliste führt damit direkt zu „Ergebnis eintragen“. *(geändert in 0.19)*
+- **AK-3:** Gegeben die Einstellung ist an, dann erscheint Catan weder in der Spielliste (US-SP-01) noch in einer anderen Spielauswahl, mit der etwas Neues beginnt, oder der Spieleverwaltung; jedes Spiel der Spielliste führt damit direkt zu „Ergebnis eintragen“. Auswahlen über bisherige Ergebnisse (Statistikfilter, Teilexport) zeigen Catan, solange es Catan-Ergebnisse gibt (E-106). *(geändert in 0.19 und 0.51)*
 - **AK-4:** Gegeben die Einstellung ist an, wenn ich eine Gruppe anlege oder bearbeite, dann ist „Catan ausschließen“ eingeschaltet und nicht änderbar und die Bindung „Nur Catan“ ausgegraut und nicht wählbar; neu angelegte Gruppen werden mit „Catan ausschließen“ gespeichert.
 - **AK-5:** Gegeben die Einstellung ist an, dann erscheinen bestehende Gruppen ohne Catan-Farben und Gruppen mit der Bindung „Nur Catan“ ausgegraut; ihre bisherigen Ergebnisse bleiben erreichbar, neue Partien und Ergebnisse sind für sie nicht möglich.
-- **AK-6:** Gegeben bisherige Catan-Ergebnisse, dann bleiben sie in Ergebnislisten und Statistik sichtbar; neue Catan-Ergebnisse kommen nicht hinzu.
+- **AK-6:** Gegeben bisherige Catan-Ergebnisse, dann bleiben sie in Ergebnislisten und Statistik sichtbar; neue Catan-Ergebnisse kommen nicht hinzu. Catan-Ergebnisse aus einem Import sind keine neuen: Sie werden auch bei eingeschalteter Einstellung übernommen (E-103). *(ergänzt in 0.50)*
 - **AK-7:** Gegeben ich schalte die Einstellung aus, dann ist alles wie zuvor: Die gespeicherten Einstellungen der Gruppen wurden nicht verändert. Gruppen, die währenddessen angelegt wurden, behalten „Catan ausschließen“ und können Catan über US-VW-02 AK-6 wieder zulassen.
+- **AK-8:** Gegeben eine Catan-Partie läuft, auch während der Generierung, wenn ich „Ich hasse Catan!“ einschalten will, dann ist das gesperrt, und die App bietet „Partie beenden“ an (FA-AB-09, E-102); Ausschalten und andere Einstellungen sind nie gesperrt. *(neu in 0.50)*
 
 ### 4.2 Personen und Gruppen (PG)
 
@@ -976,6 +988,17 @@ Bezug: FA-ST-09, E-45 → 3.8
 - **AK-4:** Gegeben der Filter „Alle Spiele“, dann zeigt die Statistik die Anzahl der Partien je Spiel, das meistgespielte zuerst.
 - ~~**AK-5:** Ø Abstand zum Sieger~~ *(gestrichen in 0.24, E-59)*
 
+#### US-ST-07 Freundliche Statistik · C *(neu in 0.49)*
+Als Spielende möchten wir eine Statistik ohne Werte, die Verlierer herausstellen, damit niemand am Tisch vorgeführt wird.
+Bezug: FA-ST-11, E-99 → 3.8
+
+- **AK-1:** Gegeben die Einstellungen, dann gibt es den Schalter „Freundliche Statistik“; Standard ist aus. Die Einstellung bleibt gespeichert.
+- **AK-2:** Gegeben der Schalter ist an, dann zeigt die Statistik keine Durststrecke (aktuelle und längste), keine Kennzahl „Letzter“ und keinen Rekord „Längste Durststrecke“, und „So rechnet die Statistik“ erklärt sie nicht (3.8).
+- **AK-3:** Gegeben der Schalter ist an und Partien mit Plätzen im Filter, dann hat der Balken der Platzverteilung keinen Abschnitt „Letzter“; jede Partie zählt bei ihrer Platzzahl.
+- **AK-4:** Gegeben der Schalter ist an, dann bleiben alle übrigen Kennzahlen, Rangliste, Podest, Rekorde, Diagramme und die Plätze einzelner Partien unverändert.
+- **AK-5:** Gegeben ich schalte ihn aus, dann ist alles wie zuvor; die gespeicherten Daten haben sich nie geändert.
+- **AK-6:** Gegeben der Schalter ist an und die Statistik eines Tisches, dann steht an ihrem Ende klein „Freundliche Statistik · Einstellungen“; ein Tipp führt zu den Einstellungen und lässt den Schalter aufleuchten. *(neu in 0.52, E-109)*
+
 ### 4.11 Export und Import (EI)
 
 #### US-EI-01 Vollsicherung exportieren · M
@@ -1010,7 +1033,7 @@ Bezug: FA-EI-01, FA-EI-07, FA-EI-10, FA-EI-12, FA-EI-13, FA-DS-02, FA-AB-09, NFA
 - **AK-5:** Gegeben ich breche den Import vor Abschluss ab, dann ist der Datenbestand unverändert.
 - **AK-6:** Gegeben der Import ist abgeschlossen, dann zeigt eine Zusammenfassung, wie viele Datensätze neu, aktualisiert und übersprungen wurden.
 - **AK-7:** Gegeben eine Partie in Generierung oder laufend, wenn ich importieren will, dann ist das gesperrt, die App nennt den Grund und bietet an, die Partie vorher zu beenden.
-- **AK-8:** Gegeben die Datei enthält Einstellungen, dann fragt die App einmal, ob sie übernommen werden sollen.
+- **AK-8:** Gegeben die Einstellungen der Datei weichen von meinen ab, dann fragt die App in „Das passiert“ einmal, ob sie übernommen werden sollen, vorausgewählt bei leeren Daten „Übernehmen“, sonst „Meine behalten“; ohne abweichende Einstellungen fragt sie nicht (E-105). Ein Rückgängigmachen des Imports lässt die Einstellungen (E-107). *(geändert in 0.50 und 0.51)*
 - **AK-9:** Gegeben der Datenbestand ist leer, wenn ich eine Vollsicherung importiere, dann werden alle Datensätze ohne Rückfrage mit ihren Kennungen übernommen.
 - **AK-10:** Gegeben eine fehlerhafte oder unvollständige Datei, dann lehnt die App sie vollständig ab und ändert nichts.
 - **AK-11:** Gegeben eine Datei, wenn ich importiere, dann wähle ich alles oder einzelne Tische, Spiele und Partien daraus; benötigte Personen, Tische und Spiele kommen mit, und die App fragt nur zum gewählten Teil (FA-EI-13). *(neu in 0.37)*
@@ -1132,6 +1155,16 @@ Bezug: FA-UP-03, FA-DS-04 → 3.12
 - **AK-7:** Gegeben beim Bestätigen läuft eine Partie oder ein Notizblock, etwa in einem anderen Fenster begonnen, dann wird nicht aktualisiert, und der Dialog zeigt die Sperre mit „Beenden“. *(neu in 0.35)*
 - **AK-8:** Gegeben das Update läuft, dann steht an Stelle der Knöpfe ein Ladekreis in gleicher Höhe, und der Dialog lässt sich nicht schließen. *(neu in 0.35)*
 
+#### US-UP-03 Was ist neu? · S *(neu in 0.49)*
+Als Nutzer möchte ich nach einem Update sehen, was neu ist, damit ich neue Funktionen bemerke und nutze.
+Bezug: FA-UP-04, E-100 → 3.12
+
+- **AK-1:** Gegeben ein Update auf eine neue Version wurde angewendet, dann zeigt die App beim ersten Start dieser Version einmal die wichtigsten Neuerungen dieser Version in wenigen Stichworten; danach erscheinen sie nicht mehr von selbst.
+- **AK-2:** Gegeben die App wurde zum ersten Mal installiert oder die vorige Version wurde gestartet (US-UP-01 AK-6), dann erscheint „Was ist neu?“ nicht; nach einem neuen Build mit derselben Versionsnummer meldet die App nur kurz „Aktualisiert auf …“. *(ergänzt in 0.52, E-110)*
+- **AK-3:** Gegeben die Einstellungen, dann lässt sich bei der Versionsnummer (US-UP-01 AK-5) jederzeit anzeigen, was in dieser Version neu ist.
+- **AK-4:** Gegeben die Version 0.6.0 oder neuer, dann gibt es zu ihr Texte für „Was ist neu?“; sie entstehen mit dem Release.
+- **AK-5:** Gegeben es gibt frühere Versionen mit Texten, dann lassen sie sich in „Was ist neu?“ unter „Frühere Versionen“ aufklappen, höchstens vier, die neueste zuerst, jede mit ihrem Datum; auch nach einem Sprung über mehrere Versionen zeigt die App von selbst nur die neueste. *(neu in 0.52, E-108)*
+
 ### 4.14 Installation und Speicherschutz (IS)
 
 #### US-IS-01 Nutzung unter iOS nur als installierte App · M
@@ -1165,10 +1198,12 @@ Bezug: FA-IS-03 → 3.13
 Als Nutzer möchte ich Design und Akzentfarbe ändern, damit die App meinem Geschmack entspricht.
 Bezug: NFA-GB-03
 
-- **AK-1:** Gegeben die Einstellungen, dann kann ich eines der Designs „Holz“, „Tiefsee“, „Wald“ und „Glas“ wählen; Standard ist „Holz“.
-- **AK-2:** Gegeben die Einstellungen, dann kann ich aus 6 bis 8 vordefinierten Akzentfarben wählen; ohne Auswahl gilt die Standard-Akzentfarbe des Designs (bei „Holz“ Bernstein).
-- **AK-3:** Gegeben ich wähle ein Design oder eine Akzentfarbe, dann wirkt die Wahl sofort und bleibt gespeichert.
-- **AK-4:** Gegeben ein beliebiges Design, dann sind Catan- und Gruppenfarben unverändert und gut erkennbar.
+- **AK-1:** Gegeben die Einstellungen, dann kann ich eines der Designs „Holz“, „Filz“, „Schiefer“ und „Samt“ wählen; Standard ist „Holz“. „Holz“ und seine Akzentfarbe Bernstein tragen das Schild „Empfohlen“. *(geändert in 0.53)*
+- **AK-2:** Gegeben die Einstellungen, dann kann ich aus den Akzentfarben wählen, die das gewählte Design anbietet (drei, bei „Schiefer“ vier, E-112), jede mit ihrem Namen, zweifarbige mit beiden Farben; ohne Auswahl und nach jedem Wechsel des Designs gilt die Standard-Akzentfarbe des Designs (Bernstein, bei „Glas“ Violett), die ein Punkt markiert. *(geändert in 0.53)*
+- **AK-3:** Gegeben ich wähle ein Design oder eine Akzentfarbe, dann wirkt die Wahl sofort und bleibt gespeichert; auch beim nächsten Start erscheint die App von Anfang an im gewählten Design. *(ergänzt in 0.53)*
+- **AK-4:** Gegeben ein beliebiges Design, dann sind Catan- und Gruppenfarben, das Brett, die Karten einer Partie und die Farben der Plätze unverändert und gut erkennbar. *(ergänzt in 0.53)*
+- **AK-5:** Gegeben „Glas“ ist noch nicht gefunden, dann steht es nicht in den Einstellungen; wenn ich auf dem Start fünfmal schnell nacheinander auf das Logo tippe, dann spielt jeder Tipp eine Karte aus, die App wechselt zu „Glas“ und meldet „Joker gezogen!“, und „Glas“ steht ab dann mit einer kleinen Joker-Karte in der Auswahl, auch nach einem Neustart. Weitere Tipps spielen nur Karten aus, ohne Ende; nach einer Pause sieht das Logo aus wie vorher. Das Einspielen eines Backups nimmt „Glas“ nie weg. *(neu in 0.53)*
+- **AK-6:** Gegeben „Glas“ ist gefunden, dann zeigt die Diagnose bei den Einstellungen unter Design und Akzentfarbe „Joker zurücklegen“; wenn ich es antippe, dann steht „Glas“ nicht mehr in der Auswahl, die App meldet „Joker zurückgelegt“, und ich kann „Glas“ wie in AK-5 neu finden. War „Glas“ gewählt, gilt wieder „Holz“ mit seiner Standard-Akzentfarbe, sonst bleiben Design und Akzentfarbe. Ist „Glas“ nicht gefunden, verrät die Diagnose nichts davon. *(neu in 0.53)*
 
 ### 4.16 Notizblock (NB) *(neu in 0.23)*
 
@@ -1217,6 +1252,15 @@ Bezug: FA-NB-08, FA-NB-09, FA-ER-04, E-53
 - **AK-2:** Gegeben ich bearbeite ein Ergebnis mit Runden, dann steht statt der Punktfelder der Notizblock im Formular; ändere ich eine Zahl oder lösche eine Runde, folgen Punkte, Plätze und Sieger. Die letzte Runde lässt sich nicht löschen.
 - **AK-3:** Gegeben ich schalte beim Bearbeiten auf „Sieger oder Rangfolge“, dann warnt die App, dass die Runden verloren gehen und das Ergebnis ohne Punkte nicht in Ø Punkte und Bestwerte eingeht; nach Bestätigung werden die Runden beim Speichern verworfen.
 - **AK-4:** Gegeben Runden sind gespeichert, dann gehen sie in Version 1 nicht in die Statistik ein (PP-24).
+
+#### US-NB-06 Bildschirm bleibt an im Notizblock · C *(neu in 0.49)*
+Als bedienende Person möchte ich, dass der Bildschirm während des Notizblocks nicht ausgeht, damit ich das Gerät zwischen den Runden nicht jedes Mal entsperren muss.
+Bezug: FA-NB-10, E-98
+
+- **AK-1:** Gegeben die Einstellungen, dann gibt es den Schalter „Bildschirm beim Notizblock an“; Standard ist aus. *(Name geändert in 0.51)* Die Einstellung bleibt gespeichert.
+- **AK-2:** Gegeben der Schalter ist an und ein Notizblock läuft, solange die App im Vordergrund ist, dann geht der Bildschirm nicht aus, auf jeder Seite der App; nach der Rückkehr in den Vordergrund gilt das wieder.
+- **AK-3:** Gegeben der Notizblock endet (Ergebnis gespeichert oder „Beenden ohne Ergebnis“) oder der Schalter wird ausgeschaltet, dann gilt wieder die Bildschirmsperre des Geräts. Bei einer Catan-Partie bleibt sie immer.
+- **AK-4:** Gegeben das Gerät oder der Browser kann den Bildschirm nicht anlassen, dann sagt die App das beim Schalter.
 
 ---
 
@@ -1316,12 +1360,14 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-NB-05, FA-NB-06 | US-NB-03 |
 | FA-NB-07 | US-NB-04 |
 | FA-NB-08, FA-NB-09 | US-NB-05 |
+| FA-NB-10 | US-NB-06 |
 | FA-ST-01, FA-ST-02, FA-ST-05 | US-ST-01 |
 | FA-ST-03 | US-ST-02 |
 | FA-ST-04 | US-ST-04 |
 | FA-ST-06, FA-ST-07, FA-ST-10 | US-ST-03 |
 | FA-ST-08 | US-ST-05 |
 | FA-ST-09 | US-ST-06 |
+| FA-ST-11 | US-ST-07 |
 | FA-EI-01 | US-EI-01, US-EI-03 |
 | FA-EI-02 | US-EI-02 |
 | FA-EI-03 | US-EI-04 |
@@ -1344,6 +1390,7 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-DS-08 | US-DS-02 |
 | FA-UP-01, FA-UP-02 | US-UP-01 |
 | FA-UP-03 | US-UP-02 |
+| FA-UP-04 | US-UP-03 |
 | FA-IS-01 | US-IS-01 |
 | FA-IS-02 | US-IS-02 |
 | FA-IS-03 | US-IS-03 |

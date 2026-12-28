@@ -229,12 +229,21 @@ describe('US-DS-02 restore a snapshot (service)', () => {
 
   it('AK-3: leaves the settings and the state of reminders as they are', async () => {
     store.snapshots = [aSnapshot({ id: 'old' })];
+    store.settings = { theme: 'glass', hidesCatan: true, sound: false };
     store.appState = {
       lastFullBackupAt: '2026-11-01T10:00:00.000Z',
       reminderSnoozedUntil: '2026-12-08T10:00:00.000Z',
+      lastSettingsChangeAt: '2026-11-02T10:00:00.000Z',
     };
 
     await launch().restore('old');
+
+    // FA-DS-07: snapshots hold no settings, and a restore leaves them as they are.
+    expect(store.settings).toEqual({ theme: 'glass', hidesCatan: true, sound: false });
+    expect(store.appState.lastSettingsChangeAt).toBe('2026-11-02T10:00:00.000Z');
+    expect(
+      store.snapshots.find(({ reason }) => reason === 'before-restore')?.payload,
+    ).not.toHaveProperty('settings');
 
     expect(store.appState).toMatchObject({
       lastFullBackupAt: '2026-11-01T10:00:00.000Z',

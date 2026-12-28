@@ -96,6 +96,7 @@ export function StagedCards({
         <div
           key={card.id}
           data-solid=""
+          data-theme="wood"
           data-stage-card={card.id}
           data-stage={card.id}
           className={cx(styles.card, styles.stageCard, className)}

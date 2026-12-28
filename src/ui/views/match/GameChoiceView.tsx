@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { findByName, parseGroupId, type CustomGame, type GameId, type Group } from '@/core/model';
-import { CATAN_GAME_ID } from '@/games/catan';
+import { CATAN_GAME_ID, isCatanOnly } from '@/games/catan';
 import { canGroupPlay } from '@/games/registry';
 import { useCustomGames, useGroup, usePlayedGames } from '@/infra/db/readHooks';
 import { t } from '@/i18n/t';
@@ -10,8 +10,9 @@ import { LandscapePicture } from '@/ui/art/Pictures';
 import { BackButton } from '@/ui/components/BackButton';
 import { cx } from '@/ui/components/classNames';
 import { SearchButton, SearchRow } from '@/ui/components/SearchControls';
+import { useSearch } from '@/ui/components/useSearch';
 import { PlusIcon, TrophyIcon } from '@/ui/components/Icons';
-import { PageTitle } from '@/ui/components/PageTitle';
+import { PageHead } from '@/ui/components/PageHead';
 import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { CatanGameCard, CustomGameCard, GameGrid } from '@/ui/views/games/GameCards';
 import {
@@ -26,6 +27,8 @@ import { DevCard } from './DevCard';
 import shared from './Match.module.css';
 import styles from './GameChoiceView.module.css';
 import { useToday } from '@/ui/views/games/useToday';
+import { SettingHint } from '@/ui/views/settings/SettingHint';
+import { useHidesCatan } from '@/ui/views/settings/useHidesCatan';
 
 const PLUS_SIZE = 14;
 const TROPHY_SIZE = 40;
@@ -63,13 +66,19 @@ export function GameChoiceView(): React.JSX.Element | null {
   const navigate = useNavigate();
   const { order, orderWord, otherWord, toggle } = useGameOrder();
   const [isAsking, setIsAsking] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [search, searchRef] = useSearch();
+  const { query } = search;
   const today = useToday();
+  const isCatanHidden = useHidesCatan();
   const active = (customGames ?? []).filter((game) => !game.archived);
   const fixed = table ?? null;
+  // US-SP-05 AK-3: with "Ich hasse Catan!" no Catan in the list.
+  const catan: ListedGame[] =
+    isCatanHidden === false
+      ? [{ kind: 'catan', id: CATAN_GAME_ID, name: t('spiele.namen.catan') }]
+      : [];
   const all: ListedGame[] = [
-    { kind: 'catan', id: CATAN_GAME_ID, name: t('spiele.namen.catan') },
+    ...catan,
     ...active.map((game) => ({ kind: 'custom' as const, id: game.id, name: game.name, game })),
   ];
   const sorted = sortGames(
@@ -82,16 +91,17 @@ export function GameChoiceView(): React.JSX.Element | null {
   const shownIds = games.map((listed) => listed.id).join(' ');
   useSortGlide(listRef, order, shownIds);
   const trimmedQuery = query.trim();
-  const toggleSearch = (): void => {
-    setIsSearchOpen(!isSearchOpen);
-    setQuery('');
-  };
   if (groupId !== undefined) {
     if (parsedGroup?.ok !== true || table === null || table?.archived === true) {
       return <Navigate to="/verwaltung/gruppen" replace />;
     }
-    if (table === undefined || customGames === undefined) {
+    if (table === undefined || customGames === undefined || isCatanHidden === undefined) {
       return null;
+    }
+    // L8, design I6-B T2: a table "Nur Catan" takes no new result while Catan is hidden; its
+    // page says why.
+    if (isCatanHidden && isCatanOnly(table.binding)) {
+      return <Navigate to={`/verwaltung/gruppen/${table.id}`} replace />;
     }
     const [only] = sorted;
     if (sorted.length === 1 && only !== undefined) {
@@ -100,51 +110,50 @@ export function GameChoiceView(): React.JSX.Element | null {
   }
   return (
     <main className={shared.main}>
-      <div className={shared.pageHead}>
-        <BackButton
-          fallback={fixed === null ? '/' : `/verwaltung/gruppen/${fixed.id}?reiter=ergebnisse`}
-        />
-        <PageTitle
-          title={fixed === null ? t('spielliste.titel') : t('ergebnisse.eintragen')}
-          subtitle={
-            fixed === null
-              ? orderWord
-              : t('ergebnisse.spielwahl', { tisch: fixed.name, sortierung: orderWord })
-          }
-        />
-        <span className={gameStyles.headActions}>
-          {/* A table plays few games: no search there, so the title keeps one line (I3-C). */}
-          {fixed === null && (
-            <SearchButton
-              labels={GAME_SEARCH_LABELS}
-              isOpen={isSearchOpen}
-              className={shared.iconBtn}
-              onToggle={toggleSearch}
-            />
-          )}
-          <SortButton
-            order={order}
-            orderWord={orderWord}
-            otherWord={otherWord}
-            className={shared.iconBtn}
-            onToggle={toggle}
+      <PageHead
+        back={
+          <BackButton
+            fallback={fixed === null ? '/' : `/verwaltung/gruppen/${fixed.id}?reiter=ergebnisse`}
           />
-        </span>
-      </div>
+        }
+        title={fixed === null ? t('spielliste.titel') : t('ergebnisse.eintragen')}
+        subtitle={
+          fixed === null
+            ? orderWord
+            : t('ergebnisse.spielwahl', { tisch: fixed.name, sortierung: orderWord })
+        }
+        actions={
+          <span className={gameStyles.headActions}>
+            {/* A table plays few games: no search there, so the title keeps one line (I3-C). */}
+            {fixed === null && (
+              <SearchButton
+                labels={GAME_SEARCH_LABELS}
+                search={search}
+                className={shared.iconBtn}
+              />
+            )}
+            <SortButton
+              order={order}
+              orderWord={orderWord}
+              otherWord={otherWord}
+              className={shared.iconBtn}
+              onToggle={toggle}
+            />
+          </span>
+        }
+      />
       <SearchRow
-        isOpen={isSearchOpen}
         labels={GAME_SEARCH_LABELS}
-        query={query}
+        search={search}
+        fieldRef={searchRef}
         closeClassName={shared.iconBtn}
-        onQuery={setQuery}
-        onClose={toggleSearch}
       />
       {trimmedQuery !== '' && games.length === 0 && (
         <p className={cx(shared.muted, shared.small)}>
           {t('spiele.keinTreffer', { suche: trimmedQuery })}
         </p>
       )}
-      {customGames !== undefined && played !== undefined && (
+      {customGames !== undefined && played !== undefined && isCatanHidden !== undefined && (
         <>
           <GameGrid
             listRef={listRef}
@@ -189,6 +198,10 @@ export function GameChoiceView(): React.JSX.Element | null {
                 {t('spiele.neuesSpiel')}
               </PressableLink>
             </div>
+          )}
+          {/* Design I6-B N2: why Catan is missing, and the way back to it. */}
+          {isCatanHidden && (fixed === null || canGroupPlay(fixed, CATAN_GAME_ID)) && (
+            <SettingHint text={t('einstellungen.ausgeblendet')} setting="hidesCatan" />
           )}
         </>
       )}

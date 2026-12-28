@@ -30,6 +30,7 @@ import {
   type Group,
 } from '@/core/model';
 import { createScorePad, type ScorePad } from '@/core/scorepad';
+import { DEFAULT_SETTINGS } from '@/core/settings';
 import { InvariantError, type Result } from '@/core/shared';
 import { CATAN_GAME_ID, type CatanOptions } from '@/games/catan';
 import { gameCapabilities } from '@/games/registry';
@@ -790,5 +791,116 @@ describe('US-NB-04 End a score pad with a result (service)', () => {
       }),
     );
     expect(edited.match.rounds).toEqual(changedRounds);
+  });
+});
+
+describe('US-SP-05 Results with "Ich hasse Catan!" (service)', () => {
+  const HIDDEN = { ...DEFAULT_SETTINGS, hidesCatan: true };
+  const ONLY_CATAN: Group = aGroup({
+    ...FOUR,
+    id: toGroupId('00000000-0000-4000-8000-0000000000c6'),
+    name: 'Nur Catan',
+    binding: { kind: 'game', gameId: CATAN_GAME_ID },
+  });
+  const catanResult = {
+    groupId: FOUR.id,
+    gameId: CATAN_GAME_ID,
+    date: '2026-10-07',
+    edition: 'base',
+    mode: 'standard',
+    winnerIds: [ANNA],
+  } as const;
+
+  it('AK-6: no new Catan result, neither its starting values', async () => {
+    store.settings = HIDDEN;
+    const service = launch();
+
+    expect(await service.draft(FOUR.id, CATAN_GAME_ID)).toEqual({
+      ok: false,
+      error: 'catan-hidden',
+    });
+    expect(await service.record(catanResult)).toEqual({ ok: false, error: 'catan-hidden' });
+    expect(store.matches).toEqual([]);
+    expect(store.changes).toEqual([]);
+  });
+
+  it('AK-5: a table "Nur Catan" gets no new result', async () => {
+    store = new InMemoryResultStore([ONLY_CATAN], [UNO]);
+    store.settings = HIDDEN;
+    const service = launch();
+
+    expect(await service.draft(ONLY_CATAN.id, CATAN_GAME_ID)).toEqual({
+      ok: false,
+      error: 'catan-hidden',
+    });
+    expect(await service.record({ ...catanResult, groupId: ONLY_CATAN.id })).toEqual({
+      ok: false,
+      error: 'catan-hidden',
+    });
+    expect(await service.draft(ONLY_CATAN.id, TEST_CUSTOM_GAME_ID)).toEqual({
+      ok: false,
+      error: 'group-not-eligible',
+    });
+  });
+
+  it('AK-3: every other game records as before, also at a table that played Catan', async () => {
+    store.settings = HIDDEN;
+    const service = launch();
+
+    const draft = await value(service.draft(FOUR.id, TEST_CUSTOM_GAME_ID));
+    const match = await value(
+      service.record({
+        ...draft.values,
+        groupId: FOUR.id,
+        gameId: TEST_CUSTOM_GAME_ID,
+        winnerIds: [BEN],
+      }),
+    );
+
+    expect(store.matches).toEqual([match]);
+  });
+
+  it('AK-6: Catan results so far stay readable, changeable and deletable', async () => {
+    const stored = aMatch({
+      id: toMatchId('00000000-0000-4000-8000-0000000000d7'),
+      groupId: FOUR.id,
+      gameId: CATAN_GAME_ID,
+      edition: 'base',
+      mode: 'standard',
+      winnerIds: [ANNA],
+    });
+    store.matches = [stored];
+    store.settings = HIDDEN;
+    const service = launch(fixedClock('2026-10-09T08:00:00.000Z'));
+
+    const draft = await value(service.draftOf(stored.id));
+    expect(draft.gameId).toBe(CATAN_GAME_ID);
+    const changed = await value(service.edit(stored.id, { ...draft.values, winnerIds: [BEN] }));
+    expect(changed.match.winnerIds).toEqual([BEN]);
+    await value(service.delete(stored.id));
+    expect(store.matches).toEqual([]);
+  });
+
+  it('AK-7: after switching off, Catan results come in as before', async () => {
+    store.settings = HIDDEN;
+    store.settings = DEFAULT_SETTINGS;
+
+    const match = await value(launch().record(catanResult));
+
+    expect(store.matches).toEqual([match]);
+  });
+
+  it('AK-8: should a running match exist anyway, its result is not lost', async () => {
+    // Only "Vorige Version starten" to a version without the setting could start one meanwhile;
+    // its result is no new Catan result in the sense of AK-6 and must not be lost.
+    store.session = runningSession();
+    store.settings = HIDDEN;
+    const service = launch();
+    const draft = await value(service.draftFromSession());
+
+    await value(service.recordFromSession({ ...draft.values, winnerIds: [CLARA] }));
+
+    expect(store.session).toBeUndefined();
+    expect(store.matches).toHaveLength(1);
   });
 });

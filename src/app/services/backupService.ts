@@ -114,16 +114,19 @@ export function createBackupService(deps: BackupServiceDependencies): BackupServ
   const { store, clock } = deps;
   return {
     createManual() {
-      return store.transaction((repositories) => takeSnapshot(repositories, 'manual', deps));
+      return store.transaction((repositories) =>
+        takeSnapshot(repositories, { reason: 'manual', at: clock.now() }, deps),
+      );
     },
 
     checkDaily() {
       return store.transaction(async (repositories) => {
-        const today = clock.localDateTime(clock.now()).date;
+        const now = clock.now();
+        const today = clock.localDateTime(now).date;
         const state = await repositories.appState.get();
         const isDue = isDailySnapshotDue(state, today);
         if (isDue) {
-          await takeSnapshot(repositories, 'daily', deps);
+          await takeSnapshot(repositories, { reason: 'daily', at: now }, deps);
         }
         if (state.lastDailyCheckDate !== today) {
           await repositories.appState.update({ lastDailyCheckDate: today });
@@ -169,8 +172,9 @@ export function createBackupService(deps: BackupServiceDependencies): BackupServ
         if (!restored.ok) {
           return restored;
         }
-        const before = await takeSnapshot(repositories, 'before-restore', deps);
-        await repositories.userData.replaceAll(restored.value, clock.now());
+        const at = clock.now();
+        const before = await takeSnapshot(repositories, { reason: 'before-restore', at }, deps);
+        await repositories.userData.replaceAll(restored.value, at);
         // US-EI-06 AK-5, E-86: the imports in effect are those of the restored state.
         const history = await repositories.importHistory.get();
         await repositories.importHistory.put(adoptEffective(history, snapshot.effectiveImports));
