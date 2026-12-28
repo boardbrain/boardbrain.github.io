@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Architektur und Technologieentscheidungen |
-| Version | 0.102 |
+| Version | 0.103 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 27.12.2026 |
+| Stand | 28.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, BoardBrain_Spezifikation.md |
 | Sprache | Deutsch |
 
@@ -116,6 +116,7 @@
 | 0.100 | 26.12.2026 | K-55: Ausgefahrene Kartenhand auf jedem Gerät auf einem sanften Bogen statt gleich tief, die aktive Karte 6 px höher (13.1) |
 | 0.101 | 27.12.2026 | K-43: Zeichen einer Person im Baustein `Initial`, mittig mit jeder Systemschrift und mit ganzen Emojis; feste Reihenhöhen im Kartenraster; Namen sortiert nach dem ersten Buchstaben (13.1) |
 | 0.102 | 27.12.2026 | K-56: `isSessionActive` im `SessionService` entfernt, die Dienste lesen die Sperre in ihrer eigenen Transaktion (10.3, 10.4); `CatanHiddenHint` heißt `SettingHint` (13.1) |
+| 0.103 | 28.12.2026 | Release 0.6.0: „Verstanden“ in „Was ist neu?“ bleibt immer im Bild, auch wenn das Blatt scrollt (11.4) |
 
 ## Inhaltsverzeichnis
 
@@ -1188,7 +1189,7 @@ Weil stets der neueste Service Worker auch ältere Builds ausliefert, gelten fü
 ### 11.4 Weitere Festlegungen
 
 - **Versionsanzeige:** App-Version und Build-Kennung stehen in den Einstellungen (US-UP-01 AK-5). Die Einstellungen kommen mit I6; bis dahin zeigt die Diagnose beide (K-9), und AK-5 wird in I6 nachgewiesen (Entscheidung des Product Owners beim Zuschnitt von I4). Seit I4-D nennt die Diagnose auch die Builds des Service Workers: aktiv, neuester und Rückweg, je Versionsnummer und Commit (`UpdateService.builds()`). *(ergänzt in 0.62 und 0.69)*
-- **Was ist neu (US-UP-03, E-100, E-108):** Nach Schritt 7 öffnet `AppLayout` einmal das Blatt `NewsSheet` (`ui/views/news`, Aussehen I6-B2 N1, L1, E1). Es knüpft an die Bestätigung aus Schritt 6 an, die nur nach einem Update entsteht, nie nach der ersten Installation; nach dem Rückweg bleibt es bei der schwebenden Meldung, ebenso nach einem Build mit derselben Versionsnummer wie zuvor (`newsAfterReload`, E-110). Builds bis 0.5.0 hinterlegen die alte Nummer nicht; dann öffnet sich das Blatt. Welche Version was brachte, steht in `releaseNews.ts` (Symbol und Textschlüssel, neueste zuerst, höchstens fünf Versionen), die Texte in `de.ts` unter `neues`; beides schreibt der Release-PR (Entwicklungsrichtlinien 3.8), und ein Unit-Test schlägt fehl, solange die Version der App nicht oben steht. Von selbst erscheint nur die laufende Version, auch nach einem Sprung; die Einträge darunter in der Liste sind „Frühere Versionen“, Nummern werden nicht verglichen. Gespeichert wird dafür nichts: Fehlt die Bestätigung (etwa ohne `sessionStorage`), öffnet sich das Blatt nur über die Zeile „Version“ der Einstellungen. *(neu in 0.90, festgelegt in 0.93)*
+- **Was ist neu (US-UP-03, E-100, E-108):** Nach Schritt 7 öffnet `AppLayout` einmal das Blatt `NewsSheet` (`ui/views/news`, Aussehen I6-B2 N1, L1, E1). Es knüpft an die Bestätigung aus Schritt 6 an, die nur nach einem Update entsteht, nie nach der ersten Installation; nach dem Rückweg bleibt es bei der schwebenden Meldung, ebenso nach einem Build mit derselben Versionsnummer wie zuvor (`newsAfterReload`, E-110). Builds bis 0.5.0 hinterlegen die alte Nummer nicht; dann öffnet sich das Blatt. Welche Version was brachte, steht in `releaseNews.ts` (Symbol und Textschlüssel, neueste zuerst, höchstens fünf Versionen), die Texte in `de.ts` unter `neues`; beides schreibt der Release-PR (Entwicklungsrichtlinien 3.8), und ein Unit-Test schlägt fehl, solange die Version der App nicht oben steht. Von selbst erscheint nur die laufende Version, auch nach einem Sprung; die Einträge darunter in der Liste sind „Frühere Versionen“, Nummern werden nicht verglichen. Gespeichert wird dafür nichts: Fehlt die Bestätigung (etwa ohne `sessionStorage`), öffnet sich das Blatt nur über die Zeile „Version“ der Einstellungen. „Verstanden“ bleibt immer im Bild, unabhängig von Schrift, Länge der Texte und Höhe des Bildschirms: Scrollt das Blatt, haftet der Knopf unten und der Inhalt blendet darüber aus, wie der Speichern-Knopf eines Ergebnisses *(ergänzt in 0.103)*. *(neu in 0.90, festgelegt in 0.93)*
 - **Versionsnummern werden nur gezeigt, nie der Höhe nach verglichen** (R8, E-73); nur ob die Nummer nach einem Update dieselbe ist, entscheidet über „Was ist neu?“ (E-110). *(ergänzt in 0.93)*
 - **Entwicklung:** Im Entwicklungsserver ist der Service Worker abgeschaltet. Die lokale Abnahme-App (16.6) nutzt das Verfahren vollständig; jeder Build hat eine eigene Kennung und gilt als neue Version. Update-Abläufe werden in Playwright mit echten Builds getestet (11.6).
 - **Umsetzung:** `vite-plugin-pwa` im Modus `injectManifest` erzeugt die Liste der Dateien mit Prüfsummen; der Service Worker selbst ist eigener Code in `src/sw/`. `vite.config.ts` schreibt `build-info.json` und das Meta-Element; `infra/update/channel.ts` spricht mit dem Service Worker (Port `UpdateChannel`), immer mit `registration.active`, und antwortet ohne Service Worker mit `null`.

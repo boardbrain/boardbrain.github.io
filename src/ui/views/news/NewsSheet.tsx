@@ -78,7 +78,8 @@ function EarlierVersions({
 /**
  * "Was ist neu?" (US-UP-03, design I6-B2 N1, L1, V2, E1): a sheet from below with the novelties of
  * the running version; the earlier versions fold out below. It opens once by itself after an
- * update and any time from the version in the settings.
+ * update and any time from the version in the settings. "Verstanden" stays in view however long the
+ * texts are.
  */
 export function NewsSheet({
   news,
@@ -92,20 +93,24 @@ export function NewsSheet({
 }): React.JSX.Element {
   const { current, earlier } = news;
   return (
-    <BottomSheet label={t('neues.titel')} onClose={onClose}>
-      <div className={styles.head}>
-        <h2 className={styles.title}>{t('neues.titel')}</h2>
-        <span className={styles.subtitle}>
-          {isAfterUpdate
-            ? t('update.aktualisiert', { version: current.version })
-            : versionText(current)}
-        </span>
+    <BottomSheet label={t('neues.titel')} className={styles.sheet} onClose={onClose}>
+      <div className={styles.body}>
+        <div className={styles.head}>
+          <h2 className={styles.title}>{t('neues.titel')}</h2>
+          <span className={styles.subtitle}>
+            {isAfterUpdate
+              ? t('update.aktualisiert', { version: current.version })
+              : versionText(current)}
+          </span>
+        </div>
+        <NewsList release={current} />
+        {earlier.length > 0 && <EarlierVersions releases={earlier} />}
+        <div className={styles.foot}>
+          <PressableButton type="button" className={styles.done} onClick={onClose}>
+            {t('neues.verstanden')}
+          </PressableButton>
+        </div>
       </div>
-      <NewsList release={current} />
-      {earlier.length > 0 && <EarlierVersions releases={earlier} />}
-      <PressableButton type="button" className={styles.done} onClick={onClose}>
-        {t('neues.verstanden')}
-      </PressableButton>
     </BottomSheet>
   );
 }
