@@ -14,7 +14,13 @@ import { formatDateTime } from '@/i18n/format';
 import { t } from '@/i18n/t';
 import { useCurrentSession, useGroups, useSettings } from '@/infra/db/readHooks';
 import { useAppDependencies } from '@/ui/AppDependencies';
-import { ChevronDownIcon, ChevronIcon, InfoIcon, PulseIcon } from '@/ui/components/Icons';
+import {
+  ChevronDownIcon,
+  ChevronIcon,
+  HeartIcon,
+  InfoIcon,
+  PulseIcon,
+} from '@/ui/components/Icons';
 import { cx } from '@/ui/components/classNames';
 import { lightUp } from '@/ui/components/lightUp';
 import { PageHead } from '@/ui/components/PageHead';
@@ -22,6 +28,7 @@ import { PressableButton, PressableLink } from '@/ui/components/Pressable';
 import { SwitchRow } from '@/ui/components/SwitchRow';
 import { Unfold } from '@/ui/components/Unfold';
 import { IconBox } from '@/ui/views/data/MarkRow';
+import { FeedbackSheet } from '@/ui/views/feedback/FeedbackSheet';
 import overview from '@/ui/views/management/Overview.module.css';
 import { EndMatchDialog } from '@/ui/views/match/EndMatchDialog';
 import { MatchDialog } from '@/ui/views/match/MatchDialog';
@@ -45,14 +52,15 @@ export type SettingsBuild = {
   readonly isDevelopment: boolean;
 };
 
-type Dialog = 'warning' | 'lock' | 'end' | 'news';
+type Dialog = 'warning' | 'lock' | 'end' | 'news' | 'feedback';
 
 /**
  * The area "Einstellungen" `#/einstellungen` (Architecture 13.1, design I6-B A3): the switches
  * first, then the look and the app with version, build and the way to the diagnostics (G1), in
  * boxes without headings (PO 19.12.2026). "Bildschirm beim Notizblock an"
  * is greyed with the reason where the device cannot do it (US-NB-06 AK-4, design I6-B2 H1); the
- * version opens "Was ist neu?" (US-UP-03 AK-3). "Ich hasse Catan!"
+ * version opens "Was ist neu?" (US-UP-03 AK-3), and "Feedback" a sheet to write to the developer
+ * (US-RM-01). "Ich hasse Catan!"
  * asks before it hides Catan (US-SP-05 AK-1, AK-2, W1) and cannot be switched on during a Catan
  * match (AK-8, S2: only a tap shows the lock). A hint elsewhere can lead here and let the switch
  * light up.
@@ -245,6 +253,27 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
             )}
           </li>
           <li>
+            <PressableButton
+              type="button"
+              className={cx(overview.row, styles.rowButton)}
+              aria-haspopup="dialog"
+              onClick={() => {
+                setDialog('feedback');
+              }}
+            >
+              <IconBox>
+                <HeartIcon size={ROW_ICON_SIZE} />
+              </IconBox>
+              <span className={overview.rowText}>
+                <strong className={overview.rowTitle}>{t('feedback.titel')}</strong>
+                <span className={cx(overview.rowNote, styles.wrap)}>{t('feedback.hinweis')}</span>
+              </span>
+              <span className={overview.chevron}>
+                <ChevronIcon size={CHEVRON_SIZE} />
+              </span>
+            </PressableButton>
+          </li>
+          <li>
             <PressableLink to="/diagnose" className={overview.row}>
               <IconBox>
                 <PulseIcon size={ROW_ICON_SIZE} />
@@ -304,6 +333,14 @@ export function SettingsView({ build }: { readonly build: SettingsBuild }): Reac
       {dialog === 'news' && news !== null && (
         <NewsSheet
           news={news}
+          onClose={() => {
+            setDialog(null);
+          }}
+        />
+      )}
+      {dialog === 'feedback' && (
+        <FeedbackSheet
+          version={build.version}
           onClose={() => {
             setDialog(null);
           }}

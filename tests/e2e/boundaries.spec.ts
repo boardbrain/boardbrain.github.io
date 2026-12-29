@@ -776,6 +776,23 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     await expect(sheet).toHaveCount(0);
   });
 
+  test('US-RM-01: "Feedback" from the settings and over "Was ist neu?"', async ({ page }) => {
+    await visit(page, '/einstellungen');
+    const feedback = page.getByRole('dialog', { name: 'Feedback' });
+    const copy = feedback.getByRole('button', { name: / kopieren$/u });
+    await page.getByRole('button', { name: /^Feedback/u }).click();
+    await expect(copy).toBeInViewport({ ratio: 1 });
+    await expectNoProblems(page, '"Feedback"');
+    await page.keyboard.press('Escape');
+    await expect(feedback).toHaveCount(0);
+
+    await page.getByRole('button', { name: /Was ist neu\?/u }).click();
+    const news = page.getByRole('dialog', { name: 'Was ist neu?' });
+    await news.getByRole('button', { name: /^Feedback/u }).click();
+    await expect(copy).toBeInViewport({ ratio: 1 });
+    await expectNoProblems(page, '"Feedback" over "Was ist neu?"');
+  });
+
   test('US-UP-03: "Verstanden" stays in view where "Was ist neu?" is longer than the screen', async ({
     page,
   }) => {

@@ -381,7 +381,7 @@ export function UndoIcon({ size }: IconProps): React.JSX.Element {
 export function CopyIcon({ size }: IconProps): React.JSX.Element {
   return (
     <Outline size={size}>
-      <path d="M11 9h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM5 15V5a2 2 0 0 1 2-2h8" />
+      <path d="M11 9h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM5 15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2" />
     </Outline>
   );
 }
@@ -507,6 +507,28 @@ export function PulseIcon({ size }: IconProps): React.JSX.Element {
   return (
     <Outline size={size}>
       <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+    </Outline>
+  );
+}
+
+/**
+ * Heart for "Feedback" in the settings (US-RM-01, PO 29.12.2026). Decorative.
+ */
+export function HeartIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M12 20.2 4.2 12.4a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1z" />
+    </Outline>
+  );
+}
+
+/**
+ * Envelope for feedback by mail (US-RM-01). Decorative: the text beside it says what it is.
+ */
+export function MailIcon({ size }: IconProps): React.JSX.Element {
+  return (
+    <Outline size={size}>
+      <path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3.6 7.4l7.2 5.2a2 2 0 0 0 2.4 0l7.2-5.2" />
     </Outline>
   );
 }

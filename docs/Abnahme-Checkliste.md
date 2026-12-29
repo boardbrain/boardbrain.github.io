@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Manuelle Abnahme auf echten Geräten vor jedem Release |
-| Version | 0.17 |
+| Version | 0.18 |
 | Status | Angelegt mit Bündel I1-D; die Punkte späterer Inkremente gelten ab dem genannten Inkrement |
-| Stand | 27.12.2026 |
+| Stand | 29.12.2026 |
 | Grundlage | BoardBrain_Architektur.md (12.1, 13.1, 13.6, 14.6), BoardBrain_Spezifikation.md (2.5, Kapitel 5), Entwicklungsrichtlinien.md (3.8) |
 | Sprache | Deutsch |
 
@@ -31,6 +31,7 @@
 | 0.15 | 25.12.2026 | I6-D2: K-21 „Kopf beim Hochscrollen“ neu (E-115) |
 | 0.16 | 26.12.2026 | K-55: K-15 nennt den sanften Bogen der ausgefahrenen Kartenhand und die gehobene gewählte Karte |
 | 0.17 | 27.12.2026 | K-43: K-22 „Spieler-Logos“ neu |
+| 0.18 | 29.12.2026 | K-59: K-23 „Feedback“ neu (US-RM-01) |
 
 ## 1. Zweck
 
@@ -82,6 +83,7 @@ Ein Punkt gilt erst ab dem Inkrement in der Spalte „ab“. Ein Punkt, der sche
 | K-20 | I6 | Am PC mit der Maus über Karten, Knöpfe, Reiter, Zeilen und die Karten der Kartenhand fahren, auch über ein ausgegrautes „Speichern“; auf Handy und Tablet dieselben Stellen antippen; auf dem Start eine Karte der Kartenhand gedrückt halten; einige Seiten öffnen und zurückgehen (NFA-GB-04) | Am PC heben sich Karten leicht und werden etwas heller, Knöpfe, Reiter und Zeilen schimmern schwach, der Zeiger ist die Hand; Ausgegrautes bleibt ruhig mit Pfeil. Auf Handy und Tablet bleibt nach dem Antippen nichts angehoben. Die gedrückte Karte der Hand hebt sich, ohne dass unten eine Kante erscheint. Die alte Seite geht weich in die neue über, ohne dass der Bildschirm dazwischen leer wird oder flackert; die neue reagiert sofort | ☐ | ☐ | ☐ | ☐ |
 | K-21 | I6 | Einen Tisch mit vielen Ergebnissen öffnen, Reiter „Ergebnisse“: langsam und schnell nach unten und wieder hoch wischen, mit dem Finger auf halbem Weg anhalten und loslassen, unten und oben über den Rand hinaus ziehen; Tablet quer und PC: weit unten den Reiter wechseln. Danach weit unten auf „Personen“ Suche und Plus antippen, in der Spielliste umsortieren, bei den Ergebnissen filtern (E-115) | Der Kopf mit Filter verschwindet beim Lesen und folgt beim Hochscrollen dem Finger ohne Zittern; erst nach dem Loslassen rastet er ein. Das Nachfedern am Rand holt ihn nicht hervor. Der Inhalt darunter schimmert nur verschwommen durch, die Uhrzeit bleibt lesbar. Tablet quer und PC: Name, Reiter und Plus in einer Zeile, der neue Reiter beginnt direkt darunter. Suche, Plus und Sortieren: Die Seite gleitet nach oben, ohne Sprung oder Flackern, die Bildschirmtastatur erscheint. Filter: Die neue Liste beginnt direkt darunter | ☐ | ☐ | ☐ | ☐ |
 | K-22 | I6 | Eine Person mit einem Emoji am Anfang anlegen, z. B. „🦊 Fuchs“, an einen Tisch setzen; Personenkarten, Tischseite und Statistik ansehen; Tablet: die Personenliste mehrmals drehen (K-43) | Buchstaben und Emojis stehen mittig in den Kreisen, auch im Verlauf der Statistik; das Emoji ist ganz, kein Kreis ist abgeschnitten; „🦊 Fuchs“ steht in den Listen bei F; nach dem Drehen gleicher Abstand zwischen den Kartenreihen | ☐ | ☐ | ☐ | ☐ |
+| K-23 | nach I6 | Einstellungen, „Feedback“: „Ich nutze die App“ antippen und eine Mail abschicken, zurück in der App „Fehler oder Idee“ antippen, dann auf die Adresse tippen und sie irgendwo einfügen; dasselbe Blatt aus „Was ist neu?“ öffnen und schließen (US-RM-01) | Das Mailprogramm öffnet sich mit Adresse und passendem Betreff samt Version, die Mail kommt an; ohne eingerichtetes Mailprogramm bleibt die App stehen und die Adresse lässt sich kopieren; nach dem Schließen ist „Was ist neu?“ noch da | ☐ | ☐ | ☐ | ☐ |
 
 ## 5. Bekannte Grenzen der automatischen Tests
 

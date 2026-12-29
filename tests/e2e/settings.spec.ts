@@ -367,6 +367,40 @@ test.describe('US-NB-06 "Bildschirm beim Notizblock an" (design I6-B2)', () => {
   });
 });
 
+test.describe('US-RM-01 feedback', () => {
+  test('AK-1 to AK-5: from the settings and from "Was ist neu?" to a mail or the address', async ({
+    page,
+  }) => {
+    await page.goto('/#/einstellungen');
+    const feedback = page.getByRole('dialog', { name: 'Feedback' });
+    const address = feedback.getByText(/^[^@\s]+@[^@\s]+$/u);
+    await page.getByRole('button', { name: /^Feedback/u }).click();
+    await expect(feedback.getByText('Jonas, Entwickler von BoardBrain')).toBeVisible();
+    const to = (await address.textContent()) ?? '';
+    for (const [name, subject] of [
+      ['Ich nutze die App', /^Ich nutze BoardBrain \d+\.\d+\.\d+$/u],
+      ['Fehler oder Idee', /^Feedback zu BoardBrain \d+\.\d+\.\d+$/u],
+    ] as const) {
+      const link = await feedback.getByRole('link', { name }).getAttribute('href');
+      const mail = new URL(link ?? '');
+      expect(`${mail.protocol}${mail.pathname}`, name).toBe(`mailto:${to}`);
+      expect(mail.searchParams.get('subject'), name).toMatch(subject);
+    }
+    await page.keyboard.press('Escape');
+    await expect(feedback).toHaveCount(0);
+
+    // AK-5: on top of "Was ist neu?", which is still there afterwards.
+    await page.getByRole('button', { name: /Was ist neu\?/u }).click();
+    const news = page.getByRole('dialog', { name: 'Was ist neu?' });
+    await news.getByRole('button', { name: /^Feedback/u }).click();
+    await expect(address).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(feedback).toHaveCount(0);
+    await news.getByRole('button', { name: 'Verstanden' }).click();
+    await expect(news).toHaveCount(0);
+  });
+});
+
 test.describe('US-GB-01 designs and accent colour (design I6-C)', () => {
   const root = (page: Page): Locator => page.locator('html');
   const accents = (page: Page): Locator => page.getByRole('radiogroup', { name: 'Akzentfarbe' });

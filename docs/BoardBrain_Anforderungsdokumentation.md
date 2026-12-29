@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Anforderungsdokumentation (Ergebnis der Anforderungserhebung) |
-| Version | 0.54 |
+| Version | 0.55 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung (zusammen mit Spezifikation v0.5 und Architektur v0.2) |
-| Stand | 25.12.2026 |
+| Stand | 29.12.2026 |
 | Sprache | Deutsch |
 | Ablage | Ab Abschluss des Setups ausschließlich im Repository unter `docs/` (EP-09) |
 
@@ -68,6 +68,7 @@
 | 0.52 | 22.12.2026 | Umsetzung I6-B2 (Entscheidungen des Product Owners): „Was ist neu?“ zeigt von selbst nur die neueste Version, frühere lassen sich darunter aufklappen, höchstens vier (FA-UP-04, E-108), und sie öffnet sich nur bei einer neuen Versionsnummer (E-110); die freundliche Statistik nennt sich am Ende in einer kleinen Zeile mit Verweis auf die Einstellungen (FA-ST-11, E-109); die Einstellung heißt „Bildschirm beim Notizblock an“ (FA-NB-10) |
 | 0.53 | 23.12.2026 | Umsetzung I6-C (Entscheidungen des Product Owners aus den Designrunden): Designs nach Materialien des Spieltischs „Holz“, „Filz“, „Schiefer“ und „Samt“ statt „Tiefsee“ und „Wald“ (E-111); jedes Design mit eigener Auswahl von drei oder vier Akzentfarben, Standard Bernstein, weitere zweifarbig, Rückkehr zum Standard beim Wechsel des Designs (E-112); „Glas“ ist im Logo auf dem Start versteckt und kommt nach fünf schnellen Tipps dazu, bis der Nutzer den Joker in der Diagnose zurücklegt (E-113, E-104); Karten einer Partie, Catan- und Personenfarben und alle Siegzeichen bleiben in jedem Design gleich (NFA-GB-03, E-114) |
 | 0.54 | 25.12.2026 | Umsetzung I6-D2 (Entscheidungen des Product Owners aus zwei Designrunden): Beim Hochscrollen kommt der Kopf der Seite zurück, mit dem Filter und auf breiten Bildschirmen mit den Reitern (neu E-115) |
+| 0.55 | 29.12.2026 | Neuer Wunsch des Product Owners: Die App nennt ihren Entwickler und bittet um Rückmeldung, auch nur um zu sagen, dass man sie nutzt (neu 5.16 mit FA-RM-01 und FA-RM-02, E-116) |
 
 ## Inhaltsverzeichnis
 
@@ -382,6 +383,13 @@ Die Losschritte werden in der Reihenfolge LS-01, LS-03, LS-04, LS-02 ausgeführt
 | FA-NB-09 | Die Runden gehen in Version 1 nicht in die Statistik ein (PP-24), aber in Export und Vollsicherung. |
 | FA-NB-10 | Mit der Einstellung „Bildschirm beim Notizblock an“ *(Name geändert in 0.52)* geht der Bildschirm nicht aus, solange ein Notizblock läuft und die App im Vordergrund ist, auf jeder Seite der App. Endet der Notizblock oder ist die Einstellung aus, gilt wieder die Bildschirmsperre des Geräts. Kann ein Gerät den Bildschirm nicht anlassen, zeigt die App das bei der Einstellung. Bei einer Catan-Partie gilt das nicht. Standard ist aus. *(neu in 0.49, E-98)* |
 
+### 5.16 Rückmeldung *(neu in 0.55)*
+
+| ID | Anforderung |
+|---|---|
+| FA-RM-01 | Die App nennt ihren Entwickler und lädt dazu ein, ihm zu schreiben, vor allem auch nur, um zu sagen, dass man die App nutzt. Der Weg dorthin steht in den Einstellungen und in „Was ist neu?“ (FA-UP-04); von selbst erscheint die Bitte nirgends. |
+| FA-RM-02 | Eine Rückmeldung ist eine E-Mail, die der Nutzer in seinem eigenen Mailprogramm selbst abschickt. Die App gibt nur Adresse und Betreff mit der Versionsnummer vor; sie sendet nichts selbst und fügt keine Nutzerdaten ein (NFA-DH-02, NFA-DH-03). Die Adresse ist sichtbar und lässt sich kopieren, falls kein Mailprogramm eingerichtet ist. |
+
 ## 6. Regelwerk Catan, Modus „Standard“
 
 ### 6.1 Brett
@@ -640,6 +648,7 @@ Das Projekt folgt einem strukturierten, sequenziellen Vorgehen:
 | E-113 | „Glas“ (Farbflecken, Facetten, durchscheinende Kästen ohne Unschärfe) ist versteckt: Jeder Tipp auf das Logo auf dem Start spielt eine Karte aus, der fünfte Tipp in Folge einen Kristall. Dann wechselt die App zu „Glas“ mit der Meldung „Joker gezogen!“, und „Glas“ steht in der Auswahl, mit einer kleinen Joker-Karte an der Kachel. Danach geht das Ausspielen ohne Ende weiter; nach einer Pause sieht das Logo aus wie vorher. Ob „Glas“ gefunden ist, gehört zur Vollsicherung; ein Import nimmt es nie weg. In der Diagnose steht, sobald „Glas“ gefunden ist, „Joker zurücklegen“: „Glas“ ist dann wieder versteckt und lässt sich neu finden; war es gewählt, gilt wieder „Holz“ (NFA-GB-03, FA-EI-09) *(neu in 0.53)* | „Glas“ passt nicht zu den Materialien des Spieltischs, ist aber eine schöne Überraschung. Das Logo hatte bisher keine Funktion, ein Tipp darauf stört niemanden. Verworfen: leerer Platz neben den Designs, Build-Nummer in der Diagnose. Die Versionszeile geht nicht, weil ein Tipp „Was ist neu?“ öffnet. Das Zurücklegen hilft, um jemandem die Überraschung zu zeigen; in der Diagnose stört es niemanden. Verworfen dafür: langes Drücken der Kachel (findet kaum jemand), Tipp auf die Joker-Karte (zu klein), noch einmal fünf Tipps auf das Logo (das Ausspielen soll weiterlaufen). Entscheidung des Product Owners (23.12.2026, Designrunden I6-C, Runden 11 bis 13) |
 | E-114 | In jedem Design gleich bleiben die Karten einer Partie, das Brett, Catan- und Personenfarben sowie Gold, Silber und Bronze für die Plätze, dazu Gold für alle Siegzeichen. Notizblock und die Catan-Karte in Spiellisten folgen dem Design (NFA-GB-03) *(neu in 0.53)* | Was zum Spiel gehört, sieht immer gleich aus; ein Sieg in Rosa neben Silber und Bronze wäre nicht zu verstehen. Entscheidung des Product Owners (22.12.2026, Designrunden I6-C, K1, M2, C1, P1, R1) |
 | E-115 | Wer nach unten liest, hat den ganzen Bildschirm für den Inhalt. Beim Hochscrollen kommt der Kopf der Seite zurück: Zurück, Name und die Knöpfe rechts, zusammen mit dem Filter. Auf Handy und Tablet hochkant bleiben die Reiter oben auf der Seite; auf Tablet quer und PC stehen sie mit Name und Knöpfen in einer Zeile. Der Kopf folgt dem Finger und rastet ein, seine Fläche ist durchscheinend. Hat ein Kopf nur einen Namen und keine Knöpfe, kommt er nicht zurück. Wer im zurückgekommenen Kopf Suche, Plus, Sortierung oder Filter antippt, kommt ohne Sprung dorthin, wo es weitergeht *(neu in 0.54)* | Auf langen Seiten (Ergebnisse, Statistik) war der Weg zu Zurück und Plus weit. Ein immer sichtbarer Kopf nähme auf dem Handy dauernd Platz weg. Der Filter blieb seit K-39 beim Lesen stehen; er kommt und geht jetzt mit dem Kopf, damit nur eine Leiste auf einmal kommt. Verworfen: nur die Reiter haften, ein kleiner Kopf, der immer stehen bleibt, die Reiter auch auf dem Handy, eine Fläche ohne Durchsicht. Entscheidung des Product Owners (23.12.2026, Designrunden I6-D, A3, F2, B2, L1, P1); Köpfe nur mit Namen und der Weg ohne Sprung aus der Abnahme (25.12.2026) |
+| E-116 | „Feedback“ steht mit einem Herz zwischen Version und Diagnose und auch am Ende von „Was ist neu?“. Beide öffnen ein Blatt mit einem Satz des Entwicklers, dem Knopf „Ich nutze die App“, dem zweiten Weg „Fehler oder Idee“ und der Adresse, die ein Tipp kopiert. Jeder Knopf öffnet eine E-Mail mit fertigem Betreff (FA-RM-01, FA-RM-02) *(neu in 0.55)* | Ohne Tracking (NFA-DH-03) erfährt der Entwickler nur von den Nutzern selbst, dass jemand die App nutzt; ein eigener Knopf mit fertigem Betreff macht das mit zwei Tipps möglich und trennt es im Postfach von Fehlern und Ideen. „Was ist neu?“ sehen genau die, die die App schon nutzen. Die Adresse ist ein eigener Alias nur für die Apps, weil sie mit der App öffentlich ist; auch die Antworten kommen von ihm. Verworfen: eine Zeile, die sofort das Mailprogramm öffnet (am PC ohne Mailprogramm geschieht dann nichts), ein Hinweis auf dem Start (zu aufdringlich) und längere Texte. Entscheidung des Product Owners (29.12.2026, ohne Vorschau) |
 
 ---
 

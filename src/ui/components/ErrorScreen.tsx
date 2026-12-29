@@ -5,13 +5,13 @@ import { t } from '@/i18n/t';
 import { CheckIcon, ChevronIcon, CopyIcon, HomeIcon, ReloadIcon, WarningIcon } from './Icons';
 import { cx } from './classNames';
 import { PressableButton } from './Pressable';
+import { useCopy } from './useCopy';
 import styles from './ErrorScreen.module.css';
 
 const BUTTON_ICON_SIZE = 18;
 const PILL_ICON_SIZE = 16;
 const LINE_ICON_SIZE = 16;
 const MARK_ICON_SIZE = 32;
-const COPIED_MS = 2000;
 
 /** The page address the error screen reads and reloads; tests pass their own. */
 export type ReloadableLocation = {
@@ -89,25 +89,13 @@ export function ErrorCard({
   readonly children: ReactNode;
 }): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
-  const [isCopied, setIsCopied] = useState(false);
+  const { isCopied, copy } = useCopy();
 
   function handleCopy(): void {
-    // Inside the promise, so a browser without clipboard access lands in the same branch.
-    Promise.resolve()
-      .then(() => navigator.clipboard.writeText(details))
-      .then(
-        () => {
-          setIsCopied(true);
-          setTimeout(() => {
-            setIsCopied(false);
-          }, COPIED_MS);
-        },
-        (copyError: unknown) => {
-          // Without clipboard access the details stay readable on the screen.
-          console.error('Copying the error details failed', copyError);
-          setIsOpen(true);
-        },
-      );
+    // Without clipboard access the details stay readable on the screen.
+    copy(details, () => {
+      setIsOpen(true);
+    });
   }
 
   return (
