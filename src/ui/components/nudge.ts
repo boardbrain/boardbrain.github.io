@@ -1,4 +1,5 @@
 import { animate } from 'motion/react';
+import { glideIntoView } from './glideScroll';
 
 const NUDGE_SECONDS = 0.9;
 
@@ -13,7 +14,7 @@ export function nudgeMissing(root: HTMLElement | null, isReduced = false): void 
     return;
   }
   const missing = [...root.querySelectorAll('[data-need]')];
-  missing[0]?.scrollIntoView({ block: 'center', behavior: isReduced ? 'auto' : 'smooth' });
+  if (missing[0] !== undefined) glideIntoView(missing[0], 'center', isReduced);
   const gold = getComputedStyle(root).getPropertyValue('--color-accent-text').trim();
   for (const element of missing) {
     void animate(
