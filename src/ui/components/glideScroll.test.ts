@@ -47,10 +47,14 @@ describe('K-58 the page glides to what has opened', () => {
   it.each(['pointerdown', 'wheel'])('stands still at once on %s', async (type) => {
     const { view, element } = pageWith();
     glideIntoView(element, 'center', false);
+    // Between two frames: Motion would still take the page to the place of this very moment.
     await vi.advanceTimersByTimeAsync(150);
-    element.dispatchEvent(new Event(type, { bubbles: true }));
     const stopped = view.scrollTop;
     expect(stopped).toBeGreaterThan(0);
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 40);
+    element.dispatchEvent(new Event(type, { bubbles: true }));
+    expect(view.scrollTop).toBe(stopped);
+    clock.mockRestore();
     await vi.advanceTimersByTimeAsync(500);
     expect(view.scrollTop).toBe(stopped);
     expect(view.style.getPropertyValue('overflow-anchor')).toBe('');

@@ -25,8 +25,13 @@ test.describe('K-57, K-58 the page moves calmly when something opens or closes',
       row.click();
       while (view.scrollTop < 4) await frame();
       const tile = document.querySelector('[role="radio"]');
-      tile?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      // Some time after the last frame, as on a slow device: stopping must not move the page to
+      // where it would be by now, or the finger lets go on something else.
+      await new Promise((resolve) => setTimeout(resolve));
       const touched = view.scrollTop;
+      const end = performance.now() + 50;
+      while (performance.now() < end);
+      tile?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       const after: number[] = [];
       for (let count = 0; count < 40; count += 1) {
         await frame();

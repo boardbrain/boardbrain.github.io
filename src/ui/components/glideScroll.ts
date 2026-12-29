@@ -64,6 +64,7 @@ function glidePage(
   // Before the place is read: that already lays out the page with what has opened.
   scroller.style.setProperty('overflow-anchor', 'none');
   let glide: AnimationPlaybackControls | null = null;
+  let isStopped = false;
   const end = (): void => {
     scroller.style.removeProperty('overflow-anchor');
     scroller.removeEventListener('pointerdown', stop, true);
@@ -71,6 +72,9 @@ function glidePage(
     if (pageGlides.get(scroller)?.stop === stop) pageGlides.delete(scroller);
   };
   function stop(): void {
+    // First: Motion takes a stopped animation to the present moment, and the page would move once
+    // more in the middle of the press.
+    isStopped = true;
     glide?.stop();
     end();
   }
@@ -90,6 +94,7 @@ function glidePage(
   glide = animate(scroller.scrollTop, top, {
     ...transition,
     onUpdate: (place) => {
+      if (isStopped) return;
       if (isCurrent()) scroller.scrollTop = place;
       else stop();
     },
