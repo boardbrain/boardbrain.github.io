@@ -3,6 +3,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { ScreenKeeper } from '@/app/ports';
 import type { BoardBrainDb } from '@/infra/db/database';
+import { feedbackMailLink } from '@/ui/views/feedback/feedbackMail';
 import { renderWithApp } from '@tests/support/renderWithApp';
 import { SettingsView } from './SettingsView';
 
@@ -67,6 +68,30 @@ describe('US-UP-01 AK-5 version and build', () => {
     expect(await screen.findByText('Version 0.6.0')).toBeInTheDocument();
     expect(screen.getByText(/^Build 18\.12\.2026/u)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Diagnose/u })).toHaveAttribute('href', '/diagnose');
+  });
+});
+
+describe('US-RM-01 feedback', () => {
+  it('AK-1: the row above the diagnostics opens the sheet for the running version', async () => {
+    const user = userEvent.setup();
+    renderWithApp(<SettingsView build={BUILD} />);
+    const row = await screen.findByRole('button', { name: /^Feedback/u });
+    expect(row).toHaveTextContent('Schreib mir gerne, dass du die App nutzt');
+    expect(
+      row.compareDocumentPosition(screen.getByRole('link', { name: /Diagnose/u })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    await user.click(row);
+    const sheet = screen.getByRole('dialog', { name: 'Feedback' });
+    expect(within(sheet).getByRole('link', { name: 'Ich nutze die App' })).toHaveAttribute(
+      'href',
+      feedbackMailLink('usage', BUILD.version),
+    );
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 });
 

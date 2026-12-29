@@ -6,6 +6,10 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- „Feedback“ in den Einstellungen und in „Was ist neu?“: mit wenigen Tipps eine E-Mail an den Entwickler, auch nur, um zu sagen, dass man die App nutzt. Die App selbst sendet nichts.
+
 ### Behoben
 
 - Klappt weiter unten auf einer Seite etwas zu, springt sie nicht mehr nach oben, sondern fährt ruhig mit. Beim Import bleibt „Weiter“ nach dem Anlegen eines Tisches an seinem Platz.

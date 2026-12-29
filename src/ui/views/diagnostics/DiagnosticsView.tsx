@@ -20,6 +20,7 @@ import { Page } from '@/ui/components/Page';
 import { PillButton } from '@/ui/components/PillButton';
 import { PressableButton } from '@/ui/components/Pressable';
 import { Unfold } from '@/ui/components/Unfold';
+import { useCopy } from '@/ui/components/useCopy';
 import {
   diagnosticsGroups,
   diagnosticsHints,
@@ -38,7 +39,6 @@ import styles from './DiagnosticsView.module.css';
 const ICON_SIZE = 18;
 const CHEVRON_SIZE = 18;
 const PILL_ICON_SIZE = 16;
-const COPIED_MS = 2000;
 
 type DiagnosticsViewProps = {
   /** Reads the values of the device; called each time the page opens. */
@@ -213,7 +213,7 @@ export function DiagnosticsView({
   const [read, setRead] = useState<Pick<DiagnosticsInput, 'diagnostics' | 'builds'> | undefined>();
   const [failure, setFailure] = useState<{ readonly error: unknown } | undefined>();
   const [diceTest, setDiceTest] = useState<DiceTestResult | undefined>();
-  const [isCopied, setIsCopied] = useState(false);
+  const { isCopied, copy } = useCopy();
   const data = useDataSummary(db);
   const settings = useSettings(db);
   const errors = useErrorLog(db) ?? [];
@@ -270,20 +270,7 @@ export function DiagnosticsView({
   }
 
   function handleCopy(): void {
-    // Inside the promise, so a browser without clipboard access lands in the same branch.
-    Promise.resolve()
-      .then(() => navigator.clipboard.writeText(report()))
-      .then(
-        () => {
-          setIsCopied(true);
-          setTimeout(() => {
-            setIsCopied(false);
-          }, COPIED_MS);
-        },
-        (copyError: unknown) => {
-          console.error('Copying the diagnostics failed', copyError);
-        },
-      );
+    copy(report());
   }
 
   function handleClearErrors(): void {

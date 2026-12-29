@@ -1,0 +1,76 @@
+/* "Feedback" (US-RM-01): a line of the developer, two mails and the address to copy. */
+.message {
+  display: grid;
+  gap: 4px;
+}
+
+.text,
+.sender {
+  margin: 0;
+}
+
+.sender {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.primary,
+.secondary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 20px;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 10px;
+}
+
+.primary {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+.primary > svg {
+  flex: none;
+}
+
+.secondary {
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+}
+
+/* The address and its symbol are one button. */
+.address {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-self: center;
+  max-width: 100%;
+  min-height: var(--touch-target-min);
+  padding: 4px 14px;
+  color: var(--color-accent-text);
+  background: transparent;
+  border-radius: 10px;
+}
+
+.address > svg {
+  flex: none;
+}
+
+/* Selectable, so that it can be marked where copying is not possible. */
+.addressText {
+  min-width: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+  user-select: text;
+}

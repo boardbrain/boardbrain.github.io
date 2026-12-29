@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { CogIcon } from '@/ui/components/Icons';
+import { feedbackMailLink } from '@/ui/views/feedback/feedbackMail';
 import { renderWithApp } from '@tests/support/renderWithApp';
 import { NewsSheet } from './NewsSheet';
 import type { ReleaseNews } from './releaseNews';
@@ -69,6 +70,30 @@ describe('US-UP-03 "Was ist neu?" (design I6-B2)', () => {
     renderWithApp(<NewsSheet news={{ current: NEWEST, earlier: [] }} onClose={() => undefined} />);
 
     expect(within(sheet()).queryByText('Frühere Versionen')).not.toBeInTheDocument();
+  });
+
+  it('US-RM-01 AK-5: "Feedback" opens its sheet on top; Escape closes only that one', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    renderWithApp(<NewsSheet news={{ current: NEWEST, earlier: EARLIER }} onClose={onClose} />);
+
+    await user.click(within(sheet()).getByRole('button', { name: /^Feedback/u }));
+    const feedback = screen.getByRole('dialog', { name: 'Feedback' });
+    expect(within(feedback).getByRole('link', { name: 'Ich nutze die App' })).toHaveAttribute(
+      'href',
+      feedbackMailLink('usage', '0.6.2'),
+    );
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Feedback' })).not.toBeInTheDocument();
+    });
+    expect(onClose).not.toHaveBeenCalled();
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('"Verstanden" closes it', async () => {

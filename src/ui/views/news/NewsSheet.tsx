@@ -7,6 +7,7 @@ import { ChevronIcon } from '@/ui/components/Icons';
 import { PressableButton } from '@/ui/components/Pressable';
 import { Unfold } from '@/ui/components/Unfold';
 import { IconBox } from '@/ui/views/data/MarkRow';
+import { FeedbackSheet } from '@/ui/views/feedback/FeedbackSheet';
 import type { NewsOfVersion, ReleaseNews } from './releaseNews';
 import styles from './NewsSheet.module.css';
 
@@ -79,7 +80,7 @@ function EarlierVersions({
  * "Was ist neu?" (US-UP-03, design I6-B2 N1, L1, V2, E1): a sheet from below with the novelties of
  * the running version; the earlier versions fold out below. It opens once by itself after an
  * update and any time from the version in the settings. "Verstanden" stays in view however long the
- * texts are.
+ * texts are. "Feedback" (US-RM-01 AK-5) opens its sheet over this one, which stays until it is closed.
  */
 export function NewsSheet({
   news,
@@ -92,25 +93,60 @@ export function NewsSheet({
   readonly onClose: () => void;
 }): React.JSX.Element {
   const { current, earlier } = news;
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   return (
-    <BottomSheet label={t('neues.titel')} className={styles.sheet} onClose={onClose}>
-      <div className={styles.body}>
-        <div className={styles.head}>
-          <h2 className={styles.title}>{t('neues.titel')}</h2>
-          <span className={styles.subtitle}>
-            {isAfterUpdate
-              ? t('update.aktualisiert', { version: current.version })
-              : versionText(current)}
-          </span>
+    <>
+      {/* Escape closes only the sheet on top. */}
+      <BottomSheet
+        label={t('neues.titel')}
+        className={styles.sheet}
+        isClosable={!isFeedbackOpen}
+        onClose={onClose}
+      >
+        <div className={styles.body}>
+          <div className={styles.head}>
+            <h2 className={styles.title}>{t('neues.titel')}</h2>
+            <span className={styles.subtitle}>
+              {isAfterUpdate
+                ? t('update.aktualisiert', { version: current.version })
+                : versionText(current)}
+            </span>
+          </div>
+          <NewsList release={current} />
+          {earlier.length > 0 && <EarlierVersions releases={earlier} />}
+          <div className={styles.card}>
+            <PressableButton
+              type="button"
+              className={styles.row}
+              aria-haspopup="dialog"
+              onClick={() => {
+                setIsFeedbackOpen(true);
+              }}
+            >
+              <span className={styles.rowText}>
+                <strong>{t('feedback.titel')}</strong>
+                <small>{t('feedback.hinweis')}</small>
+              </span>
+              <span className={styles.chevron}>
+                <ChevronIcon size={CHEVRON_SIZE} />
+              </span>
+            </PressableButton>
+          </div>
+          <div className={styles.foot}>
+            <PressableButton type="button" className={styles.done} onClick={onClose}>
+              {t('neues.verstanden')}
+            </PressableButton>
+          </div>
         </div>
-        <NewsList release={current} />
-        {earlier.length > 0 && <EarlierVersions releases={earlier} />}
-        <div className={styles.foot}>
-          <PressableButton type="button" className={styles.done} onClick={onClose}>
-            {t('neues.verstanden')}
-          </PressableButton>
-        </div>
-      </div>
-    </BottomSheet>
+      </BottomSheet>
+      {isFeedbackOpen && (
+        <FeedbackSheet
+          version={current.version}
+          onClose={() => {
+            setIsFeedbackOpen(false);
+          }}
+        />
+      )}
+    </>
   );
 }

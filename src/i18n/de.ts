@@ -1617,6 +1617,21 @@ export const de = {
       updatesText: 'Auf Wunsch mit Backup davor',
     },
   },
+  // US-RM-01: honest and kind, no advertising tone (PO 29.12.2026); true because of NFA-DH-03.
+  feedback: {
+    titel: 'Feedback',
+    hinweis: 'Schreib mir gerne, dass du die App nutzt',
+    // The space before the smiley does not break, so it never stands alone in a line.
+    text: 'Ich bekomme nicht mit, wer die App nutzt. Umso mehr freue ich mich, wenn du es mir kurz sagst\u00a0:)',
+    absender: 'Jonas, Entwickler von BoardBrain',
+    nutzung: 'Ich nutze die App',
+    fehler: 'Fehler oder Idee',
+    // Subjects of the mails.
+    betreffNutzung: 'Ich nutze BoardBrain {version}',
+    betreffFehler: 'Feedback zu BoardBrain {version}',
+    kopieren: '{adresse} kopieren',
+    kopiert: '{adresse} kopiert',
+  },
   einstellungen: {
     titel: 'Einstellungen',
     // US-SP-05 AK-1: title and subtitle of the switch.

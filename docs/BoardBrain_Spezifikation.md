@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Spezifikation (User Stories, Abnahmekriterien, Priorisierung) |
-| Version | 0.53 |
+| Version | 0.54 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 23.12.2026 |
+| Stand | 29.12.2026 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md; technische Umsetzung in BoardBrain_Architektur.md; Arbeitsregeln in Entwicklungsrichtlinien.md |
 | Sprache | Deutsch |
 
@@ -67,6 +67,7 @@
 | 0.51 | 18.12.2026 | Umsetzung I6-B (Anforderungsdokumentation 0.51, E-106, E-107): Catan verschwindet nur aus Auswahlen, mit denen etwas Neues beginnt (US-SP-05 AK-3); die Frage nach den Einstellungen beim Import mit Vorauswahl, Rückgängig lässt die Einstellungen (3.9 Regel 10, US-EI-03 AK-8); der Schalter für den Bildschirm heißt „Bildschirm beim Notizblock an“, weil die Einstellungsseite keine Zwischenüberschriften hat (US-NB-06 AK-1) |
 | 0.52 | 22.12.2026 | Umsetzung I6-B2 (Anforderungsdokumentation 0.52, E-108 bis E-110): „Frühere Versionen“ in „Was ist neu?“ (neu US-UP-03 AK-5), das Blatt ersetzt die kurze Meldung nach dem Update, außer die Versionsnummer ist dieselbe (3.12, US-UP-03 AK-1, AK-2); Hinweis am Ende der freundlichen Statistik (3.8, neu US-ST-07 AK-6) |
 | 0.53 | 23.12.2026 | Umsetzung I6-C (Anforderungsdokumentation 0.53, E-111 bis E-114): Designs „Holz“, „Filz“, „Schiefer“ und „Samt“ (US-GB-01 AK-1); je Design eine eigene Auswahl an Akzentfarben, Standard nach dem Wechsel des Designs (AK-2); Design schon beim Start (AK-3); was in jedem Design gleich bleibt (AK-4); verstecktes Design „Glas“ finden und wieder verstecken (neu AK-5, AK-6, 3.9) |
+| 0.54 | 29.12.2026 | Rückmeldung an den Entwickler (Anforderungsdokumentation 0.55, E-116): neu US-RM-01 „Feedback geben“ (C, 4.17) |
 
 ## Inhaltsverzeichnis
 
@@ -216,8 +217,9 @@ Nicht Teil von Version 1 sind alle Punkte des Parkplatzes (Anforderungsdokumenta
 | US-NB-06 | Bildschirm bleibt an im Notizblock *(neu in 0.49)* | C | I6 |
 | US-ST-07 | Freundliche Statistik *(neu in 0.49)* | C | I6 |
 | US-UP-03 | Was ist neu? *(neu in 0.49)* | S | I6 |
+| US-RM-01 | Feedback geben *(neu in 0.54)* | C | nach I6 |
 
-Summe: 75 User Stories (40 Must, 27 Should, 8 Could). *(berichtigt in 0.12, ergänzt in 0.19, 0.21, 0.23, 0.25, 0.27 und 0.49)*
+Summe: 76 User Stories (40 Must, 27 Should, 9 Could). *(berichtigt in 0.12, ergänzt in 0.19, 0.21, 0.23, 0.25, 0.27, 0.49 und 0.54)*
 
 ---
 
@@ -1262,6 +1264,18 @@ Bezug: FA-NB-10, E-98
 - **AK-3:** Gegeben der Notizblock endet (Ergebnis gespeichert oder „Beenden ohne Ergebnis“) oder der Schalter wird ausgeschaltet, dann gilt wieder die Bildschirmsperre des Geräts. Bei einer Catan-Partie bleibt sie immer.
 - **AK-4:** Gegeben das Gerät oder der Browser kann den Bildschirm nicht anlassen, dann sagt die App das beim Schalter.
 
+### 4.17 Rückmeldung (RM) *(neu in 0.54)*
+
+#### US-RM-01 Feedback geben · C
+Als Nutzer möchte ich dem Entwickler ohne Aufwand schreiben können, damit er weiß, dass ich die App nutze, und von Fehlern und Ideen erfährt.
+Bezug: FA-RM-01, FA-RM-02, E-116
+
+- **AK-1:** Gegeben die Einstellungen, dann steht zwischen Version und „Diagnose“ die Zeile „Feedback“; sie öffnet ein Blatt, das den Entwickler nennt und sagt, dass er sich über eine kurze Nachricht freut.
+- **AK-2:** Gegeben das Blatt, wenn ich „Ich nutze die App“ wähle, dann öffnet sich mein Mailprogramm mit der Adresse und dem Betreff „Ich nutze BoardBrain ‹Version›“; die App sendet selbst nichts, und die Mail enthält außer der Versionsnummer nichts aus der App.
+- **AK-3:** Gegeben das Blatt, wenn ich „Fehler oder Idee“ wähle, dann gilt dasselbe mit dem Betreff „Feedback zu BoardBrain ‹Version›“.
+- **AK-4:** Gegeben das Blatt, dann steht dort die Adresse, und ein Tipp darauf kopiert sie; ohne Zugriff auf die Zwischenablage wird sie markiert.
+- **AK-5:** Gegeben „Was ist neu?“ (US-UP-03), dann steht dort am Ende dieselbe Zeile „Feedback“; das Blatt öffnet sich darüber, und nach dem Schließen ist „Was ist neu?“ noch da.
+
 ---
 
 ## 5. Nicht-funktionale Anforderungen: Prüfkriterien
@@ -1361,6 +1375,7 @@ Barrierefreiheit ist kein Ziel von Version 1 (E-24) und wird nicht geprüft. *(e
 | FA-NB-07 | US-NB-04 |
 | FA-NB-08, FA-NB-09 | US-NB-05 |
 | FA-NB-10 | US-NB-06 |
+| FA-RM-01, FA-RM-02 | US-RM-01 |
 | FA-ST-01, FA-ST-02, FA-ST-05 | US-ST-01 |
 | FA-ST-03 | US-ST-02 |
 | FA-ST-04 | US-ST-04 |
