@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Architektur und Technologieentscheidungen |
-| Version | 0.105 |
+| Version | 0.106 |
 | Status | Final – freigegeben für die Durchführung des Setups und die Umsetzung |
-| Stand | 29.12.2026 |
+| Stand | 02.01.2027 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, BoardBrain_Spezifikation.md |
 | Sprache | Deutsch |
 
@@ -119,6 +119,7 @@
 | 0.103 | 28.12.2026 | Release 0.6.0: „Verstanden“ in „Was ist neu?“ bleibt immer im Bild, auch wenn das Blatt scrollt (11.4) |
 | 0.104 | 28.12.2026 | K-57, K-58: Die Seite fährt beim Zuklappen ruhig mit, statt zu springen; das Gleiten zu Aufgeklapptem, Fehlendem und Hervorgehobenem macht die App selbst (`glideIntoView`), eine Berührung hält es sofort an (13.6) |
 | 0.105 | 29.12.2026 | K-59: Blatt „Feedback“ mit Mail-Links ohne Netzwerkzugriff der App (11.4, 12.4, 13.1); Kopieren in die Zwischenablage für alle Stellen in `useCopy` (13.1) |
+| 0.106 | 02.01.2027 | Volle Suiten laufen lokal nur, wenn sie sinnvoll sind (14.1; Entwicklungsrichtlinien 0.30, 3.6) (#146) |
 
 ## Inhaltsverzeichnis
 
@@ -1478,7 +1479,7 @@ Komponententests rendern über `renderWithApp` mit einem Daten-Router (`createMe
 | Statische Prüfung | TypeScript, ESLint, Stylelint, Prettier, dependency-cruiser | Typen, Projektregeln, Form, Schichten | `npm run check` |
 | Konventionen auf GitHub | commitlint, Herkunftsprüfung | Titel des Pull Requests; Pull Requests nach `main` nur aus `develop` oder `hotfix/…` | bei jedem Pull Request (16.3) |
 
-`npm run check` bündelt Typprüfung, Lint-Regeln, Formatprüfung, Schichtprüfung und Unit-Tests mit Abdeckungsprüfung. Vor jedem Pull Request führt Claude Code `npm run check` und `npm run test:e2e` aus, vor einem Pull Request nach `main` zusätzlich `npm run test:stat`; bei reinen Doku-Änderungen entfallen die lokalen Prüfungen (Entwicklungsrichtlinien 3.6). Dieselben Prüfungen laufen auf GitHub und sperren den Merge, bis sie bestanden sind (EP-06, 16.3).
+`npm run check` bündelt Typprüfung, Lint-Regeln, Formatprüfung, Schichtprüfung und Unit-Tests mit Abdeckungsprüfung. Vor jedem Pull Request führt Claude Code `npm run check` aus und `npm run test:e2e` voll oder gezielt, soweit es für die Änderung sinnvoll ist, vor einem Pull Request nach `main` zusätzlich `npm run test:stat`; bei reinen Doku-Änderungen entfallen die lokalen Prüfungen (Entwicklungsrichtlinien 3.6). Dieselben Prüfungen laufen auf GitHub und sperren den Merge, bis sie bestanden sind (EP-06, 16.3).
 
 ### 14.2 Deterministische Tests
 

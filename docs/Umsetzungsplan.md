@@ -4,8 +4,8 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Reihenfolge, Zuschnitt der Story-Bündel und Ablauf der Sitzungen mit Claude Code |
-| Version | 0.118 |
-| Stand | 29.12.2026 |
+| Version | 0.119 |
+| Stand | 02.01.2027 |
 | Grundlage | BoardBrain_Spezifikation.md (2.2, 2.3, 2.5), Entwicklungsrichtlinien.md (2, 14), BoardBrain_Anforderungsdokumentation.md (13, E-32, E-38, E-39), BoardBrain_Architektur.md (13.6) |
 | Sprache | Deutsch |
 
@@ -131,6 +131,7 @@
 | 0.116 | 28.12.2026 | Release 0.6.0 vorbereitet (#138): Version, `CHANGELOG.md`, Texte für „Was ist neu?“ mit eigenen Symbolen und Datenbank 0.6.0 in `tests/fixtures/databases`; die Texte für 0.5.0 und 0.4.0 bleiben als „Frühere Versionen“ stehen (Entscheidung des Product Owners); „Verstanden“ bleibt in „Was ist neu?“ immer im Bild (Architektur 0.103); neue kleine Aufgabe K-58 „Tipp, während die Seite gleitet“ (2, 6, 12) |
 | 0.117 | 28.12.2026 | K-57 und K-58 zusammen umgesetzt (#140): Die Seite springt beim Zuklappen nicht mehr, überall in der App (Entscheidung des Product Owners), und kein Tipp geht verloren, während sie gleitet (Architektur 0.104); Release 0.6.0 veröffentlicht (2, 6) |
 | 0.118 | 29.12.2026 | Neue kleine Aufgabe K-59 „Feedback geben“ und umgesetzt (#141): Zeile „Feedback“ in den Einstellungen und in „Was ist neu?“ (Anforderungsdokumentation 0.55, Spezifikation 0.54, Architektur 0.105) (6) |
+| 0.119 | 02.01.2027 | Volle Suiten laufen lokal nur, wenn sie sinnvoll sind (Entwicklungsrichtlinien 0.30, Entscheidung des Product Owners); Import-Test nach dem Jahreswechsel berichtigt (#146) (4.1) |
 
 ## 1. Zweck
 
@@ -207,7 +208,7 @@ Bis 0.47 standen hier Empfehlungen zu Modell und Aufwand je Arbeit. Die Nummer b
    > Setze Bündel ‹ID› aus docs/Umsetzungsplan.md um.
 2. **Claude Code:** liest diesen Plan, die genannten Stories und Kapitel. Antwortet mit einem **kurzen Umsetzungsplan**: Schritte, Tests je Abnahmekriterium, neue Pakete mit Version, Fragen zu Haltepunkten. Beginnt erst nach ausdrücklicher Freigabe, z. B. „los“ oder „umsetzen“ *(geändert in 0.69)*.
    **Bei neuen oder geänderten Oberflächen** zeigt Claude Code danach zuerst Designvorschläge als lokale, klickbare HTML-Datei (Richtlinien 2.5) und baut erst nach der Wahl des Product Owners. *(neu in 0.8)*
-3. **Claude Code:** Branch von aktuellem `develop` mit dem Namen aus dem Kapitel des Inkrements; umsetzen, testen, in Schritten committen; `npm run check`, `npm run test:e2e`, bei Zufall zusätzlich `npm run test:stat` (bei reinen Doku-Änderungen entfallen sie, Entwicklungsrichtlinien 3.6); Status in Kapitel 2 und im Kapitel des Inkrements auf „umgesetzt (#PR)“ setzen, im selben PR: die Nummer kurz vor dem Push nachsehen und nach dem Anlegen prüfen, eine falsche im selben Branch berichtigen *(präzisiert in 0.86)*; Pull Request nach `develop` nach Vorlage.
+3. **Claude Code:** Branch von aktuellem `develop` mit dem Namen aus dem Kapitel des Inkrements; umsetzen, testen, in Schritten committen; `npm run check`, `npm run test:e2e`, bei Zufall zusätzlich `npm run test:stat`, volle Suiten nur, wenn sie sinnvoll sind (Entwicklungsrichtlinien 3.6) *(präzisiert in 0.119)*; Status in Kapitel 2 und im Kapitel des Inkrements auf „umgesetzt (#PR)“ setzen, im selben PR: die Nummer kurz vor dem Push nachsehen und nach dem Anlegen prüfen, eine falsche im selben Branch berichtigen *(präzisiert in 0.86)*; Pull Request nach `develop` nach Vorlage.
 4. **Claude Code:** startet den Entwicklungsserver frisch und nennt die Adressen (PC `https://localhost:5173/`, Mobilgeräte `https://192.168.178.20:5173/`) und die Testschritte je Gerät.
 5. **Product Owner:** testet, meldet Fehler im Chat. Claude Code behebt sie im selben Branch.
 6. **Product Owner:** Prüfungen grün → **Squash and merge** → schreibt „weiter“.

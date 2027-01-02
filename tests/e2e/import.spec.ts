@@ -143,17 +143,18 @@ test.describe('US-EI-03 importing a file step by step (design I4-F)', () => {
       .click();
     await next.click();
 
-    // Another day is only asked, not suggested; its day stands first in the hint.
+    // Another day is only asked, not suggested; its day stands first in the hint. It is a day of
+    // 2026, so the app names its year since 2027.
     await expect(page.getByText('Schritt 4 von 4 · Partien')).toBeVisible();
     await page.getByRole('button', { name: 'Skyjo · 23:30: Partie wählen …' }).click();
     const same = page.getByRole('dialog', { name: 'Skyjo · 23:30: Dieselbe Partie bei dir?' });
     const mine = same.getByRole('radio', { name: /^Deine ohne Uhrzeit/u });
-    await expect(mine).toContainText('Mi, 11.11. · eine ohne Uhrzeit · deine bleibt');
+    await expect(mine).toContainText('Mi, 11.11.2026 · eine ohne Uhrzeit · deine bleibt');
     await mine.click();
     await expect(same).toBeHidden();
     await expect(
       page.getByRole('radio', { name: 'Skyjo · 23:30: Deine ohne Uhrzeit' }),
-    ).toContainText('Mi, 11.11. · deine bleibt · ändern');
+    ).toContainText('Mi, 11.11.2026 · deine bleibt · ändern');
     await expect(next).toHaveText('Weiter');
   });
 
