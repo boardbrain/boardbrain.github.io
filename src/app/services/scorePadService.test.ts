@@ -2,7 +2,7 @@ import { aCustomGame, aGroup, fixedClock, TEST_NOW } from '@tests/support/master
 import { InMemoryScorePadStore } from '@tests/support/scorePadFakes';
 import { aStoredSession } from '@tests/support/sessionFakes';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { toGameId, toGroupId, toPersonId, type Group } from '@/core/model';
+import { toGameId, toGroupId, toPersonId } from '@/core/model';
 import { DEFAULT_SCORE_PAD_SETTINGS, type ScoreRound } from '@/core/scorepad';
 import { InvariantError, type Result } from '@/core/shared';
 import { CATAN_GAME_ID } from '@/games/catan';
@@ -10,7 +10,7 @@ import { createScorePadService, type ScorePadService } from './scorePadService';
 
 const ANNA = toPersonId('00000000-0000-4000-8000-0000000000a1');
 const BEN = toPersonId('00000000-0000-4000-8000-0000000000a2');
-const TABLE: Group = aGroup();
+const TABLE = aGroup();
 const SKYJO = aCustomGame({ name: 'Skyjo', scoring: 'lowest-wins' });
 const UNO = aCustomGame({ id: toGameId('00000000-0000-4000-8000-0000000000b2'), name: 'Uno' });
 const OLD = aCustomGame({
@@ -19,7 +19,7 @@ const OLD = aCustomGame({
   scoring: 'highest-wins',
   archived: true,
 });
-const BOUND: Group = aGroup({
+const BOUND = aGroup({
   id: toGroupId('00000000-0000-4000-8000-0000000000c2'),
   name: 'Nur Uno',
   binding: { kind: 'game', gameId: UNO.id },

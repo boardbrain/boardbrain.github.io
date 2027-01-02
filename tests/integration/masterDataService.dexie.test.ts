@@ -28,7 +28,7 @@ const DORA = toPersonId('00000000-0000-4000-8000-0000000000a4');
 const UNO = toGameId('00000000-0000-4000-8000-0000000000b1');
 const QUIZ = toGameId('00000000-0000-4000-8000-0000000000b3');
 const DUO = aGroup();
-const OTHER: Group = aGroup({ id: toGroupId('00000000-0000-4000-8000-0000000000c2'), name: 'B' });
+const OTHER = aGroup({ id: toGroupId('00000000-0000-4000-8000-0000000000c2'), name: 'B' });
 
 function matchOf(index: number, group: Group): ReturnType<typeof aMatch> {
   return aMatch({

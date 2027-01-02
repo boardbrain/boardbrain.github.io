@@ -94,7 +94,7 @@ function idsOf(kind: Kind): string[] {
 
 // No score pad, one of the Skyjo table for Skyjo (with results) or one of the duo for Kniffel.
 type Pad = { readonly groupId: GroupId; readonly gameId: GameId } | null;
-const PAD: fc.Arbitrary<Pad> = fc.constantFrom<Pad>(
+const PAD = fc.constantFrom<Pad>(
   null,
   { groupId: SKYJO_TABLE, gameId: SKYJO },
   { groupId: DUO, gameId: KNIFFEL },

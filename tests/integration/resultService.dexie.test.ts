@@ -18,7 +18,7 @@ import { createTestDb } from '@tests/support/testDatabase';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createResultService, type ResultService } from '@/app/services/resultService';
 import { startClock } from '@/core/generation';
-import { CATAN_COLOR_KEYS, toGroupId, type Group } from '@/core/model';
+import { CATAN_COLOR_KEYS, toGroupId } from '@/core/model';
 import type { Result } from '@/core/shared';
 import { CATAN_GAME_ID } from '@/games/catan';
 import type { BoardBrainDb } from '@/infra/db/database';
@@ -29,7 +29,7 @@ import { createDexieResultStore } from '@/infra/db/resultStore';
 
 const ANNA = defined(CATAN_TEST_PERSONS[0], 'Anna');
 const BEN = defined(CATAN_TEST_PERSONS[1], 'Ben');
-const FOUR: Group = aGroup({
+const FOUR = aGroup({
   id: toGroupId('00000000-0000-4000-8000-0000000000c4'),
   name: 'Vier',
   members: CATAN_TEST_PERSONS.map((personId, index) => {
