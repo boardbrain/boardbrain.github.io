@@ -132,7 +132,7 @@
 | 0.117 | 28.12.2026 | K-57 und K-58 zusammen umgesetzt (#140): Die Seite springt beim Zuklappen nicht mehr, überall in der App (Entscheidung des Product Owners), und kein Tipp geht verloren, während sie gleitet (Architektur 0.104); Release 0.6.0 veröffentlicht (2, 6) |
 | 0.118 | 29.12.2026 | Neue kleine Aufgabe K-59 „Feedback geben“ und umgesetzt (#141): Zeile „Feedback“ in den Einstellungen und in „Was ist neu?“ (Anforderungsdokumentation 0.55, Spezifikation 0.54, Architektur 0.105) (6) |
 | 0.119 | 02.01.2027 | Volle Suiten laufen lokal nur, wenn sie sinnvoll sind (Entwicklungsrichtlinien 0.30, Entscheidung des Product Owners); Import-Test nach dem Jahreswechsel berichtigt (#146) (4.1) |
-| 0.120 | 02.01.2027 | K-2 fortgeschrieben: 22 kleine Paket-Updates (#142), dabei minimatch und js-yaml in Werkzeugen auf korrigierte Versionen gehoben; „Vergleichen“ beim Import erscheint auch in neueren Versionen von WebKit (2, 6) |
+| 0.120 | 02.01.2027 | K-2 fortgeschrieben: 22 kleine Paket-Updates (#142), dabei minimatch und js-yaml in Werkzeugen auf korrigierte Versionen gehoben; „Vergleichen“ beim Import erscheint auch in neueren Versionen von WebKit; der Start rückt beim Öffnen auch in niedrigen, breiten Fenstern nicht mehr nach, gefunden im vollen E2E-Lauf (2, 6) |
 
 ## 1. Zweck
 
