@@ -3,86 +3,95 @@ import { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useIsClamped } from './useIsClamped';
 
-const SHOWN_HEIGHT = 26;
-const LONG = 'a text of four lines';
-
-// jsdom has no layout. Like newer WebKit: the whole height only shows once the clamp is lifted.
-let wholeHeight = 52;
-function heightOf(element: Element): number {
-  const isLifted =
-    element instanceof HTMLElement &&
-    element.style.getPropertyValue('-webkit-line-clamp') === 'none';
-  return element.textContent === LONG && isLifted ? wholeHeight : SHOWN_HEIGHT;
-}
+const BOX = new DOMRect(0, 0, 130, 26);
+// Where a browser draws the last character: in the box, below it, or without a width (WebKit).
+const SHOWN = new DOMRect(40, 13, 7, 13);
+const BELOW = new DOMRect(40, 39, 7, 13);
+const LEFT_OUT = new DOMRect(130, 13, 0, 13);
 
 let resize: (() => void) | null = null;
+let measured: string[] = [];
 
-function Card({ name, text }: { readonly name: string; readonly text: string }): React.JSX.Element {
+// jsdom has no layout: each text gets the place of its last character from `places`.
+function drawEnds(places: Readonly<Record<string, DOMRect>>): void {
+  Object.defineProperty(Range.prototype, 'getClientRects', {
+    configurable: true,
+    value(this: Range) {
+      const text = this.startContainer.textContent ?? '';
+      measured.push(text.slice(this.startOffset, this.endOffset));
+      return [places[text] ?? SHOWN];
+    },
+  });
+}
+
+function Card({ children }: { readonly children: React.ReactNode }): React.JSX.Element {
   const ref = useRef<HTMLLIElement>(null);
   const isClamped = useIsClamped(ref);
   return (
-    <li ref={ref} aria-label={name}>
-      <small data-clamp>{text}</small>
-      {isClamped && <button type="button">{name}</button>}
+    <li ref={ref} data-testid="card">
+      <small data-clamp>{children}</small>
+      {isClamped && <button type="button">compare</button>}
     </li>
   );
 }
 
-function buttons(): (string | null)[] {
-  return screen.queryAllByRole('button').map((button) => button.textContent);
+function clampedCards(): boolean[] {
+  return screen.getAllByTestId('card').map((card) => card.querySelector('button') !== null);
 }
 
 describe('useIsClamped (I4-F, cut texts of a comparison)', () => {
   beforeEach(() => {
-    wholeHeight = 52;
-    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(SHOWN_HEIGHT);
-    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (
-      this: Element,
-    ) {
-      return heightOf(this);
-    });
+    measured = [];
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(BOX);
     vi.stubGlobal(
       'ResizeObserver',
       class {
-        readonly targets = new Set<Element>();
-        constructor(callback: (entries: { target: Element }[]) => void) {
-          resize = () => {
-            callback([...this.targets].map((target) => ({ target })));
-          };
-        }
-        observe(target: Element): void {
-          this.targets.add(target);
-        }
-        unobserve(target: Element): void {
-          this.targets.delete(target);
+        readonly observe = vi.fn();
+        readonly disconnect = vi.fn();
+        constructor(callback: () => void) {
+          resize = callback;
         }
       },
     );
   });
 
   afterEach(() => {
+    Reflect.deleteProperty(Range.prototype, 'getClientRects');
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
-  it('tells a cut text even if the browser leaves the cut lines out of scrollHeight; then again after a resize', () => {
+  it('tells a cut text in every browser: its end lies below the box or has no width', () => {
+    drawEnds({ 'below the box': BELOW, 'left out by WebKit': LEFT_OUT, ', Ben': LEFT_OUT });
     render(
       <ul>
-        <Card name="first" text={LONG} />
-        <Card name="second" text="short" />
-        <Card name="third" text={LONG} />
+        <Card>below the box</Card>
+        <Card>left out by WebKit</Card>
+        <Card>shown</Card>
+        <Card>
+          <span>Anna</span>
+          <span>, Ben</span>
+        </Card>
       </ul>,
     );
-    expect(buttons()).toEqual(['first', 'third']);
-    // Measuring leaves no trace at the texts.
-    for (const text of screen.getAllByText(LONG)) {
-      expect(text.style).toHaveLength(0);
-    }
+    expect(clampedCards()).toEqual([true, true, false, true]);
+  });
 
-    wholeHeight = SHOWN_HEIGHT;
+  it('looks at the last whole character, without spaces after it', () => {
+    drawEnds({});
+    render(<Card>{'Anna 👨‍👩‍👧 '}</Card>);
+    expect(measured).toEqual(['👨‍👩‍👧']);
+  });
+
+  it('measures again when the card changes its size', () => {
+    drawEnds({ note: SHOWN });
+    render(<Card>note</Card>);
+    expect(clampedCards()).toEqual([false]);
+
+    drawEnds({ note: BELOW });
     act(() => {
       resize?.();
     });
-    expect(buttons()).toEqual([]);
+    expect(clampedCards()).toEqual([true]);
   });
 });
