@@ -49,8 +49,9 @@ export function PlayingCard({
 }
 
 /**
- * The place of a playing card while its data still load: as large as the card, but invisible and
- * without content, so nothing moves once the card comes (start view on opening the app).
+ * The place of a playing card while its data still load: as large as the card, but invisible, so
+ * nothing moves once the card comes (start view on opening the app). It holds an empty symbol and
+ * title, because in a low window these lines make the card higher than its format 5:7.
  */
 export function PlayingCardSpace({
   className,
@@ -64,6 +65,11 @@ export function PlayingCardSpace({
         .filter((name) => typeof name === 'string')
         .join(' ')}
       aria-hidden="true"
-    />
+    >
+      <span className={styles.icon}>
+        <svg width={ICON_SIZE} height={ICON_SIZE} />
+      </span>
+      <span className={styles.title}>&nbsp;</span>
+    </span>
   );
 }

@@ -443,7 +443,7 @@ export function computeStatistics(
   const lastIndex = matches.length - 1;
   // A run still goes on if it ends with the latest match and has not been broken since.
   const isOngoing = (run: Run | null, current: number): boolean =>
-    isCurrent && run !== null && run.to === lastIndex && current === run.length;
+    isCurrent && run?.to === lastIndex && current === run.length;
   const persons = participants.map((personId): PersonStatistics => {
     const tally = tallies.get(personId) ?? newTally();
     return {

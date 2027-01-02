@@ -956,6 +956,34 @@ test.describe('K-22 boundaries: 12 persons with long names on narrow screens', (
     expect(notice?.height).toBe(screen?.height);
   });
 
+  test('K-39: on opening the app in a low window the start stands still from the first frame', async ({
+    page,
+  }) => {
+    await seedDatabase(page, [BOUNDARY_CATAN_TABLE]);
+    // An iPad in landscape with the bars of the browser: the cards are higher than 5:7 here.
+    await page.setViewportSize({ width: 944, height: 656 });
+    await page.addInitScript(() => {
+      const tops = new Set<number>();
+      Object.assign(window, { topsOfCards: tops });
+      const look = (): void => {
+        const cards = document.querySelector('nav[aria-labelledby]');
+        if (cards !== null) {
+          tops.add(cards.getBoundingClientRect().top);
+        }
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await page.reload();
+
+    await expect(page.getByRole('link', { name: /^Personen/ })).toBeVisible();
+    const tops = await page.evaluate(() => {
+      const seen: unknown = Reflect.get(window, 'topsOfCards');
+      return seen instanceof Set ? Array.from(seen, String) : [];
+    });
+    expect(tops).toHaveLength(1);
+  });
+
   test('K-21: the place bars of 12 persons after 140 matches show every number', async ({
     page,
   }) => {

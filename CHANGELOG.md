@@ -14,6 +14,8 @@ Je Version gibt es nach Bedarf die Abschnitte *Neu*, *Geändert*, *Behoben*, *En
 
 - Klappt weiter unten auf einer Seite etwas zu, springt sie nicht mehr nach oben, sondern fährt ruhig mit. Beim Import bleibt „Weiter“ nach dem Anlegen eines Tisches an seinem Platz.
 - Ein Tipp geht auch dann nicht mehr verloren, wenn die Seite gerade zu etwas Aufgeklapptem gleitet: Sie hält beim Berühren an.
+- „Vergleichen“ beim Import erscheint auch in kommenden Versionen von Safari, wenn ein Text gekürzt ist.
+- In niedrigen, breiten Fenstern, z. B. auf dem iPad quer im Browser, rückt der Start beim Öffnen der App nicht mehr nach.
 
 ## [0.6.0] – 2026-12-28
 

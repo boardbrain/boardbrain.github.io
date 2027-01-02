@@ -225,7 +225,7 @@ export function followingSlot(session: StoredSession, index: number): CatanSlot 
   const next = catanNextSlot(session.setup, session.generation);
   // A missing step right after it comes first, even if later steps are drawn already, e.g. the
   // placement after repeating the order before the starting resources (PO 10.11.2026).
-  if (next !== null && next.at === index + 1) {
+  if (next?.at === index + 1) {
     return next.slot;
   }
   const after = session.generation.steps[index + 1]?.step;

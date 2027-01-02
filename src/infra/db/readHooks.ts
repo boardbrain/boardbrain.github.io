@@ -103,7 +103,7 @@ export type CurrentSession =
 
 // C-W-5: a match of an unknown version is read as little as possible, only its table.
 function groupIdOf(record: object): GroupId | null {
-  const groupId: unknown = 'groupId' in record ? record.groupId : undefined;
+  const groupId = 'groupId' in record ? record.groupId : undefined;
   if (typeof groupId !== 'string') {
     return null;
   }

@@ -4,7 +4,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import type { RouteObject } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import type { Clock, StoredSession } from '@/app/ports';
+import type { Clock } from '@/app/ports';
 import { revealedStepIndex } from '@/core/generation';
 import { toPersonId } from '@/core/model';
 import { CATAN_DEFAULT_OPTIONS, type CatanOptions } from '@/games/catan';
@@ -51,7 +51,7 @@ async function runMatch(
     colors: prepared.value.colors,
   });
   if (!started.ok) throw new Error(started.error);
-  let current: StoredSession = started.value;
+  let current = started.value;
   // "Losen" until no step is missing, then "Zur Übersicht".
   while (current.generation.state !== 'running') {
     const revealed = revealedStepIndex(current.generation) ?? null;

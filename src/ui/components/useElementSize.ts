@@ -22,9 +22,7 @@ export function useElementSize(ref: RefObject<HTMLElement | null>): ElementSize 
       const width = element.clientWidth;
       const height = element.clientHeight;
       setSize((before) =>
-        before !== null && before.width === width && before.height === height
-          ? before
-          : { width, height },
+        before?.width === width && before.height === height ? before : { width, height },
       );
     };
     measure();

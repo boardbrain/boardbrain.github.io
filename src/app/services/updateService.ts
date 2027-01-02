@@ -242,7 +242,7 @@ export function createUpdateService(deps: UpdateServiceDependencies): UpdateServ
 
     takeNote() {
       const note = notes.take();
-      return note !== null && note.version === build.version ? note : null;
+      return note?.version === build.version ? note : null;
     },
 
     onChange(listener) {

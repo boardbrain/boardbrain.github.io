@@ -67,7 +67,7 @@ export function useDragMarking({
       return;
     }
     // Fixed for the closures below.
-    const area: HTMLDivElement = list;
+    const area = list;
     const win: Window = view;
     const doc = area.ownerDocument;
     let drag: Drag | null = null;

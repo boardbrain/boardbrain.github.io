@@ -1,5 +1,5 @@
 import type { ImportRecord } from '@/core/backup';
-import type { ImportedEntry, ImportedGame, ImportedGroup } from '@/core/exchange';
+import type { ImportedEntry, ImportedGroup } from '@/core/exchange';
 import type { CustomGame } from '@/core/model';
 import { findSupportedGame } from '@/games/registry';
 import { t, type TextKey } from '@/i18n/t';
@@ -203,7 +203,7 @@ export function detailSections(
     },
     {
       label: t('daten.importieren.verlauf.spiele'),
-      rows: details.games.map((game: ImportedGame) =>
+      rows: details.games.map((game) =>
         rowOf(game, game.scoring === undefined ? null : scoringText(game.scoring), (field) =>
           field === 'scoring' ? scoringText(game.scoring) : null,
         ),
