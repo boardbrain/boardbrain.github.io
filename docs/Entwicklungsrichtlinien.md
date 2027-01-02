@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | BoardBrain |
 | Dokumenttyp | Verbindliche Arbeitsregeln für Code, Tests, Git, Abhängigkeiten und Dokumentation (EP-12) |
-| Version | 0.29 |
+| Version | 0.30 |
 | Status | Verbindlich ab der Setup-Phase |
-| Stand | 24.12.2026 |
+| Stand | 02.01.2027 |
 | Grundlage | BoardBrain_Anforderungsdokumentation.md, BoardBrain_Spezifikation.md, BoardBrain_Architektur.md |
 | Kurzfassung | `CLAUDE.md` im Wurzelordner des Repositorys |
 | Sprache | Deutsch |
@@ -44,6 +44,7 @@
 | 0.27 | 15.12.2026 | Lokal entfällt `npm run test:e2e`, wenn eine Änderung weder die gebaute App noch die Ende-zu-Ende-Tests berührt; auf GitHub läuft `e2e` unverändert (3.6, 2.2, 8.2, 12.1); Entscheidung des Product Owners bei #112 |
 | 0.28 | 22.12.2026 | I6-B2: Der Release-PR schreibt die Texte für „Was ist neu?“ (3.8; US-UP-03) |
 | 0.29 | 24.12.2026 | #132: Die Ende-zu-Ende-Tests laufen auf GitHub je Browser und Geräteart auf einem eigenen Rechner (3.6; Architektur 14.5, 16.3) |
+| 0.30 | 02.01.2027 | Volle Suiten laufen lokal nur, wenn sie sinnvoll sind: Sind nur einzelne Ende-zu-Ende-Tests geändert, laufen nur diese auf allen Geräteprofilen; ein voller grüner Lauf wird nicht wiederholt; auf GitHub läuft `e2e` unverändert (3.6, 2.2, 8.2, 12.1); Entscheidung des Product Owners (#146) |
 
 ## Inhaltsverzeichnis
 
@@ -92,7 +93,7 @@ Ein **Story-Bündel** ist eine Gruppe zusammengehöriger User Stories, die gemei
 1. **Auftrag:** Der Product Owner nennt das Bündel.
 2. **Designvorschläge:** Enthält das Bündel eine neue oder sichtbar geänderte Oberfläche, zeigt Claude Code zuerst Designvorschläge (2.5) und baut erst nach der Wahl des Product Owners. *(neu in 0.5)*
 3. **Umsetzung:** Claude Code legt den Arbeitsbranch von `develop` an, programmiert, schreibt Tests, aktualisiert betroffene Dokumente und committet in sinnvollen Zwischenschritten.
-4. **Lokale Prüfung:** Claude Code führt `npm run check` und `npm run test:e2e` aus und behebt alle Fehler; bei reinen Doku-Änderungen entfällt das, `npm run test:e2e` außerdem bei Änderungen ohne Wirkung auf App und Ende-zu-Ende-Tests (3.6).
+4. **Lokale Prüfung:** Claude Code führt `npm run check` aus und die Ende-zu-Ende-Tests so weit, wie es für die Änderung sinnvoll ist: voll, gezielt oder gar nicht (3.6). Es behebt alle Fehler. Bei reinen Doku-Änderungen entfällt beides.
 5. **Pull Request:** Claude Code pusht und eröffnet den Pull Request nach `develop` mit einer Beschreibung nach Vorlage (3.4), einschließlich Testanleitung für den Product Owner.
 6. **Abnahme:** Claude Code startet den Entwicklungsserver mit diesem Stand; der Product Owner testet am PC und bei Bedarf auf Mobilgeräten. Gleichzeitig laufen die Prüfungen auf GitHub.
 7. **Nachbesserung:** Rückmeldungen behebt Claude Code im selben Branch; der Pull Request aktualisiert sich.
@@ -234,10 +235,21 @@ Automatisch geprüft: ja, die Schutzregeln (Rulesets) erlauben je Branch nur die
 
 | Ziel | Lokal durch Claude Code vor dem Push | Auf GitHub (Merge gesperrt, bis bestanden) |
 |---|---|---|
-| `develop` | `npm run check`, `npm run test:e2e` | `check`, `e2e`, `pr-title` |
+| `develop` | `npm run check`, `npm run test:e2e` soweit sinnvoll (siehe unten) | `check`, `e2e`, `pr-title` |
 | `main` | zusätzlich `npm run test:stat` | zusätzlich `stat` und `guard-main` (nur aus `develop` oder `hotfix/…`) |
 
 **Reine Doku-Änderungen** *(neu in 0.9)*: Ändert ein Pull Request nur Dateien unter `docs/` sowie `README.md` oder `CLAUDE.md`, entfallen die lokalen Prüfungen. Keine von ihnen prüft diese Dateien (Prettier lässt Markdown aus, 4.2), und der Code ist derselbe, der auf `develop` schon bestanden hat. Claude Code belegt das vor dem Push mit `git diff --name-only origin/develop` und nennt es in der Beschreibung des Pull Requests. Ist auch nur eine andere Datei geändert, gelten die lokalen Prüfungen wie oben. Auf GitHub erkennt der Job `changes` solche Pull Requests auf dieselbe Weise: `check` und `stat` überspringen ihre Schritte und melden „bestanden“, die Ende-zu-Ende-Läufe starten nicht, und `e2e` meldet „bestanden“. Ein gemischter Pull Request wird immer voll geprüft *(geändert in 0.16, K-8; bis 0.15 liefen auf GitHub alle Prüfungen unverändert)*.
+
+**Volle Suiten nur, wenn sinnvoll** *(neu in 0.30, Entscheidung des Product Owners)*: Lokal läuft eine volle Suite nur, wenn sie etwas finden kann, was gezielte Tests nicht schon zeigen. Für `npm run test:e2e` heißt das:
+
+| Geändert | Lokal vor dem Push |
+|---|---|
+| Die gebaute App: `src/` (ohne Tests), `public/`, `index.html`, Einstellungen von Vite, TypeScript oder Playwright, Pakete, die in den Build oder die App gehen | volle Suite |
+| Gemeinsame Hilfsdateien in `tests/e2e/`, also alles außer `*.spec.ts` (z. B. `fixtures.ts`, `seedDatabase.ts`): Viele Tests hängen daran | volle Suite |
+| Nur einzelne Tests in `*.spec.ts` | genau diese Tests, auf allen Geräteprofilen |
+| Weder App noch Ende-zu-Ende-Tests (nächster Absatz) | kein Lauf |
+
+Lief die volle Suite im Branch schon grün, zählt nur, was danach geändert wurde, auch durch ein eingespieltes `develop`; derselbe Stand wird nicht noch einmal geprüft. Das gilt auch für `npm run check` und `npm run test:stat`. Im Zweifel läuft die volle Suite. Läuft sie nicht, nennt Claude Code den Grund in der Beschreibung des Pull Requests. Das Risiko ist klein: Auf GitHub läuft `e2e` voll, und ohne Bestehen ist der Merge gesperrt.
 
 **Änderungen ohne Wirkung auf die App** *(neu in 0.27)*: Lokal entfällt `npm run test:e2e`, wenn ein Pull Request weder die gebaute App noch die Ende-zu-Ende-Tests berührt. Die Suite prüft die gebaute App im Browser; was dort nicht ankommt, kann sie nicht finden. Das gilt für Änderungen nur an:
 
@@ -245,7 +257,7 @@ Automatisch geprüft: ja, die Schutzregeln (Rulesets) erlauben je Branch nur die
 - Prüfwerkzeugen und ihren Einstellungen: ESLint, Stylelint, Prettier, dependency-cruiser, `scripts/check-unused.mjs`, Vitest,
 - Paketen, die nur diese Werkzeuge nutzen; belegt mit `npm ls ‹paket› --all`.
 
-`npm run check` läuft immer. Ändert sich etwas in `src/`, `public/`, `index.html`, `tests/e2e/`, an den Einstellungen von Vite, TypeScript oder Playwright oder an einem Paket, das in den Build oder die App geht, läuft die Suite wie oben; im Zweifel ebenfalls. Claude Code nennt in der Beschreibung des Pull Requests, warum sie entfallen ist. Auf GitHub läuft `e2e` bei solchen Pull Requests unverändert voll.
+`npm run check` läuft auch dann. *(gekürzt in 0.30; wann die Suite läuft, steht in der Tabelle oben)*
 
 Details der Jobs: Architektur 16.3.
 
@@ -466,7 +478,7 @@ Die Teststrategie steht in Architektur Kapitel 14. Übersicht:
 | Testdaten über Hilfsfunktionen aus `tests/support` (z. B. `aGroup({ … })`), nicht über lange Literale in jedem Test | nein (Review) |
 | Neue Abläufe in der Oberfläche erhalten mindestens einen Ende-zu-Ende-Test für den Hauptweg | nein (Definition of Done) |
 | Kein vergessenes `.only`; übersprungene Tests nur mit Begründung im Kommentar | ja, ESLint und Playwright (`forbidOnly`) |
-| Während der Arbeit laufen nur die betroffenen Tests: einzelne Testdateien mit Vitest, Ende-zu-Ende-Tests einzeln und auf einem Gerät (`--project=chromium-phone`). Die vollen Suiten laufen vor dem Push (2.2, Ausnahmen in 3.6) und auf GitHub. Entscheidung des Product Owners, um Wartezeit zu sparen; sie kann zurückgenommen werden | nein (Arbeitsweise) |
+| Während der Arbeit laufen nur die betroffenen Tests: einzelne Testdateien mit Vitest, Ende-zu-Ende-Tests einzeln und auf einem Gerät (`--project=chromium-phone`). Volle Suiten laufen lokal erst vor dem Push und nur, wenn sie sinnvoll sind (3.6), sonst auf GitHub. Entscheidung des Product Owners, um Wartezeit zu sparen; sie kann zurückgenommen werden | nein (Arbeitsweise) |
 | Ein unzuverlässiger Test wird repariert, nicht wiederholt. Einzige Ausnahme: die festgelegte einmalige Wiederholung in der statistischen Suite (NFA-ZF-02) | nein (Review) |
 
 ### 8.3 Ende-zu-Ende-Tests
@@ -585,7 +597,7 @@ Markdown, deutsch, Tabellen für Festlegungen, Codebeispiele nur als Skizzen. Pr
 ### 12.1 Je Pull Request (Story-Bündel)
 
 1. Alle Abnahmekriterien der enthaltenen Stories sind erfüllt; jedes hat einen automatisierten Test oder einen manuellen Prüfschritt in der Beschreibung des Pull Requests.
-2. `npm run check` und `npm run test:e2e` sind lokal und auf GitHub bestanden, ohne neue Warnungen; bei reinen Doku-Änderungen nur auf GitHub, bei Änderungen ohne Wirkung auf die App `npm run test:e2e` nur auf GitHub (3.6).
+2. `npm run check` und `npm run test:e2e` sind auf GitHub bestanden, ohne neue Warnungen; lokal `npm run check` und die Ende-zu-Ende-Tests, soweit 3.6 sie verlangt, bei reinen Doku-Änderungen keine von beiden.
 3. Texte stammen aus der Sprachdatei, Farben aus den Tokens, Zufall aus `RandomSource`.
 4. Neue Abläufe in der Oberfläche haben einen Ende-zu-Ende-Test für den Hauptweg.
 5. Betroffene Dokumente in `docs/` sind im selben Pull Request angepasst.

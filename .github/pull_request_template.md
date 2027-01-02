@@ -28,7 +28,7 @@
 ## Checkliste (Definition of Done, Entwicklungsrichtlinien 12.1)
 
 - [ ] Alle Abnahmekriterien erfüllt; jedes hat einen Test oder Prüfschritt
-- [ ] `npm run check` und `npm run test:e2e` lokal bestanden, ohne neue Warnungen
+- [ ] `npm run check` lokal bestanden, `npm run test:e2e` voll oder gezielt nach Richtlinien 3.6 (wenn nicht voll: Begründung oben), ohne neue Warnungen
 - [ ] Texte aus der Sprachdatei, Farben aus den Tokens, Zufall aus `RandomSource`
 - [ ] Neue Abläufe in der Oberfläche haben einen Ende-zu-Ende-Test für den Hauptweg
 - [ ] Betroffene Dokumente in `docs/` angepasst (Version und Änderungshistorie)
